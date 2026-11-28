@@ -29,7 +29,7 @@ Mandir Darshan Seva is a smart pilgrimage platform: temple discovery and verifie
 
 ## Testing expectations
 - Domain logic: unit tests (Vitest).
-- Repositories, booking concurrency, constraints: integration tests against real PostGIS via Testcontainers.
+- Repositories, booking concurrency, constraints: integration tests against real PostgreSQL + PostGIS (CI service containers or local Docker Compose; never mocks — ADR-026).
 - Critical journeys: Playwright E2E (web/console).
 - A feature is "done" only when its tests pass in CI and it was verified in the running app. Report test commands run and results.
 
