@@ -1,0 +1,20 @@
+@import "tailwindcss";
+@import "@mds/design-tokens/tokens.css";
+@import "@mds/design-tokens/theme.css";
+
+@layer base {
+  html {
+    font-family: var(--mds-font-sans);
+    background: var(--mds-color-background);
+    color: var(--mds-color-text);
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    font-size: var(--text-base);
+    line-height: 1.55;
+  }
+  :focus-visible {
+    outline: 3px solid var(--mds-color-focus-ring);
+    outline-offset: 2px;
+  }
+}

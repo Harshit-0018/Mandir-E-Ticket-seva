@@ -1,0 +1,29 @@
+# Design System — Direction (v0.1)
+
+**Status:** Direction only. Full token values, component specs and screen designs are produced in Stage 7 and reviewed with the founder before UI implementation.
+**Last updated:** 2026-11-28
+
+---
+
+## 1. Principles
+1. **Calm over loud.** Generous whitespace, restrained colour, no flashing urgency except genuine safety notices.
+2. **Respectful and inclusive.** Multi-faith/multi-tradition neutral visual language; no single sect's iconography as brand chrome; temple imagery carries the devotional feeling, licensed and credited.
+3. **Honest by design.** Data provenance badges (Observed / Estimated / Historical / Forecast / Simulated) are first-class components with consistent shape, colour, icon and text — never colour alone.
+4. **Legible for everyone.** Base type 16–18 px, scalable to 200%; high-contrast theme; touch targets ≥ 48 px; Devanagari and regional scripts tested, not afterthoughts.
+5. **Fast on slow networks.** System fonts fallback, subset web fonts, responsive images with explicit dimensions, skeletons over spinners.
+6. **One system, three surfaces.** Shared tokens across web, console and mobile; console is denser but recognisably the same family.
+
+## 2. Initial direction (to be validated with mood boards in Stage 7)
+- **Palette idea:** warm neutrals (sandstone/ivory) as base; a deep saffron-to-vermilion accent used sparingly for primary actions; deep indigo/teal for information; semantic colours for crowd levels chosen for colour-blind safety (validated with simulators) and always paired with labels/icons.
+- **Typography:** a humanist sans with full Indic coverage (e.g., Noto Sans + Noto Sans Devanagari, or Mukta/Hind as alternatives) for UI; an optional serif for temple names/headings on the public site.
+- **Iconography:** single open-source line icon set (e.g., Lucide) plus a small custom set (darshan, queue, gate, footwear stand, prasad counter).
+- **Motion:** 150–250 ms ease-out; respects `prefers-reduced-motion`.
+
+## 3. Token architecture
+`packages/design-tokens` → JSON source → generated outputs: CSS custom properties (light/dark/high-contrast), Tailwind v4 theme, React Native theme object. Categories: color (semantic, not raw), typography (scale + line heights per script), spacing (4-pt), radius, elevation, motion, z-index, breakpoints.
+
+## 4. Key components (R1)
+Provenance badge · Crowd level meter · Wait-time range · Slot picker (date strip + slot grid with crowd hints) · Hold countdown · Attendee editor · QR pass card · Scanner result screen (full-screen states) · Temple card · Fact block with source footer · Announcement banner · Empty/error/offline states · Console data table · Console form patterns · Confirmation dialog for destructive/safety actions.
+
+## 5. Accessibility checklist (applies to all components)
+Keyboard operable, visible focus, ARIA only where semantics insufficient, labels for icons, colour contrast ≥ 4.5:1 text / 3:1 UI, no information by colour alone, error messages linked to fields, live regions for countdowns/scan results, tested with TalkBack/VoiceOver (mobile) and NVDA (web).
