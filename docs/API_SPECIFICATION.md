@@ -26,6 +26,12 @@
 | Provenance | Every crowd value returned as a `ProvenancedValue` (LLD §6.1) |
 | Docs | OpenAPI 3.1 served at `/v1/openapi.json`; Scalar/Redoc UI on staging only |
 
+## Implementation status
+✅ = implemented and tested. Everything else in this inventory is planned.
+- ✅ M0: `GET /health/live`, `GET /health/ready`, `GET /openapi.json`, Swagger UI `/docs` (non-production)
+- ✅ M1: `/auth/*` (Better Auth: `email-otp/send-verification-otp`, `sign-in/email-otp`, `get-session`, `sign-out`), `GET/PATCH /me`, `POST/GET /admin/temples`, `GET /admin/audit`, `GET /temples/{templeId}/members`, `POST /temples/{templeId}/invitations`, `DELETE /temples/{templeId}/invitations/{invitationId}`, `PATCH /temples/{templeId}/members/{membershipId}`, `GET /temples/{templeId}/audit`, `POST /invitations/accept`
+- M1 note: staff are added via email invitations (not a `/members` POST); `/me/attendees` and `/me/delete-request` move to M4/M7.
+
 ## 2. Endpoint inventory — Release 1
 
 ### Public / devotee

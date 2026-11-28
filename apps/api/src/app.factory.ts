@@ -1,13 +1,17 @@
 import "reflect-metadata";
 import { type INestApplication, StandardSchemaValidationPipe } from "@nestjs/common";
 import { NestFactory } from "@nestjs/core";
+import { toNodeHandler } from "better-auth/node";
+import express from "express";
 import { DocumentBuilder, type OpenAPIObject, SwaggerModule } from "@nestjs/swagger";
 import { Logger } from "nestjs-pino";
 import { AppModule } from "./app.module.js";
 import { AppException } from "./common/app-exception.js";
+import { originCheck } from "./common/origin-check.js";
 import { ProblemDetailsFilter } from "./common/problem-details.filter.js";
 import { ENV } from "./config/config.module.js";
 import type { Env } from "./config/env.js";
+import { AUTH, AUTH_BASE_PATH, type Auth, CLIENT_IP_HEADER } from "./modules/identity/index.js";
 
 export const API_PREFIX = "v1";
 
@@ -19,6 +23,8 @@ export interface CreateAppOptions {
 export async function createApp(options: CreateAppOptions = {}): Promise<INestApplication> {
   const app = await NestFactory.create(AppModule, {
     bufferLogs: true,
+    // Body parsing is registered manually below so Better Auth can read raw requests first.
+    bodyParser: false,
     ...(options.silent ? { logger: false } : {}),
   });
   if (!options.silent) app.useLogger(app.get(Logger));
@@ -28,7 +34,21 @@ export async function createApp(options: CreateAppOptions = {}): Promise<INestAp
   app.setGlobalPrefix(API_PREFIX);
   app.enableShutdownHooks();
   app.enableCors({ origin: env.CORS_ORIGINS, credentials: true });
-  app.getHttpAdapter().getInstance().disable("x-powered-by");
+  const server = app.getHttpAdapter().getInstance() as express.Express;
+  server.disable("x-powered-by");
+  server.set("trust proxy", 1);
+
+  server.use(originCheck(env.CORS_ORIGINS));
+  // Rate limiting keys on the real client IP. `trust proxy` = 1 trusts exactly one proxy hop (Caddy/ALB),
+  // so req.ip cannot be spoofed with a forged X-Forwarded-For chain.
+  server.use((req: express.Request, _res: express.Response, next: express.NextFunction) => {
+    req.headers[CLIENT_IP_HEADER] = req.ip ?? "unknown";
+    next();
+  });
+  // Better Auth handles /v1/auth/* itself (OTP send/verify, session, sign-out) — ADR-011.
+  server.all(`${AUTH_BASE_PATH}/*splat`, toNodeHandler(app.get<Auth>(AUTH)));
+  server.use(express.json({ limit: "100kb" }));
+  server.use(express.urlencoded({ extended: false, limit: "100kb" }));
 
   app.useGlobalPipes(
     new StandardSchemaValidationPipe({
@@ -64,6 +84,7 @@ export function buildOpenApiDocument(app: INestApplication): OpenAPIObject {
         "Crowd values are always wrapped with provenance (dataClass, asOf, sourceIds).",
     )
     .setVersion("1.0.0")
+    .addCookieAuth("mds.session_token")
     .build();
   return SwaggerModule.createDocument(app, config);
 }

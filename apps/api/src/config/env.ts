@@ -1,27 +1,76 @@
 import { z } from "zod";
 
 /** Environment contract for the API. Validated once at startup; the process exits on invalid config. */
-export const EnvSchema = z.object({
-  NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
-  PORT: z.coerce.number().int().min(1).max(65535).default(4000),
-  DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/ }),
-  REDIS_URL: z.url({ protocol: /^rediss?$/ }),
-  LOG_LEVEL: z.enum(["fatal", "error", "warn", "info", "debug", "trace", "silent"]).default("info"),
-  CORS_ORIGINS: z
-    .string()
-    .default("http://localhost:3000,http://localhost:3001")
-    .transform((s) =>
-      s
-        .split(",")
-        .map((o) => o.trim())
-        .filter(Boolean),
-    ),
-  APP_VERSION: z.string().default("0.1.0"),
-  OPENAPI_UI: z
+const bool = (def: "true" | "false") =>
+  z
     .enum(["true", "false"])
-    .default("true")
-    .transform((v) => v === "true"),
-});
+    .default(def)
+    .transform((v) => v === "true");
+
+export const EnvSchema = z
+  .object({
+    NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
+    PORT: z.coerce.number().int().min(1).max(65535).default(4000),
+    DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/ }),
+    REDIS_URL: z.url({ protocol: /^rediss?$/ }),
+    LOG_LEVEL: z.enum(["fatal", "error", "warn", "info", "debug", "trace", "silent"]).default("info"),
+    CORS_ORIGINS: z
+      .string()
+      .default("http://localhost:3000,http://localhost:3001")
+      .transform((s) =>
+        s
+          .split(",")
+          .map((o) => o.trim())
+          .filter(Boolean),
+      ),
+    APP_VERSION: z.string().default("0.1.0"),
+    OPENAPI_UI: bool("true"),
+
+    // Authentication (ADR-011)
+    AUTH_SECRET: z.string().min(32, "AUTH_SECRET must be at least 32 characters"),
+    /** Public base URL of this API, e.g. https://api.example.in */
+    AUTH_BASE_URL: z.url().default("http://localhost:4000"),
+    AUTH_RATE_LIMIT: bool("true"),
+    AUTH_OTP_SENDS_PER_MINUTE: z.coerce.number().int().min(1).max(1000).default(3),
+    AUTH_SIGNINS_PER_MINUTE: z.coerce.number().int().min(1).max(1000).default(10),
+
+    // Email (ADR-020): smtp (Mailpit locally, Resend SMTP in staging), log (dev only), capture (tests only)
+    EMAIL_TRANSPORT: z.enum(["smtp", "log", "capture"]).default("log"),
+    SMTP_URL: z.url({ protocol: /^smtps?$/ }).optional(),
+    EMAIL_FROM: z.string().default("Mandir Darshan Seva <no-reply@localhost>"),
+
+    // Links placed in emails
+    CONSOLE_URL: z.url().default("http://localhost:3001"),
+    WEB_URL: z.url().default("http://localhost:3000"),
+
+    // Worker
+    OUTBOX_POLL_MS: z.coerce.number().int().min(100).max(60_000).default(1000),
+    /** Run the outbox worker inside the API process (single-server deployments, local dev, E2E). */
+    RUN_OUTBOX_WORKER: bool("false"),
+  })
+  .superRefine((env, ctx) => {
+    if (env.EMAIL_TRANSPORT === "smtp" && !env.SMTP_URL) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["SMTP_URL"],
+        message: "SMTP_URL is required when EMAIL_TRANSPORT=smtp",
+      });
+    }
+    if (env.NODE_ENV === "production" && env.EMAIL_TRANSPORT !== "smtp") {
+      ctx.addIssue({
+        code: "custom",
+        path: ["EMAIL_TRANSPORT"],
+        message: "Production must send real email (EMAIL_TRANSPORT=smtp); log/capture would expose OTPs",
+      });
+    }
+    if (env.NODE_ENV === "production" && !env.AUTH_RATE_LIMIT) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["AUTH_RATE_LIMIT"],
+        message: "Rate limiting cannot be disabled in production",
+      });
+    }
+  });
 
 export type Env = z.infer<typeof EnvSchema>;
 

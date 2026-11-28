@@ -1,0 +1,19 @@
+{
+  "name": "@mds/i18n",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "UI message catalogues (en; hi added with review in M7) and a typed translate helper.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint src",
+    "test": "vitest run --dir src"
+  },
+  "devDependencies": {
+    "typescript": "~6.0.3",
+    "vitest": "^5.1.2"
+  }
+}

@@ -1,53 +1,82 @@
-import { SystemStatus } from "@/components/system-status";
+"use client";
 
-const areas = [
-  {
-    title: "Temple workspace",
-    body: "Darshan schedules, slot capacity, bookings, check-in, crowd observations and announcements.",
-    milestone: "M2–M6",
-  },
-  {
-    title: "Gate scanner",
-    body: "Fast QR pass validation for gate staff on a phone, with clear valid / invalid results.",
-    milestone: "M5",
-  },
-  {
-    title: "Platform administration",
-    body: "Temple onboarding, content review, data sources, users and roles, audit log.",
-    milestone: "M1–M2",
-  },
-];
+import { platformRolesAllow } from "@mds/contracts";
+import { Badge, Card, EmptyState, PageHeader } from "@mds/ui-web";
+import Link from "next/link";
+import { AppShell } from "@/components/app-shell";
+import { t } from "@/lib/i18n";
+import { useSession } from "@/lib/session";
 
-export default function ConsoleHome() {
+function Home() {
+  const { state } = useSession();
+  if (state.status !== "ready") return null;
+  const me = state.me;
+  const isPlatform = platformRolesAllow(me.platformRoles, "platform.temples.read");
+
   return (
-    <main className="mx-auto flex min-h-dvh max-w-4xl flex-col justify-center gap-10 px-6 py-16">
-      <header className="flex flex-col gap-3">
-        <p className="text-sm font-semibold uppercase tracking-widest text-info">Development build</p>
-        <h1 className="text-3xl font-semibold">Mandir Darshan Seva Console</h1>
-        <p className="text-text-muted">
-          Operations workspace for temple administrators and staff, and administration for the platform team.
-          Sign-in arrives in milestone M1.
-        </p>
-      </header>
+    <>
+      <PageHeader title={t("home.greeting", { name: me.name ? `, ${me.name}` : "" })} />
 
-      <section aria-labelledby="areas-heading">
-        <h2 id="areas-heading" className="sr-only">
-          Planned areas
+      <section aria-labelledby="ws" className="flex flex-col gap-3">
+        <h2 id="ws" className="text-lg font-semibold">
+          {t("home.workspaces")}
         </h2>
-        <ul className="grid gap-4 md:grid-cols-3">
-          {areas.map((a) => (
-            <li key={a.title} className="flex flex-col gap-2 rounded-lg border border-border bg-surface p-5">
-              <h3 className="font-semibold">{a.title}</h3>
-              <p className="text-sm text-text-muted">{a.body}</p>
-              <p className="mt-auto text-xs font-medium text-text-muted">Planned: {a.milestone}</p>
-            </li>
-          ))}
-        </ul>
+        {me.memberships.length === 0 ? (
+          <EmptyState>{t("home.noWorkspaces")}</EmptyState>
+        ) : (
+          <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {me.memberships.map((m) => (
+              <li key={m.templeId}>
+                <Card className="flex h-full flex-col gap-3">
+                  <div className="flex flex-col gap-1">
+                    <h3 className="font-semibold">{m.templeName}</h3>
+                    <p className="text-sm text-text-muted">{t(`role.${m.role}`)}</p>
+                  </div>
+                  <div>
+                    <Badge tone={m.bookingMode === "DEMO" ? "warning" : "info"}>
+                      {t(`bookingMode.${m.bookingMode}`)}
+                    </Badge>
+                  </div>
+                  <Link
+                    href={`/temples/${m.templeId}/members`}
+                    className="mt-auto text-sm font-medium text-primary underline-offset-4 hover:underline"
+                  >
+                    {t("home.openWorkspace")} →
+                  </Link>
+                </Card>
+              </li>
+            ))}
+          </ul>
+        )}
       </section>
 
-      <footer className="border-t border-border pt-6">
-        <SystemStatus />
-      </footer>
-    </main>
+      {isPlatform && (
+        <Card className="flex flex-col gap-2">
+          <h2 className="text-lg font-semibold">{t("home.platform")}</h2>
+          <p className="text-sm text-text-muted">{t("home.platformDescription")}</p>
+          <div className="flex flex-wrap gap-3 text-sm">
+            {me.platformRoles.map((r) => (
+              <Badge key={r} tone="info">
+                {t(`role.${r}`)}
+              </Badge>
+            ))}
+          </div>
+          <Link
+            href="/admin/temples"
+            className="text-sm font-medium text-primary underline-offset-4 hover:underline"
+          >
+            {t("nav.temples")} →
+          </Link>
+        </Card>
+      )}
+    </>
+  );
+}
+
+export default function HomePage() {
+  return (
+    <AppShell>
+      <Home />
+    </AppShell>
   );
 }

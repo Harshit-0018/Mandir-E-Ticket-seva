@@ -1,5 +1,8 @@
 /**
- * Drizzle schema barrel. Each module contributes its own tables (owned by that module)
- * starting in M1. M0 only provisions extensions via the initial SQL migration.
+ * Drizzle schema barrel. Each module owns its tables under modules/<name>/infra/schema.ts;
+ * this file only aggregates them for the Drizzle client and drizzle-kit.
  */
-export {};
+export * from "../../../modules/identity/infra/schema.js";
+export * from "../../../modules/tenancy/infra/schema.js";
+export * from "../../../modules/audit/infra/schema.js";
+export * from "../../../modules/outbox/infra/schema.js";

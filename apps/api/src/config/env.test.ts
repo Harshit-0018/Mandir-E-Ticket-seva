@@ -4,6 +4,7 @@ import { parseEnv } from "./env.js";
 const valid = {
   DATABASE_URL: "postgres://u:p@localhost:5432/db",
   REDIS_URL: "redis://localhost:6379",
+  AUTH_SECRET: "x".repeat(32),
 };
 
 describe("parseEnv", () => {
@@ -18,6 +19,21 @@ describe("parseEnv", () => {
   it("rejects a missing or non-postgres DATABASE_URL", () => {
     expect(() => parseEnv({ REDIS_URL: valid.REDIS_URL })).toThrow(/DATABASE_URL/);
     expect(() => parseEnv({ ...valid, DATABASE_URL: "mysql://x/y" })).toThrow(/DATABASE_URL/);
+  });
+
+  it("requires a strong AUTH_SECRET", () => {
+    expect(() => parseEnv({ ...valid, AUTH_SECRET: "short" })).toThrow(/AUTH_SECRET/);
+  });
+
+  it("refuses non-SMTP email or disabled rate limits in production", () => {
+    expect(() => parseEnv({ ...valid, NODE_ENV: "production" })).toThrow(/EMAIL_TRANSPORT/);
+    const prod = { ...valid, NODE_ENV: "production", EMAIL_TRANSPORT: "smtp", SMTP_URL: "smtp://mail:25" };
+    expect(parseEnv(prod).EMAIL_TRANSPORT).toBe("smtp");
+    expect(() => parseEnv({ ...prod, AUTH_RATE_LIMIT: "false" })).toThrow(/AUTH_RATE_LIMIT/);
+  });
+
+  it("requires SMTP_URL for the smtp transport", () => {
+    expect(() => parseEnv({ ...valid, EMAIL_TRANSPORT: "smtp" })).toThrow(/SMTP_URL/);
   });
 
   it("rejects an invalid port", () => {

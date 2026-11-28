@@ -2,9 +2,11 @@ import { Controller, Get, HttpStatus, Inject, Res } from "@nestjs/common";
 import { ApiOperation, ApiResponse, ApiTags } from "@nestjs/swagger";
 import { HealthLive, HealthReady } from "@mds/contracts";
 import type { Response } from "express";
+import { Public } from "../../common/auth/decorators.js";
 import { HealthService } from "./health.service.js";
 
 @ApiTags("system")
+@Public()
 @Controller("health")
 export class HealthController {
   constructor(@Inject(HealthService) private readonly health: HealthService) {}

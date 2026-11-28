@@ -12,7 +12,7 @@ const securityHeaders = [
 const config: NextConfig = {
   poweredByHeader: false,
   reactStrictMode: true,
-  transpilePackages: ["@mds/design-tokens"],
+  transpilePackages: ["@mds/design-tokens", "@mds/ui-web", "@mds/i18n"],
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },

@@ -1,0 +1,22 @@
+{
+  "name": "@mds/ui-web",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Shared accessible React components for web and console, styled with design tokens (Tailwind v4).",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint src"
+  },
+  "peerDependencies": {
+    "react": "^19"
+  },
+  "devDependencies": {
+    "@types/react": "^19",
+    "react": "^19.3.1",
+    "typescript": "~6.0.3"
+  }
+}

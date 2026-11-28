@@ -1,0 +1,41 @@
+import { Inject, Injectable, Logger } from "@nestjs/common";
+import { ENV } from "../../../config/config.module.js";
+import type { Env } from "../../../config/env.js";
+import { OutboxDispatcher } from "./outbox.js";
+
+/** Polling loop used by the worker process (src/worker.ts). Not started inside the API process. */
+@Injectable()
+export class OutboxWorker {
+  private readonly logger = new Logger(OutboxWorker.name);
+  private running = false;
+  private stopped: Promise<void> = Promise.resolve();
+
+  constructor(
+    @Inject(OutboxDispatcher) private readonly dispatcher: OutboxDispatcher,
+    @Inject(ENV) private readonly env: Env,
+  ) {}
+
+  start(): void {
+    if (this.running) return;
+    this.running = true;
+    this.stopped = this.loop();
+    this.logger.log(`Outbox worker started (poll ${this.env.OUTBOX_POLL_MS} ms)`);
+  }
+
+  async stop(): Promise<void> {
+    this.running = false;
+    await this.stopped;
+  }
+
+  private async loop(): Promise<void> {
+    while (this.running) {
+      let processed = 0;
+      try {
+        processed = await this.dispatcher.runOnce();
+      } catch (err) {
+        this.logger.error({ err }, "Outbox dispatch cycle failed");
+      }
+      if (processed === 0) await new Promise((r) => setTimeout(r, this.env.OUTBOX_POLL_MS));
+    }
+  }
+}

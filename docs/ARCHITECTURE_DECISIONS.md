@@ -170,6 +170,18 @@ Findings from building M0. None of them changes the product architecture.
 7. **Module boundaries** are enforced with ESLint `no-restricted-imports` rules (domain layer cannot import NestJS/ORM/infra; cross-module imports only via a module's `index.ts`).
 8. **Next.js `output: "standalone"`** is deferred to M8 (container images); M0 uses `next start`.
 
+## ADR-027 — M1 implementation decisions (ACCEPTED, engineering-owned)
+1. **Better Auth mounted on Express before Nest's body parser** (`/v1/auth/*`), with `bodyParser: false` and explicit JSON/urlencoded parsers (100 kB limit) for all other routes.
+2. **Email OTP only** (6 digits, 5-minute expiry, hashed at rest, max 5 attempts), sessions in Postgres, DB-backed rate limiting (send OTP: 3/min, sign-in: 10/min per client IP, configurable).
+3. **Client IP for rate limiting:** Express `trust proxy = 1` resolves `req.ip`; the API overwrites an internal header (`x-mds-client-ip`) that Better Auth reads, so clients cannot spoof their IP with forged `X-Forwarded-For` chains.
+4. **CSRF defence in depth:** state-changing requests carrying an `Origin` header outside `CORS_ORIGINS` are rejected (403) on all routes; requests without `Origin` (mobile, server-to-server) are allowed; cookies stay `SameSite=Lax`.
+5. **Authorisation:** global `AuthGuard` (deny by default, `@Public()` opt-out); `RequireTemplePermission` / `RequirePlatformPermission` decorators; `TempleScope` can only be created by the temple guard (lint rule forbids importing its token elsewhere). Platform admins get **no** implicit access to temple workspaces. An automated test fails if any route is unguarded.
+6. **Database-enforced invariants:** audit log append-only (UPDATE/DELETE/TRUNCATE triggers); a temple can never lose its last active `temple_admin` (trigger `memberships_last_admin`); one open invitation per email per temple (partial unique index).
+7. **Invitations:** 256-bit token, only its SHA-256 stored; token travels in the URL fragment (`#token=`) so it never reaches server logs; raw token is removed from the outbox payload after the email is sent.
+8. **Outbox dispatcher is a Postgres poller** (`FOR UPDATE SKIP LOCKED`, exponential backoff, max 10 attempts) rather than BullMQ: delivery needs no Valkey and survives cache loss. BullMQ (ADR-009) is introduced for scheduled jobs in M3. The worker runs as `dist/worker.js` or inside the API with `RUN_OUTBOX_WORKER=true` (single-server/free deployment).
+9. **Test email capture:** `EMAIL_TRANSPORT=capture` + `/v1/dev/mailbox` for integration/E2E tests; env validation forbids non-SMTP transports in production, and the endpoint returns 404 otherwise.
+10. **Better Auth `verifications.id` is `text`** (it writes non-UUID ids); all other identity ids are UUIDs.
+
 ## Sources (checked 2026-11-28)
 - Next.js blog & releases — https://nextjs.org/blog
 - NestJS v11→v12 migration guide — https://docs.nestjs.com/migration-guide ; InfoQ on NestJS 12 — https://infoq.com/news/2026/10/nestjs-12-observability

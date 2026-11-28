@@ -50,16 +50,24 @@ export default tseslint.config(
     },
   },
   {
-    // Cross-module imports must go through a module's public index (application services).
-    files: ["apps/api/src/modules/**/*.ts"],
+    // Cross-module imports must go through a module's public index.ts (ADR-001).
+    // Exception: another module's infra/schema.js, for database foreign keys.
+    // Applies to files inside a module's layers (modules/<name>/<layer>/...), where "../../<x>" is another module.
+    files: ["apps/api/src/modules/*/*/**/*.ts"],
+    ignores: ["apps/api/src/modules/*/domain/**/*.ts"],
     rules: {
       "no-restricted-imports": [
         "error",
         {
           patterns: [
             {
-              group: ["../../*/infra/**", "../../*/domain/**", "../../*/http/**"],
+              regex: "^\\.\\./\\.\\./(?!\\.\\.)[^/]+/(?!index\\.js$|infra/schema\\.js$).+",
               message: "Import other modules only through their public index.ts (ADR-001).",
+            },
+            {
+              group: ["**/common/auth/temple-scope.js"],
+              importNames: ["TEMPLE_SCOPE_TOKEN"],
+              message: "Only TempleAccessGuard may create a TempleScope (ADR-012).",
             },
           ],
         },

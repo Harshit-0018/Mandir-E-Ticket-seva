@@ -3,11 +3,26 @@
 **Last updated:** 2026-11-28
 
 ## Current state
-- **Implementation:** M0 Foundation complete and tested locally. There are no product features yet (temples, booking and the rest start in M1–M6). Nothing is deployed.
+- **Implementation:** M0 Foundation and M1 Identity, tenancy & audit complete. Temple content, schedules, booking, QR and crowd features start in M2–M6. Nothing is deployed.
 - **Documentation:** foundation set approved 2026-11-28 (ADRs ACCEPTED, plus ADR-026 amendments).
-- **Waiting on:** GitHub access for Claude, to push M0 to `Harshit-0018/Mandir-E-Ticket-seva` and run CI on GitHub for the first time.
+- **Repository:** https://github.com/Harshit-0018/Mandir-E-Ticket-seva (public).
+- **Next:** M2 — catalog & content (temples, profiles, search, review workflow, public temple pages).
 
 ## Log
+### 2026-11-28 — M1 Identity, tenancy & audit
+**Built**
+- **API:** Better Auth email-OTP sign-in (hashed OTPs, attempt limit, IP-based rate limits), sessions in Postgres, sign-out; `GET/PATCH /v1/me`; global auth guard; temple- and platform-permission guards with `TempleScope`; temple onboarding (`/v1/admin/temples`); members, invitations (create/revoke/accept), role/status changes; append-only audit log with cursor paging (`/v1/temples/:id/audit`, `/v1/admin/audit`); transactional outbox + worker; invitation emails; `admin:bootstrap` CLI; origin check (CSRF); test mailbox.
+- **Database (migrations 0001–0002):** users/sessions/accounts/verifications/rate_limits, temples, platform_roles, memberships, invitations, audit_log, outbox; triggers for append-only audit and "keep one active temple admin".
+- **Contracts:** roles → permissions map, identity/tenancy/audit schemas. **Packages:** `@mds/i18n` (English catalogue), `@mds/ui-web` (accessible components).
+- **Console:** sign-in (email → code), home with workspaces, temple switcher, members (invite, change role, suspend/reactivate, revoke), audit log, platform temples onboarding, platform audit log, invitation acceptance.
+
+**Tests run (all passing locally)**
+- Unit: contracts 10, design-tokens 56, api-client 1, i18n 3, api 15 → **85 passed**.
+- Integration (real PostgreSQL + PostGIS + Redis-protocol cache): **35 passed** — OTP flow, hashed OTP storage, brute-force lockout, 429 rate limiting, CSRF origin rejection, sign-out, profile audit; onboarding, duplicate slug, non-admin forbidden; invitation accept/only-invited-email/one-time/revoke; role permissions; suspension removes access; last-admin protection; **cross-tenant isolation on every temple endpoint**; **every route guarded** (structural test); audit paging & append-only triggers; outbox rollback, exactly-once with concurrent dispatchers, retry/backoff/give-up, token redaction.
+- E2E (Playwright + Chrome): **9 passed**, including the full M1 journey (platform onboarding → emailed invitation → accept → invite staff → last-admin guard → audit → sign-out) with axe WCAG 2.2 AA scans of every screen — zero violations.
+
+**Decisions:** ADR-027 (M1 implementation decisions).
+
 ### 2026-11-28 — M0 Foundation
 **Built**
 - Monorepo: pnpm workspaces + Turborepo; strict TypeScript 6; ESLint (incl. module-boundary rules) + Prettier.
@@ -25,7 +40,7 @@
 - E2E (Playwright with Chrome, desktop + mobile): **8 passed**, including axe WCAG 2.2 AA scans with zero violations on web and console.
 - Python: ruff clean, pytest **1 passed**. Lint, typecheck, format check and production builds clean for all workspaces. OpenAPI generation is deterministic.
 
-**Not yet verified:** CI on GitHub itself (needs repo access); Docker Compose (no Docker daemon in Claude's workspace; services were installed natively instead).
+**CI on GitHub (PR #1):** all 5 jobs passed on the first run — lint/typecheck/unit/build + OpenAPI drift, integration (PostGIS 17-3.5 + Valkey 8 containers), E2E + accessibility, Python, secret scan. Merged to `main`.
 
 **Next:** M1 — identity (Better Auth email OTP), tenancy & roles, audit log, outbox.
 
@@ -45,8 +60,8 @@
 ## Status board
 | Milestone | Status | Tests |
 |---|---|---|
-| M0 Foundation | ✅ Done locally; push pending GitHub access | 69 unit, 7 integration, 8 E2E, 1 Python — all passing |
-| M1 Identity, tenancy, audit | ⬜ | — |
+| M0 Foundation | ✅ Done — merged (PR #1), CI green | 69 unit, 7 integration, 8 E2E, 1 Python — all passing |
+| M1 Identity, tenancy, audit | ✅ Done (PR #2) | 85 unit, 35 integration, 9 E2E — all passing |
 | M2 Catalog & content | ⬜ | — |
 | M3 Scheduling | ⬜ | — |
 | M4 Booking | ⬜ | — |
