@@ -9,6 +9,10 @@ import { buildOpenApiDocument, createApp } from "../app.factory.js";
 
 process.env.DATABASE_URL ??= "postgres://openapi:openapi@localhost:5432/openapi";
 process.env.REDIS_URL ??= "redis://localhost:6379";
+// Placeholders only: the app is constructed to read route metadata and never serves requests.
+process.env.AUTH_SECRET ??= "openapi-emission-only-not-a-real-secret-000";
+process.env.EMAIL_TRANSPORT = "log";
+process.env.NODE_ENV = "development";
 process.env.OPENAPI_UI = "false";
 
 const out = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "openapi.json");

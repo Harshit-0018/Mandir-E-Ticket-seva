@@ -18,15 +18,30 @@ export default defineConfig({
     trace: "retain-on-failure",
     ...(process.env.PW_CHANNEL ? { channel: process.env.PW_CHANNEL } : {}),
   },
+  timeout: 60_000,
   projects: [
     { name: "desktop", use: { ...devices["Desktop Chrome"] } },
-    { name: "mobile", use: { ...devices["Pixel 7"] } },
+    { name: "mobile", use: { ...devices["Pixel 7"] }, testIgnore: /console-m1/ },
   ],
   webServer: [
     {
       command: "pnpm --filter @mds/api db:migrate && pnpm --filter @mds/api start",
       url: "http://localhost:4000/v1/health/live",
-      env: { DATABASE_URL, REDIS_URL, NODE_ENV: "production", LOG_LEVEL: "warn", PORT: "4000" },
+      env: {
+        DATABASE_URL,
+        REDIS_URL,
+        // E2E uses the captured-email transport (test-only; forbidden in production by env validation).
+        NODE_ENV: "test",
+        LOG_LEVEL: "warn",
+        PORT: "4000",
+        AUTH_SECRET: "e2e-secret-e2e-secret-e2e-secret-000001",
+        EMAIL_TRANSPORT: "capture",
+        AUTH_OTP_SENDS_PER_MINUTE: "100",
+        AUTH_SIGNINS_PER_MINUTE: "100",
+        RUN_OUTBOX_WORKER: "true",
+        OUTBOX_POLL_MS: "200",
+        CONSOLE_URL: "http://localhost:3001",
+      },
       reuseExistingServer: !process.env.CI,
     },
     {

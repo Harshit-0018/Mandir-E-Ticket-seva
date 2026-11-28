@@ -19,17 +19,18 @@ test.describe("public website", () => {
 });
 
 test.describe("console", () => {
-  test("is not indexable and renders", async ({ page }) => {
+  test("is not indexable and sends signed-out users to sign-in", async ({ page }) => {
     const res = await page.goto("http://localhost:3001/");
     expect(res?.headers()["x-robots-tag"]).toBe("noindex, nofollow");
     expect(res?.headers()["x-frame-options"]).toBe("DENY");
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Mandir Darshan Seva Console");
+    await expect(page).toHaveURL(/\/sign-in/);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Sign in to the console");
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
   });
 
-  test("console has no WCAG 2.2 AA violations", async ({ page }) => {
-    await page.goto("http://localhost:3001/");
-    await expect(page.getByRole("status")).toHaveText("Platform services are running");
+  test("sign-in page has no WCAG 2.2 AA violations", async ({ page }) => {
+    await page.goto("http://localhost:3001/sign-in");
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     const results = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
     expect(results.violations).toEqual([]);
   });

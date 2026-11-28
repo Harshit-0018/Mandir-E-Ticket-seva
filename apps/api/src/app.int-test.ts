@@ -17,6 +17,8 @@ describe("API foundation (real PostgreSQL + PostGIS + cache)", () => {
     process.env.REDIS_URL = REDIS_URL;
     process.env.NODE_ENV = "test";
     process.env.LOG_LEVEL = "silent";
+    process.env.AUTH_SECRET ??= "test-secret-test-secret-test-secret-0001";
+    process.env.EMAIL_TRANSPORT = "capture";
     await runMigrations(DATABASE_URL);
     app = await createApp({ silent: true });
     await app.init();

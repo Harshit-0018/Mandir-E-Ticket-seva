@@ -1,0 +1,52 @@
+import { z } from "zod";
+import { type PlatformRole, TempleRole } from "./domain-enums.js";
+
+/**
+ * Permissions are granted to roles in code (ADR-012). Guards check permissions, never role names,
+ * so roles can be reshaped without touching endpoints. Shared with clients so the console can hide
+ * actions the user cannot perform (the API still enforces every check).
+ */
+export const TemplePermission = z.enum([
+  "temple.read",
+  "temple.settings.manage",
+  "members.read",
+  "members.manage",
+  "audit.read",
+]);
+export type TemplePermission = z.infer<typeof TemplePermission>;
+
+export const PlatformPermission = z.enum([
+  "platform.temples.read",
+  "platform.temples.manage",
+  "platform.users.manage",
+  "platform.audit.read",
+]);
+export type PlatformPermission = z.infer<typeof PlatformPermission>;
+
+const ALL_TEMPLE = TemplePermission.options;
+
+export const TEMPLE_ROLE_PERMISSIONS: Readonly<Record<TempleRole, readonly TemplePermission[]>> = {
+  temple_admin: ALL_TEMPLE,
+  temple_manager: ["temple.read", "members.read", "audit.read"],
+  ops_officer: ["temple.read"],
+  gate_staff: ["temple.read"],
+  content_editor: ["temple.read"],
+  viewer: ["temple.read"],
+};
+
+export const PLATFORM_ROLE_PERMISSIONS: Readonly<Record<PlatformRole, readonly PlatformPermission[]>> = {
+  platform_admin: PlatformPermission.options,
+  content_reviewer: ["platform.temples.read"],
+  support_agent: ["platform.temples.read", "platform.audit.read"],
+};
+
+export function templeRoleAllows(role: TempleRole, permission: TemplePermission): boolean {
+  return TEMPLE_ROLE_PERMISSIONS[role].includes(permission);
+}
+
+export function platformRolesAllow(roles: readonly PlatformRole[], permission: PlatformPermission): boolean {
+  return roles.some((r) => PLATFORM_ROLE_PERMISSIONS[r].includes(permission));
+}
+
+/** Roles a temple admin may assign. Only platform admins create the first temple admin. */
+export const ASSIGNABLE_TEMPLE_ROLES = TempleRole.options;

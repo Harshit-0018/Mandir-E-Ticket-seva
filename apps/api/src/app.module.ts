@@ -5,7 +5,12 @@ import { AppConfigModule, ENV } from "./config/config.module.js";
 import type { Env } from "./config/env.js";
 import { CacheModule } from "./infra/cache/cache.module.js";
 import { DatabaseModule } from "./infra/database/database.module.js";
+import { AuditModule } from "./modules/audit/index.js";
 import { HealthModule } from "./modules/health/index.js";
+import { IdentityModule } from "./modules/identity/index.js";
+import { NotificationsModule } from "./modules/notifications/index.js";
+import { OutboxModule } from "./modules/outbox/index.js";
+import { TenancyModule } from "./modules/tenancy/index.js";
 
 @Module({
   imports: [
@@ -22,7 +27,12 @@ import { HealthModule } from "./modules/health/index.js";
             return id;
           },
           // Never log secrets, OTPs or tokens (SECURITY_DESIGN §4).
-          redact: ["req.headers.authorization", "req.headers.cookie", 'res.headers["set-cookie"]'],
+          redact: [
+            "req.headers.authorization",
+            "req.headers.cookie",
+            'res.headers["set-cookie"]',
+            "req.body",
+          ],
           autoLogging: { ignore: (req) => req.url?.startsWith("/v1/health") ?? false },
           ...(env.NODE_ENV === "development"
             ? { transport: { target: "pino-pretty", options: { singleLine: true } } }
@@ -32,6 +42,11 @@ import { HealthModule } from "./modules/health/index.js";
     }),
     DatabaseModule,
     CacheModule,
+    NotificationsModule,
+    OutboxModule,
+    AuditModule,
+    IdentityModule,
+    TenancyModule,
     HealthModule,
   ],
 })
