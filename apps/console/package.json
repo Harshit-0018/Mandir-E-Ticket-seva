@@ -1,0 +1,32 @@
+{
+  "name": "@mds/console",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Temple console, platform administration and staff scanner PWA (ADR-004).",
+  "scripts": {
+    "dev": "next dev --port 3001",
+    "build": "next build",
+    "start": "next start --port 3001",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint src",
+    "test": "vitest run --dir src --passWithNoTests"
+  },
+  "dependencies": {
+    "@mds/api-client": "workspace:*",
+    "@mds/contracts": "workspace:*",
+    "@mds/design-tokens": "workspace:*",
+    "next": "^16.4.6",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/node": "^24.19.4",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "tailwindcss": "^4.3.5",
+    "typescript": "~6.0.3",
+    "vitest": "^5.1.2"
+  }
+}

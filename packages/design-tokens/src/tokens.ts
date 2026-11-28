@@ -1,0 +1,158 @@
+/**
+ * Design tokens: single source of truth for web, console and mobile (ADR-025).
+ * Version 0 — direction from DESIGN_SYSTEM.md; refined with the founder in Stage 7.
+ * Colours are semantic. Components never reference raw hex values.
+ */
+
+export type ThemeName = "light" | "dark" | "contrast";
+
+export interface ColorTokens {
+  background: string;
+  surface: string;
+  surfaceMuted: string;
+  border: string;
+  text: string;
+  textMuted: string;
+  primary: string; // saffron-vermilion accent, used sparingly for primary actions
+  onPrimary: string;
+  info: string; // deep indigo/teal for information
+  onInfo: string;
+  success: string;
+  warning: string;
+  danger: string;
+  focusRing: string;
+  // Provenance badges (ADR-017): always paired with icon + label, never colour alone.
+  provObserved: string;
+  provEstimated: string;
+  provHistorical: string;
+  provForecast: string;
+  provSimulated: string;
+  // Crowd levels: colour-blind-safe sequence, always labelled.
+  crowdLow: string;
+  crowdModerate: string;
+  crowdHigh: string;
+  crowdVeryHigh: string;
+}
+
+export const colors: Record<ThemeName, ColorTokens> = {
+  light: {
+    background: "#FBF8F3",
+    surface: "#FFFFFF",
+    surfaceMuted: "#F3EDE3",
+    border: "#E2D8C9",
+    text: "#1F1B16",
+    textMuted: "#5C5247",
+    primary: "#B4410F",
+    onPrimary: "#FFFFFF",
+    info: "#24407A",
+    onInfo: "#FFFFFF",
+    success: "#1E6B3A",
+    warning: "#8A5A00",
+    danger: "#A3201F",
+    focusRing: "#24407A",
+    provObserved: "#1E6B3A",
+    provEstimated: "#24407A",
+    provHistorical: "#5B4A8C",
+    provForecast: "#0F5F68",
+    provSimulated: "#6B6257",
+    crowdLow: "#1E6B3A",
+    crowdModerate: "#7A5F00",
+    crowdHigh: "#B4410F",
+    crowdVeryHigh: "#8E1B2C",
+  },
+  dark: {
+    background: "#15120F",
+    surface: "#1F1B17",
+    surfaceMuted: "#2A251F",
+    border: "#3D362E",
+    text: "#F5EFE6",
+    textMuted: "#C2B6A6",
+    primary: "#F08A4B",
+    onPrimary: "#1F1B16",
+    info: "#9DB6F0",
+    onInfo: "#15120F",
+    success: "#7BC894",
+    warning: "#E9B949",
+    danger: "#F28B82",
+    focusRing: "#9DB6F0",
+    provObserved: "#7BC894",
+    provEstimated: "#9DB6F0",
+    provHistorical: "#C3B2F0",
+    provForecast: "#7FD0D8",
+    provSimulated: "#C2B6A6",
+    crowdLow: "#7BC894",
+    crowdModerate: "#E9B949",
+    crowdHigh: "#F08A4B",
+    crowdVeryHigh: "#F28B82",
+  },
+  contrast: {
+    background: "#FFFFFF",
+    surface: "#FFFFFF",
+    surfaceMuted: "#F2F2F2",
+    border: "#000000",
+    text: "#000000",
+    textMuted: "#1A1A1A",
+    primary: "#8A2E00",
+    onPrimary: "#FFFFFF",
+    info: "#002A73",
+    onInfo: "#FFFFFF",
+    success: "#004D1F",
+    warning: "#5C3B00",
+    danger: "#7A0000",
+    focusRing: "#000000",
+    provObserved: "#004D1F",
+    provEstimated: "#002A73",
+    provHistorical: "#3B2470",
+    provForecast: "#00434A",
+    provSimulated: "#333333",
+    crowdLow: "#004D1F",
+    crowdModerate: "#5C3B00",
+    crowdHigh: "#8A2E00",
+    crowdVeryHigh: "#6B0016",
+  },
+};
+
+export const typography = {
+  fontSans:
+    '"Noto Sans", "Noto Sans Devanagari", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
+  fontSerif: '"Noto Serif", "Noto Serif Devanagari", Georgia, serif',
+  // Base 17px for legibility (elderly users); scale ratio ~1.2.
+  size: {
+    xs: "0.8125rem",
+    sm: "0.9375rem",
+    base: "1.0625rem",
+    lg: "1.25rem",
+    xl: "1.5rem",
+    "2xl": "1.875rem",
+    "3xl": "2.25rem",
+    "4xl": "3rem",
+  },
+  lineHeight: { tight: "1.2", normal: "1.55", relaxed: "1.75" },
+} as const;
+
+export const spacing = {
+  0: "0",
+  1: "0.25rem",
+  2: "0.5rem",
+  3: "0.75rem",
+  4: "1rem",
+  5: "1.25rem",
+  6: "1.5rem",
+  8: "2rem",
+  10: "2.5rem",
+  12: "3rem",
+  16: "4rem",
+  20: "5rem",
+} as const;
+
+export const radius = { sm: "0.375rem", md: "0.625rem", lg: "1rem", xl: "1.5rem", full: "9999px" } as const;
+
+export const motion = {
+  fast: "150ms",
+  base: "200ms",
+  slow: "250ms",
+  easing: "cubic-bezier(0.2, 0, 0, 1)",
+} as const;
+
+/** Minimum touch target (px) — DESIGN_SYSTEM §1. */
+export const minTouchTarget = 48;

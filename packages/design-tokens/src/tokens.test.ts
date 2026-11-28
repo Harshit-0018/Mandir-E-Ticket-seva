@@ -1,0 +1,64 @@
+import { describe, expect, it } from "vitest";
+import { contrastRatio } from "./contrast.js";
+import { buildTailwindThemeCss, buildTokensCss } from "./css.js";
+import { colors, type ColorTokens, type ThemeName } from "./tokens.js";
+
+const TEXT_AA = 4.5;
+const UI_AA = 3;
+
+// Foreground tokens that render text or icons on page/surface backgrounds.
+const textOnSurface: (keyof ColorTokens)[] = [
+  "text",
+  "textMuted",
+  "primary",
+  "info",
+  "success",
+  "warning",
+  "danger",
+  "provObserved",
+  "provEstimated",
+  "provHistorical",
+  "provForecast",
+  "provSimulated",
+  "crowdLow",
+  "crowdModerate",
+  "crowdHigh",
+  "crowdVeryHigh",
+];
+
+describe.each(Object.keys(colors) as ThemeName[])("theme %s — WCAG 2.2 AA contrast", (theme) => {
+  const t = colors[theme];
+
+  it.each(textOnSurface)("%s meets 4.5:1 on background and surface", (key) => {
+    expect(contrastRatio(t[key], t.background)).toBeGreaterThanOrEqual(TEXT_AA);
+    expect(contrastRatio(t[key], t.surface)).toBeGreaterThanOrEqual(TEXT_AA);
+    expect(contrastRatio(t[key], t.surfaceMuted)).toBeGreaterThanOrEqual(TEXT_AA);
+  });
+
+  it("button text meets 4.5:1 on primary and info fills", () => {
+    expect(contrastRatio(t.onPrimary, t.primary)).toBeGreaterThanOrEqual(TEXT_AA);
+    expect(contrastRatio(t.onInfo, t.info)).toBeGreaterThanOrEqual(TEXT_AA);
+  });
+
+  it("focus ring meets 3:1 against background", () => {
+    expect(contrastRatio(t.focusRing, t.background)).toBeGreaterThanOrEqual(UI_AA);
+  });
+});
+
+describe("generated CSS", () => {
+  it("defines every colour token for every theme", () => {
+    const css = buildTokensCss();
+    for (const key of Object.keys(colors.light)) {
+      const kebab = key.replace(/[A-Z]/g, (m) => `-${m.toLowerCase()}`);
+      expect(css.match(new RegExp(`--mds-color-${kebab}:`, "g"))?.length).toBeGreaterThanOrEqual(3);
+    }
+    expect(css).toContain('[data-theme="contrast"]');
+    expect(css).toContain("prefers-reduced-motion");
+  });
+
+  it("maps tokens into a Tailwind v4 @theme block", () => {
+    const css = buildTailwindThemeCss();
+    expect(css).toContain("@theme inline");
+    expect(css).toContain("--color-primary: var(--mds-color-primary);");
+  });
+});

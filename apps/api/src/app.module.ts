@@ -1,0 +1,38 @@
+import { randomUUID } from "node:crypto";
+import { Module } from "@nestjs/common";
+import { LoggerModule } from "nestjs-pino";
+import { AppConfigModule, ENV } from "./config/config.module.js";
+import type { Env } from "./config/env.js";
+import { CacheModule } from "./infra/cache/cache.module.js";
+import { DatabaseModule } from "./infra/database/database.module.js";
+import { HealthModule } from "./modules/health/index.js";
+
+@Module({
+  imports: [
+    AppConfigModule,
+    LoggerModule.forRootAsync({
+      inject: [ENV],
+      useFactory: (env: Env) => ({
+        pinoHttp: {
+          level: env.LOG_LEVEL,
+          genReqId: (req, res) => {
+            const header = req.headers["x-request-id"];
+            const id = typeof header === "string" && /^[\w-]{8,64}$/.test(header) ? header : randomUUID();
+            res.setHeader("x-request-id", id);
+            return id;
+          },
+          // Never log secrets, OTPs or tokens (SECURITY_DESIGN §4).
+          redact: ["req.headers.authorization", "req.headers.cookie", 'res.headers["set-cookie"]'],
+          autoLogging: { ignore: (req) => req.url?.startsWith("/v1/health") ?? false },
+          ...(env.NODE_ENV === "development"
+            ? { transport: { target: "pino-pretty", options: { singleLine: true } } }
+            : {}),
+        },
+      }),
+    }),
+    DatabaseModule,
+    CacheModule,
+    HealthModule,
+  ],
+})
+export class AppModule {}

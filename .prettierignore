@@ -1,0 +1,8 @@
+pnpm-lock.yaml
+**/dist
+**/.next
+**/src/generated
+services/**/.venv
+docs/**
+*.md
+apps/api/openapi.json
