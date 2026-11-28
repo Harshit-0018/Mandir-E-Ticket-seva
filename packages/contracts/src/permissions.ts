@@ -12,6 +12,7 @@ export const TemplePermission = z.enum([
   "members.read",
   "members.manage",
   "audit.read",
+  "content.edit",
 ]);
 export type TemplePermission = z.infer<typeof TemplePermission>;
 
@@ -20,6 +21,8 @@ export const PlatformPermission = z.enum([
   "platform.temples.manage",
   "platform.users.manage",
   "platform.audit.read",
+  "platform.content.edit",
+  "platform.content.review",
 ]);
 export type PlatformPermission = z.infer<typeof PlatformPermission>;
 
@@ -27,16 +30,16 @@ const ALL_TEMPLE = TemplePermission.options;
 
 export const TEMPLE_ROLE_PERMISSIONS: Readonly<Record<TempleRole, readonly TemplePermission[]>> = {
   temple_admin: ALL_TEMPLE,
-  temple_manager: ["temple.read", "members.read", "audit.read"],
+  temple_manager: ["temple.read", "members.read", "audit.read", "content.edit"],
   ops_officer: ["temple.read"],
   gate_staff: ["temple.read"],
-  content_editor: ["temple.read"],
+  content_editor: ["temple.read", "content.edit"],
   viewer: ["temple.read"],
 };
 
 export const PLATFORM_ROLE_PERMISSIONS: Readonly<Record<PlatformRole, readonly PlatformPermission[]>> = {
   platform_admin: PlatformPermission.options,
-  content_reviewer: ["platform.temples.read"],
+  content_reviewer: ["platform.temples.read", "platform.content.edit", "platform.content.review"],
   support_agent: ["platform.temples.read", "platform.audit.read"],
 };
 

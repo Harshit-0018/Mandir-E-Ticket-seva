@@ -1,14 +1,29 @@
 # Progress Log
 
-**Last updated:** 2026-11-28
+**Last updated:** 2026-11-29
 
 ## Current state
-- **Implementation:** M0 Foundation and M1 Identity, tenancy & audit complete. Temple content, schedules, booking, QR and crowd features start in M2–M6. Nothing is deployed.
+- **Implementation:** M0 Foundation, M1 Identity/tenancy/audit and M2 Catalog & content complete. Schedules, booking, QR and crowd features start in M3–M6. Nothing is deployed.
 - **Documentation:** foundation set approved 2026-11-28 (ADRs ACCEPTED, plus ADR-026 amendments).
 - **Repository:** https://github.com/Harshit-0018/Mandir-E-Ticket-seva (public).
-- **Next:** M2 — catalog & content (temples, profiles, search, review workflow, public temple pages).
+- **Next:** M3 — scheduling (darshan types, slot templates, capacity, calendar exceptions). Founder: collect verified content for 10–15 real temples (see `CONTENT_GUIDE.md`).
 
 ## Log
+### 2026-11-29 — M2 Catalog & content
+**Built**
+- **API (catalog module):** versioned temple content with draft → review → publish workflow, four-eyes review, field-level validation incl. mandatory provenance and booking-mode rules; published projection with typo-tolerant search (pg_trgm), state/deity/booking-mode filters, geo "near" search (PostGIS), nearby temples, facets, sitemap; stable gate ids; audit events for every step; outbox event → website cache revalidation. `db:seed:demo` CLI publishes three clearly fictional demo temples through the real workflow.
+- **Database (migration 0003):** `content_revisions`, `temple_profiles`, `temple_gates` with partial unique indexes, GiST and trigram indexes.
+- **Website:** new home (search, browse by state, temples), `/temples` search with filters and pagination (works without JavaScript), temple profile pages (timings, rules, facilities, gates, accessibility, directions links, official links, sources, "Source · Last verified" under every section, Wikimedia photo credit, nearby temples, JSON-LD), demo banner, official-booking link-out for `EXTERNAL_OFFICIAL`, 404/error states, sitemap, robots, secure revalidation endpoint.
+- **Console:** temple "Content" editor (all sections, save draft / submit / withdraw, review comments, field errors), platform content editing from the Temples list, "Content reviews" queue with field-by-field diff and approve / request changes.
+
+**Tests run (all passing locally, fresh databases)**
+- Unit: contracts 17, design-tokens 56, api-client 1, i18n 3, api 22, console 5 → **104 passed**.
+- Integration (real PostgreSQL + PostGIS): **42 passed** — full workflow and audit sequence, superseding and stable gates, four-eyes, booking-mode rules, role and tenant restrictions, search (typo, filters, geo, paging, bad input), cache headers, demo seed (idempotent, excluded from sitemap).
+- E2E (Playwright + Chrome): **14 passed**, including the M2 journey (onboard → editor drafts → validation errors → submit → reviewer diff → approve → public page with provenance and official link → search → platform edit → cache refresh) with axe WCAG 2.2 AA scans — zero violations.
+- Lighthouse (mobile, demo temple page, production build): Performance 97, Accessibility 100, Best Practices 100; SEO 66 only because demo pages are intentionally `noindex`.
+
+**Decisions:** ADR-028 (M2 catalog & content decisions).
+
 ### 2026-11-28 — M1 Identity, tenancy & audit
 **Built**
 - **API:** Better Auth email-OTP sign-in (hashed OTPs, attempt limit, IP-based rate limits), sessions in Postgres, sign-out; `GET/PATCH /v1/me`; global auth guard; temple- and platform-permission guards with `TempleScope`; temple onboarding (`/v1/admin/temples`); members, invitations (create/revoke/accept), role/status changes; append-only audit log with cursor paging (`/v1/temples/:id/audit`, `/v1/admin/audit`); transactional outbox + worker; invitation emails; `admin:bootstrap` CLI; origin check (CSRF); test mailbox.
@@ -62,7 +77,7 @@
 |---|---|---|
 | M0 Foundation | ✅ Done — merged (PR #1), CI green | 69 unit, 7 integration, 8 E2E, 1 Python — all passing |
 | M1 Identity, tenancy, audit | ✅ Done (PR #2) | 85 unit, 35 integration, 9 E2E — all passing |
-| M2 Catalog & content | ⬜ | — |
+| M2 Catalog & content | ✅ Done (PR #3) | 104 unit, 42 integration, 14 E2E — all passing |
 | M3 Scheduling | ⬜ | — |
 | M4 Booking | ⬜ | — |
 | M5 Ticketing | ⬜ | — |

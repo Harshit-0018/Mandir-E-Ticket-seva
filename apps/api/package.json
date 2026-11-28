@@ -52,6 +52,7 @@
     "db:generate": "drizzle-kit generate",
     "openapi:emit": "node dist/openapi/emit.js",
     "worker": "node --env-file-if-exists=.env dist/worker.js",
-    "admin:bootstrap": "node --env-file-if-exists=.env dist/cli/bootstrap-admin.main.js"
+    "admin:bootstrap": "node --env-file-if-exists=.env dist/cli/bootstrap-admin.main.js",
+    "db:seed:demo": "node --env-file-if-exists=.env dist/cli/seed-demo.main.js"
   }
 }

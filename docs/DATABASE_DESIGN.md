@@ -85,6 +85,15 @@ erDiagram
 | `authorisations` | `temple_id, scope (BOOKING, CROWD_DATA, CONTENT), status, evidence_ref, valid_from/to, recorded_by` | required for `NATIVE` |
 | `festivals` | `temple_id (nullable = pan-India), key, name (i18n), date range, expected_impact` | |
 
+**As implemented in M2 (ADR-028, migration `0003_catalog_content`):**
+| Table | Key columns | Notes |
+|---|---|---|
+| `content_revisions` | `id, temple_id, status, document jsonb, author_id, reviewer_id, review_comment, submitted_at, reviewed_at, published_at` | status check; partial unique "one working" (DRAFT/IN_REVIEW/REJECTED) and "one published" per temple; review-queue index |
+| `temple_profiles` | `temple_id PK, revision_id, document, location geography(Point,4326), state_code, city, district, deities[], tags[], search_text, published_at` | public read model; GiST on location, trigram GIN on search_text, indexes on state and deities |
+| `temple_gates` | `id, temple_id, key, name, location, accessible, active, sort_order` | unique (temple_id, key); ids stable across publications |
+
+Translations, facilities, sources and media live inside the revision document for Release 1. `authorisations` and `festivals` arrive with M4/M6.
+
 ### 3.3 Scheduling & booking
 | Table | Key columns | Constraints |
 |---|---|---|

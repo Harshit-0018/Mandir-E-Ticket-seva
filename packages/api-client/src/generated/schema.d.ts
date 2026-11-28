@@ -159,6 +159,262 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/catalog/temples": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Search temples by text (typo-tolerant), state, deity, booking mode or distance */
+        get: operations["CatalogController_search"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/catalog/temples/{slug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Published temple profile with sources for every section */
+        get: operations["CatalogController_profile"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/catalog/temples/{slug}/nearby": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Published temples within 50 km, nearest first */
+        get: operations["CatalogController_nearby"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/catalog/facets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** States and deities with published temples, for filters */
+        get: operations["CatalogController_facets"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/catalog/sitemap": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Slugs and publication dates of published non-demo temples, for the website sitemap */
+        get: operations["CatalogController_sitemap"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/temples/{templeId}/content": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Working draft and published content of a temple */
+        get: operations["ContentController_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/temples/{templeId}/content/draft": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Save the working draft (may be incomplete) */
+        put: operations["ContentController_save"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/temples/{templeId}/content/submit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Submit the draft for review (fully validated) */
+        post: operations["ContentController_submit"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/temples/{templeId}/content/withdraw": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Withdraw a submission to edit it again */
+        post: operations["ContentController_withdraw"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/temples/{id}/content": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Content of any temple (platform) */
+        get: operations["ContentController_adminGet"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/temples/{id}/content/draft": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Save a draft for any temple (platform) */
+        put: operations["ContentController_adminSave"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/temples/{id}/content/submit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Submit a draft for review (platform) */
+        post: operations["ContentController_adminSubmit"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/temples/{id}/content/withdraw": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Withdraw a submission (platform) */
+        post: operations["ContentController_adminWithdraw"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/content/reviews": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Revisions waiting for review, oldest first */
+        get: operations["ContentController_queue"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/content/reviews/{revisionId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A revision under review with the currently published content, for comparison */
+        get: operations["ContentController_forReview"];
+        put?: never;
+        /** Approve (publishes immediately) or reject with a reason */
+        post: operations["ContentController_decide"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/health/live": {
         parameters: {
             query?: never;
@@ -677,6 +933,1148 @@ export interface operations {
                         role: "temple_admin" | "temple_manager" | "ops_officer" | "gate_staff" | "content_editor" | "viewer";
                     };
                 };
+            };
+        };
+    };
+    CatalogController_search: {
+        parameters: {
+            query?: {
+                q?: string;
+                state?: "AN" | "AP" | "AR" | "AS" | "BR" | "CH" | "CG" | "DH" | "DL" | "GA" | "GJ" | "HR" | "HP" | "JK" | "JH" | "KA" | "KL" | "LA" | "LD" | "MP" | "MH" | "MN" | "ML" | "MZ" | "NL" | "OD" | "PY" | "PB" | "RJ" | "SK" | "TN" | "TS" | "TR" | "UP" | "UK" | "WB";
+                deity?: string;
+                bookingMode?: "NATIVE" | "EXTERNAL_OFFICIAL" | "INFO_ONLY" | "DEMO";
+                near?: string;
+                radiusKm?: number;
+                page?: number;
+                pageSize?: number;
+                locale?: "en" | "hi";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            /** Format: uuid */
+                            id: string;
+                            slug: string;
+                            name: string;
+                            shortDescription: string;
+                            city: string;
+                            district: string;
+                            /** @enum {string} */
+                            stateCode: "AN" | "AP" | "AR" | "AS" | "BR" | "CH" | "CG" | "DH" | "DL" | "GA" | "GJ" | "HR" | "HP" | "JK" | "JH" | "KA" | "KL" | "LA" | "LD" | "MP" | "MH" | "MN" | "ML" | "MZ" | "NL" | "OD" | "PY" | "PB" | "RJ" | "SK" | "TN" | "TS" | "TR" | "UP" | "UK" | "WB";
+                            deities: string[];
+                            /** @enum {string} */
+                            bookingMode: "NATIVE" | "EXTERNAL_OFFICIAL" | "INFO_ONLY" | "DEMO";
+                            image: {
+                                url: string;
+                                alt: string;
+                            } | null;
+                            distanceKm: number | null;
+                        }[];
+                        total: number;
+                        page: number;
+                        pageSize: number;
+                    };
+                };
+            };
+        };
+    };
+    CatalogController_profile: {
+        parameters: {
+            query?: {
+                locale?: "en" | "hi";
+            };
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        slug: string;
+                        /** @enum {string} */
+                        bookingMode: "NATIVE" | "EXTERNAL_OFFICIAL" | "INFO_ONLY" | "DEMO";
+                        /** @enum {string} */
+                        locale: "en" | "hi";
+                        /** @enum {string} */
+                        textsLocale: "en" | "hi";
+                        content: {
+                            texts: {
+                                en: {
+                                    name: string;
+                                    shortDescription: string;
+                                    about: string;
+                                    rules?: string;
+                                    dressCode?: string;
+                                    accessibility?: string;
+                                    visitingTips?: string;
+                                };
+                                hi?: {
+                                    name: string;
+                                    shortDescription: string;
+                                    about: string;
+                                    rules?: string;
+                                    dressCode?: string;
+                                    accessibility?: string;
+                                    visitingTips?: string;
+                                };
+                            };
+                            location: {
+                                lat: number;
+                                lng: number;
+                                addressLine: string;
+                                city: string;
+                                district: string;
+                                /** @enum {string} */
+                                stateCode: "AN" | "AP" | "AR" | "AS" | "BR" | "CH" | "CG" | "DH" | "DL" | "GA" | "GJ" | "HR" | "HP" | "JK" | "JH" | "KA" | "KL" | "LA" | "LD" | "MP" | "MH" | "MN" | "ML" | "MZ" | "NL" | "OD" | "PY" | "PB" | "RJ" | "SK" | "TN" | "TS" | "TR" | "UP" | "UK" | "WB";
+                                pincode: string;
+                            };
+                            /** @default [] */
+                            deities: string[];
+                            /** @default [] */
+                            tags: string[];
+                            /** @default [] */
+                            timings: {
+                                days: number[];
+                                opens: string;
+                                closes: string;
+                                label: string;
+                            }[];
+                            timingsNote?: string;
+                            /** @default [] */
+                            facilities: {
+                                /** @enum {string} */
+                                type: "parking" | "toilets" | "drinking_water" | "wheelchair_access" | "footwear_stand" | "cloakroom" | "locker" | "prasad_counter" | "first_aid" | "seating" | "lift" | "battery_vehicle" | "food";
+                                available: boolean;
+                                note?: string;
+                            }[];
+                            /** @default [] */
+                            gates: {
+                                key: string;
+                                name: string;
+                                lat?: number;
+                                lng?: number;
+                                accessible: boolean;
+                                note?: string;
+                            }[];
+                            /** @default [] */
+                            media: {
+                                /** Format: uri */
+                                url: string;
+                                alt: string;
+                                credit: string;
+                                licence: string;
+                                /** Format: uri */
+                                licenceUrl?: string;
+                                /** Format: uri */
+                                sourcePageUrl: string;
+                                width: number;
+                                height: number;
+                                /** @default false */
+                                primary: boolean;
+                            }[];
+                            /** @default {} */
+                            links: {
+                                /** Format: uri */
+                                officialWebsite?: string;
+                                /** Format: uri */
+                                officialBookingUrl?: string;
+                            };
+                            sources: {
+                                key: string;
+                                /** @enum {string} */
+                                type: "OFFICIAL_SITE" | "TEMPLE_ADMIN" | "FIELD_VISIT" | "PUBLICATION" | "OTHER";
+                                title: string;
+                                /** Format: uri */
+                                url?: string;
+                                /** Format: date */
+                                capturedAt: string;
+                            }[];
+                            /** @default {} */
+                            provenance: {
+                                [key: string]: {
+                                    sourceKey: string;
+                                    /** Format: date */
+                                    verifiedAt: string;
+                                };
+                            };
+                        };
+                        /** Format: date-time */
+                        publishedAt: string;
+                    };
+                };
+            };
+        };
+    };
+    CatalogController_nearby: {
+        parameters: {
+            query?: {
+                locale?: "en" | "hi";
+            };
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            /** Format: uuid */
+                            id: string;
+                            slug: string;
+                            name: string;
+                            shortDescription: string;
+                            city: string;
+                            district: string;
+                            /** @enum {string} */
+                            stateCode: "AN" | "AP" | "AR" | "AS" | "BR" | "CH" | "CG" | "DH" | "DL" | "GA" | "GJ" | "HR" | "HP" | "JK" | "JH" | "KA" | "KL" | "LA" | "LD" | "MP" | "MH" | "MN" | "ML" | "MZ" | "NL" | "OD" | "PY" | "PB" | "RJ" | "SK" | "TN" | "TS" | "TR" | "UP" | "UK" | "WB";
+                            deities: string[];
+                            /** @enum {string} */
+                            bookingMode: "NATIVE" | "EXTERNAL_OFFICIAL" | "INFO_ONLY" | "DEMO";
+                            image: {
+                                url: string;
+                                alt: string;
+                            } | null;
+                            distanceKm: number | null;
+                        }[];
+                    };
+                };
+            };
+        };
+    };
+    CatalogController_facets: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        states: {
+                            /** @enum {string} */
+                            code: "AN" | "AP" | "AR" | "AS" | "BR" | "CH" | "CG" | "DH" | "DL" | "GA" | "GJ" | "HR" | "HP" | "JK" | "JH" | "KA" | "KL" | "LA" | "LD" | "MP" | "MH" | "MN" | "ML" | "MZ" | "NL" | "OD" | "PY" | "PB" | "RJ" | "SK" | "TN" | "TS" | "TR" | "UP" | "UK" | "WB";
+                            name: string;
+                            count: number;
+                        }[];
+                        deities: {
+                            name: string;
+                            count: number;
+                        }[];
+                        total: number;
+                    };
+                };
+            };
+        };
+    };
+    CatalogController_sitemap: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            slug: string;
+                            /** Format: date-time */
+                            publishedAt: string;
+                        }[];
+                    };
+                };
+            };
+        };
+    };
+    ContentController_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                templeId: unknown;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        templeId: string;
+                        templeName: string;
+                        templeSlug: string;
+                        /** @enum {string} */
+                        bookingMode: "NATIVE" | "EXTERNAL_OFFICIAL" | "INFO_ONLY" | "DEMO";
+                        working: {
+                            /** Format: uuid */
+                            id: string;
+                            /** Format: uuid */
+                            templeId: string;
+                            /** @enum {string} */
+                            status: "DRAFT" | "IN_REVIEW" | "REJECTED" | "PUBLISHED" | "SUPERSEDED";
+                            document: unknown;
+                            authorEmail: string | null;
+                            reviewerEmail: string | null;
+                            reviewComment: string | null;
+                            /** Format: date-time */
+                            submittedAt: string | null;
+                            /** Format: date-time */
+                            reviewedAt: string | null;
+                            /** Format: date-time */
+                            publishedAt: string | null;
+                            /** Format: date-time */
+                            createdAt: string;
+                            /** Format: date-time */
+                            updatedAt: string;
+                        } | null;
+                        published: {
+                            /** Format: uuid */
+                            id: string;
+                            /** Format: uuid */
+                            templeId: string;
+                            /** @enum {string} */
+                            status: "DRAFT" | "IN_REVIEW" | "REJECTED" | "PUBLISHED" | "SUPERSEDED";
+                            document: unknown;
+                            authorEmail: string | null;
+                            reviewerEmail: string | null;
+                            reviewComment: string | null;
+                            /** Format: date-time */
+                            submittedAt: string | null;
+                            /** Format: date-time */
+                            reviewedAt: string | null;
+                            /** Format: date-time */
+                            publishedAt: string | null;
+                            /** Format: date-time */
+                            createdAt: string;
+                            /** Format: date-time */
+                            updatedAt: string;
+                        } | null;
+                    };
+                };
+            };
+            /** @description Requires temple permission content.edit */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ContentController_save: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                templeId: unknown;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    document: {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        templeId: string;
+                        templeName: string;
+                        templeSlug: string;
+                        /** @enum {string} */
+                        bookingMode: "NATIVE" | "EXTERNAL_OFFICIAL" | "INFO_ONLY" | "DEMO";
+                        working: {
+                            /** Format: uuid */
+                            id: string;
+                            /** Format: uuid */
+                            templeId: string;
+                            /** @enum {string} */
+                            status: "DRAFT" | "IN_REVIEW" | "REJECTED" | "PUBLISHED" | "SUPERSEDED";
+                            document: unknown;
+                            authorEmail: string | null;
+                            reviewerEmail: string | null;
+                            reviewComment: string | null;
+                            /** Format: date-time */
+                            submittedAt: string | null;
+                            /** Format: date-time */
+                            reviewedAt: string | null;
+                            /** Format: date-time */
+                            publishedAt: string | null;
+                            /** Format: date-time */
+                            createdAt: string;
+                            /** Format: date-time */
+                            updatedAt: string;
+                        } | null;
+                        published: {
+                            /** Format: uuid */
+                            id: string;
+                            /** Format: uuid */
+                            templeId: string;
+                            /** @enum {string} */
+                            status: "DRAFT" | "IN_REVIEW" | "REJECTED" | "PUBLISHED" | "SUPERSEDED";
+                            document: unknown;
+                            authorEmail: string | null;
+                            reviewerEmail: string | null;
+                            reviewComment: string | null;
+                            /** Format: date-time */
+                            submittedAt: string | null;
+                            /** Format: date-time */
+                            reviewedAt: string | null;
+                            /** Format: date-time */
+                            publishedAt: string | null;
+                            /** Format: date-time */
+                            createdAt: string;
+                            /** Format: date-time */
+                            updatedAt: string;
+                        } | null;
+                    };
+                };
+            };
+            /** @description Requires temple permission content.edit */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ContentController_submit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                templeId: unknown;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        templeId: string;
+                        templeName: string;
+                        templeSlug: string;
+                        /** @enum {string} */
+                        bookingMode: "NATIVE" | "EXTERNAL_OFFICIAL" | "INFO_ONLY" | "DEMO";
+                        working: {
+                            /** Format: uuid */
+                            id: string;
+                            /** Format: uuid */
+                            templeId: string;
+                            /** @enum {string} */
+                            status: "DRAFT" | "IN_REVIEW" | "REJECTED" | "PUBLISHED" | "SUPERSEDED";
+                            document: unknown;
+                            authorEmail: string | null;
+                            reviewerEmail: string | null;
+                            reviewComment: string | null;
+                            /** Format: date-time */
+                            submittedAt: string | null;
+                            /** Format: date-time */
+                            reviewedAt: string | null;
+                            /** Format: date-time */
+                            publishedAt: string | null;
+                            /** Format: date-time */
+                            createdAt: string;
+                            /** Format: date-time */
+                            updatedAt: string;
+                        } | null;
+                        published: {
+                            /** Format: uuid */
+                            id: string;
+                            /** Format: uuid */
+                            templeId: string;
+                            /** @enum {string} */
+                            status: "DRAFT" | "IN_REVIEW" | "REJECTED" | "PUBLISHED" | "SUPERSEDED";
+                            document: unknown;
+                            authorEmail: string | null;
+                            reviewerEmail: string | null;
+                            reviewComment: string | null;
+                            /** Format: date-time */
+                            submittedAt: string | null;
+                            /** Format: date-time */
+                            reviewedAt: string | null;
+                            /** Format: date-time */
+                            publishedAt: string | null;
+                            /** Format: date-time */
+                            createdAt: string;
+                            /** Format: date-time */
+                            updatedAt: string;
+                        } | null;
+                    };
+                };
+            };
+            /** @description Requires temple permission content.edit */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ContentController_withdraw: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                templeId: unknown;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        templeId: string;
+                        templeName: string;
+                        templeSlug: string;
+                        /** @enum {string} */
+                        bookingMode: "NATIVE" | "EXTERNAL_OFFICIAL" | "INFO_ONLY" | "DEMO";
+                        working: {
+                            /** Format: uuid */
+                            id: string;
+                            /** Format: uuid */
+                            templeId: string;
+                            /** @enum {string} */
+                            status: "DRAFT" | "IN_REVIEW" | "REJECTED" | "PUBLISHED" | "SUPERSEDED";
+                            document: unknown;
+                            authorEmail: string | null;
+                            reviewerEmail: string | null;
+                            reviewComment: string | null;
+                            /** Format: date-time */
+                            submittedAt: string | null;
+                            /** Format: date-time */
+                            reviewedAt: string | null;
+                            /** Format: date-time */
+                            publishedAt: string | null;
+                            /** Format: date-time */
+                            createdAt: string;
+                            /** Format: date-time */
+                            updatedAt: string;
+                        } | null;
+                        published: {
+                            /** Format: uuid */
+                            id: string;
+                            /** Format: uuid */
+                            templeId: string;
+                            /** @enum {string} */
+                            status: "DRAFT" | "IN_REVIEW" | "REJECTED" | "PUBLISHED" | "SUPERSEDED";
+                            document: unknown;
+                            authorEmail: string | null;
+                            reviewerEmail: string | null;
+                            reviewComment: string | null;
+                            /** Format: date-time */
+                            submittedAt: string | null;
+                            /** Format: date-time */
+                            reviewedAt: string | null;
+                            /** Format: date-time */
+                            publishedAt: string | null;
+                            /** Format: date-time */
+                            createdAt: string;
+                            /** Format: date-time */
+                            updatedAt: string;
+                        } | null;
+                    };
+                };
+            };
+            /** @description Requires temple permission content.edit */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ContentController_adminGet: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        templeId: string;
+                        templeName: string;
+                        templeSlug: string;
+                        /** @enum {string} */
+                        bookingMode: "NATIVE" | "EXTERNAL_OFFICIAL" | "INFO_ONLY" | "DEMO";
+                        working: {
+                            /** Format: uuid */
+                            id: string;
+                            /** Format: uuid */
+                            templeId: string;
+                            /** @enum {string} */
+                            status: "DRAFT" | "IN_REVIEW" | "REJECTED" | "PUBLISHED" | "SUPERSEDED";
+                            document: unknown;
+                            authorEmail: string | null;
+                            reviewerEmail: string | null;
+                            reviewComment: string | null;
+                            /** Format: date-time */
+                            submittedAt: string | null;
+                            /** Format: date-time */
+                            reviewedAt: string | null;
+                            /** Format: date-time */
+                            publishedAt: string | null;
+                            /** Format: date-time */
+                            createdAt: string;
+                            /** Format: date-time */
+                            updatedAt: string;
+                        } | null;
+                        published: {
+                            /** Format: uuid */
+                            id: string;
+                            /** Format: uuid */
+                            templeId: string;
+                            /** @enum {string} */
+                            status: "DRAFT" | "IN_REVIEW" | "REJECTED" | "PUBLISHED" | "SUPERSEDED";
+                            document: unknown;
+                            authorEmail: string | null;
+                            reviewerEmail: string | null;
+                            reviewComment: string | null;
+                            /** Format: date-time */
+                            submittedAt: string | null;
+                            /** Format: date-time */
+                            reviewedAt: string | null;
+                            /** Format: date-time */
+                            publishedAt: string | null;
+                            /** Format: date-time */
+                            createdAt: string;
+                            /** Format: date-time */
+                            updatedAt: string;
+                        } | null;
+                    };
+                };
+            };
+            /** @description Requires platform permission platform.content.edit */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ContentController_adminSave: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    document: {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        templeId: string;
+                        templeName: string;
+                        templeSlug: string;
+                        /** @enum {string} */
+                        bookingMode: "NATIVE" | "EXTERNAL_OFFICIAL" | "INFO_ONLY" | "DEMO";
+                        working: {
+                            /** Format: uuid */
+                            id: string;
+                            /** Format: uuid */
+                            templeId: string;
+                            /** @enum {string} */
+                            status: "DRAFT" | "IN_REVIEW" | "REJECTED" | "PUBLISHED" | "SUPERSEDED";
+                            document: unknown;
+                            authorEmail: string | null;
+                            reviewerEmail: string | null;
+                            reviewComment: string | null;
+                            /** Format: date-time */
+                            submittedAt: string | null;
+                            /** Format: date-time */
+                            reviewedAt: string | null;
+                            /** Format: date-time */
+                            publishedAt: string | null;
+                            /** Format: date-time */
+                            createdAt: string;
+                            /** Format: date-time */
+                            updatedAt: string;
+                        } | null;
+                        published: {
+                            /** Format: uuid */
+                            id: string;
+                            /** Format: uuid */
+                            templeId: string;
+                            /** @enum {string} */
+                            status: "DRAFT" | "IN_REVIEW" | "REJECTED" | "PUBLISHED" | "SUPERSEDED";
+                            document: unknown;
+                            authorEmail: string | null;
+                            reviewerEmail: string | null;
+                            reviewComment: string | null;
+                            /** Format: date-time */
+                            submittedAt: string | null;
+                            /** Format: date-time */
+                            reviewedAt: string | null;
+                            /** Format: date-time */
+                            publishedAt: string | null;
+                            /** Format: date-time */
+                            createdAt: string;
+                            /** Format: date-time */
+                            updatedAt: string;
+                        } | null;
+                    };
+                };
+            };
+            /** @description Requires platform permission platform.content.edit */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ContentController_adminSubmit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        templeId: string;
+                        templeName: string;
+                        templeSlug: string;
+                        /** @enum {string} */
+                        bookingMode: "NATIVE" | "EXTERNAL_OFFICIAL" | "INFO_ONLY" | "DEMO";
+                        working: {
+                            /** Format: uuid */
+                            id: string;
+                            /** Format: uuid */
+                            templeId: string;
+                            /** @enum {string} */
+                            status: "DRAFT" | "IN_REVIEW" | "REJECTED" | "PUBLISHED" | "SUPERSEDED";
+                            document: unknown;
+                            authorEmail: string | null;
+                            reviewerEmail: string | null;
+                            reviewComment: string | null;
+                            /** Format: date-time */
+                            submittedAt: string | null;
+                            /** Format: date-time */
+                            reviewedAt: string | null;
+                            /** Format: date-time */
+                            publishedAt: string | null;
+                            /** Format: date-time */
+                            createdAt: string;
+                            /** Format: date-time */
+                            updatedAt: string;
+                        } | null;
+                        published: {
+                            /** Format: uuid */
+                            id: string;
+                            /** Format: uuid */
+                            templeId: string;
+                            /** @enum {string} */
+                            status: "DRAFT" | "IN_REVIEW" | "REJECTED" | "PUBLISHED" | "SUPERSEDED";
+                            document: unknown;
+                            authorEmail: string | null;
+                            reviewerEmail: string | null;
+                            reviewComment: string | null;
+                            /** Format: date-time */
+                            submittedAt: string | null;
+                            /** Format: date-time */
+                            reviewedAt: string | null;
+                            /** Format: date-time */
+                            publishedAt: string | null;
+                            /** Format: date-time */
+                            createdAt: string;
+                            /** Format: date-time */
+                            updatedAt: string;
+                        } | null;
+                    };
+                };
+            };
+            /** @description Requires platform permission platform.content.edit */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ContentController_adminWithdraw: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        templeId: string;
+                        templeName: string;
+                        templeSlug: string;
+                        /** @enum {string} */
+                        bookingMode: "NATIVE" | "EXTERNAL_OFFICIAL" | "INFO_ONLY" | "DEMO";
+                        working: {
+                            /** Format: uuid */
+                            id: string;
+                            /** Format: uuid */
+                            templeId: string;
+                            /** @enum {string} */
+                            status: "DRAFT" | "IN_REVIEW" | "REJECTED" | "PUBLISHED" | "SUPERSEDED";
+                            document: unknown;
+                            authorEmail: string | null;
+                            reviewerEmail: string | null;
+                            reviewComment: string | null;
+                            /** Format: date-time */
+                            submittedAt: string | null;
+                            /** Format: date-time */
+                            reviewedAt: string | null;
+                            /** Format: date-time */
+                            publishedAt: string | null;
+                            /** Format: date-time */
+                            createdAt: string;
+                            /** Format: date-time */
+                            updatedAt: string;
+                        } | null;
+                        published: {
+                            /** Format: uuid */
+                            id: string;
+                            /** Format: uuid */
+                            templeId: string;
+                            /** @enum {string} */
+                            status: "DRAFT" | "IN_REVIEW" | "REJECTED" | "PUBLISHED" | "SUPERSEDED";
+                            document: unknown;
+                            authorEmail: string | null;
+                            reviewerEmail: string | null;
+                            reviewComment: string | null;
+                            /** Format: date-time */
+                            submittedAt: string | null;
+                            /** Format: date-time */
+                            reviewedAt: string | null;
+                            /** Format: date-time */
+                            publishedAt: string | null;
+                            /** Format: date-time */
+                            createdAt: string;
+                            /** Format: date-time */
+                            updatedAt: string;
+                        } | null;
+                    };
+                };
+            };
+            /** @description Requires platform permission platform.content.edit */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ContentController_queue: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            /** Format: uuid */
+                            revisionId: string;
+                            /** Format: uuid */
+                            templeId: string;
+                            templeName: string;
+                            templeSlug: string;
+                            /** @enum {string} */
+                            bookingMode: "NATIVE" | "EXTERNAL_OFFICIAL" | "INFO_ONLY" | "DEMO";
+                            authorEmail: string | null;
+                            /** Format: date-time */
+                            submittedAt: string;
+                            isFirstPublication: boolean;
+                        }[];
+                    };
+                };
+            };
+            /** @description Requires platform permission platform.content.review */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ContentController_forReview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                revisionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        templeId: string;
+                        templeName: string;
+                        templeSlug: string;
+                        /** @enum {string} */
+                        bookingMode: "NATIVE" | "EXTERNAL_OFFICIAL" | "INFO_ONLY" | "DEMO";
+                        working: {
+                            /** Format: uuid */
+                            id: string;
+                            /** Format: uuid */
+                            templeId: string;
+                            /** @enum {string} */
+                            status: "DRAFT" | "IN_REVIEW" | "REJECTED" | "PUBLISHED" | "SUPERSEDED";
+                            document: unknown;
+                            authorEmail: string | null;
+                            reviewerEmail: string | null;
+                            reviewComment: string | null;
+                            /** Format: date-time */
+                            submittedAt: string | null;
+                            /** Format: date-time */
+                            reviewedAt: string | null;
+                            /** Format: date-time */
+                            publishedAt: string | null;
+                            /** Format: date-time */
+                            createdAt: string;
+                            /** Format: date-time */
+                            updatedAt: string;
+                        } | null;
+                        published: {
+                            /** Format: uuid */
+                            id: string;
+                            /** Format: uuid */
+                            templeId: string;
+                            /** @enum {string} */
+                            status: "DRAFT" | "IN_REVIEW" | "REJECTED" | "PUBLISHED" | "SUPERSEDED";
+                            document: unknown;
+                            authorEmail: string | null;
+                            reviewerEmail: string | null;
+                            reviewComment: string | null;
+                            /** Format: date-time */
+                            submittedAt: string | null;
+                            /** Format: date-time */
+                            reviewedAt: string | null;
+                            /** Format: date-time */
+                            publishedAt: string | null;
+                            /** Format: date-time */
+                            createdAt: string;
+                            /** Format: date-time */
+                            updatedAt: string;
+                        } | null;
+                    };
+                };
+            };
+            /** @description Requires platform permission platform.content.review */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ContentController_decide: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                revisionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    decision: "approve" | "reject";
+                    comment?: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        templeId: string;
+                        templeName: string;
+                        templeSlug: string;
+                        /** @enum {string} */
+                        bookingMode: "NATIVE" | "EXTERNAL_OFFICIAL" | "INFO_ONLY" | "DEMO";
+                        working: {
+                            /** Format: uuid */
+                            id: string;
+                            /** Format: uuid */
+                            templeId: string;
+                            /** @enum {string} */
+                            status: "DRAFT" | "IN_REVIEW" | "REJECTED" | "PUBLISHED" | "SUPERSEDED";
+                            document: unknown;
+                            authorEmail: string | null;
+                            reviewerEmail: string | null;
+                            reviewComment: string | null;
+                            /** Format: date-time */
+                            submittedAt: string | null;
+                            /** Format: date-time */
+                            reviewedAt: string | null;
+                            /** Format: date-time */
+                            publishedAt: string | null;
+                            /** Format: date-time */
+                            createdAt: string;
+                            /** Format: date-time */
+                            updatedAt: string;
+                        } | null;
+                        published: {
+                            /** Format: uuid */
+                            id: string;
+                            /** Format: uuid */
+                            templeId: string;
+                            /** @enum {string} */
+                            status: "DRAFT" | "IN_REVIEW" | "REJECTED" | "PUBLISHED" | "SUPERSEDED";
+                            document: unknown;
+                            authorEmail: string | null;
+                            reviewerEmail: string | null;
+                            reviewComment: string | null;
+                            /** Format: date-time */
+                            submittedAt: string | null;
+                            /** Format: date-time */
+                            reviewedAt: string | null;
+                            /** Format: date-time */
+                            publishedAt: string | null;
+                            /** Format: date-time */
+                            createdAt: string;
+                            /** Format: date-time */
+                            updatedAt: string;
+                        } | null;
+                    };
+                };
+            };
+            /** @description Requires platform permission platform.content.review */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

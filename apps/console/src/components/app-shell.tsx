@@ -89,10 +89,16 @@ export function AppShell({ children }: { children: ReactNode }) {
           <nav aria-label="Sections" className="flex flex-wrap gap-1">
             <NavLink href="/">{t("nav.home")}</NavLink>
             {current && <NavLink href={`/temples/${current.templeId}/members`}>{t("nav.members")}</NavLink>}
+            {current && templeRoleAllows(current.role, "content.edit") && (
+              <NavLink href={`/temples/${current.templeId}/content`}>{t("nav.content")}</NavLink>
+            )}
             {current && templeRoleAllows(current.role, "audit.read") && (
               <NavLink href={`/temples/${current.templeId}/audit`}>{t("nav.audit")}</NavLink>
             )}
             {isPlatform && <NavLink href="/admin/temples">{t("nav.temples")}</NavLink>}
+            {platformRolesAllow(me.platformRoles, "platform.content.review") && (
+              <NavLink href="/admin/reviews">{t("nav.reviews")}</NavLink>
+            )}
             {isPlatform && <NavLink href="/admin/audit">{t("audit.platformTitle")}</NavLink>}
           </nav>
 

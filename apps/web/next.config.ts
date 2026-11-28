@@ -9,7 +9,13 @@ const securityHeaders = [
 const config: NextConfig = {
   poweredByHeader: false,
   reactStrictMode: true,
-  transpilePackages: ["@mds/design-tokens"],
+  images: {
+    // Until object storage arrives (ADR-028), photos come only from Wikimedia Commons with credit and licence.
+    remotePatterns: [
+      { protocol: "https", hostname: "upload.wikimedia.org", pathname: "/wikipedia/commons/**" },
+    ],
+  },
+  transpilePackages: ["@mds/design-tokens", "@mds/ui-web", "@mds/i18n"],
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },

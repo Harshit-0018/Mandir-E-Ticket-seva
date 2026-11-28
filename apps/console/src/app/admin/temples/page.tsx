@@ -1,6 +1,7 @@
 "use client";
 
-import { BookingMode, type TempleTenant } from "@mds/contracts";
+import { BookingMode, platformRolesAllow, type TempleTenant } from "@mds/contracts";
+import Link from "next/link";
 import {
   Alert,
   Badge,
@@ -17,6 +18,7 @@ import { AppShell } from "@/components/app-shell";
 import { api } from "@/lib/api";
 import { problemMessage } from "@/lib/errors";
 import { t } from "@/lib/i18n";
+import { useSession } from "@/lib/session";
 
 const slugify = (s: string) =>
   s
@@ -34,6 +36,9 @@ function Temples() {
   const [notice, setNotice] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [name, setName] = useState("");
+  const { state: session } = useSession();
+  const canEditContent =
+    session.status === "ready" && platformRolesAllow(session.me.platformRoles, "platform.content.edit");
   const [slug, setSlug] = useState("");
   const [slugTouched, setSlugTouched] = useState(false);
   const [bookingMode, setBookingMode] = useState<BookingMode>("DEMO");
@@ -99,6 +104,15 @@ function Temples() {
                         {t(`bookingMode.${tp.bookingMode}`)}
                       </Badge>
                       <Badge>{t(`status.${tp.status}`)}</Badge>
+                      {canEditContent && (
+                        <Link
+                          href={`/admin/temples/${tp.id}/content`}
+                          aria-label={`${t("nav.content")}: ${tp.name}`}
+                          className="inline-flex min-h-10 items-center rounded-md border border-border px-3 text-sm font-medium hover:bg-surface-muted"
+                        >
+                          {t("nav.content")}
+                        </Link>
+                      )}
                     </div>
                   </Card>
                 </li>

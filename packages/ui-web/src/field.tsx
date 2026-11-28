@@ -1,4 +1,10 @@
-import { type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, useId } from "react";
+import {
+  type InputHTMLAttributes,
+  type ReactNode,
+  type SelectHTMLAttributes,
+  type TextareaHTMLAttributes,
+  useId,
+} from "react";
 import { cx } from "./cx";
 
 interface FieldChrome {
@@ -73,6 +79,29 @@ export function SelectField({
       >
         {children}
       </select>
+    </Chrome>
+  );
+}
+
+export function TextAreaField({
+  label,
+  help,
+  error,
+  className,
+  rows = 4,
+  ...rest
+}: FieldChrome & TextareaHTMLAttributes<HTMLTextAreaElement>) {
+  const id = useId();
+  return (
+    <Chrome id={id} label={label} help={help} error={error}>
+      <textarea
+        id={id}
+        rows={rows}
+        {...rest}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={error ? `${id}-error` : help ? `${id}-help` : undefined}
+        className={cx(control, "py-2 leading-relaxed", error ? "border-danger" : "border-border", className)}
+      />
     </Chrome>
   );
 }

@@ -1,26 +1,42 @@
-import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
-
-const WCAG_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
+import { CONSOLE, expectAccessible, WEB } from "./helpers";
 
 test.describe("public website", () => {
-  test("home renders and reports live platform status", async ({ page }) => {
-    await page.goto("http://localhost:3000/");
-    await expect(page.getByRole("heading", { level: 1, name: "Mandir Darshan Seva" })).toBeVisible();
-    await expect(page.getByRole("status")).toHaveText("Platform services are running");
+  test("home renders with search and no WCAG 2.2 AA violations", async ({ page }) => {
+    await page.goto(`${WEB}/`);
+    await expect(
+      page.getByRole("heading", { level: 1, name: "Plan a calm, well-prepared temple visit" }),
+    ).toBeVisible();
+    await expect(page.getByRole("searchbox", { name: "Search temples" })).toBeVisible();
+    await expectAccessible(page);
   });
 
-  test("home has no WCAG 2.2 AA violations", async ({ page }) => {
-    await page.goto("http://localhost:3000/");
-    await expect(page.getByRole("status")).toHaveText("Platform services are running");
-    const results = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
-    expect(results.violations).toEqual([]);
+  test("search works without JavaScript-only controls and has no WCAG violations", async ({ page }) => {
+    await page.goto(`${WEB}/`);
+    await page.getByRole("searchbox", { name: "Search temples" }).fill("zzzz-no-such-temple");
+    await page.getByRole("button", { name: "Search", exact: true }).click();
+    await expect(page).toHaveURL(/\/temples\?q=zzzz-no-such-temple/);
+    await expect(page.getByText("No temples match your search.")).toBeVisible();
+    await expectAccessible(page);
+  });
+
+  test("unknown temple returns 404 with a helpful page", async ({ page }) => {
+    const res = await page.goto(`${WEB}/temples/no-such-temple-anywhere`);
+    expect(res?.status()).toBe(404);
+    await expect(page.getByRole("heading", { level: 1, name: "Temple not found" })).toBeVisible();
+  });
+
+  test("robots and sitemap are served", async ({ request }) => {
+    expect(await (await request.get(`${WEB}/robots.txt`)).text()).toContain("Sitemap:");
+    const sitemap = await request.get(`${WEB}/sitemap.xml`);
+    expect(sitemap.ok()).toBe(true);
+    expect(await sitemap.text()).toContain("<urlset");
   });
 });
 
 test.describe("console", () => {
   test("is not indexable and sends signed-out users to sign-in", async ({ page }) => {
-    const res = await page.goto("http://localhost:3001/");
+    const res = await page.goto(`${CONSOLE}/`);
     expect(res?.headers()["x-robots-tag"]).toBe("noindex, nofollow");
     expect(res?.headers()["x-frame-options"]).toBe("DENY");
     await expect(page).toHaveURL(/\/sign-in/);
@@ -29,9 +45,8 @@ test.describe("console", () => {
   });
 
   test("sign-in page has no WCAG 2.2 AA violations", async ({ page }) => {
-    await page.goto("http://localhost:3001/sign-in");
+    await page.goto(`${CONSOLE}/sign-in`);
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-    const results = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
-    expect(results.violations).toEqual([]);
+    await expectAccessible(page);
   });
 });
