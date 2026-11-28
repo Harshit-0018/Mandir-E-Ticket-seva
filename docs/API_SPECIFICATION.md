@@ -1,0 +1,137 @@
+# API Architecture & Endpoint Inventory (v0.1)
+
+**Status:** Draft — conventions for approval; full OpenAPI 3.1 document is generated from code (`/v1/openapi.json`) once implemented. Request/response schemas finalised in Stage 6.
+**Last updated:** 2026-11-28
+
+---
+
+## 1. Conventions
+
+| Topic | Convention |
+|---|---|
+| Base | `https://api.<domain>/v1` ; console and web call the same API |
+| Style | Resource-oriented REST, JSON, `camelCase` fields |
+| Auth | Session cookie (web/console, `HttpOnly; Secure; SameSite=Lax`, CSRF token on unsafe methods) or `Authorization: Bearer <session>` (mobile) |
+| Tenant scope | Console routes under `/v1/temples/{templeId}/…`; membership checked on every call |
+| Validation | Zod schemas from `packages/contracts` |
+| Errors | RFC 9457 `application/problem+json` with `code` (see LLD §8), `detail`, `instance`, `errors[]` for field issues, `traceId` |
+| Idempotency | `Idempotency-Key` header required on `POST /holds`, `POST /bookings`, `POST …/cancel`, `POST …/check-ins` |
+| Pagination | Cursor: `?limit=&cursor=` → `{items, nextCursor}` |
+| Filtering | Explicit query params, no generic query language |
+| Localisation | `Accept-Language` (en, hi, …) for localised fields; `?locale=` override |
+| Time | ISO 8601 UTC; slot responses also include `localStart` with temple timezone |
+| Caching | `ETag` + `Cache-Control` on public reads; `no-store` on personal data |
+| Rate limits | Per IP and per user; `429` + `Retry-After`; stricter on OTP and holds |
+| Versioning | URI major version; additive changes only within v1; deprecations announced with `Deprecation`/`Sunset` headers |
+| Provenance | Every crowd value returned as a `ProvenancedValue` (LLD §6.1) |
+| Docs | OpenAPI 3.1 served at `/v1/openapi.json`; Scalar/Redoc UI on staging only |
+
+## 2. Endpoint inventory — Release 1
+
+### Public / devotee
+| Method | Path | Purpose | Auth |
+|---|---|---|---|
+| GET | `/temples` | Search & filter (q, state, deity, tag, bookingMode, near=lat,lng,radiusKm) | public |
+| GET | `/temples/{slug}` | Profile (published content, sources, facilities, gates) | public |
+| GET | `/temples/{id}/nearby` | Nearby temples | public |
+| GET | `/temples/{id}/announcements` | Active announcements | public |
+| GET | `/temples/{id}/festivals` | Upcoming festivals | public |
+| GET | `/temples/{id}/darshan-types` | Darshan types & rules | public |
+| GET | `/temples/{id}/availability?darshanTypeId&date` | Slots with availability state | public |
+| GET | `/temples/{id}/crowd/current` | Current snapshot(s) per zone, provenanced | public |
+| GET | `/temples/{id}/crowd/patterns?weeks=8` | Weekday × hour heatmap, provenanced | public |
+| GET | `/temples/{id}/recommendations?darshanTypeId&date` | Top slot suggestions with reasons | public |
+| GET | `/temples/{id}/live` | SSE stream: crowd snapshot, availability changes, announcements | public |
+| POST | `/auth/*` | Better Auth endpoints (send OTP, verify, sign out, session) | — |
+| GET/PATCH | `/me` | Profile, locale, text-size preference | user |
+| GET/POST/DELETE | `/me/attendees` | Saved attendees | user |
+| POST | `/holds` | Create hold `{slotId, pax}` | user |
+| DELETE | `/holds/{id}` | Release hold | user |
+| POST | `/bookings` | Confirm `{holdId, attendees[]}` | user |
+| GET | `/me/bookings?status=upcoming|past` | My bookings | user |
+| GET | `/bookings/{ref}` | Booking detail incl. pass token | owner |
+| POST | `/bookings/{ref}/cancel` | Cancel | owner |
+| POST | `/me/delete-request` | Account deletion | user |
+
+### Temple console (scoped `/temples/{templeId}`)
+| Method | Path | Purpose | Min role |
+|---|---|---|---|
+| GET | `/dashboard` | Today: bookings, check-ins, no-shows, crowd | viewer |
+| GET/PATCH | `/settings` | Temple settings | temple_admin |
+| GET/POST | `/content-revisions` | Propose profile edits | content_editor |
+| CRUD | `/gates`, `/zones`, `/facilities`, `/media` | Physical layout & media | temple_manager |
+| CRUD | `/darshan-types` | Darshan types | temple_manager |
+| CRUD | `/darshan-types/{id}/templates` | Weekly templates | temple_manager |
+| CRUD | `/darshan-types/{id}/exceptions` | Date exceptions | temple_manager |
+| GET | `/slots?date` | Slots with inventory | viewer |
+| PATCH | `/slots/{id}` | Capacity change / close slot (reason required) | temple_manager / ops_officer |
+| POST | `/pauses` / DELETE `/pauses/{id}` | Pause/resume bookings | ops_officer |
+| GET | `/bookings?date&slotId&q` | Search bookings | viewer |
+| GET | `/bookings/export?date` | CSV export (async job) | temple_manager |
+| POST | `/bookings/assisted` | Staff-assisted booking (walk-up) | gate_staff |
+| POST | `/bookings/{ref}/cancel` | Temple-side cancel (reason, notify) | temple_manager |
+| POST | `/check-ins` | Validate & admit `{token|bookingRef, admitCount, gateId}` | gate_staff |
+| GET | `/check-ins?date` | Scan log | viewer |
+| POST | `/crowd/observations` | Record observation | ops_officer |
+| GET | `/crowd/observations?from&to` | Observation history | viewer |
+| CRUD | `/announcements` | Announcements | temple_manager |
+| GET/POST/PATCH | `/members` | Staff invitations & roles | temple_admin |
+| GET | `/reports/daily?from&to` | Aggregates | viewer |
+| GET | `/audit` | Temple-scoped audit log | temple_admin |
+
+### Platform admin (`/admin`)
+| Method | Path | Purpose |
+|---|---|---|
+| CRUD | `/admin/temples` | Create tenant, set booking mode, status |
+| CRUD | `/admin/temples/{id}/authorisations` | Record authorisation evidence |
+| GET/POST | `/admin/content-revisions` (+ `/approve`, `/reject`, `/publish`) | Review queue |
+| CRUD | `/admin/content-sources` | Sources registry |
+| CRUD | `/admin/data-sources` | Crowd data sources |
+| GET/PATCH | `/admin/users` | Search, suspend, platform roles |
+| GET | `/admin/audit` | Global audit log |
+| CRUD | `/admin/festivals` | Pan-India festival calendar |
+
+### System
+`GET /health/live`, `GET /health/ready`, `POST /internal/revalidate` (signed, web ISR), `GET /v1/openapi.json`.
+
+## 3. Representative payloads
+
+**Availability item**
+```json
+{
+  "slotId": "0193…",
+  "startsAt": "2026-12-08T01:30:00Z",
+  "localStart": "07:00",
+  "localEnd": "08:00",
+  "state": "AVAILABLE",
+  "remainingBucket": "MANY",
+  "crowdHint": {
+    "value": "LOW",
+    "dataClass": "SIMULATED",
+    "asOf": "2026-11-28T00:00:00Z",
+    "method": "hourly-stats-v1",
+    "sampleSize": 8,
+    "confidence": 0.6,
+    "stale": false,
+    "sourceIds": ["src_sim_01"]
+  }
+}
+```
+
+**Problem response**
+```json
+{
+  "type": "https://docs.mandirdarshanseva.example/errors/slot-full",
+  "title": "Slot is full",
+  "status": 409,
+  "code": "SLOT_FULL",
+  "detail": "The 07:00–08:00 slot has no remaining capacity for 4 devotees.",
+  "traceId": "4bf92f35…"
+}
+```
+
+## 4. Future API surfaces
+- **R2:** device registration for push; offline scanner sync (`GET /check-ins/sync`, signed revocation lists).
+- **R3:** `POST /ingest/observations` for authorised counters (API keys per data source, HMAC-signed, batch), forecasts endpoints.
+- **R4:** payments (`/payments`, webhook `/webhooks/razorpay`), refunds.
+- **R5:** partner API (read-only catalogue/crowd under licence), assistant endpoints.

@@ -1,0 +1,183 @@
+# Architecture Decision Records (ADRs)
+
+**Status of all ADRs below:** `ACCEPTED` — approved by the founder on 2026-11-28 (Drizzle ORM and the separate console app included). ADR-021 hosting follows the zero-cost plan in `COST_PLAN.md`. Changes require a new ADR that supersedes the old one (never silent edits). ADR-026 records amendments found while implementing M0.
+**Last updated:** 2026-11-28
+**Version facts** were checked against official sources on 2026-11-28 (see Sources). Exact versions are re-verified and pinned at repository setup (Stage 8).
+
+Legend for deviations from the founder's preferred stack: **⚠ Deviation** = recommendation differs from the stated preference; requires explicit approval.
+
+---
+
+## Summary table
+
+| # | Decision | Recommendation | Founder preference | Note |
+|---|---|---|---|---|
+| 001 | Architecture style | Modular monolith (TS) + separate Python intelligence worker | Same | ✓ |
+| 002 | Repo | pnpm workspaces + Turborepo monorepo | — | new |
+| 003 | Web framework | Next.js 16 (App Router), React 19, TypeScript | Next.js | ✓ |
+| 004 | Admin surface | Separate Next.js app `console` (temple + platform admin) | Not specified | new |
+| 005 | Mobile | React Native + Expo (SDK 58+), Expo Router, EAS | Same | ✓ |
+| 006 | Backend | NestJS 12 (REST, OpenAPI) | NestJS | ✓ (v12 specifically) |
+| 007 | Database | PostgreSQL 17/18 + PostGIS + pg_trgm | Same | ✓ |
+| 008 | Data access | **Drizzle ORM** + reviewed SQL migrations | Prisma | **⚠ Deviation** |
+| 009 | Cache/queue | **Valkey** 8 + BullMQ | Redis + BullMQ | **⚠ Deviation (minor)** |
+| 010 | Real-time | Server-Sent Events + Valkey pub/sub | — | new |
+| 011 | Authentication | Better Auth (self-hosted, phone/email OTP) | — | new |
+| 012 | Authorisation | Domain RBAC with temple-scoped roles; Postgres RLS as later defence-in-depth | — | new |
+| 013 | API style | REST + OpenAPI 3.1, generated typed clients | Same | ✓ |
+| 014 | Contracts/validation | Zod schemas in shared package (Standard Schema) | — | new |
+| 015 | Booking concurrency | Postgres conditional update on slot inventory + hold rows | — | new |
+| 016 | QR passes | Ed25519-signed compact tokens, server-side validation | — | new |
+| 017 | Crowd data provenance | Enforced in schema & API envelope | Brief rule | ✓ |
+| 018 | Intelligence integration | Python (FastAPI) batch worker writes to Postgres; never on request path | Python/FastAPI | ✓ (with integration constraint) |
+| 019 | Maps | MapLibre GL + OSM-based tiles + "Open in Maps" deep links | — | new |
+| 020 | Notifications | Email (SES or equivalent) R1; SMS after DLT; Expo push R2 | — | new |
+| 021 | Hosting | ₹0 stage: local Docker, then Oracle Always Free VM + R2 + Resend Free; AWS Mumbai later | "cloud deployment" | OPEN (see COST_PLAN.md) |
+| 022 | Payments | None in R1; Razorpay proposed for R4 | — | deferred |
+| 023 | Testing & observability | Vitest, Testcontainers, Playwright, Maestro, k6; OTel, Sentry, pino | Vitest, Playwright, Sentry, OTel | ✓ + additions |
+| 024 | i18n | ICU messages, next-intl (web) / i18next (mobile); reviewed content translations | — | new |
+| 025 | Design system | Shared tokens; Tailwind v4 + shadcn/ui (web); NativeWind (mobile, to validate) | Tailwind + shadcn | ✓ |
+
+---
+
+## ADR-001 — Modular monolith + separate intelligence worker
+**Context.** One small team; booking correctness needs transactional consistency; crowd/ML work benefits from Python's data ecosystem.
+**Decision.** A single deployable NestJS API composed of strictly bounded modules (catalog, scheduling, booking, ticketing, crowd, operations, identity, tenancy, notifications, content, audit). Modules interact via exported application services and domain events (in-process), never by reaching into each other's tables. A separate Python service handles forecasting and heavy analytics.
+**Alternatives.** Microservices — rejected: operational cost, distributed transactions around booking, no team-scale need. Pure monolith including ML in Node — rejected: weaker ML tooling.
+**Consequences.** Module boundaries enforced by lint rules (`eslint-plugin-boundaries` or dependency-cruiser). Any module can be extracted later because it owns its schema and exposes an interface.
+
+## ADR-002 — Monorepo with pnpm workspaces + Turborepo
+**Decision.** `apps/{web,console,mobile,api}`, `services/intelligence` (Python, uv-managed), `packages/{contracts,api-client,design-tokens,ui-web,config,i18n}`.
+**Why.** Shared types/contracts and design tokens across four TS apps; atomic changes to API + clients; cached CI.
+**Alternatives.** Polyrepo — rejected (contract drift). Nx — capable but heavier; Turborepo is sufficient.
+
+## ADR-003 — Web: Next.js 16 App Router
+**Context.** Public temple pages must be SEO-indexable, fast on slow networks, and multilingual; booking flows are interactive.
+**Decision.** Next.js 16 (current stable 16.x line; Turbopack default, React Compiler support stable). Temple pages statically generated/revalidated (ISR + tag revalidation on content publish); availability and crowd panels fetched client-side from the API (never cached as static HTML).
+**Alternatives.** React Router 7 / Remix — good, smaller ecosystem for ISR patterns. Astro — excellent for content, weaker for app-like booking flows. SvelteKit — would split skills from React Native.
+**Risk & mitigation.** Next.js has had frequent security releases in 2026; we pin, subscribe to advisories, and upgrade monthly. Next.js is used as a rendering layer only — **no business logic in Next.js server actions**; all writes go to the API.
+
+## ADR-004 — Separate `console` app for temple and platform administration
+**Decision.** A second Next.js app (client-heavy, `noindex`) on a separate subdomain (`console.`) hosting temple workspaces and a role-gated platform-admin area, plus the staff scanner as an installable PWA route.
+**Why.** Different security posture (stricter CSP, no public caching, separate cookie scope), different bundle needs (tables, charts, camera), isolates admin code from public site. Platform admin and temple admin share 70% of components, so one app rather than two.
+**Alternative.** Admin inside the public app — rejected (blast radius, bundle bloat).
+
+## ADR-005 — Mobile: React Native + Expo
+**Decision.** Expo SDK 58+ (React Native 0.88, New Architecture only), Expo Router, EAS Build/Submit/Update. Single app with devotee mode and staff scanner mode (role-gated).
+**Alternatives.** Flutter — strong, but a second language/UI system, no code sharing with web. Native (Kotlin/Swift) — two codebases. PWA-only — weak iOS push/offline story and app-store discoverability for devotees.
+**Consequences.** Shares `contracts`, `api-client`, `design-tokens`, `i18n` with web. Mobile starts in R2 against the stable R1 API.
+
+## ADR-006 — Backend: NestJS 12
+**Context.** NestJS 12 (2026) moved core packages to ESM, added first-class Standard Schema validation, and native observability support; v11 remains supported.
+**Decision.** NestJS 12 on Node.js Active LTS, Express 5 adapter (default; broadest middleware compatibility incl. Better Auth handler). Fastify adapter may be adopted later if profiling justifies it.
+**Alternatives.** Fastify/Hono bare — faster, but we'd rebuild DI, guards, module structure. Go — excellent performance, loses type-sharing with clients. Django/FastAPI — would split the main product from the TS clients. Next.js route handlers as backend — rejected: mobile and partners need a standalone, versioned API; long-running jobs don't belong in a web framework.
+**Risk.** Some third-party Nest libraries may lag v12 ESM; fallback is NestJS 11.1 with a planned upgrade (decided at setup after a compatibility spike).
+
+## ADR-007 — PostgreSQL + PostGIS + pg_trgm
+**Decision.** PostgreSQL (17 or 18, whichever the chosen managed provider supports with PostGIS) as the single system of record, with PostGIS (geography points, radius search), `pg_trgm` + `unaccent` (fuzzy search), native range types & exclusion constraints (schedule overlaps), declarative partitioning (crowd observations by month).
+**Alternatives.** MySQL — weaker geo and constraints. MongoDB/Firebase — no relational integrity for bookings; original docs' Firebase "real-time" need is met by SSE. Dedicated search engine (Meilisearch/OpenSearch) — not needed until catalogue is large; revisit at >10k temples.
+
+## ADR-008 — Data access: Drizzle ORM (⚠ Deviation from Prisma)
+**Context.** Our schema relies on DB-native features: PostGIS geography, exclusion constraints, partial/unique indexes, check constraints, conditional atomic `UPDATE … RETURNING`, `SELECT … FOR UPDATE SKIP LOCKED`, partitioned tables.
+**Options considered.**
+| | Prisma 7 (stable 7.x; Rust-free TS client) | Drizzle (stable 0.45.x; 1.0 in RC) | Kysely + SQL migrations |
+|---|---|---|---|
+| PostGIS | Not first-class; `Unsupported` types + raw SQL | Geometry/geography column types; raw SQL ergonomic | Raw SQL |
+| Complex constraints | Via raw SQL in migrations | Partial support + custom SQL migrations | Full |
+| Concurrency SQL | `$queryRaw` | Native query builder + `sql` template | Native |
+| DX / tooling | Excellent schema DSL, Studio | Good; SQL-like | Minimal |
+| Maturity risk | Low; v8 in RC | 1.0 not GA yet | Low |
+**Decision.** Drizzle ORM, pinned to the stable 0.45.x line, with migrations generated then **reviewed and hand-edited as SQL** (PostGIS, constraints, triggers). Upgrade to 1.0 once GA in a dedicated, tested change.
+**Why not Prisma.** It would work, but our most critical code (capacity, provenance, geo) would live in raw SQL outside Prisma's type system, eroding its main benefit.
+**If the founder prefers Prisma:** acceptable fallback — booking/geo repositories would use `TypedSQL`/raw queries. Decision OD-01.
+
+## ADR-009 — Valkey + BullMQ (⚠ minor deviation from "Redis")
+**Decision.** Valkey 8 (BSD-3, wire-compatible with Redis; BullMQ and ioredis work unchanged) for: rate limiting, availability read cache, BullMQ job queues (hold expiry sweeps, notifications, aggregation), pub/sub for SSE fan-out.
+**Why.** Redis 8 is licensed RSALv2/SSPLv1/AGPLv3; Valkey keeps a permissive licence with identical client APIs, and managed offerings exist (e.g., ElastiCache for Valkey). Switching back is a config change.
+**Invariant.** Valkey is **never** the source of truth for capacity or bookings; losing it loses only cache and queued work (jobs are re-derivable from Postgres).
+
+## ADR-010 — Real-time via Server-Sent Events
+**Decision.** Public crowd panels and console dashboards subscribe via SSE (`GET /v1/temples/{id}/live`), backed by Valkey pub/sub across API instances. Clients fall back to 60 s polling.
+**Why.** Updates are one-way; SSE works over HTTP/2, proxies and CDNs with less infrastructure than WebSockets. WebSockets/Socket.IO reconsidered only for bidirectional needs.
+
+## ADR-011 — Authentication: Better Auth
+**Decision.** Better Auth (self-hosted TypeScript library, data in our Postgres) with phone-number OTP and email OTP plugins, session cookies for web/console, bearer sessions for mobile; admin plugin for platform-level user management. Google sign-in optional later.
+**Alternatives.** Clerk/Auth0 — fast, but per-MAU cost at devotee scale and personal data held by a foreign processor (DPDP processor contracts needed). Keycloak — powerful but heavy (Java, ops burden). Supabase Auth — couples us to Supabase. Custom JWT — avoidable security risk.
+**Constraints.** SMS OTP in India requires TRAI DLT registration (entity, header, templates) — see OD-06; R1 can launch with email OTP and a dev-only console OTP sink.
+
+## ADR-012 — Authorisation: domain-owned, temple-scoped RBAC
+**Decision.** Identity comes from Better Auth; **authorisation lives in our `tenancy` module**: `memberships(user, temple, role)`, roles → permissions mapping in code, NestJS guards + a policy service (`can(user, action, resource)`), every tenant-scoped query requires a `templeId` from the authorised context (repository API makes it impossible to omit). Platform roles separate from temple roles (no privilege bleed).
+**Roles (R1):** `devotee`; temple: `temple_admin`, `temple_manager`, `ops_officer`, `gate_staff`, `content_editor`, `viewer`; platform: `platform_admin`, `content_reviewer`, `support_agent`.
+**Later.** Postgres Row-Level Security on tenant tables as defence in depth (ADR to follow before R4).
+
+## ADR-013 — REST + OpenAPI 3.1
+**Decision.** Resource-oriented REST under `/v1`, OpenAPI 3.1 generated from code, published spec, generated clients (`openapi-typescript` + `openapi-fetch`) for web, console, mobile. Errors as RFC 9457 `application/problem+json`. Cursor pagination. `Idempotency-Key` on unsafe creates.
+**Alternatives.** GraphQL — flexible, but caching, rate-limiting and partner exposure harder; not needed. tRPC — great TS DX but poor for mobile versioning and third parties.
+
+## ADR-014 — Shared Zod contracts
+**Decision.** Request/response schemas in `packages/contracts` (Zod), used by NestJS (Standard Schema validation), web/console forms, and mobile forms. OpenAPI generated from them. One definition per shape.
+
+## ADR-015 — Booking concurrency on Postgres
+**Decision.** Each concrete slot has one `slot_inventory` row with `capacity`, `held`, `booked`. A hold is acquired by a single conditional statement (`UPDATE … SET held = held + :n WHERE id = :slot AND status = 'OPEN' AND booked + held + :n <= capacity RETURNING …`) inside a transaction that inserts the `booking_hold`. Confirmation moves `held → booked` atomically. Expired holds released by a sweeper (`FOR UPDATE SKIP LOCKED`) plus lazy release on read. Check constraints guarantee `0 ≤ held`, `0 ≤ booked`, `booked + held ≤ capacity` can never be violated even by a buggy code path.
+**Alternatives.** Redis counters — fast but split-brain with DB; Postgres row lock handles thousands of updates/s on one row adequately for R1–R3 scale. Advisory locks — unnecessary. Per-seat rows — unnecessary (darshan capacity is fungible).
+**Scale path.** For TTD-scale release-window bursts: virtual waiting room (queue token gate in Valkey) in front of the same Postgres invariant.
+
+## ADR-016 — QR pass tokens
+**Decision.** QR contains a compact signed token: PASETO v4.public (Ed25519) — or JWS with EdDSA if library maturity dictates — payload `{v, kid, bid (booking public id), tid (temple), sid (slot), pax, iat, exp}`; no personal data. Server-side validation is authoritative (signature + booking state + window + remaining pax). Keys rotated with `kid`; private keys in a secrets manager. Offline verification (R2) uses the public key + a downloaded revocation/consumption delta.
+
+## ADR-017 — Crowd data provenance enforced in the data model
+**Decision.** Every crowd datum carries `data_class ∈ {OBSERVED, ESTIMATED, HISTORICAL, FORECAST, SIMULATED}`, `source_id`, `observed_at/as_of`, and (non-observed) `confidence`. Simulated sources can only emit `SIMULATED` (DB constraint/trigger); derived values inherit `SIMULATED` if any input is simulated ("taint propagation"). The API wraps crowd values in a `ProvenancedValue` envelope; UI components cannot render a crowd value without its badge (enforced by component API and tests).
+
+## ADR-018 — Intelligence service integration
+**Decision.** `services/intelligence` = Python (uv, FastAPI for health/admin triggers, pandas, scikit-learn; LightGBM/statsmodels evaluated in R3). It runs **as a batch worker**: reads observations/check-ins from Postgres (read-only role), writes `crowd_forecasts` and `slot_recommendation_scores` with model version + metrics. The API serves those tables. No synchronous API→Python calls on user requests, so Python downtime never breaks booking or browsing.
+**R1:** wait-time estimation and rules-based recommendations are implemented in the TS `crowd` module (transparent formulas, see LLD). Python service is scaffolded in R1 for the simulated-data generator and becomes the forecasting engine in R3.
+
+## ADR-019 — Maps
+**Decision.** Display maps with MapLibre GL (web) / MapLibre React Native (mobile) using OSM-derived vector tiles (self-hosted PMTiles on object storage or a free-tier tile provider); directions via "Open in Google Maps/Apple Maps" deep links (no per-call cost). Geocoding during admin onboarding manual or via a low-volume API. Google Maps Platform (India pricing) or Mappls reconsidered when in-app routing/places are needed (R5).
+**Note.** OSM attribution must be displayed.
+
+## ADR-020 — Notifications
+**Decision.** `notifications` module with channel adapters behind an interface; jobs via BullMQ; templates versioned and localised. R1: email (Amazon SES in Mumbai if AWS is chosen, otherwise an equivalent transactional provider). SMS: Indian DLT-compliant provider after DLT registration (OD-06). R2: Expo push. WhatsApp Business: future, needs approval.
+
+## ADR-021 — Hosting (OPEN — needs approval because it costs money)
+**Update 2026-11-28: zero-cost constraint.** The founder wants to spend nothing in the initial stage, so build everything locally with Docker Compose, then host staging/demo on Oracle Cloud Always Free (single Arm VM, Docker Compose, Caddy for HTTPS), with Cloudflare R2 free for object storage and Resend Free for email. The AWS proposal below is deferred until there is a budget for a real pilot. Details: `COST_PLAN.md`.
+**Original recommendation (deferred).** India region for latency and data-residency posture. Proposed: AWS `ap-south-1` (Mumbai) — RDS PostgreSQL (PostGIS supported), ElastiCache for Valkey, S3 + CloudFront, ECS Fargate for API/console/web/worker containers, SES. Staging can run cheaper (single small instance with Docker Compose + managed Postgres) until a pilot.
+**Alternatives.** GCP Mumbai/Delhi (TTD runs on GCP — equally viable); Vercel for `web` (simplest Next.js hosting; check function region availability and data flows); single VPS (cheapest, more ops work). Decide before first staging deploy → OD-05.
+
+## ADR-022 — Payments (deferred)
+**Decision.** No money movement in R1 (no fake payment flows either). R4: Razorpay (RBI-authorised payment aggregator; UPI Intent/QR — UPI Collect is being deprecated) for paid darshan **only** where the temple has authorised us and the merchant-of-record/settlement model is legally reviewed. Payment state machine and webhook idempotency designed now (LLD) so booking states don't change later.
+
+## ADR-023 — Testing & observability
+**Testing.** Vitest (unit), Testcontainers with real PostGIS (integration, incl. concurrency tests), Supertest (API), Playwright (web/console E2E), Maestro (mobile E2E, R2), k6 (load), axe-core (a11y), Schemathesis or equivalent (OpenAPI contract fuzzing, later). pytest for Python.
+**Observability.** OpenTelemetry SDK (traces/metrics; NestJS 12 native observability hooks), pino structured JSON logs with request IDs, Sentry for errors (web, console, api, mobile). Business metrics: bookings/min, hold expiry rate, check-in latency, observation freshness.
+
+## ADR-024 — Internationalisation
+**Decision.** ICU MessageFormat strings in `packages/i18n`; next-intl in web/console, i18next in mobile. Locale-prefixed routes on web (`/en`, `/hi`). Content fields stored per locale with review status; machine translation (Bhashini APIs or LLM) only produces **drafts** that a reviewer approves before publishing factual guidance. Fonts: Noto Sans family with Devanagari and regional scripts subset per locale.
+
+## ADR-025 — Design system
+**Decision.** `packages/design-tokens` (colour, type scale, spacing, radius, motion; light/dark/high-contrast) as the single source. Web/console: Tailwind CSS v4 + shadcn/ui components customised to tokens (owned code, not a template). Mobile: tokens consumed via NativeWind or an equivalent — validated in Stage 7 spike. Details in `DESIGN_SYSTEM.md`.
+
+---
+
+## ADR-026 — M0 implementation amendments (ACCEPTED, engineering-owned)
+Findings from building M0. None of them changes the product architecture.
+1. **NestJS 12 confirmed** (ED-01). The compatibility spike passed: Standard Schema validation with Zod 4 (`StandardSchemaValidationPipe`, `@Body({ schema })`), OpenAPI generated from Zod schemas (`@ApiResponse({ standardSchema })`), nestjs-pino, Express 5.
+2. **TypeScript pinned to 6.0.x.** TypeScript 7 (the native port) is released, but the NestJS 12 migration guide targets TS 6 and decorator metadata support is what matters most. Revisit in a dedicated upgrade.
+3. **Integration tests use real services, not Testcontainers.** In CI they use GitHub Actions service containers (PostGIS 17-3.5, Valkey 8); locally they use Docker Compose or natively installed Postgres/PostGIS. The intent of ADR-023 (tests against real PostGIS, never mocks) is unchanged. This works where a Docker daemon is unavailable.
+4. **OpenAPI 3.0.0** is what `@nestjs/swagger` 12 emits today. We stay on 3.0 until the tooling emits 3.1. Generated clients are unaffected.
+5. **Node.js:** CI runs the Active LTS from `.nvmrc` (24); Node ≥ 22 is supported.
+6. **Shared configuration lives at the repo root** (`tsconfig.base.json`, `eslint.config.mjs`, Prettier) instead of a `packages/config` workspace: fewer moving parts for the same effect. `packages/ui-web` and `packages/i18n` are created in M2 when the first shared components and translated strings exist.
+7. **Module boundaries** are enforced with ESLint `no-restricted-imports` rules (domain layer cannot import NestJS/ORM/infra; cross-module imports only via a module's `index.ts`).
+8. **Next.js `output: "standalone"`** is deferred to M8 (container images); M0 uses `next start`.
+
+## Sources (checked 2026-11-28)
+- Next.js blog & releases — https://nextjs.org/blog
+- NestJS v11→v12 migration guide — https://docs.nestjs.com/migration-guide ; InfoQ on NestJS 12 — https://infoq.com/news/2026/10/nestjs-12-observability
+- Expo SDK 58 changelog — https://expo.dev/changelog/sdk-58 ; React Native 0.88 — https://reactnative.dev/blog/2026/10/19/react-native-0.88
+- Prisma 7 announcement — https://www.prisma.io/blog/announcing-prisma-orm-7-0-0 ; Drizzle v1 changes — https://orm.drizzle.team/docs/v0-v1-changes
+- Valkey vs Redis licensing — https://redis.io/blog/what-is-valkey/ ; BullMQ Redis compatibility discussion — https://github.com/taskforcesh/bullmq/discussions/2484
+- Better Auth phone-number plugin — https://better-auth.com/docs/plugins/phone-number
+- Google Maps Platform India pricing — https://developers.google.com/maps/billing-and-pricing/india
+- Razorpay UPI Collect deprecation — https://razorpay.com/docs/payments/payment-methods/upi/google-pay?preferred-country=IN
+- TRAI DLT requirements (provider summary) — https://plivo.com/docs/messaging/concepts/dlt-registration-process
+- DPDP Rules 2025 timeline — https://www.barandbench.com/view-point/meity-notifies-final-digital-personal-data-protection-rules-2025
