@@ -7,6 +7,8 @@ import { defineConfig, devices } from "@playwright/test";
  */
 const DATABASE_URL = process.env.DATABASE_URL ?? "postgres://mds:mds@localhost:5432/mds_dev";
 const REDIS_URL = process.env.REDIS_URL ?? "redis://localhost:6379";
+/** Shared by the API (caller) and the website (receiver) of cache revalidation; test-only value. */
+const REVALIDATE_SECRET = "e2e-revalidate-e2e-revalidate-e2e-0001";
 
 export default defineConfig({
   testDir: "./e2e",
@@ -21,7 +23,7 @@ export default defineConfig({
   timeout: 60_000,
   projects: [
     { name: "desktop", use: { ...devices["Desktop Chrome"] } },
-    { name: "mobile", use: { ...devices["Pixel 7"] }, testIgnore: /console-m1/ },
+    { name: "mobile", use: { ...devices["Pixel 7"] }, testIgnore: /console-m1|catalog-m2/ },
   ],
   webServer: [
     {
@@ -41,12 +43,15 @@ export default defineConfig({
         RUN_OUTBOX_WORKER: "true",
         OUTBOX_POLL_MS: "200",
         CONSOLE_URL: "http://localhost:3001",
+        WEB_URL: "http://localhost:3000",
+        WEB_REVALIDATE_SECRET: REVALIDATE_SECRET,
       },
       reuseExistingServer: !process.env.CI,
     },
     {
       command: "pnpm --filter @mds/web start",
       url: "http://localhost:3000",
+      env: { REVALIDATE_SECRET, API_INTERNAL_URL: "http://localhost:4000" },
       reuseExistingServer: !process.env.CI,
     },
     {

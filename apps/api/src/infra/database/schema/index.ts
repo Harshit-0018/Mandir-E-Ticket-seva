@@ -6,3 +6,4 @@ export * from "../../../modules/identity/infra/schema.js";
 export * from "../../../modules/tenancy/infra/schema.js";
 export * from "../../../modules/audit/infra/schema.js";
 export * from "../../../modules/outbox/infra/schema.js";
+export * from "../../../modules/catalog/infra/schema.js";

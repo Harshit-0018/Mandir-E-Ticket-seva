@@ -1,0 +1,49 @@
+import Image from "next/image";
+import Link from "next/link";
+import type { TempleSummary } from "@mds/contracts";
+import { INDIAN_STATES } from "@mds/contracts";
+import { Badge } from "@mds/ui-web";
+import { t } from "@/lib/i18n";
+
+export function TempleCard({ temple, headingLevel = 3 }: { temple: TempleSummary; headingLevel?: 2 | 3 }) {
+  const Heading = headingLevel === 2 ? "h2" : "h3";
+  return (
+    <article className="group relative flex h-full flex-col overflow-hidden rounded-lg border border-border bg-surface transition-shadow hover:shadow-md focus-within:shadow-md">
+      {temple.image ? (
+        <div className="relative aspect-[16/10] bg-surface-muted">
+          <Image
+            src={temple.image.url}
+            alt={temple.image.alt}
+            fill
+            sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
+            className="object-cover"
+          />
+        </div>
+      ) : (
+        <div
+          aria-hidden="true"
+          className="flex aspect-[16/10] items-center justify-center bg-surface-muted font-serif text-4xl text-primary/60"
+        >
+          ॐ
+        </div>
+      )}
+      <div className="flex flex-1 flex-col gap-2 p-4">
+        <div className="flex flex-wrap gap-2">
+          {temple.bookingMode === "DEMO" && <Badge tone="warning">{t("search.demoBadge")}</Badge>}
+          {temple.distanceKm !== null && (
+            <Badge>{t("search.kmAway", { km: temple.distanceKm.toFixed(1) })}</Badge>
+          )}
+        </div>
+        <Heading className="text-lg font-semibold leading-snug">
+          <Link href={`/temples/${temple.slug}`} className="after:absolute after:inset-0 focus:outline-none">
+            {temple.name}
+          </Link>
+        </Heading>
+        <p className="text-sm text-text-muted">
+          {temple.city}, {INDIAN_STATES[temple.stateCode]}
+        </p>
+        <p className="line-clamp-3 text-sm">{temple.shortDescription}</p>
+      </div>
+    </article>
+  );
+}

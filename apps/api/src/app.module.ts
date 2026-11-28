@@ -6,6 +6,7 @@ import type { Env } from "./config/env.js";
 import { CacheModule } from "./infra/cache/cache.module.js";
 import { DatabaseModule } from "./infra/database/database.module.js";
 import { AuditModule } from "./modules/audit/index.js";
+import { CatalogModule } from "./modules/catalog/index.js";
 import { HealthModule } from "./modules/health/index.js";
 import { IdentityModule } from "./modules/identity/index.js";
 import { NotificationsModule } from "./modules/notifications/index.js";
@@ -47,6 +48,7 @@ import { TenancyModule } from "./modules/tenancy/index.js";
     AuditModule,
     IdentityModule,
     TenancyModule,
+    CatalogModule,
     HealthModule,
   ],
 })

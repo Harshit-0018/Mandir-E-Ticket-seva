@@ -30,6 +30,9 @@
 ✅ = implemented and tested. Everything else in this inventory is planned.
 - ✅ M0: `GET /health/live`, `GET /health/ready`, `GET /openapi.json`, Swagger UI `/docs` (non-production)
 - ✅ M1: `/auth/*` (Better Auth: `email-otp/send-verification-otp`, `sign-in/email-otp`, `get-session`, `sign-out`), `GET/PATCH /me`, `POST/GET /admin/temples`, `GET /admin/audit`, `GET /temples/{templeId}/members`, `POST /temples/{templeId}/invitations`, `DELETE /temples/{templeId}/invitations/{invitationId}`, `PATCH /temples/{templeId}/members/{membershipId}`, `GET /temples/{templeId}/audit`, `POST /invitations/accept`
+- ✅ M2 public (no auth, cacheable): `GET /catalog/temples` (q, state, deity, bookingMode, near=lat,lng, radiusKm, page, pageSize), `GET /catalog/temples/{slug}` (locale with English fallback), `GET /catalog/temples/{slug}/nearby`, `GET /catalog/facets`, `GET /catalog/sitemap` (non-demo only)
+- ✅ M2 content workflow: `GET /temples/{templeId}/content`, `PUT …/content/draft`, `POST …/content/submit`, `POST …/content/withdraw` (permission `content.edit`); platform equivalents under `/admin/temples/{id}/content…` (`platform.content.edit`); `GET /admin/content/reviews`, `GET/POST /admin/content/reviews/{revisionId}` (`platform.content.review`)
+- M2 note: public catalog routes live under `/catalog/…` (not `/temples/…`) so they never collide with the authenticated temple workspace routes.
 - M1 note: staff are added via email invitations (not a `/members` POST); `/me/attendees` and `/me/delete-request` move to M4/M7.
 
 ## 2. Endpoint inventory — Release 1

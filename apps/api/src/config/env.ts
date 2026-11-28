@@ -42,6 +42,8 @@ export const EnvSchema = z
     // Links placed in emails
     CONSOLE_URL: z.url().default("http://localhost:3001"),
     WEB_URL: z.url().default("http://localhost:3000"),
+    /** Shared with the website's /api/revalidate route; unset = no on-demand refresh (pages still revalidate hourly). */
+    WEB_REVALIDATE_SECRET: z.string().min(32).optional(),
 
     // Worker
     OUTBOX_POLL_MS: z.coerce.number().int().min(100).max(60_000).default(1000),

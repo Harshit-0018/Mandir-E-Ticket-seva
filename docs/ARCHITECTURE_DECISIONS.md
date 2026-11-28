@@ -182,6 +182,18 @@ Findings from building M0. None of them changes the product architecture.
 9. **Test email capture:** `EMAIL_TRANSPORT=capture` + `/v1/dev/mailbox` for integration/E2E tests; env validation forbids non-SMTP transports in production, and the endpoint returns 404 otherwise.
 10. **Better Auth `verifications.id` is `text`** (it writes non-UUID ids); all other identity ids are UUIDs.
 
+## ADR-028 — M2 catalog & content decisions (ACCEPTED, engineering-owned)
+1. **One versioned JSON document per temple** (`content_revisions.document`), validated by the shared Zod schema `TempleContentDocument`. Workflow `DRAFT → IN_REVIEW → REJECTED | PUBLISHED → SUPERSEDED`; at most one working and one published revision per temple (partial unique indexes). This replaces the per-entity tables sketched in DATABASE_DESIGN §3.2 (`temple_translations`, `facilities`, `content_sources`, `media_assets`) for Release 1: one reviewable unit is simpler to diff, approve and roll back.
+2. **Published projection** `temple_profiles` (geography point, state, city, deities, tags, normalised search text) is rewritten in the publishing transaction and is the only table public queries read. Search: `pg_trgm` `word_similarity ≥ 0.35` or substring match, PostGIS `ST_DWithin` for "near", offset paging (relevance ordering makes keyset paging awkward; page ≤ 100).
+3. **Provenance is mandatory:** every filled section must point to a source and a verified-on date, otherwise submission fails with field-level errors. The public page shows "Source · Last verified" under each section.
+4. **Booking-mode rules at publication:** `EXTERNAL_OFFICIAL` requires an official booking URL (shown as an external link only, never proxied); other modes may not carry one.
+5. **Four-eyes review:** a content author cannot approve their own revision, except a `platform_admin`, whose self-approval is recorded (`selfApproved` in the audit event) — needed while the team is one person.
+6. **Gates keep stable ids** by their `key` across publications (removed gates are deactivated, not deleted), because M3 schedules and M5 scans will reference them.
+7. **Photos only from `upload.wikimedia.org`** with author, licence and file page, until object storage arrives (zero-cost plan). Demo temples carry no photos so nothing real is attached to fictional places.
+8. **Website caching:** temple pages render on first request and are cached (revalidate 3600 s, tags `temple:<slug>` and `catalog`). Publishing emits `catalog.temple_published` through the outbox; its handler calls the website's `/api/revalidate` with a shared secret (constant-time check, tag allowlist) so changes appear within seconds; the outbox retries on failure.
+9. **Demo temples are `noindex`**, excluded from the sitemap and carry no JSON-LD; they are labelled on every card and page.
+10. **Map display (MapLibre) is deferred**; profiles link to Google/Apple Maps directions instead, which costs nothing and needs no API key.
+
 ## Sources (checked 2026-11-28)
 - Next.js blog & releases — https://nextjs.org/blog
 - NestJS v11→v12 migration guide — https://docs.nestjs.com/migration-guide ; InfoQ on NestJS 12 — https://infoq.com/news/2026/10/nestjs-12-observability

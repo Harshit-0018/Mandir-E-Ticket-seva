@@ -196,6 +196,12 @@ importers:
       '@mds/design-tokens':
         specifier: workspace:*
         version: link:../../packages/design-tokens
+      '@mds/i18n':
+        specifier: workspace:*
+        version: link:../../packages/i18n
+      '@mds/ui-web':
+        specifier: workspace:*
+        version: link:../../packages/ui-web
       next:
         specifier: ^16.4.6
         version: 16.4.6(@playwright/test@1.65.1)(@types/node@24.19.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
