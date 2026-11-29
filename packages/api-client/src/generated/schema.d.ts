@@ -415,6 +415,229 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/temples/{templeId}/schedule": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Darshan types of the temple and whether it can have schedules */
+        get: operations["ScheduleController_overview"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/temples/{templeId}/darshan-types": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Create a darshan type (starts as DRAFT) */
+        post: operations["ScheduleController_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/temples/{templeId}/darshan-types/{typeId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A darshan type with its weekly windows, upcoming exceptions and slot summary */
+        get: operations["ScheduleController_get"];
+        /** Update a darshan type; slots are regenerated if it is active */
+        put: operations["ScheduleController_update"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/temples/{templeId}/darshan-types/{typeId}/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Activate (generate slots) or deactivate (remove unbooked future slots) */
+        post: operations["ScheduleController_setStatus"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/temples/{templeId}/darshan-types/{typeId}/templates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add a weekly time window on one or more weekdays */
+        post: operations["ScheduleController_addTemplates"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/temples/{templeId}/darshan-types/{typeId}/templates/{templateId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Change a weekly time window */
+        put: operations["ScheduleController_updateTemplate"];
+        post?: never;
+        /** Remove a weekly time window */
+        delete: operations["ScheduleController_deleteTemplate"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/temples/{templeId}/darshan-types/{typeId}/exceptions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Close a date, change its capacity, or set custom timings */
+        post: operations["ScheduleController_addException"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/temples/{templeId}/darshan-types/{typeId}/exceptions/{exceptionId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Remove a date exception (the weekly schedule applies again) */
+        delete: operations["ScheduleController_deleteException"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/temples/{templeId}/slots": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Slots on a date with exact capacity and review flags */
+        get: operations["ScheduleController_slots"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/temples/{templeId}/slots/{slotId}/acknowledge": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Mark a flagged slot as reviewed */
+        post: operations["ScheduleController_acknowledge"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/catalog/temples/{slug}/darshan-types": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Active darshan types of a temple that has slots on this platform */
+        get: operations["AvailabilityController_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/catalog/temples/{slug}/darshan-types/{typeId}/calendar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Availability per day across the booking window */
+        get: operations["AvailabilityController_calendar"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/catalog/temples/{slug}/darshan-types/{typeId}/availability": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Slots on a date with a remaining-capacity bucket */
+        get: operations["AvailabilityController_day"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/health/live": {
         parameters: {
             query?: never;
@@ -2075,6 +2298,1248 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    ScheduleController_overview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                templeId: unknown;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        templeId: string;
+                        bookingMode: string;
+                        schedulable: boolean;
+                        darshanTypes: {
+                            code: string;
+                            nameEn: string;
+                            nameHi?: string;
+                            descriptionEn?: string;
+                            descriptionHi?: string;
+                            durationMinutes: number;
+                            maxGroupSize: number;
+                            bookingWindowDays: number;
+                            cancellationCutoffMinutes: number;
+                            /** @default 0 */
+                            sortOrder: number;
+                            /** Format: uuid */
+                            id: string;
+                            /** Format: uuid */
+                            templeId: string;
+                            /** @enum {string} */
+                            status: "DRAFT" | "ACTIVE" | "INACTIVE";
+                            /** Format: date-time */
+                            createdAt: string;
+                            /** Format: date-time */
+                            updatedAt: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description Requires temple permission schedule.read */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ScheduleController_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                templeId: unknown;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    code: string;
+                    nameEn: string;
+                    nameHi?: string;
+                    descriptionEn?: string;
+                    descriptionHi?: string;
+                    durationMinutes: number;
+                    maxGroupSize: number;
+                    bookingWindowDays: number;
+                    cancellationCutoffMinutes: number;
+                    /** @default 0 */
+                    sortOrder?: number;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        code: string;
+                        nameEn: string;
+                        nameHi?: string;
+                        descriptionEn?: string;
+                        descriptionHi?: string;
+                        durationMinutes: number;
+                        maxGroupSize: number;
+                        bookingWindowDays: number;
+                        cancellationCutoffMinutes: number;
+                        /** @default 0 */
+                        sortOrder: number;
+                        /** Format: uuid */
+                        id: string;
+                        /** Format: uuid */
+                        templeId: string;
+                        /** @enum {string} */
+                        status: "DRAFT" | "ACTIVE" | "INACTIVE";
+                        /** Format: date-time */
+                        createdAt: string;
+                        /** Format: date-time */
+                        updatedAt: string;
+                    };
+                };
+            };
+            /** @description Requires temple permission schedule.manage */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ScheduleController_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                typeId: string;
+                templeId: unknown;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        darshanType: {
+                            code: string;
+                            nameEn: string;
+                            nameHi?: string;
+                            descriptionEn?: string;
+                            descriptionHi?: string;
+                            durationMinutes: number;
+                            maxGroupSize: number;
+                            bookingWindowDays: number;
+                            cancellationCutoffMinutes: number;
+                            /** @default 0 */
+                            sortOrder: number;
+                            /** Format: uuid */
+                            id: string;
+                            /** Format: uuid */
+                            templeId: string;
+                            /** @enum {string} */
+                            status: "DRAFT" | "ACTIVE" | "INACTIVE";
+                            /** Format: date-time */
+                            createdAt: string;
+                            /** Format: date-time */
+                            updatedAt: string;
+                        };
+                        templates: {
+                            /** Format: uuid */
+                            id: string;
+                            /** Format: uuid */
+                            darshanTypeId: string;
+                            weekday: number;
+                            startTime: string;
+                            endTime: string;
+                            slotMinutes: number;
+                            capacity: number;
+                            /** Format: date */
+                            validFrom: string;
+                            /** Format: date */
+                            validTo: string | null;
+                        }[];
+                        exceptions: {
+                            /** Format: uuid */
+                            id: string;
+                            /** Format: uuid */
+                            darshanTypeId: string;
+                            /** Format: date */
+                            date: string;
+                            /** @enum {string} */
+                            kind: "CLOSED" | "CAPACITY" | "CUSTOM";
+                            capacityPercent: number | null;
+                            windows: {
+                                startTime: string;
+                                endTime: string;
+                                slotMinutes: number;
+                                capacity: number;
+                            }[] | null;
+                            reason: string;
+                        }[];
+                        upcoming: {
+                            /** Format: date */
+                            from: string;
+                            /** Format: date */
+                            to: string;
+                            openSlots: number;
+                            needsReview: number;
+                        };
+                        lastChange: {
+                            /** Format: date */
+                            from: string;
+                            /** Format: date */
+                            to: string;
+                            created: number;
+                            updated: number;
+                            removed: number;
+                            flagged: number;
+                        } | null;
+                    };
+                };
+            };
+            /** @description Requires temple permission schedule.read */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ScheduleController_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                typeId: string;
+                templeId: unknown;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    code: string;
+                    nameEn: string;
+                    nameHi?: string;
+                    descriptionEn?: string;
+                    descriptionHi?: string;
+                    durationMinutes: number;
+                    maxGroupSize: number;
+                    bookingWindowDays: number;
+                    cancellationCutoffMinutes: number;
+                    /** @default 0 */
+                    sortOrder?: number;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        darshanType: {
+                            code: string;
+                            nameEn: string;
+                            nameHi?: string;
+                            descriptionEn?: string;
+                            descriptionHi?: string;
+                            durationMinutes: number;
+                            maxGroupSize: number;
+                            bookingWindowDays: number;
+                            cancellationCutoffMinutes: number;
+                            /** @default 0 */
+                            sortOrder: number;
+                            /** Format: uuid */
+                            id: string;
+                            /** Format: uuid */
+                            templeId: string;
+                            /** @enum {string} */
+                            status: "DRAFT" | "ACTIVE" | "INACTIVE";
+                            /** Format: date-time */
+                            createdAt: string;
+                            /** Format: date-time */
+                            updatedAt: string;
+                        };
+                        templates: {
+                            /** Format: uuid */
+                            id: string;
+                            /** Format: uuid */
+                            darshanTypeId: string;
+                            weekday: number;
+                            startTime: string;
+                            endTime: string;
+                            slotMinutes: number;
+                            capacity: number;
+                            /** Format: date */
+                            validFrom: string;
+                            /** Format: date */
+                            validTo: string | null;
+                        }[];
+                        exceptions: {
+                            /** Format: uuid */
+                            id: string;
+                            /** Format: uuid */
+                            darshanTypeId: string;
+                            /** Format: date */
+                            date: string;
+                            /** @enum {string} */
+                            kind: "CLOSED" | "CAPACITY" | "CUSTOM";
+                            capacityPercent: number | null;
+                            windows: {
+                                startTime: string;
+                                endTime: string;
+                                slotMinutes: number;
+                                capacity: number;
+                            }[] | null;
+                            reason: string;
+                        }[];
+                        upcoming: {
+                            /** Format: date */
+                            from: string;
+                            /** Format: date */
+                            to: string;
+                            openSlots: number;
+                            needsReview: number;
+                        };
+                        lastChange: {
+                            /** Format: date */
+                            from: string;
+                            /** Format: date */
+                            to: string;
+                            created: number;
+                            updated: number;
+                            removed: number;
+                            flagged: number;
+                        } | null;
+                    };
+                };
+            };
+            /** @description Requires temple permission schedule.manage */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ScheduleController_setStatus: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                typeId: string;
+                templeId: unknown;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    status: "ACTIVE" | "INACTIVE";
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        darshanType: {
+                            code: string;
+                            nameEn: string;
+                            nameHi?: string;
+                            descriptionEn?: string;
+                            descriptionHi?: string;
+                            durationMinutes: number;
+                            maxGroupSize: number;
+                            bookingWindowDays: number;
+                            cancellationCutoffMinutes: number;
+                            /** @default 0 */
+                            sortOrder: number;
+                            /** Format: uuid */
+                            id: string;
+                            /** Format: uuid */
+                            templeId: string;
+                            /** @enum {string} */
+                            status: "DRAFT" | "ACTIVE" | "INACTIVE";
+                            /** Format: date-time */
+                            createdAt: string;
+                            /** Format: date-time */
+                            updatedAt: string;
+                        };
+                        templates: {
+                            /** Format: uuid */
+                            id: string;
+                            /** Format: uuid */
+                            darshanTypeId: string;
+                            weekday: number;
+                            startTime: string;
+                            endTime: string;
+                            slotMinutes: number;
+                            capacity: number;
+                            /** Format: date */
+                            validFrom: string;
+                            /** Format: date */
+                            validTo: string | null;
+                        }[];
+                        exceptions: {
+                            /** Format: uuid */
+                            id: string;
+                            /** Format: uuid */
+                            darshanTypeId: string;
+                            /** Format: date */
+                            date: string;
+                            /** @enum {string} */
+                            kind: "CLOSED" | "CAPACITY" | "CUSTOM";
+                            capacityPercent: number | null;
+                            windows: {
+                                startTime: string;
+                                endTime: string;
+                                slotMinutes: number;
+                                capacity: number;
+                            }[] | null;
+                            reason: string;
+                        }[];
+                        upcoming: {
+                            /** Format: date */
+                            from: string;
+                            /** Format: date */
+                            to: string;
+                            openSlots: number;
+                            needsReview: number;
+                        };
+                        lastChange: {
+                            /** Format: date */
+                            from: string;
+                            /** Format: date */
+                            to: string;
+                            created: number;
+                            updated: number;
+                            removed: number;
+                            flagged: number;
+                        } | null;
+                    };
+                };
+            };
+            /** @description Requires temple permission schedule.manage */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ScheduleController_addTemplates: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                typeId: string;
+                templeId: unknown;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    startTime: string;
+                    endTime: string;
+                    slotMinutes: number;
+                    capacity: number;
+                    /** Format: date */
+                    validFrom: string;
+                    /**
+                     * Format: date
+                     * @default null
+                     */
+                    validTo?: string | null;
+                    weekdays: number[];
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        darshanType: {
+                            code: string;
+                            nameEn: string;
+                            nameHi?: string;
+                            descriptionEn?: string;
+                            descriptionHi?: string;
+                            durationMinutes: number;
+                            maxGroupSize: number;
+                            bookingWindowDays: number;
+                            cancellationCutoffMinutes: number;
+                            /** @default 0 */
+                            sortOrder: number;
+                            /** Format: uuid */
+                            id: string;
+                            /** Format: uuid */
+                            templeId: string;
+                            /** @enum {string} */
+                            status: "DRAFT" | "ACTIVE" | "INACTIVE";
+                            /** Format: date-time */
+                            createdAt: string;
+                            /** Format: date-time */
+                            updatedAt: string;
+                        };
+                        templates: {
+                            /** Format: uuid */
+                            id: string;
+                            /** Format: uuid */
+                            darshanTypeId: string;
+                            weekday: number;
+                            startTime: string;
+                            endTime: string;
+                            slotMinutes: number;
+                            capacity: number;
+                            /** Format: date */
+                            validFrom: string;
+                            /** Format: date */
+                            validTo: string | null;
+                        }[];
+                        exceptions: {
+                            /** Format: uuid */
+                            id: string;
+                            /** Format: uuid */
+                            darshanTypeId: string;
+                            /** Format: date */
+                            date: string;
+                            /** @enum {string} */
+                            kind: "CLOSED" | "CAPACITY" | "CUSTOM";
+                            capacityPercent: number | null;
+                            windows: {
+                                startTime: string;
+                                endTime: string;
+                                slotMinutes: number;
+                                capacity: number;
+                            }[] | null;
+                            reason: string;
+                        }[];
+                        upcoming: {
+                            /** Format: date */
+                            from: string;
+                            /** Format: date */
+                            to: string;
+                            openSlots: number;
+                            needsReview: number;
+                        };
+                        lastChange: {
+                            /** Format: date */
+                            from: string;
+                            /** Format: date */
+                            to: string;
+                            created: number;
+                            updated: number;
+                            removed: number;
+                            flagged: number;
+                        } | null;
+                    };
+                };
+            };
+            /** @description Requires temple permission schedule.manage */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ScheduleController_updateTemplate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                typeId: string;
+                templateId: string;
+                templeId: unknown;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    startTime: string;
+                    endTime: string;
+                    slotMinutes: number;
+                    capacity: number;
+                    /** Format: date */
+                    validFrom: string;
+                    /**
+                     * Format: date
+                     * @default null
+                     */
+                    validTo?: string | null;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        darshanType: {
+                            code: string;
+                            nameEn: string;
+                            nameHi?: string;
+                            descriptionEn?: string;
+                            descriptionHi?: string;
+                            durationMinutes: number;
+                            maxGroupSize: number;
+                            bookingWindowDays: number;
+                            cancellationCutoffMinutes: number;
+                            /** @default 0 */
+                            sortOrder: number;
+                            /** Format: uuid */
+                            id: string;
+                            /** Format: uuid */
+                            templeId: string;
+                            /** @enum {string} */
+                            status: "DRAFT" | "ACTIVE" | "INACTIVE";
+                            /** Format: date-time */
+                            createdAt: string;
+                            /** Format: date-time */
+                            updatedAt: string;
+                        };
+                        templates: {
+                            /** Format: uuid */
+                            id: string;
+                            /** Format: uuid */
+                            darshanTypeId: string;
+                            weekday: number;
+                            startTime: string;
+                            endTime: string;
+                            slotMinutes: number;
+                            capacity: number;
+                            /** Format: date */
+                            validFrom: string;
+                            /** Format: date */
+                            validTo: string | null;
+                        }[];
+                        exceptions: {
+                            /** Format: uuid */
+                            id: string;
+                            /** Format: uuid */
+                            darshanTypeId: string;
+                            /** Format: date */
+                            date: string;
+                            /** @enum {string} */
+                            kind: "CLOSED" | "CAPACITY" | "CUSTOM";
+                            capacityPercent: number | null;
+                            windows: {
+                                startTime: string;
+                                endTime: string;
+                                slotMinutes: number;
+                                capacity: number;
+                            }[] | null;
+                            reason: string;
+                        }[];
+                        upcoming: {
+                            /** Format: date */
+                            from: string;
+                            /** Format: date */
+                            to: string;
+                            openSlots: number;
+                            needsReview: number;
+                        };
+                        lastChange: {
+                            /** Format: date */
+                            from: string;
+                            /** Format: date */
+                            to: string;
+                            created: number;
+                            updated: number;
+                            removed: number;
+                            flagged: number;
+                        } | null;
+                    };
+                };
+            };
+            /** @description Requires temple permission schedule.manage */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ScheduleController_deleteTemplate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                typeId: string;
+                templateId: string;
+                templeId: unknown;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        darshanType: {
+                            code: string;
+                            nameEn: string;
+                            nameHi?: string;
+                            descriptionEn?: string;
+                            descriptionHi?: string;
+                            durationMinutes: number;
+                            maxGroupSize: number;
+                            bookingWindowDays: number;
+                            cancellationCutoffMinutes: number;
+                            /** @default 0 */
+                            sortOrder: number;
+                            /** Format: uuid */
+                            id: string;
+                            /** Format: uuid */
+                            templeId: string;
+                            /** @enum {string} */
+                            status: "DRAFT" | "ACTIVE" | "INACTIVE";
+                            /** Format: date-time */
+                            createdAt: string;
+                            /** Format: date-time */
+                            updatedAt: string;
+                        };
+                        templates: {
+                            /** Format: uuid */
+                            id: string;
+                            /** Format: uuid */
+                            darshanTypeId: string;
+                            weekday: number;
+                            startTime: string;
+                            endTime: string;
+                            slotMinutes: number;
+                            capacity: number;
+                            /** Format: date */
+                            validFrom: string;
+                            /** Format: date */
+                            validTo: string | null;
+                        }[];
+                        exceptions: {
+                            /** Format: uuid */
+                            id: string;
+                            /** Format: uuid */
+                            darshanTypeId: string;
+                            /** Format: date */
+                            date: string;
+                            /** @enum {string} */
+                            kind: "CLOSED" | "CAPACITY" | "CUSTOM";
+                            capacityPercent: number | null;
+                            windows: {
+                                startTime: string;
+                                endTime: string;
+                                slotMinutes: number;
+                                capacity: number;
+                            }[] | null;
+                            reason: string;
+                        }[];
+                        upcoming: {
+                            /** Format: date */
+                            from: string;
+                            /** Format: date */
+                            to: string;
+                            openSlots: number;
+                            needsReview: number;
+                        };
+                        lastChange: {
+                            /** Format: date */
+                            from: string;
+                            /** Format: date */
+                            to: string;
+                            created: number;
+                            updated: number;
+                            removed: number;
+                            flagged: number;
+                        } | null;
+                    };
+                };
+            };
+            /** @description Requires temple permission schedule.manage */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ScheduleController_addException: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                typeId: string;
+                templeId: unknown;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: date */
+                    date: string;
+                    /** @enum {string} */
+                    kind: "CLOSED" | "CAPACITY" | "CUSTOM";
+                    capacityPercent?: number;
+                    windows?: {
+                        startTime: string;
+                        endTime: string;
+                        slotMinutes: number;
+                        capacity: number;
+                    }[];
+                    reason: string;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        darshanType: {
+                            code: string;
+                            nameEn: string;
+                            nameHi?: string;
+                            descriptionEn?: string;
+                            descriptionHi?: string;
+                            durationMinutes: number;
+                            maxGroupSize: number;
+                            bookingWindowDays: number;
+                            cancellationCutoffMinutes: number;
+                            /** @default 0 */
+                            sortOrder: number;
+                            /** Format: uuid */
+                            id: string;
+                            /** Format: uuid */
+                            templeId: string;
+                            /** @enum {string} */
+                            status: "DRAFT" | "ACTIVE" | "INACTIVE";
+                            /** Format: date-time */
+                            createdAt: string;
+                            /** Format: date-time */
+                            updatedAt: string;
+                        };
+                        templates: {
+                            /** Format: uuid */
+                            id: string;
+                            /** Format: uuid */
+                            darshanTypeId: string;
+                            weekday: number;
+                            startTime: string;
+                            endTime: string;
+                            slotMinutes: number;
+                            capacity: number;
+                            /** Format: date */
+                            validFrom: string;
+                            /** Format: date */
+                            validTo: string | null;
+                        }[];
+                        exceptions: {
+                            /** Format: uuid */
+                            id: string;
+                            /** Format: uuid */
+                            darshanTypeId: string;
+                            /** Format: date */
+                            date: string;
+                            /** @enum {string} */
+                            kind: "CLOSED" | "CAPACITY" | "CUSTOM";
+                            capacityPercent: number | null;
+                            windows: {
+                                startTime: string;
+                                endTime: string;
+                                slotMinutes: number;
+                                capacity: number;
+                            }[] | null;
+                            reason: string;
+                        }[];
+                        upcoming: {
+                            /** Format: date */
+                            from: string;
+                            /** Format: date */
+                            to: string;
+                            openSlots: number;
+                            needsReview: number;
+                        };
+                        lastChange: {
+                            /** Format: date */
+                            from: string;
+                            /** Format: date */
+                            to: string;
+                            created: number;
+                            updated: number;
+                            removed: number;
+                            flagged: number;
+                        } | null;
+                    };
+                };
+            };
+            /** @description Requires temple permission schedule.manage */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ScheduleController_deleteException: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                typeId: string;
+                exceptionId: string;
+                templeId: unknown;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        darshanType: {
+                            code: string;
+                            nameEn: string;
+                            nameHi?: string;
+                            descriptionEn?: string;
+                            descriptionHi?: string;
+                            durationMinutes: number;
+                            maxGroupSize: number;
+                            bookingWindowDays: number;
+                            cancellationCutoffMinutes: number;
+                            /** @default 0 */
+                            sortOrder: number;
+                            /** Format: uuid */
+                            id: string;
+                            /** Format: uuid */
+                            templeId: string;
+                            /** @enum {string} */
+                            status: "DRAFT" | "ACTIVE" | "INACTIVE";
+                            /** Format: date-time */
+                            createdAt: string;
+                            /** Format: date-time */
+                            updatedAt: string;
+                        };
+                        templates: {
+                            /** Format: uuid */
+                            id: string;
+                            /** Format: uuid */
+                            darshanTypeId: string;
+                            weekday: number;
+                            startTime: string;
+                            endTime: string;
+                            slotMinutes: number;
+                            capacity: number;
+                            /** Format: date */
+                            validFrom: string;
+                            /** Format: date */
+                            validTo: string | null;
+                        }[];
+                        exceptions: {
+                            /** Format: uuid */
+                            id: string;
+                            /** Format: uuid */
+                            darshanTypeId: string;
+                            /** Format: date */
+                            date: string;
+                            /** @enum {string} */
+                            kind: "CLOSED" | "CAPACITY" | "CUSTOM";
+                            capacityPercent: number | null;
+                            windows: {
+                                startTime: string;
+                                endTime: string;
+                                slotMinutes: number;
+                                capacity: number;
+                            }[] | null;
+                            reason: string;
+                        }[];
+                        upcoming: {
+                            /** Format: date */
+                            from: string;
+                            /** Format: date */
+                            to: string;
+                            openSlots: number;
+                            needsReview: number;
+                        };
+                        lastChange: {
+                            /** Format: date */
+                            from: string;
+                            /** Format: date */
+                            to: string;
+                            created: number;
+                            updated: number;
+                            removed: number;
+                            flagged: number;
+                        } | null;
+                    };
+                };
+            };
+            /** @description Requires temple permission schedule.manage */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ScheduleController_slots: {
+        parameters: {
+            query: {
+                date: string;
+                darshanTypeId?: string;
+            };
+            header?: never;
+            path: {
+                templeId: unknown;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: date */
+                        date: string;
+                        items: {
+                            /** Format: uuid */
+                            id: string;
+                            /** Format: uuid */
+                            darshanTypeId: string;
+                            /** Format: date-time */
+                            startsAt: string;
+                            /** Format: date-time */
+                            endsAt: string;
+                            /** Format: date */
+                            localDate: string;
+                            localStart: string;
+                            localEnd: string;
+                            capacity: number;
+                            held: number;
+                            booked: number;
+                            /** @enum {string} */
+                            status: "OPEN" | "CLOSED";
+                            needsReview: boolean;
+                            reviewReason: string | null;
+                        }[];
+                    };
+                };
+            };
+            /** @description Requires temple permission schedule.read */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ScheduleController_acknowledge: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slotId: string;
+                templeId: unknown;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        /** Format: uuid */
+                        darshanTypeId: string;
+                        /** Format: date-time */
+                        startsAt: string;
+                        /** Format: date-time */
+                        endsAt: string;
+                        /** Format: date */
+                        localDate: string;
+                        localStart: string;
+                        localEnd: string;
+                        capacity: number;
+                        held: number;
+                        booked: number;
+                        /** @enum {string} */
+                        status: "OPEN" | "CLOSED";
+                        needsReview: boolean;
+                        reviewReason: string | null;
+                    };
+                };
+            };
+            /** @description Requires temple permission schedule.manage */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AvailabilityController_list: {
+        parameters: {
+            query?: {
+                locale?: "en" | "hi";
+            };
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            /** Format: uuid */
+                            id: string;
+                            code: string;
+                            name: string;
+                            description: string | null;
+                            durationMinutes: number;
+                            maxGroupSize: number;
+                            bookingWindowDays: number;
+                        }[];
+                    };
+                };
+            };
+        };
+    };
+    AvailabilityController_calendar: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+                typeId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        darshanTypeId: string;
+                        days: {
+                            /** Format: date */
+                            date: string;
+                            /** @enum {string} */
+                            state: "AVAILABLE" | "FILLING_FAST" | "FULL" | "CLOSED" | "NO_SLOTS";
+                            note: string | null;
+                        }[];
+                    };
+                };
+            };
+        };
+    };
+    AvailabilityController_day: {
+        parameters: {
+            query: {
+                date: string;
+            };
+            header?: never;
+            path: {
+                slug: string;
+                typeId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        darshanTypeId: string;
+                        /** Format: date */
+                        date: string;
+                        note: string | null;
+                        slots: {
+                            /** Format: uuid */
+                            slotId: string;
+                            /** Format: date-time */
+                            startsAt: string;
+                            localStart: string;
+                            localEnd: string;
+                            /** @enum {string} */
+                            state: "AVAILABLE" | "FILLING_FAST" | "FULL";
+                            /** @enum {string} */
+                            remainingBucket: "MANY" | "FEW" | "NONE";
+                        }[];
+                    };
+                };
             };
         };
     };

@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { INDIAN_STATES, type PublicTempleProfile, type TimingRow } from "@mds/contracts";
 import type { MessageKey } from "@mds/i18n";
 import { Alert, Badge } from "@mds/ui-web";
+import { DarshanAvailability } from "@/components/darshan-availability";
 import { ProvenanceNote } from "@/components/provenance-note";
 import { TempleCard } from "@/components/temple-card";
 import { getNearby, getTemple } from "@/lib/catalog";
@@ -204,12 +205,16 @@ export default async function TemplePage({ params }: Props) {
         )}
       </header>
 
-      <div className="grid gap-6 lg:grid-cols-[2fr_1fr]">
-        <div className="flex flex-col gap-6">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+        <div className="flex min-w-0 flex-col gap-6">
           <Section id="about" title={t("temple.about")}>
             <Paragraphs text={texts.about} />
             <ProvenanceNote doc={d} section="about" />
           </Section>
+
+          {(temple.bookingMode === "DEMO" || temple.bookingMode === "NATIVE") && (
+            <DarshanAvailability slug={temple.slug} isDemo={isDemo} />
+          )}
 
           {d.timings.length > 0 && (
             <Section id="timings" title={t("temple.timings")}>

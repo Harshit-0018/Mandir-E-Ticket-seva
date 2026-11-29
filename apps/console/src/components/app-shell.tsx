@@ -92,6 +92,9 @@ export function AppShell({ children }: { children: ReactNode }) {
             {current && templeRoleAllows(current.role, "content.edit") && (
               <NavLink href={`/temples/${current.templeId}/content`}>{t("nav.content")}</NavLink>
             )}
+            {current && templeRoleAllows(current.role, "schedule.read") && (
+              <NavLink href={`/temples/${current.templeId}/schedule`}>{t("nav.schedule")}</NavLink>
+            )}
             {current && templeRoleAllows(current.role, "audit.read") && (
               <NavLink href={`/temples/${current.templeId}/audit`}>{t("nav.audit")}</NavLink>
             )}

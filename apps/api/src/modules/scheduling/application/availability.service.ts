@@ -1,0 +1,179 @@
+import { Inject, Injectable } from "@nestjs/common";
+import {
+  type AvailabilityCalendar,
+  type AvailabilityDay,
+  type DayAvailability,
+  fromMinutes,
+  type PublicDarshanTypes,
+  remainingBucket,
+  SCHEDULABLE_BOOKING_MODES,
+  type SupportedLocale,
+} from "@mds/contracts";
+import { and, asc, eq, gt, gte, inArray, lte, sql } from "drizzle-orm";
+import { AppException } from "../../../common/app-exception.js";
+import { Clock } from "../../../common/clock.js";
+import { DRIZZLE, type Database } from "../../../infra/database/database.module.js";
+import { temples } from "../../tenancy/infra/schema.js";
+import { addDays, istToday, utcToIstMinute } from "../domain/materialiser.js";
+import { darshanTypes, scheduleExceptions, slotInventory, slots } from "../infra/schema.js";
+
+/**
+ * Public, read-only availability. Only published (ACTIVE) temples whose booking mode is NATIVE or DEMO,
+ * and only ACTIVE darshan types. Exact counts stay internal; devotees see a remaining-capacity bucket.
+ */
+@Injectable()
+export class AvailabilityService {
+  constructor(
+    @Inject(DRIZZLE) private readonly db: Database,
+    @Inject(Clock) private readonly clock: Clock,
+  ) {}
+
+  async darshanTypes(slug: string, locale: SupportedLocale): Promise<PublicDarshanTypes> {
+    const temple = await this.publicTemple(slug);
+    const rows = await this.db
+      .select()
+      .from(darshanTypes)
+      .where(and(eq(darshanTypes.templeId, temple.id), eq(darshanTypes.status, "ACTIVE")))
+      .orderBy(asc(darshanTypes.sortOrder), asc(darshanTypes.nameEn));
+    return {
+      items: rows.map((r) => ({
+        id: r.id,
+        code: r.code,
+        name: (locale === "hi" && r.nameHi) || r.nameEn,
+        description: (locale === "hi" && r.descriptionHi) || r.descriptionEn || null,
+        durationMinutes: r.durationMinutes,
+        maxGroupSize: r.maxGroupSize,
+        bookingWindowDays: r.bookingWindowDays,
+      })),
+    };
+  }
+
+  async calendar(slug: string, typeId: string): Promise<AvailabilityCalendar> {
+    const type = await this.publicType(slug, typeId);
+    const now = this.clock.now();
+    const from = istToday(now);
+    const to = addDays(from, type.bookingWindowDays - 1);
+    const [perDay, exceptions] = await Promise.all([
+      this.db
+        .select({
+          date: slots.localDate,
+          capacity: sql<number>`sum(${slotInventory.capacity})::int`,
+          taken: sql<number>`sum(${slotInventory.held} + ${slotInventory.booked})::int`,
+        })
+        .from(slots)
+        .innerJoin(slotInventory, eq(slotInventory.slotId, slots.id))
+        .where(
+          and(
+            eq(slots.darshanTypeId, typeId),
+            eq(slots.status, "OPEN"),
+            gt(slots.startsAt, now),
+            gte(slots.localDate, from),
+            lte(slots.localDate, to),
+          ),
+        )
+        .groupBy(slots.localDate),
+      this.exceptionsBetween(typeId, from, to),
+    ]);
+    const byDate = new Map(perDay.map((d) => [d.date, d]));
+    const days: AvailabilityDay[] = [];
+    for (let date = from; date <= to; date = addDays(date, 1)) {
+      const exc = exceptions.get(date);
+      const d = byDate.get(date);
+      let state: AvailabilityDay["state"];
+      if (exc?.kind === "CLOSED") state = "CLOSED";
+      else if (!d) state = "NO_SLOTS";
+      else {
+        const bucket = remainingBucket(d.capacity, d.taken);
+        state = bucket === "NONE" ? "FULL" : bucket === "FEW" ? "FILLING_FAST" : "AVAILABLE";
+      }
+      days.push({ date, state, note: exc?.reason ?? null });
+    }
+    return { darshanTypeId: typeId, days };
+  }
+
+  async day(slug: string, typeId: string, date: string): Promise<DayAvailability> {
+    await this.publicType(slug, typeId);
+    const now = this.clock.now();
+    const [rows, exceptions] = await Promise.all([
+      this.db
+        .select({ s: slots, i: slotInventory })
+        .from(slots)
+        .innerJoin(slotInventory, eq(slotInventory.slotId, slots.id))
+        .where(
+          and(
+            eq(slots.darshanTypeId, typeId),
+            eq(slots.localDate, date),
+            eq(slots.status, "OPEN"),
+            gt(slots.startsAt, now),
+          ),
+        )
+        .orderBy(asc(slots.startsAt)),
+      this.exceptionsBetween(typeId, date, date),
+    ]);
+    return {
+      darshanTypeId: typeId,
+      date,
+      note: exceptions.get(date)?.reason ?? null,
+      slots: rows.map(({ s, i }) => {
+        const bucket = remainingBucket(i.capacity, i.held + i.booked);
+        return {
+          slotId: s.id,
+          startsAt: s.startsAt.toISOString(),
+          localStart: fromMinutes(utcToIstMinute(s.localDate, s.startsAt)),
+          localEnd: fromMinutes(utcToIstMinute(s.localDate, s.endsAt)),
+          state: bucket === "NONE" ? "FULL" : bucket === "FEW" ? "FILLING_FAST" : "AVAILABLE",
+          remainingBucket: bucket,
+        };
+      }),
+    };
+  }
+
+  private async exceptionsBetween(typeId: string, from: string, to: string) {
+    const rows = await this.db
+      .select({
+        date: scheduleExceptions.date,
+        kind: scheduleExceptions.kind,
+        reason: scheduleExceptions.reason,
+      })
+      .from(scheduleExceptions)
+      .where(
+        and(
+          eq(scheduleExceptions.darshanTypeId, typeId),
+          gte(scheduleExceptions.date, from),
+          lte(scheduleExceptions.date, to),
+        ),
+      );
+    return new Map(rows.map((r) => [r.date, r]));
+  }
+
+  private async publicTemple(slug: string) {
+    const [t] = await this.db
+      .select({ id: temples.id })
+      .from(temples)
+      .where(
+        and(
+          eq(temples.slug, slug),
+          eq(temples.status, "ACTIVE"),
+          inArray(temples.bookingMode, [...SCHEDULABLE_BOOKING_MODES]),
+        ),
+      );
+    if (!t) throw new AppException("NOT_FOUND", 404, "Temple not found");
+    return t;
+  }
+
+  private async publicType(slug: string, typeId: string) {
+    const temple = await this.publicTemple(slug);
+    const [type] = await this.db
+      .select()
+      .from(darshanTypes)
+      .where(
+        and(
+          eq(darshanTypes.id, typeId),
+          eq(darshanTypes.templeId, temple.id),
+          eq(darshanTypes.status, "ACTIVE"),
+        ),
+      );
+    if (!type) throw new AppException("NOT_FOUND", 404, "Darshan type not found");
+    return type;
+  }
+}

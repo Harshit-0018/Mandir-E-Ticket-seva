@@ -47,8 +47,10 @@ export const EnvSchema = z
 
     // Worker
     OUTBOX_POLL_MS: z.coerce.number().int().min(100).max(60_000).default(1000),
-    /** Run the outbox worker inside the API process (single-server deployments, local dev, E2E). */
+    /** Run background jobs (outbox delivery + slot-window sweeper) inside the API process (single-server deployments, local dev, E2E). */
     RUN_OUTBOX_WORKER: bool("false"),
+    /** How often the worker extends slot windows; it catches up on start and after downtime. */
+    SCHEDULE_SWEEP_MS: z.coerce.number().int().min(10_000).max(86_400_000).default(300_000),
   })
   .superRefine((env, ctx) => {
     if (env.EMAIL_TRANSPORT === "smtp" && !env.SMTP_URL) {

@@ -9,7 +9,7 @@ import { AppModule } from "../app.module.js";
 import { DRIZZLE, type Database } from "../infra/database/database.module.js";
 import { users } from "../modules/identity/infra/schema.js";
 import { bootstrapPlatformAdmin } from "./bootstrap-admin.js";
-import { seedDemoTemples } from "./seed-demo.js";
+import { seedDemoSchedules, seedDemoTemples } from "./seed-demo.js";
 
 const SEED_EMAIL = "demo-seed@mandirdarshanseva.local";
 const url = process.env.DATABASE_URL;
@@ -22,13 +22,18 @@ const app = await NestFactory.createApplicationContext(AppModule, { logger: ["er
 try {
   const db = app.get<Database>(DRIZZLE);
   const [u] = await db.select().from(users).where(eq(users.email, SEED_EMAIL));
-  const created = await seedDemoTemples(app, {
+  const actor = {
     userId: u!.id,
     email: SEED_EMAIL,
     name: "Demo seed",
-    platformRoles: ["platform_admin"],
-  });
-  console.warn(created.length ? `Seeded: ${created.join(", ")}` : "Demo temples already present.");
+    platformRoles: ["platform_admin" as const],
+  };
+  const created = await seedDemoTemples(app, actor);
+  const schedules = await seedDemoSchedules(app, actor);
+  console.warn(created.length ? `Seeded temples: ${created.join(", ")}` : "Demo temples already present.");
+  console.warn(
+    schedules.length ? `Seeded schedules: ${schedules.join(", ")}` : "Demo schedules already present.",
+  );
 } finally {
   await app.close();
 }
