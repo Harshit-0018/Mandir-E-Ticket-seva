@@ -1,3 +1,4 @@
+import type { CreateTemplatesBodyRaw, DarshanTypeInputRaw } from "@mds/contracts";
 import type { TempleContentInput } from "@mds/contracts";
 
 /**
@@ -161,3 +162,141 @@ export const DEMO_TEMPLES: DemoTemple[] = [
     },
   },
 ];
+
+/** Fictional darshan schedules for the demo temples (M3). Times are IST. */
+export interface DemoSchedule {
+  type: DarshanTypeInputRaw;
+  windows: CreateTemplatesBodyRaw[];
+  /** A demonstration date exception this many days from today. */
+  exception?: { inDays: number; kind: "CLOSED" | "CAPACITY"; capacityPercent?: number; reason: string };
+}
+
+const EVERY_DAY = [0, 1, 2, 3, 4, 5, 6];
+
+export const DEMO_SCHEDULES: Record<string, DemoSchedule[]> = {
+  "demo-ganesh-mandir-pune": [
+    {
+      type: {
+        code: "general",
+        nameEn: "General Darshan",
+        nameHi: "सामान्य दर्शन",
+        descriptionEn: "Darshan in the main queue. Demonstration schedule.",
+        durationMinutes: 40,
+        maxGroupSize: 6,
+        bookingWindowDays: 30,
+        cancellationCutoffMinutes: 120,
+      },
+      windows: [
+        {
+          weekdays: EVERY_DAY,
+          startTime: "06:00",
+          endTime: "12:00",
+          slotMinutes: 30,
+          capacity: 120,
+          validFrom: "2026-01-01",
+        },
+        {
+          weekdays: EVERY_DAY,
+          startTime: "16:00",
+          endTime: "21:00",
+          slotMinutes: 30,
+          capacity: 120,
+          validFrom: "2026-01-01",
+        },
+      ],
+      exception: {
+        inDays: 9,
+        kind: "CAPACITY",
+        capacityPercent: 150,
+        reason: "Demonstration festival day: extra capacity",
+      },
+    },
+    {
+      type: {
+        code: "aarti",
+        nameEn: "Evening Aarti",
+        nameHi: "संध्या आरती",
+        descriptionEn: "Attend the evening aarti in the main hall. Demonstration schedule.",
+        durationMinutes: 30,
+        maxGroupSize: 4,
+        bookingWindowDays: 14,
+        cancellationCutoffMinutes: 240,
+        sortOrder: 1,
+      },
+      windows: [
+        {
+          weekdays: EVERY_DAY,
+          startTime: "19:00",
+          endTime: "19:45",
+          slotMinutes: 45,
+          capacity: 60,
+          validFrom: "2026-01-01",
+        },
+      ],
+    },
+  ],
+  "demo-shiva-temple-varanasi": [
+    {
+      type: {
+        code: "general",
+        nameEn: "General Darshan",
+        nameHi: "सामान्य दर्शन",
+        descriptionEn: "Darshan in the main queue. Demonstration schedule.",
+        durationMinutes: 60,
+        maxGroupSize: 6,
+        bookingWindowDays: 30,
+        cancellationCutoffMinutes: 180,
+      },
+      windows: [
+        {
+          weekdays: EVERY_DAY,
+          startTime: "04:00",
+          endTime: "11:00",
+          slotMinutes: 60,
+          capacity: 300,
+          validFrom: "2026-01-01",
+        },
+        {
+          weekdays: EVERY_DAY,
+          startTime: "12:00",
+          endTime: "22:00",
+          slotMinutes: 60,
+          capacity: 300,
+          validFrom: "2026-01-01",
+        },
+      ],
+      exception: { inDays: 12, kind: "CLOSED", reason: "Demonstration closure: temple cleaning day" },
+    },
+  ],
+  "demo-krishna-temple-kochi": [
+    {
+      type: {
+        code: "general",
+        nameEn: "General Darshan",
+        descriptionEn: "Darshan in the main queue. Demonstration schedule.",
+        durationMinutes: 30,
+        maxGroupSize: 8,
+        bookingWindowDays: 21,
+        cancellationCutoffMinutes: 60,
+      },
+      windows: [
+        {
+          weekdays: [1, 2, 3, 4, 5, 6],
+          startTime: "05:00",
+          endTime: "12:00",
+          slotMinutes: 60,
+          capacity: 80,
+          validFrom: "2026-01-01",
+        },
+        {
+          weekdays: [0],
+          startTime: "05:00",
+          endTime: "13:00",
+          slotMinutes: 60,
+          capacity: 120,
+          validFrom: "2026-01-01",
+        },
+      ],
+    },
+  ],
+};

@@ -24,6 +24,13 @@ How to add a real temple to Mandir Darshan Seva. Everything you enter is checked
 | Sources | Short id, type, title, URL, date checked | At least one |
 | Provenance | For each filled section: which source and the date verified | Yes |
 
+## Darshan schedules (temples that take bookings here)
+Only temples with booking mode *Native* (authorised) or *Demo* have schedules. Temple admins and managers set them up in the console under **Schedule**:
+1. Create a darshan type (e.g. *General Darshan*) with its group size and how many days ahead slots should show.
+2. Add weekly time windows (days, start, end, slot length, devotees per slot).
+3. Click **Activate and generate slots**.
+4. Add special dates for festivals or closures; the reason is shown to devotees.
+
 ## How to enter it
 1. Sign in to the console as platform admin → **Temples** → onboard the temple with the right booking mode (*Information only* if there is no online booking, *External official* if the temple books on its own site).
 2. Click **Content** next to the temple, fill in the sections, **Save draft** as you go.

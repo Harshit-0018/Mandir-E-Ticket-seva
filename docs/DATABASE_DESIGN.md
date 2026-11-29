@@ -108,6 +108,15 @@ Translations, facilities, sources and media live inside the revision document fo
 | `idempotency_keys` | see LLD §3.4 | unique `(user_id, route, key)` |
 | `booking_pauses` | `temple_id, darshan_type_id?, from, to, reason, created_by` | |
 
+**As implemented in M3 (ADR-029, migration `0004_scheduling`):**
+| Table | Key columns | Constraints |
+|---|---|---|
+| `darshan_types` | `id, temple_id, code, name_en/hi, description_en/hi, duration_minutes, max_group_size, booking_window_days, cancellation_cutoff_minutes, sort_order, status, materialised_through, last_change` | unique `(temple_id, code)`; status and limit checks; sweep index `(status, materialised_through)` |
+| `schedule_templates` | `darshan_type_id, weekday, start_minute, end_minute, slot_minutes, capacity, valid_from, valid_to` | **EXCLUDE USING gist** (type =, weekday =, `int4range(start,end)` &&, `daterange(valid_from, valid_to, '[]')` &&); window ≥ one slot |
+| `schedule_exceptions` | `darshan_type_id, date, kind (CLOSED, CAPACITY, CUSTOM), capacity_percent, windows jsonb, reason` | unique `(darshan_type_id, date)`; payload must match kind |
+| `slots` | `id, temple_id, darshan_type_id, starts_at, ends_at, local_date, status (OPEN, CLOSED), needs_review, review_reason` | unique `(darshan_type_id, starts_at)`; partial index on `needs_review` |
+| `slot_inventory` | `slot_id PK, capacity, held, booked, version` | `CHECK (capacity ≥ 0 AND held ≥ 0 AND booked ≥ 0 AND held + booked ≤ capacity)` |
+
 ### 3.4 Ticketing
 | Table | Key columns | Notes |
 |---|---|---|

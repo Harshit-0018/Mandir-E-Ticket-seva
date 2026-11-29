@@ -1,7 +1,7 @@
 # Architecture Decision Records (ADRs)
 
 **Status of all ADRs below:** `ACCEPTED` — approved by the founder on 2026-11-28 (Drizzle ORM and the separate console app included). ADR-021 hosting follows the zero-cost plan in `COST_PLAN.md`. Changes require a new ADR that supersedes the old one (never silent edits). ADR-026 records amendments found while implementing M0.
-**Last updated:** 2026-11-28
+**Last updated:** 2026-11-29
 **Version facts** were checked against official sources on 2026-11-28 (see Sources). Exact versions are re-verified and pinned at repository setup (Stage 8).
 
 Legend for deviations from the founder's preferred stack: **⚠ Deviation** = recommendation differs from the stated preference; requires explicit approval.
@@ -193,6 +193,15 @@ Findings from building M0. None of them changes the product architecture.
 8. **Website caching:** temple pages render on first request and are cached (revalidate 3600 s, tags `temple:<slug>` and `catalog`). Publishing emits `catalog.temple_published` through the outbox; its handler calls the website's `/api/revalidate` with a shared secret (constant-time check, tag allowlist) so changes appear within seconds; the outbox retries on failure.
 9. **Demo temples are `noindex`**, excluded from the sitemap and carry no JSON-LD; they are labelled on every card and page.
 10. **Map display (MapLibre) is deferred**; profiles link to Google/Apple Maps directions instead, which costs nothing and needs no API key.
+
+## ADR-029 — M3 scheduling decisions (ACCEPTED, engineering-owned)
+1. **Schedules only for `NATIVE` and `DEMO` temples.** Darshan types, weekly windows and slots exist only where bookings happen on this platform; `EXTERNAL_OFFICIAL` / `INFO_ONLY` temples describe timings in their content instead. The API refuses with `BOOKING_MODE_NOT_SUPPORTED`.
+2. **One time zone: India Standard Time** (UTC+05:30, no DST). Weekly windows are stored as minutes after IST midnight; slots as UTC instants plus their IST date. A per-temple `timezone` column is not needed while the platform is India-only.
+3. **Overlap is impossible in the database:** an exclusion constraint (`btree_gist`) on darshan type × weekday × minute range × validity date range. Capacity invariants (`held + booked ≤ capacity`, non-negative counts) are CHECK constraints on `slot_inventory` (ADR-015), ready for M4 holds.
+4. **Materialisation is a pure function plus a reconcile step** (`domain/materialiser.ts`), run inside the same transaction as every schedule change, so the console always shows the effect immediately. Rules: past slots are never touched; empty slots that are no longer scheduled are deleted; slots with holds or bookings are never deleted or shrunk below what is taken — they are closed or kept and **flagged for review** (`needs_review`, with a reason). Re-running changes nothing (idempotent).
+5. **Daily roll-forward uses a Postgres sweeper, not BullMQ** (supersedes the BullMQ note in ADR-027 §8 for this job). The worker extends any active darshan type whose `materialised_through` is behind its booking window (`FOR UPDATE SKIP LOCKED`, every `SCHEDULE_SWEEP_MS`, default 5 min). It needs no Valkey, is safe with several workers, and catches up automatically after downtime. BullMQ remains an option for later jobs that need it.
+6. **Public availability shows buckets, never counts:** `AVAILABLE` / `FILLING_FAST` (≤ 20 % and ≤ 50 places left) / `FULL`, plus `CLOSED` and `NO_SLOTS` days with the temple's reason. It is fetched in the browser and revalidated on every request (`Cache-Control: max-age=15`, `fetch` `cache: "no-cache"`), never baked into cached pages (ADR-003). Availability is not crowd data and is not labelled as such.
+7. **Darshan-type lifecycle:** `DRAFT → ACTIVE ⇄ INACTIVE`. Activation requires at least one weekly window. Deactivation removes unbooked future slots and flags booked ones.
 
 ## Sources (checked 2026-11-28)
 - Next.js blog & releases — https://nextjs.org/blog

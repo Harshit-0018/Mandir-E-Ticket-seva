@@ -3,12 +3,27 @@
 **Last updated:** 2026-11-29
 
 ## Current state
-- **Implementation:** M0 Foundation, M1 Identity/tenancy/audit and M2 Catalog & content complete. Schedules, booking, QR and crowd features start in M3–M6. Nothing is deployed.
+- **Implementation:** M0–M3 complete (foundation; identity, tenancy & audit; catalog & content; scheduling). Booking, QR passes and crowd features start in M4–M6. Nothing is deployed.
 - **Documentation:** foundation set approved 2026-11-28 (ADRs ACCEPTED, plus ADR-026 amendments).
 - **Repository:** https://github.com/Harshit-0018/Mandir-E-Ticket-seva (public).
-- **Next:** M3 — scheduling (darshan types, slot templates, capacity, calendar exceptions). Founder: collect verified content for 10–15 real temples (see `CONTENT_GUIDE.md`).
+- **Next:** M4 — booking (holds, confirmation, cancellation, limits, idempotency, booking emails, slot picker on the website). Founder: collect verified content for 10–15 real temples (see `CONTENT_GUIDE.md`); decide on free online demo hosting.
 
 ## Log
+### 2026-11-29 — M3 Scheduling
+**Built**
+- **API (scheduling module):** darshan types (draft/active/inactive), weekly time windows on chosen weekdays with validity dates, date exceptions (closed, capacity %, custom timings), slot materialisation inside each change's transaction, flagged-slot review, daily roll-forward sweeper in the worker, public darshan types / calendar / per-day availability with remaining-capacity buckets. Audit events for every change.
+- **Database (migration 0004):** `darshan_types`, `schedule_templates` (exclusion constraint against overlaps), `schedule_exceptions`, `slots`, `slot_inventory` (capacity CHECK constraints).
+- **Console:** Schedule page (darshan types, create form), darshan type page (activate/deactivate with confirmation, weekly windows, special dates, slots by date with review flags, details form). Role-aware: viewers, ops officers and gate staff read; temple admins and managers manage.
+- **Website:** "Darshan timings and availability" panel on NATIVE/DEMO temple pages: darshan type choice, date strip with day status, slots marked Available / Filling fast / Full; no counts.
+- **Demo seed:** fictional schedules for the three demo temples (including a festival-capacity day and a closure).
+
+**Tests run (all passing locally, fresh databases)**
+- Unit: contracts 20, design-tokens 56, api-client 1, i18n 3, api 33 (incl. 11 materialiser tests), console 5 → **118 passed**.
+- Integration (real PostgreSQL + PostGIS): **48 passed** — new: slot generation on activation, **idempotent re-materialisation**, exceptions, **overlap refused by API and by the database exclusion constraint**, booked slots never deleted or shrunk (flagged instead), capacity CHECK, roll-forward after downtime, booking-mode rule, roles and tenant isolation, public availability buckets, demo seed schedules.
+- E2E (Playwright + Chrome): **15 passed**, including the M3 journey (create type → windows → overlap refused → activate → closed day → slots table → public availability → deactivate) with axe WCAG 2.2 AA scans.
+
+**Decisions:** ADR-029 (M3 scheduling decisions).
+
 ### 2026-11-29 — M2 Catalog & content
 **Built**
 - **API (catalog module):** versioned temple content with draft → review → publish workflow, four-eyes review, field-level validation incl. mandatory provenance and booking-mode rules; published projection with typo-tolerant search (pg_trgm), state/deity/booking-mode filters, geo "near" search (PostGIS), nearby temples, facets, sitemap; stable gate ids; audit events for every step; outbox event → website cache revalidation. `db:seed:demo` CLI publishes three clearly fictional demo temples through the real workflow.
@@ -78,7 +93,7 @@
 | M0 Foundation | ✅ Done — merged (PR #1), CI green | 69 unit, 7 integration, 8 E2E, 1 Python — all passing |
 | M1 Identity, tenancy, audit | ✅ Done (PR #2) | 85 unit, 35 integration, 9 E2E — all passing |
 | M2 Catalog & content | ✅ Done (PR #3) | 104 unit, 42 integration, 14 E2E — all passing |
-| M3 Scheduling | ⬜ | — |
+| M3 Scheduling | ✅ Done (PR #4) | 118 unit, 48 integration, 15 E2E — all passing |
 | M4 Booking | ⬜ | — |
 | M5 Ticketing | ⬜ | — |
 | M6 Crowd v1 & ops | ⬜ | — |

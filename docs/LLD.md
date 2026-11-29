@@ -108,7 +108,7 @@ booking window open/close; `pax ≤ max_group_size`; per-user limits (active hol
 ### 3.4 Idempotency (✅)
 `idempotency_keys(key, user_id, route, request_hash, response_status, response_body, created_at)`; unique `(user_id, route, key)`; 24 h retention. Same key + different body → `422 IDEMPOTENCY_KEY_REUSED`.
 
-## 4. Scheduling (✅ core, 🔜 UI details)
+## 4. Scheduling (✅ implemented in M3 — see ADR-029)
 - `darshan_types` (per temple): name (i18n), description, duration, `max_group_size`, `booking_window_days`, `cancellation_cutoff_minutes`, `requires_booking`, `is_paid` (R4), `status`.
 - `schedule_templates`: weekly rules `{weekday, start_time, end_time, slot_minutes, capacity}` with validity range.
 - `schedule_exceptions`: date-specific overrides (closed / custom slots / capacity factor / note), e.g., festivals.
