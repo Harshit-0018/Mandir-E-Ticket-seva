@@ -34,6 +34,8 @@
 - ✅ M2 content workflow: `GET /temples/{templeId}/content`, `PUT …/content/draft`, `POST …/content/submit`, `POST …/content/withdraw` (permission `content.edit`); platform equivalents under `/admin/temples/{id}/content…` (`platform.content.edit`); `GET /admin/content/reviews`, `GET/POST /admin/content/reviews/{revisionId}` (`platform.content.review`)
 - ✅ M3 temple workspace: `GET /temples/{templeId}/schedule`, `POST /temples/{templeId}/darshan-types`, `GET/PUT …/darshan-types/{typeId}`, `POST …/{typeId}/status`, `POST …/{typeId}/templates`, `PUT/DELETE …/templates/{templateId}`, `POST …/{typeId}/exceptions`, `DELETE …/exceptions/{exceptionId}` (`schedule.read` / `schedule.manage`), `GET /temples/{templeId}/slots?date&darshanTypeId`, `POST /temples/{templeId}/slots/{slotId}/acknowledge`
 - ✅ M3 public: `GET /catalog/temples/{slug}/darshan-types`, `GET …/darshan-types/{typeId}/calendar`, `GET …/darshan-types/{typeId}/availability?date` (NATIVE/DEMO published temples only; remaining-capacity buckets, no counts)
+- ✅ M4 devotee (signed in): `POST /holds` 🔑, `GET /holds/{holdId}`, `DELETE /holds/{holdId}`, `POST /bookings` 🔑, `GET /me/bookings?when=upcoming|past`, `GET /bookings/{ref}`, `POST /bookings/{ref}/cancel` 🔑 (🔑 = `Idempotency-Key` header required; replays carry `Idempotent-Replayed: true`)
+- ✅ M4 temple workspace: `GET /temples/{templeId}/bookings?date&darshanTypeId&ref` (`bookings.read`); public `GET /catalog/slots/{slotId}`
 - M2 note: public catalog routes live under `/catalog/…` (not `/temples/…`) so they never collide with the authenticated temple workspace routes.
 - M1 note: staff are added via email invitations (not a `/members` POST); `/me/attendees` and `/me/delete-request` move to M4/M7.
 

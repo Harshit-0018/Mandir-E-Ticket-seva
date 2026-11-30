@@ -8,3 +8,4 @@ export * from "./tenancy.js";
 export * from "./audit.js";
 export * from "./catalog.js";
 export * from "./scheduling.js";
+export * from "./booking.js";

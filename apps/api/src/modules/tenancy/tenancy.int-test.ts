@@ -266,7 +266,18 @@ describe("tenancy", () => {
       const modules = h.app.get(ModulesContainer);
       const scanner = new MetadataScanner();
       const reflector = new Reflector();
-      const selfScoped = new Set(["/me", "/invitations/accept"]);
+      // Self-scoped routes act only on the signed-in user's own data (queries filter by user id; the booking
+      // integration tests check that other users get 404).
+      const selfScoped = new Set([
+        "/me",
+        "/invitations/accept",
+        "/holds",
+        "/holds/:holdId",
+        "/bookings",
+        "/me/bookings",
+        "/bookings/:ref",
+        "/bookings/:ref/cancel",
+      ]);
       const unguarded: string[] = [];
 
       const controllers = [...modules.values()].flatMap((m) => [...m.controllers.values()]);

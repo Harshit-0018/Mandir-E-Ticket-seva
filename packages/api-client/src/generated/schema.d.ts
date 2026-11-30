@@ -638,6 +638,143 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/catalog/slots/{slotId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One bookable slot with its temple and darshan type */
+        get: operations["PublicSlotController_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/holds": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Hold places on a slot for a few minutes while the booking is completed */
+        post: operations["BookingController_createHold"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/holds/{holdId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A hold of the signed-in user (to resume after a reload) */
+        get: operations["BookingController_getHold"];
+        put?: never;
+        post?: never;
+        /** Release a hold (no-op if it already ended) */
+        delete: operations["BookingController_releaseHold"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/bookings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Confirm a hold as a booking with attendee details */
+        post: operations["BookingController_confirm"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/me/bookings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** My upcoming or past bookings */
+        get: operations["BookingController_mine"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/bookings/{ref}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One of my bookings */
+        get: operations["BookingController_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/bookings/{ref}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cancel one of my bookings before the cancellation cut-off */
+        post: operations["BookingController_cancel"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/temples/{templeId}/bookings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Bookings on a date, optionally for one darshan type or reference */
+        get: operations["TempleBookingsController_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/health/live": {
         parameters: {
             query?: never;
@@ -3540,6 +3677,539 @@ export interface operations {
                         }[];
                     };
                 };
+            };
+        };
+    };
+    PublicSlotController_get: {
+        parameters: {
+            query?: {
+                locale?: "en" | "hi";
+            };
+            header?: never;
+            path: {
+                slotId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        slotId: string;
+                        /** Format: date-time */
+                        startsAt: string;
+                        localStart: string;
+                        localEnd: string;
+                        /** @enum {string} */
+                        state: "AVAILABLE" | "FILLING_FAST" | "FULL";
+                        /** @enum {string} */
+                        remainingBucket: "MANY" | "FEW" | "NONE";
+                        /** Format: date-time */
+                        endsAt: string;
+                        /** Format: date */
+                        localDate: string;
+                        temple: {
+                            slug: string;
+                            name: string;
+                            /** @enum {string} */
+                            bookingMode: "NATIVE" | "DEMO";
+                        };
+                        darshanType: {
+                            /** Format: uuid */
+                            id: string;
+                            name: string;
+                            description: string | null;
+                            durationMinutes: number;
+                            maxGroupSize: number;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    BookingController_createHold: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Unique per intended action; retries with the same key replay the first response. */
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    slotId: string;
+                    pax: number;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        /** @enum {string} */
+                        status: "ACTIVE" | "CONSUMED" | "RELEASED" | "EXPIRED";
+                        pax: number;
+                        /** Format: date-time */
+                        expiresAt: string;
+                        expiresInSeconds: number;
+                        slot: {
+                            /** Format: uuid */
+                            slotId: string;
+                            /** Format: date-time */
+                            startsAt: string;
+                            /** Format: date-time */
+                            endsAt: string;
+                            /** Format: date */
+                            localDate: string;
+                            localStart: string;
+                            localEnd: string;
+                            temple: {
+                                /** Format: uuid */
+                                id: string;
+                                slug: string;
+                                name: string;
+                                /** @enum {string} */
+                                bookingMode: "NATIVE" | "DEMO";
+                            };
+                            darshanType: {
+                                /** Format: uuid */
+                                id: string;
+                                name: string;
+                                maxGroupSize: number;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+    };
+    BookingController_getHold: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                holdId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        /** @enum {string} */
+                        status: "ACTIVE" | "CONSUMED" | "RELEASED" | "EXPIRED";
+                        pax: number;
+                        /** Format: date-time */
+                        expiresAt: string;
+                        expiresInSeconds: number;
+                        slot: {
+                            /** Format: uuid */
+                            slotId: string;
+                            /** Format: date-time */
+                            startsAt: string;
+                            /** Format: date-time */
+                            endsAt: string;
+                            /** Format: date */
+                            localDate: string;
+                            localStart: string;
+                            localEnd: string;
+                            temple: {
+                                /** Format: uuid */
+                                id: string;
+                                slug: string;
+                                name: string;
+                                /** @enum {string} */
+                                bookingMode: "NATIVE" | "DEMO";
+                            };
+                            darshanType: {
+                                /** Format: uuid */
+                                id: string;
+                                name: string;
+                                maxGroupSize: number;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+    };
+    BookingController_releaseHold: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                holdId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    BookingController_confirm: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Unique per intended action; retries with the same key replay the first response. */
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    holdId: string;
+                    attendees: {
+                        displayName: string;
+                        /** @enum {string} */
+                        ageBand: "CHILD" | "ADULT" | "SENIOR";
+                    }[];
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        ref: string;
+                        /** @enum {string} */
+                        status: "CONFIRMED" | "CANCELLED_BY_USER" | "CANCELLED_BY_TEMPLE";
+                        pax: number;
+                        attendees: {
+                            displayName: string;
+                            /** @enum {string} */
+                            ageBand: "CHILD" | "ADULT" | "SENIOR";
+                        }[];
+                        slot: {
+                            /** Format: uuid */
+                            slotId: string;
+                            /** Format: date-time */
+                            startsAt: string;
+                            /** Format: date-time */
+                            endsAt: string;
+                            /** Format: date */
+                            localDate: string;
+                            localStart: string;
+                            localEnd: string;
+                            temple: {
+                                /** Format: uuid */
+                                id: string;
+                                slug: string;
+                                name: string;
+                                /** @enum {string} */
+                                bookingMode: "NATIVE" | "DEMO";
+                            };
+                            darshanType: {
+                                /** Format: uuid */
+                                id: string;
+                                name: string;
+                                maxGroupSize: number;
+                            };
+                        };
+                        /** Format: date-time */
+                        createdAt: string;
+                        /** Format: date-time */
+                        cancelledAt: string | null;
+                        cancelReason: string | null;
+                        cancellable: boolean;
+                        /** Format: date-time */
+                        cancelBefore: string;
+                    };
+                };
+            };
+        };
+    };
+    BookingController_mine: {
+        parameters: {
+            query?: {
+                when?: "upcoming" | "past";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            ref: string;
+                            /** @enum {string} */
+                            status: "CONFIRMED" | "CANCELLED_BY_USER" | "CANCELLED_BY_TEMPLE";
+                            pax: number;
+                            attendees: {
+                                displayName: string;
+                                /** @enum {string} */
+                                ageBand: "CHILD" | "ADULT" | "SENIOR";
+                            }[];
+                            slot: {
+                                /** Format: uuid */
+                                slotId: string;
+                                /** Format: date-time */
+                                startsAt: string;
+                                /** Format: date-time */
+                                endsAt: string;
+                                /** Format: date */
+                                localDate: string;
+                                localStart: string;
+                                localEnd: string;
+                                temple: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    slug: string;
+                                    name: string;
+                                    /** @enum {string} */
+                                    bookingMode: "NATIVE" | "DEMO";
+                                };
+                                darshanType: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    name: string;
+                                    maxGroupSize: number;
+                                };
+                            };
+                            /** Format: date-time */
+                            createdAt: string;
+                            /** Format: date-time */
+                            cancelledAt: string | null;
+                            cancelReason: string | null;
+                            cancellable: boolean;
+                            /** Format: date-time */
+                            cancelBefore: string;
+                        }[];
+                    };
+                };
+            };
+        };
+    };
+    BookingController_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                ref: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        ref: string;
+                        /** @enum {string} */
+                        status: "CONFIRMED" | "CANCELLED_BY_USER" | "CANCELLED_BY_TEMPLE";
+                        pax: number;
+                        attendees: {
+                            displayName: string;
+                            /** @enum {string} */
+                            ageBand: "CHILD" | "ADULT" | "SENIOR";
+                        }[];
+                        slot: {
+                            /** Format: uuid */
+                            slotId: string;
+                            /** Format: date-time */
+                            startsAt: string;
+                            /** Format: date-time */
+                            endsAt: string;
+                            /** Format: date */
+                            localDate: string;
+                            localStart: string;
+                            localEnd: string;
+                            temple: {
+                                /** Format: uuid */
+                                id: string;
+                                slug: string;
+                                name: string;
+                                /** @enum {string} */
+                                bookingMode: "NATIVE" | "DEMO";
+                            };
+                            darshanType: {
+                                /** Format: uuid */
+                                id: string;
+                                name: string;
+                                maxGroupSize: number;
+                            };
+                        };
+                        /** Format: date-time */
+                        createdAt: string;
+                        /** Format: date-time */
+                        cancelledAt: string | null;
+                        cancelReason: string | null;
+                        cancellable: boolean;
+                        /** Format: date-time */
+                        cancelBefore: string;
+                    };
+                };
+            };
+        };
+    };
+    BookingController_cancel: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Unique per intended action; retries with the same key replay the first response. */
+                "Idempotency-Key": string;
+            };
+            path: {
+                ref: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    reason?: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        ref: string;
+                        /** @enum {string} */
+                        status: "CONFIRMED" | "CANCELLED_BY_USER" | "CANCELLED_BY_TEMPLE";
+                        pax: number;
+                        attendees: {
+                            displayName: string;
+                            /** @enum {string} */
+                            ageBand: "CHILD" | "ADULT" | "SENIOR";
+                        }[];
+                        slot: {
+                            /** Format: uuid */
+                            slotId: string;
+                            /** Format: date-time */
+                            startsAt: string;
+                            /** Format: date-time */
+                            endsAt: string;
+                            /** Format: date */
+                            localDate: string;
+                            localStart: string;
+                            localEnd: string;
+                            temple: {
+                                /** Format: uuid */
+                                id: string;
+                                slug: string;
+                                name: string;
+                                /** @enum {string} */
+                                bookingMode: "NATIVE" | "DEMO";
+                            };
+                            darshanType: {
+                                /** Format: uuid */
+                                id: string;
+                                name: string;
+                                maxGroupSize: number;
+                            };
+                        };
+                        /** Format: date-time */
+                        createdAt: string;
+                        /** Format: date-time */
+                        cancelledAt: string | null;
+                        cancelReason: string | null;
+                        cancellable: boolean;
+                        /** Format: date-time */
+                        cancelBefore: string;
+                    };
+                };
+            };
+        };
+    };
+    TempleBookingsController_list: {
+        parameters: {
+            query: {
+                date: string;
+                darshanTypeId?: string;
+                ref?: string;
+            };
+            header?: never;
+            path: {
+                templeId: unknown;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: date */
+                        date: string;
+                        totals: {
+                            bookings: number;
+                            confirmedPax: number;
+                        };
+                        items: {
+                            ref: string;
+                            /** @enum {string} */
+                            status: "CONFIRMED" | "CANCELLED_BY_USER" | "CANCELLED_BY_TEMPLE";
+                            pax: number;
+                            attendees: {
+                                displayName: string;
+                                /** @enum {string} */
+                                ageBand: "CHILD" | "ADULT" | "SENIOR";
+                            }[];
+                            darshanTypeName: string;
+                            localStart: string;
+                            localEnd: string;
+                            /** Format: uuid */
+                            slotId: string;
+                            /** Format: date-time */
+                            createdAt: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description Requires temple permission bookings.read */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

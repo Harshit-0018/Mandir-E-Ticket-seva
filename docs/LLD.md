@@ -42,7 +42,7 @@ apps/api/src/modules/booking/
 ```
 Dependency rule: `http → application → domain`; `infra` implements interfaces declared in `application`. Lint-enforced.
 
-## 3. Booking domain (✅)
+## 3. Booking domain (✅ implemented in M4 — see ADR-030)
 
 ### 3.1 Booking state machine
 

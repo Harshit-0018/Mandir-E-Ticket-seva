@@ -1,14 +1,30 @@
 # Progress Log
 
-**Last updated:** 2026-11-29
+**Last updated:** 2026-11-30
 
 ## Current state
-- **Implementation:** M0–M3 complete (foundation; identity, tenancy & audit; catalog & content; scheduling). Booking, QR passes and crowd features start in M4–M6. Nothing is deployed.
+- **Implementation:** M0–M4 complete (foundation; identity, tenancy & audit; catalog & content; scheduling; booking). QR passes & check-in (M5) and crowd intelligence (M6) are next. Nothing is deployed.
 - **Documentation:** foundation set approved 2026-11-28 (ADRs ACCEPTED, plus ADR-026 amendments).
 - **Repository:** https://github.com/Harshit-0018/Mandir-E-Ticket-seva (public).
-- **Next:** M4 — booking (holds, confirmation, cancellation, limits, idempotency, booking emails, slot picker on the website). Founder: collect verified content for 10–15 real temples (see `CONTENT_GUIDE.md`); decide on free online demo hosting.
+- **Next:** M5 — ticketing & check-in (signed QR passes, pass page and email QR, scanner PWA, partial admission, no-show job). Founder: collect verified content for 10–15 real temples (see `CONTENT_GUIDE.md`); decide on free online demo hosting.
 
 ## Log
+### 2026-11-30 — M4 Booking
+**Built**
+- **API (booking module):** holds with a 10-minute timer (one per user per darshan type), confirmation with attendee names and age bands, cancellation up to the cut-off, per-user daily limit, group-size limit, idempotency keys on every unsafe request, lazy expiry plus a worker sweeper, booking confirmation and cancellation emails through the outbox (demo bookings clearly marked), owner-only booking reads, temple bookings list for staff, public single-slot endpoint. Audit events for confirmations and cancellations (no attendee names).
+- **Database (migration 0005):** `booking_holds`, `bookings`, `booking_attendees` (deferred trigger: attendees = pax), `idempotency_keys`.
+- **Website:** sign-in with an emailed code; Book buttons on available slots; booking page with party size, hold countdown, attendee form, confirm or release; booking confirmation page with cancel (with confirmation); My bookings (upcoming / past). Personal pages are not indexed.
+- **Console:** Bookings page by date with reference search, totals and attendee names (admin, manager, ops officer, gate staff).
+- **Load test:** `apps/api/scripts/load-booking.mjs`.
+
+**Tests run (all passing locally, fresh databases)**
+- Unit: contracts 20, design-tokens 56, api-client 1, i18n 3, api 44 (incl. booking policy 11), console 5 → **129 passed**.
+- Integration (real PostgreSQL + PostGIS): **52 passed** — new: full hold → confirm → email → cancel flow; idempotent replay, key reuse refused, missing key refused; group size, expiry, hold replacement, release, daily limit, cut-off, started slots; **40 concurrent devotees on a 10-place slot → exactly 10 holds, never above capacity**; 20 concurrent retries of one request → one hold; DB refuses overbooking and attendee/pax mismatch; staff permissions; sign-in required.
+- E2E (Playwright + Chrome): **16 passed**, including the M4 journey (slot → sign-in → hold → attendees → confirm → email → My bookings → console list → cancel) with axe WCAG 2.2 AA scans on every new page.
+- Load: 200 devotees, one 120-place slot, ~170 holds/s sustained in the 2-vCPU sandbox → **zero overbooking, exact final counts, no server errors**. The 200 req/s target is to be re-verified on staging hardware (M8); see ADR-030 §10.
+
+**Decisions:** ADR-030 (M4 booking decisions).
+
 ### 2026-11-29 — M3 Scheduling
 **Built**
 - **API (scheduling module):** darshan types (draft/active/inactive), weekly time windows on chosen weekdays with validity dates, date exceptions (closed, capacity %, custom timings), slot materialisation inside each change's transaction, flagged-slot review, daily roll-forward sweeper in the worker, public darshan types / calendar / per-day availability with remaining-capacity buckets. Audit events for every change.
@@ -94,7 +110,7 @@
 | M1 Identity, tenancy, audit | ✅ Done (PR #2) | 85 unit, 35 integration, 9 E2E — all passing |
 | M2 Catalog & content | ✅ Done (PR #3) | 104 unit, 42 integration, 14 E2E — all passing |
 | M3 Scheduling | ✅ Done (PR #4) | 118 unit, 48 integration, 15 E2E — all passing |
-| M4 Booking | ⬜ | — |
+| M4 Booking | ✅ Done (PR #5) | 129 unit, 52 integration, 16 E2E, load test (zero overbooking) |
 | M5 Ticketing | ⬜ | — |
 | M6 Crowd v1 & ops | ⬜ | — |
 | M7 Quality pass | ⬜ | — |

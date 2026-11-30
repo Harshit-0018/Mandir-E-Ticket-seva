@@ -6,7 +6,13 @@ import { DevMailboxController } from "./http/dev-mailbox.controller.js";
 import { CaptureEmailSender, LogEmailSender, SmtpEmailSender } from "./infra/email-senders.js";
 
 export { EMAIL_SENDER, type EmailSender, type EmailMessage } from "./application/email-sender.js";
-export { invitationEmail, signInOtpEmail } from "./application/templates.js";
+export {
+  bookingCancelledEmail,
+  bookingConfirmedEmail,
+  type BookingEmail,
+  invitationEmail,
+  signInOtpEmail,
+} from "./application/templates.js";
 
 @Global()
 @Module({

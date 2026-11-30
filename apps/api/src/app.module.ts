@@ -8,6 +8,7 @@ import { DatabaseModule } from "./infra/database/database.module.js";
 import { AuditModule } from "./modules/audit/index.js";
 import { CatalogModule } from "./modules/catalog/index.js";
 import { SchedulingModule } from "./modules/scheduling/index.js";
+import { BookingModule } from "./modules/booking/index.js";
 import { ClockModule } from "./common/clock.js";
 import { HealthModule } from "./modules/health/index.js";
 import { IdentityModule } from "./modules/identity/index.js";
@@ -53,6 +54,7 @@ import { TenancyModule } from "./modules/tenancy/index.js";
     TenancyModule,
     CatalogModule,
     SchedulingModule,
+    BookingModule,
     HealthModule,
   ],
 })

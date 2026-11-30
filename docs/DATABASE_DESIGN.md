@@ -117,6 +117,14 @@ Translations, facilities, sources and media live inside the revision document fo
 | `slots` | `id, temple_id, darshan_type_id, starts_at, ends_at, local_date, status (OPEN, CLOSED), needs_review, review_reason` | unique `(darshan_type_id, starts_at)`; partial index on `needs_review` |
 | `slot_inventory` | `slot_id PK, capacity, held, booked, version` | `CHECK (capacity ≥ 0 AND held ≥ 0 AND booked ≥ 0 AND held + booked ≤ capacity)` |
 
+**As implemented in M4 (ADR-030, migration `0005_booking`):**
+| Table | Key columns | Constraints |
+|---|---|---|
+| `booking_holds` | `id, temple_id, darshan_type_id, slot_id, user_id, pax, status (ACTIVE, CONSUMED, RELEASED, EXPIRED), expires_at, closed_at` | partial unique `(user_id, darshan_type_id) where ACTIVE`; partial indexes on expiry and slot for active holds |
+| `bookings` | `id, ref, temple_id, darshan_type_id, slot_id, user_id, hold_id, pax, admitted, status (CONFIRMED, CANCELLED_BY_USER, CANCELLED_BY_TEMPLE), local_date, channel, created_at, cancelled_at, cancel_reason` | unique `ref` (Crockford base32 format check), unique `hold_id`, `admitted ≤ pax`, cancelled ⇔ `cancelled_at` set |
+| `booking_attendees` | `booking_id, position, display_name, age_band (CHILD, ADULT, SENIOR)` | unique `(booking_id, position)`; **deferred constraint trigger: attendee count = pax** |
+| `idempotency_keys` | `user_id, route, key, request_hash, response_status, response_body, created_at` | unique `(user_id, route, key)`; purged after 24 h |
+
 ### 3.4 Ticketing
 | Table | Key columns | Notes |
 |---|---|---|

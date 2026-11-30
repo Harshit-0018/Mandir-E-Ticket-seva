@@ -1,6 +1,12 @@
 import { Controller, Get, Header, Inject, Param, Query } from "@nestjs/common";
 import { ApiOperation, ApiResponse, ApiTags } from "@nestjs/swagger";
-import { AvailabilityCalendar, DayAvailability, PublicDarshanTypes, SupportedLocale } from "@mds/contracts";
+import {
+  AvailabilityCalendar,
+  DayAvailability,
+  PublicDarshanTypes,
+  PublicSlot,
+  SupportedLocale,
+} from "@mds/contracts";
 import { z } from "zod";
 import { Public } from "../../../common/auth/decorators.js";
 import { AvailabilityService } from "../application/availability.service.js";
@@ -51,5 +57,23 @@ export class AvailabilityController {
     @Query({ schema: z.object({ date: z.iso.date() }) }) q: { date: string },
   ): Promise<DayAvailability> {
     return this.availability.day(slug, typeId, q.date);
+  }
+}
+
+@ApiTags("availability")
+@Public()
+@Controller("catalog/slots")
+export class PublicSlotController {
+  constructor(@Inject(AvailabilityService) private readonly availability: AvailabilityService) {}
+
+  @Get(":slotId")
+  @Header("Cache-Control", CACHE)
+  @ApiOperation({ summary: "One bookable slot with its temple and darshan type" })
+  @ApiResponse({ status: 200, standardSchema: PublicSlot })
+  get(
+    @Param("slotId", { schema: Uuid }) slotId: string,
+    @Query({ schema: z.object({ locale: SupportedLocale.default("en") }) }) q: { locale: SupportedLocale },
+  ): Promise<PublicSlot> {
+    return this.availability.slot(slotId, q.locale);
   }
 }

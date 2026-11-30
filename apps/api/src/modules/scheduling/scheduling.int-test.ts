@@ -452,9 +452,20 @@ describe("scheduling", () => {
     ]);
     expect(JSON.stringify(day.body)).not.toMatch(/"capacity"|"booked"|"held"/);
 
+    // Single slot for the booking page.
+    const one = await pub.get(`/v1/catalog/slots/${day7[1]!.id}`).expect(200);
+    expect(one.body).toMatchObject({
+      localStart: "06:30",
+      state: "FILLING_FAST",
+      temple: { slug },
+      darshanType: { maxGroupSize: 6 },
+    });
+    expect(JSON.stringify(one.body)).not.toMatch(/"capacity"|"booked"|"held"/);
+
     // Draft types and EXTERNAL_OFFICIAL temples are not exposed.
     await sql`update darshan_types set status = 'DRAFT' where id = ${typeId}`;
     await pub.get(`/v1/catalog/temples/${slug}/darshan-types/${typeId}/calendar`).expect(404);
+    await pub.get(`/v1/catalog/slots/${day7[1]!.id}`).expect(404);
     await sql`update darshan_types set status = 'ACTIVE' where id = ${typeId}`;
     await sql`update temples set booking_mode = 'EXTERNAL_OFFICIAL' where id = ${templeId}`;
     await pub.get(`/v1/catalog/temples/${slug}/darshan-types`).expect(404);

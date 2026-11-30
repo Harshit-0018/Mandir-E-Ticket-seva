@@ -42,7 +42,55 @@ const en = {
     ].join("\n\n"),
     html: `<p>${escapeHtml(p.inviterName)} invited you to join <strong>${escapeHtml(p.templeName)}</strong> as ${ROLE_LABELS[p.role]}.</p><p><a href="${escapeHtml(p.link)}">Accept the invitation</a></p><p>Sign in with this email address to accept. The link expires in ${p.days} days.</p><p>If you were not expecting this invitation, you can ignore this email.</p>`,
   }),
+  bookingConfirmed: (p: BookingEmail) => {
+    const when = `${formatDate(p.localDate)}, ${p.localStart}–${p.localEnd} IST`;
+    const people = `${p.pax} ${p.pax === 1 ? "person" : "people"}`;
+    const demo = p.demo
+      ? "This is a DEMONSTRATION booking for a fictional temple. It does not admit anyone anywhere."
+      : null;
+    return {
+      subject: `${p.demo ? "[Demo] " : ""}Booking confirmed: ${p.darshanName}, ${p.templeName} (${p.ref})`,
+      text: [
+        demo,
+        `Your booking ${p.ref} is confirmed.`,
+        `${p.darshanName} at ${p.templeName}\n${when}\n${people}`,
+        `View or cancel your booking: ${p.link}`,
+      ]
+        .filter(Boolean)
+        .join("\n\n"),
+      html: `${demo ? `<p><strong>${escapeHtml(demo)}</strong></p>` : ""}<p>Your booking <strong>${escapeHtml(p.ref)}</strong> is confirmed.</p><p>${escapeHtml(p.darshanName)} at ${escapeHtml(p.templeName)}<br>${escapeHtml(when)}<br>${people}</p><p><a href="${escapeHtml(p.link)}">View or cancel your booking</a></p>`,
+    };
+  },
+  bookingCancelled: (p: BookingEmail) => ({
+    subject: `${p.demo ? "[Demo] " : ""}Booking cancelled: ${p.darshanName}, ${p.templeName} (${p.ref})`,
+    text: [
+      `Your booking ${p.ref} for ${p.darshanName} at ${p.templeName} on ${formatDate(p.localDate)}, ${p.localStart} IST has been cancelled.`,
+      "The places have been released for other devotees.",
+      `Details: ${p.link}`,
+    ].join("\n\n"),
+  }),
 };
+
+export interface BookingEmail {
+  ref: string;
+  templeName: string;
+  darshanName: string;
+  localDate: string;
+  localStart: string;
+  localEnd: string;
+  pax: number;
+  demo: boolean;
+  link: string;
+}
+
+const dateFmt = new Intl.DateTimeFormat("en-IN", {
+  weekday: "long",
+  day: "numeric",
+  month: "long",
+  year: "numeric",
+  timeZone: "UTC",
+});
+const formatDate = (iso: string) => dateFmt.format(new Date(`${iso}T00:00:00Z`));
 
 const catalogue: Record<SupportedLocale, typeof en> = { en, hi: en };
 
@@ -61,4 +109,20 @@ export function invitationEmail(
   locale: SupportedLocale = "en",
 ): EmailMessage {
   return { to, ...catalogue[locale].invitation(p) };
+}
+
+export function bookingConfirmedEmail(
+  to: string,
+  p: BookingEmail,
+  locale: SupportedLocale = "en",
+): EmailMessage {
+  return { to, ...catalogue[locale].bookingConfirmed(p) };
+}
+
+export function bookingCancelledEmail(
+  to: string,
+  p: BookingEmail,
+  locale: SupportedLocale = "en",
+): EmailMessage {
+  return { to, ...catalogue[locale].bookingCancelled(p) };
 }

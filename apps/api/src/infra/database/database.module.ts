@@ -19,7 +19,7 @@ export type Database = PostgresJsDatabase<typeof schema>;
       // postgres.js connects lazily on first query.
       useFactory: (env: Env): Sql =>
         postgres(env.DATABASE_URL, {
-          max: 10,
+          max: env.DB_POOL_MAX,
           idle_timeout: 30,
           connect_timeout: 10,
           onnotice: () => undefined,

@@ -5,6 +5,7 @@ import {
   type DayAvailability,
   fromMinutes,
   type PublicDarshanTypes,
+  type PublicSlot,
   remainingBucket,
   SCHEDULABLE_BOOKING_MODES,
   type SupportedLocale,
@@ -125,6 +126,54 @@ export class AvailabilityService {
           remainingBucket: bucket,
         };
       }),
+    };
+  }
+
+  /** A single open, future slot of a published schedulable temple (404 otherwise). */
+  async slot(slotId: string, locale: SupportedLocale): Promise<PublicSlot> {
+    const now = this.clock.now();
+    const [row] = await this.db
+      .select({ s: slots, i: slotInventory, type: darshanTypes, temple: temples })
+      .from(slots)
+      .innerJoin(slotInventory, eq(slotInventory.slotId, slots.id))
+      .innerJoin(darshanTypes, eq(darshanTypes.id, slots.darshanTypeId))
+      .innerJoin(temples, eq(temples.id, slots.templeId))
+      .where(
+        and(
+          eq(slots.id, slotId),
+          eq(slots.status, "OPEN"),
+          gt(slots.startsAt, now),
+          eq(darshanTypes.status, "ACTIVE"),
+          eq(temples.status, "ACTIVE"),
+          inArray(temples.bookingMode, [...SCHEDULABLE_BOOKING_MODES]),
+        ),
+      );
+    if (!row)
+      throw new AppException(
+        "NOT_FOUND",
+        404,
+        "Slot not found",
+        "This slot is not available. Choose another time.",
+      );
+    const { s, i, type, temple } = row;
+    const bucket = remainingBucket(i.capacity, i.held + i.booked);
+    return {
+      slotId: s.id,
+      startsAt: s.startsAt.toISOString(),
+      endsAt: s.endsAt.toISOString(),
+      localDate: s.localDate,
+      localStart: fromMinutes(utcToIstMinute(s.localDate, s.startsAt)),
+      localEnd: fromMinutes(utcToIstMinute(s.localDate, s.endsAt)),
+      state: bucket === "NONE" ? "FULL" : bucket === "FEW" ? "FILLING_FAST" : "AVAILABLE",
+      remainingBucket: bucket,
+      temple: { slug: temple.slug, name: temple.name, bookingMode: temple.bookingMode as "NATIVE" | "DEMO" },
+      darshanType: {
+        id: type.id,
+        name: (locale === "hi" && type.nameHi) || type.nameEn,
+        description: (locale === "hi" && type.descriptionHi) || type.descriptionEn || null,
+        durationMinutes: type.durationMinutes,
+        maxGroupSize: type.maxGroupSize,
+      },
     };
   }
 

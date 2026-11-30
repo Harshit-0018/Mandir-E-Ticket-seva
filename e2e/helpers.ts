@@ -51,3 +51,60 @@ export async function freshPage(browser: Browser) {
   page.on("pageerror", (err) => pageErrors.push(`${page.url()}: ${err.message}`));
   return page;
 }
+
+/** IST calendar date `days` from now, as YYYY-MM-DD. */
+export const istDate = (days: number) =>
+  new Date(Date.now() + 330 * 60_000 + days * 86_400_000).toISOString().slice(0, 10);
+const chipFmt = new Intl.DateTimeFormat("en-IN", {
+  weekday: "short",
+  day: "numeric",
+  month: "short",
+  timeZone: "UTC",
+});
+export const chipLabel = (iso: string) => chipFmt.format(new Date(`${iso}T00:00:00Z`));
+
+/** Publishes minimal verified content through the real review API so the temple becomes public. */
+export async function publishContent(reviewer: Page, templeId: string, name: string) {
+  const today = istDate(0);
+  const document = {
+    texts: {
+      en: {
+        name,
+        shortDescription: "A demonstration temple used in automated tests.",
+        about: "This temple exists only in the test database.",
+      },
+    },
+    location: {
+      lat: 18.52,
+      lng: 73.85,
+      addressLine: "Test Road",
+      city: "Pune",
+      district: "Pune",
+      stateCode: "MH",
+      pincode: "411001",
+    },
+    deities: ["Ganesha"],
+    tags: [],
+    timings: [],
+    facilities: [],
+    gates: [],
+    media: [],
+    links: {},
+    sources: [{ key: "demo", type: "OTHER", title: "Fictional demonstration content", capturedAt: today }],
+    provenance: {
+      about: { sourceKey: "demo", verifiedAt: today },
+      location: { sourceKey: "demo", verifiedAt: today },
+    },
+  };
+  const headers = { origin: CONSOLE };
+  const base = `${API}/v1/admin/temples/${templeId}/content`;
+  expect((await reviewer.request.put(`${base}/draft`, { headers, data: { document } })).ok()).toBe(true);
+  const submitted = await reviewer.request.post(`${base}/submit`, { headers });
+  expect(submitted.ok()).toBe(true);
+  const revisionId = ((await submitted.json()) as { working: { id: string } }).working.id;
+  const approved = await reviewer.request.post(`${API}/v1/admin/content/reviews/${revisionId}`, {
+    headers,
+    data: { decision: "approve", comment: "E2E" },
+  });
+  expect(approved.ok()).toBe(true);
+}
