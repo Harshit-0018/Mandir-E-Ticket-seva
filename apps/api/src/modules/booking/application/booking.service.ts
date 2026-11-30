@@ -1,0 +1,587 @@
+import { Inject, Injectable, Logger } from "@nestjs/common";
+import {
+  type Attendee,
+  type Booking,
+  type BookingStatus,
+  type ConfirmBookingBody,
+  type CreateHoldBody,
+  fromMinutes,
+  type Hold,
+  MAX_BOOKINGS_PER_USER_PER_TEMPLE_DAY,
+  type SlotSummary,
+  type TempleBookingList,
+} from "@mds/contracts";
+import { and, asc, desc, eq, gt, inArray, lte, sql } from "drizzle-orm";
+import { AppException } from "../../../common/app-exception.js";
+import type { Principal } from "../../../common/auth/principal.js";
+import { Clock } from "../../../common/clock.js";
+import { ENV } from "../../../config/config.module.js";
+import type { Env } from "../../../config/env.js";
+import { DRIZZLE, type Database } from "../../../infra/database/database.module.js";
+import type { Tx } from "../../../infra/database/transaction.js";
+import { AuditService } from "../../audit/index.js";
+import { OutboxWriter } from "../../outbox/index.js";
+import { darshanTypes, slotInventory, slots } from "../../scheduling/infra/schema.js";
+import { addDays, istToday, utcToIstMinute } from "../../scheduling/index.js";
+import { temples } from "../../tenancy/infra/schema.js";
+import { cancelDeadline, checkHold, generateBookingRef } from "../domain/policy.js";
+import { bookingAttendees, bookingHolds, bookings } from "../infra/schema.js";
+
+export const BOOKING_CONFIRMED = "booking.confirmed";
+export const BOOKING_CANCELLED = "booking.cancelled";
+
+type Actor = Pick<Principal, "userId" | "email" | "name">;
+type SlotRow = {
+  slot: typeof slots.$inferSelect;
+  type: typeof darshanTypes.$inferSelect;
+  temple: typeof temples.$inferSelect;
+};
+
+@Injectable()
+export class BookingService {
+  private readonly log = new Logger(BookingService.name);
+
+  constructor(
+    @Inject(DRIZZLE) private readonly db: Database,
+    @Inject(AuditService) private readonly audit: AuditService,
+    @Inject(OutboxWriter) private readonly outbox: OutboxWriter,
+    @Inject(Clock) private readonly clock: Clock,
+    @Inject(ENV) private readonly env: Env,
+  ) {}
+
+  // ---------- holds ----------
+
+  /**
+   * Reserve `pax` places on a slot for HOLD_TTL_SECONDS. Capacity is taken with one conditional UPDATE
+   * on slot_inventory, so concurrent requests can never exceed it (ADR-015). Taking a new hold for the
+   * same darshan type releases the user's previous one.
+   */
+  async createHold(tx: Tx, user: Actor, body: CreateHoldBody): Promise<Hold> {
+    const now = this.clock.now();
+    const ctx = await this.loadSlot(tx, body.slotId);
+    if (!ctx) throw new AppException("NOT_FOUND", 404, "Slot not found", "This slot does not exist.");
+    const violation = checkHold({
+      templeStatus: ctx.temple.status,
+      bookingMode: ctx.temple.bookingMode,
+      typeStatus: ctx.type.status,
+      slotStatus: ctx.slot.status,
+      startsAt: ctx.slot.startsAt,
+      localDate: ctx.slot.localDate,
+      maxGroupSize: ctx.type.maxGroupSize,
+      lastBookableDate: addDays(istToday(now), ctx.type.bookingWindowDays - 1),
+      pax: body.pax,
+      now,
+    });
+    if (violation)
+      throw new AppException(violation.code, violation.status, violation.title, violation.detail);
+    // Early feedback only; the limit is enforced exactly (under a lock) when the booking is confirmed.
+    await this.assertUnderDailyLimit(tx, user.userId, ctx.temple.id, ctx.slot.localDate, false);
+
+    // Replace the user's previous hold for this darshan type, if any.
+    const [previous] = await tx
+      .update(bookingHolds)
+      .set({ status: "RELEASED", closedAt: now })
+      .where(
+        and(
+          eq(bookingHolds.userId, user.userId),
+          eq(bookingHolds.darshanTypeId, ctx.type.id),
+          eq(bookingHolds.status, "ACTIVE"),
+        ),
+      )
+      .returning({ slotId: bookingHolds.slotId, pax: bookingHolds.pax });
+    if (previous && previous.slotId !== body.slotId) await this.returnHeld(tx, previous.slotId, previous.pax);
+
+    // Lazy expiry: lapsed holds on this slot stop counting now (their places are returned below).
+    const expiredPax = await this.expireHoldRows(tx, now, body.slotId);
+
+    const expiresAt = new Date(now.getTime() + this.env.HOLD_TTL_SECONDS * 1000);
+    const [hold] = await tx
+      .insert(bookingHolds)
+      .values({
+        templeId: ctx.temple.id,
+        darshanTypeId: ctx.type.id,
+        slotId: body.slotId,
+        userId: user.userId,
+        pax: body.pax,
+        expiresAt,
+      })
+      .returning();
+
+    // Capacity is decided by ONE conditional update of the slot's inventory row, the last write of the
+    // transaction, so the row lock that serialises concurrent holds is held as briefly as possible.
+    const freed = expiredPax + (previous?.slotId === body.slotId ? previous.pax : 0);
+    const delta = body.pax - freed;
+    const [taken] = await tx
+      .update(slotInventory)
+      .set({ held: sql`${slotInventory.held} + ${delta}`, version: sql`${slotInventory.version} + 1` })
+      .where(
+        and(
+          eq(slotInventory.slotId, body.slotId),
+          sql`${slotInventory.held} + ${slotInventory.booked} + ${delta} <= ${slotInventory.capacity}`,
+        ),
+      )
+      .returning({ slotId: slotInventory.slotId });
+    if (!taken) {
+      throw new AppException(
+        "SLOT_FULL",
+        409,
+        "Slot is full",
+        `There are not enough places left in this slot for ${body.pax} ${body.pax === 1 ? "person" : "people"}. Choose another time.`,
+      ); // rolls back the hold row and the releases above
+    }
+    return holdDto(hold!, ctx, now);
+  }
+
+  async getHold(user: Actor, holdId: string): Promise<Hold> {
+    const [hold] = await this.db
+      .select()
+      .from(bookingHolds)
+      .where(and(eq(bookingHolds.id, holdId), eq(bookingHolds.userId, user.userId)));
+    if (!hold) throw new AppException("NOT_FOUND", 404, "Hold not found");
+    const ctx = await this.loadSlot(this.db, hold.slotId);
+    const now = this.clock.now();
+    const lapsed = hold.status === "ACTIVE" && hold.expiresAt <= now;
+    return holdDto(lapsed ? { ...hold, status: "EXPIRED" } : hold, ctx!, now);
+  }
+
+  /** Give places back. Releasing a hold that is no longer active is a no-op. */
+  async releaseHold(user: Actor, holdId: string): Promise<void> {
+    await this.db.transaction(async (tx) => {
+      const [hold] = await tx
+        .update(bookingHolds)
+        .set({ status: "RELEASED", closedAt: this.clock.now() })
+        .where(
+          and(
+            eq(bookingHolds.id, holdId),
+            eq(bookingHolds.userId, user.userId),
+            eq(bookingHolds.status, "ACTIVE"),
+          ),
+        )
+        .returning();
+      if (hold) {
+        await this.returnHeld(tx, hold.slotId, hold.pax);
+        return;
+      }
+      const [exists] = await tx
+        .select({ id: bookingHolds.id })
+        .from(bookingHolds)
+        .where(and(eq(bookingHolds.id, holdId), eq(bookingHolds.userId, user.userId)));
+      if (!exists) throw new AppException("NOT_FOUND", 404, "Hold not found");
+    });
+  }
+
+  // ---------- bookings ----------
+
+  async confirm(tx: Tx, user: Actor, body: ConfirmBookingBody): Promise<Booking> {
+    const now = this.clock.now();
+    const [hold] = await tx
+      .select()
+      .from(bookingHolds)
+      .where(and(eq(bookingHolds.id, body.holdId), eq(bookingHolds.userId, user.userId)))
+      .for("update");
+    if (!hold) throw new AppException("NOT_FOUND", 404, "Hold not found");
+    if (hold.status === "CONSUMED") {
+      throw new AppException(
+        "CONFLICT",
+        409,
+        "Already booked",
+        "This hold has already been turned into a booking.",
+      );
+    }
+    if (hold.status !== "ACTIVE" || hold.expiresAt <= now) {
+      throw new AppException(
+        "HOLD_EXPIRED",
+        410,
+        "Your hold has expired",
+        "The places were released because the booking was not completed in time. Please choose the slot again.",
+      );
+    }
+    if (body.attendees.length !== hold.pax) {
+      throw new AppException(
+        "VALIDATION_FAILED",
+        400,
+        "Attendee details missing",
+        `Enter details for exactly ${hold.pax} ${hold.pax === 1 ? "person" : "people"}.`,
+        [{ path: "attendees", message: `Expected ${hold.pax} attendees` }],
+      );
+    }
+    const ctx = (await this.loadSlot(tx, hold.slotId))!;
+    if (ctx.slot.status !== "OPEN" || ctx.slot.startsAt <= now) {
+      throw new AppException(
+        "SLOT_NOT_OPEN",
+        409,
+        "Slot is not open",
+        "This slot has started or was closed by the temple.",
+      );
+    }
+    await this.assertUnderDailyLimit(tx, user.userId, ctx.temple.id, ctx.slot.localDate);
+
+    await tx
+      .update(slotInventory)
+      .set({
+        held: sql`${slotInventory.held} - ${hold.pax}`,
+        booked: sql`${slotInventory.booked} + ${hold.pax}`,
+        version: sql`${slotInventory.version} + 1`,
+      })
+      .where(eq(slotInventory.slotId, hold.slotId));
+    await tx
+      .update(bookingHolds)
+      .set({ status: "CONSUMED", closedAt: now })
+      .where(eq(bookingHolds.id, hold.id));
+
+    let row: typeof bookings.$inferSelect | undefined;
+    for (let attempt = 0; !row && attempt < 5; attempt++) {
+      [row] = await tx
+        .insert(bookings)
+        .values({
+          ref: generateBookingRef(),
+          templeId: ctx.temple.id,
+          darshanTypeId: ctx.type.id,
+          slotId: hold.slotId,
+          userId: user.userId,
+          holdId: hold.id,
+          pax: hold.pax,
+          localDate: ctx.slot.localDate,
+        })
+        .onConflictDoNothing({ target: bookings.ref })
+        .returning();
+    }
+    if (!row) throw new Error("Could not allocate a unique booking reference");
+    await tx.insert(bookingAttendees).values(
+      body.attendees.map((a, i) => ({
+        bookingId: row!.id,
+        position: i,
+        displayName: a.displayName,
+        ageBand: a.ageBand,
+      })),
+    );
+
+    await this.audit.record(tx, {
+      actor: user,
+      templeId: ctx.temple.id,
+      action: "booking.confirmed",
+      entity: "booking",
+      entityId: row.id,
+      after: { ref: row.ref, slotId: hold.slotId, pax: hold.pax }, // no attendee names in the audit log
+    });
+    await this.outbox.enqueue(tx, {
+      eventType: BOOKING_CONFIRMED,
+      aggregateType: "booking",
+      aggregateId: row.id,
+      templeId: ctx.temple.id,
+      payload: { ...this.emailPayload(row, ctx, user) },
+      redactAfterDispatch: ["email"],
+    });
+    return bookingDto(row, body.attendees, ctx, now);
+  }
+
+  async cancel(tx: Tx, user: Actor, ref: string, reason: string | undefined): Promise<Booking> {
+    const now = this.clock.now();
+    const [row] = await tx
+      .select()
+      .from(bookings)
+      .where(and(eq(bookings.ref, ref), eq(bookings.userId, user.userId)))
+      .for("update");
+    if (!row) throw new AppException("NOT_FOUND", 404, "Booking not found");
+    if (row.status !== "CONFIRMED") {
+      throw new AppException(
+        "CONFLICT",
+        409,
+        "Already cancelled",
+        "This booking has already been cancelled.",
+      );
+    }
+    const ctx = (await this.loadSlot(tx, row.slotId))!;
+    if (now >= cancelDeadline(ctx.slot.startsAt, ctx.type.cancellationCutoffMinutes)) {
+      throw new AppException(
+        "CANCELLATION_CUTOFF_PASSED",
+        409,
+        "Too late to cancel",
+        `Bookings for this darshan can be cancelled up to ${ctx.type.cancellationCutoffMinutes} minutes before the slot starts.`,
+      );
+    }
+    await tx
+      .update(slotInventory)
+      .set({ booked: sql`${slotInventory.booked} - ${row.pax}`, version: sql`${slotInventory.version} + 1` })
+      .where(eq(slotInventory.slotId, row.slotId));
+    const [updated] = await tx
+      .update(bookings)
+      .set({ status: "CANCELLED_BY_USER", cancelledAt: now, cancelReason: reason ?? null })
+      .where(eq(bookings.id, row.id))
+      .returning();
+    await this.audit.record(tx, {
+      actor: user,
+      templeId: ctx.temple.id,
+      action: "booking.cancelled_by_user",
+      entity: "booking",
+      entityId: row.id,
+      before: { status: "CONFIRMED" },
+      after: { status: "CANCELLED_BY_USER", ref: row.ref, pax: row.pax },
+    });
+    await this.outbox.enqueue(tx, {
+      eventType: BOOKING_CANCELLED,
+      aggregateType: "booking",
+      aggregateId: row.id,
+      templeId: ctx.temple.id,
+      payload: { ...this.emailPayload(updated!, ctx, user) },
+      redactAfterDispatch: ["email"],
+    });
+    return bookingDto(updated!, await this.attendeesOf(tx, row.id), ctx, now);
+  }
+
+  async getBooking(user: Actor, ref: string): Promise<Booking> {
+    const [row] = await this.db
+      .select()
+      .from(bookings)
+      .where(and(eq(bookings.ref, ref.toUpperCase()), eq(bookings.userId, user.userId)));
+    if (!row) throw new AppException("NOT_FOUND", 404, "Booking not found");
+    const ctx = (await this.loadSlot(this.db, row.slotId))!;
+    return bookingDto(row, await this.attendeesOf(this.db, row.id), ctx, this.clock.now());
+  }
+
+  async myBookings(user: Actor, when: "upcoming" | "past"): Promise<Booking[]> {
+    const now = this.clock.now();
+    const rows = await this.db
+      .select({ b: bookings, slot: slots, type: darshanTypes, temple: temples })
+      .from(bookings)
+      .innerJoin(slots, eq(slots.id, bookings.slotId))
+      .innerJoin(darshanTypes, eq(darshanTypes.id, bookings.darshanTypeId))
+      .innerJoin(temples, eq(temples.id, bookings.templeId))
+      .where(
+        and(
+          eq(bookings.userId, user.userId),
+          when === "upcoming" ? gt(slots.endsAt, now) : lte(slots.endsAt, now),
+        ),
+      )
+      .orderBy(when === "upcoming" ? asc(slots.startsAt) : desc(slots.startsAt))
+      .limit(100);
+    const attendees = await this.attendeesFor(rows.map((r) => r.b.id));
+    return rows.map((r) => bookingDto(r.b, attendees.get(r.b.id) ?? [], r, now));
+  }
+
+  async templeBookings(
+    templeId: string,
+    q: { date: string; darshanTypeId?: string; ref?: string },
+  ): Promise<TempleBookingList> {
+    const rows = await this.db
+      .select({ b: bookings, slot: slots, typeName: darshanTypes.nameEn })
+      .from(bookings)
+      .innerJoin(slots, eq(slots.id, bookings.slotId))
+      .innerJoin(darshanTypes, eq(darshanTypes.id, bookings.darshanTypeId))
+      .where(
+        and(
+          eq(bookings.templeId, templeId),
+          eq(bookings.localDate, q.date),
+          q.darshanTypeId ? eq(bookings.darshanTypeId, q.darshanTypeId) : undefined,
+          q.ref ? eq(bookings.ref, q.ref) : undefined,
+        ),
+      )
+      .orderBy(asc(slots.startsAt), asc(bookings.createdAt))
+      .limit(1000);
+    const attendees = await this.attendeesFor(rows.map((r) => r.b.id));
+    const confirmed = rows.filter((r) => r.b.status === "CONFIRMED");
+    return {
+      date: q.date,
+      totals: { bookings: confirmed.length, confirmedPax: confirmed.reduce((n, r) => n + r.b.pax, 0) },
+      items: rows.map((r) => ({
+        ref: r.b.ref,
+        status: r.b.status as BookingStatus,
+        pax: r.b.pax,
+        attendees: attendees.get(r.b.id) ?? [],
+        darshanTypeName: r.typeName,
+        localStart: fromMinutes(utcToIstMinute(r.slot.localDate, r.slot.startsAt)),
+        localEnd: fromMinutes(utcToIstMinute(r.slot.localDate, r.slot.endsAt)),
+        slotId: r.slot.id,
+        createdAt: r.b.createdAt.toISOString(),
+      })),
+    };
+  }
+
+  // ---------- expiry ----------
+
+  /** Releases lapsed holds in batches (worker). Safe with several workers. */
+  async sweepExpiredHolds(batch = 500): Promise<number> {
+    const now = this.clock.now();
+    let total = 0;
+    for (;;) {
+      const n = await this.db.transaction((tx) => this.expireHolds(tx, now, undefined, batch));
+      total += n;
+      if (n < batch) break;
+    }
+    if (total > 0) this.log.log(`Released ${total} expired hold(s)`);
+    return total;
+  }
+
+  /** Marks lapsed ACTIVE holds on one slot EXPIRED without touching inventory; returns their total pax. */
+  private async expireHoldRows(tx: Tx, now: Date, slotId: string): Promise<number> {
+    const rows = await tx.execute<{ pax: number }>(sql`
+      update booking_holds set status = 'EXPIRED', closed_at = ${now.toISOString()}::timestamptz
+       where slot_id = ${slotId} and status = 'ACTIVE' and expires_at <= ${now.toISOString()}::timestamptz
+      returning pax`);
+    return rows.reduce((n, r) => n + Number(r.pax), 0);
+  }
+
+  /** Marks lapsed ACTIVE holds EXPIRED and returns their places, optionally for one slot only. */
+  private async expireHolds(tx: Tx, now: Date, slotId?: string, limit = 500): Promise<number> {
+    const expired = await tx.execute<{ slot_id: string; pax: number }>(sql`
+      with lapsed as (
+        select id from booking_holds
+         where status = 'ACTIVE' and expires_at <= ${now.toISOString()}::timestamptz
+           ${slotId ? sql`and slot_id = ${slotId}` : sql``}
+         order by expires_at
+         limit ${limit}
+         for update skip locked)
+      update booking_holds h set status = 'EXPIRED', closed_at = ${now.toISOString()}::timestamptz
+        from lapsed where h.id = lapsed.id
+      returning h.slot_id, h.pax`);
+    const perSlot = new Map<string, number>();
+    for (const r of expired) perSlot.set(r.slot_id, (perSlot.get(r.slot_id) ?? 0) + Number(r.pax));
+    for (const [slot, pax] of perSlot) await this.returnHeld(tx, slot, pax);
+    return expired.length;
+  }
+
+  // ---------- helpers ----------
+
+  private async returnHeld(tx: Tx, slotId: string, pax: number) {
+    await tx
+      .update(slotInventory)
+      .set({ held: sql`${slotInventory.held} - ${pax}`, version: sql`${slotInventory.version} + 1` })
+      .where(eq(slotInventory.slotId, slotId));
+  }
+
+  /**
+   * At most MAX_BOOKINGS_PER_USER_PER_TEMPLE_DAY confirmed bookings per user, temple and date. An advisory
+   * lock serialises a user's concurrent requests for the same temple and date so the count stays exact.
+   */
+  private async assertUnderDailyLimit(
+    tx: Tx,
+    userId: string,
+    templeId: string,
+    localDate: string,
+    exact = true,
+  ) {
+    if (exact) {
+      await tx.execute(
+        sql`select pg_advisory_xact_lock(hashtextextended(${`limit|${userId}|${templeId}|${localDate}`}, 0))`,
+      );
+    }
+    const [{ n } = { n: 0 }] = await tx
+      .select({ n: sql<number>`count(*)::int` })
+      .from(bookings)
+      .where(
+        and(
+          eq(bookings.userId, userId),
+          eq(bookings.templeId, templeId),
+          eq(bookings.localDate, localDate),
+          eq(bookings.status, "CONFIRMED"),
+        ),
+      );
+    if (n >= MAX_BOOKINGS_PER_USER_PER_TEMPLE_DAY) {
+      throw new AppException(
+        "BOOKING_LIMIT_REACHED",
+        409,
+        "Booking limit reached",
+        `You can have at most ${MAX_BOOKINGS_PER_USER_PER_TEMPLE_DAY} bookings at this temple on one day.`,
+      );
+    }
+  }
+
+  private async loadSlot(db: Database | Tx, slotId: string): Promise<SlotRow | undefined> {
+    const [row] = await db
+      .select({ slot: slots, type: darshanTypes, temple: temples })
+      .from(slots)
+      .innerJoin(darshanTypes, eq(darshanTypes.id, slots.darshanTypeId))
+      .innerJoin(temples, eq(temples.id, slots.templeId))
+      .where(eq(slots.id, slotId));
+    return row;
+  }
+
+  private async attendeesOf(db: Database | Tx, bookingId: string): Promise<Attendee[]> {
+    return (await this.attendeesFor([bookingId], db)).get(bookingId) ?? [];
+  }
+
+  private async attendeesFor(ids: string[], db: Database | Tx = this.db): Promise<Map<string, Attendee[]>> {
+    const map = new Map<string, Attendee[]>();
+    if (ids.length === 0) return map;
+    const rows = await db
+      .select()
+      .from(bookingAttendees)
+      .where(inArray(bookingAttendees.bookingId, ids))
+      .orderBy(asc(bookingAttendees.position));
+    for (const r of rows) {
+      const list = map.get(r.bookingId) ?? [];
+      list.push({ displayName: r.displayName, ageBand: r.ageBand as Attendee["ageBand"] });
+      map.set(r.bookingId, list);
+    }
+    return map;
+  }
+
+  private emailPayload(row: typeof bookings.$inferSelect, ctx: SlotRow, user: Actor) {
+    const s = slotSummary(ctx);
+    return {
+      ref: row.ref,
+      email: user.email,
+      name: user.name || null,
+      templeName: s.temple.name,
+      darshanName: s.darshanType.name,
+      localDate: s.localDate,
+      localStart: s.localStart,
+      localEnd: s.localEnd,
+      pax: row.pax,
+      demo: ctx.temple.bookingMode === "DEMO",
+    };
+  }
+}
+
+// ---------- mapping ----------
+
+function slotSummary(ctx: SlotRow): SlotSummary {
+  const { slot, type, temple } = ctx;
+  return {
+    slotId: slot.id,
+    startsAt: slot.startsAt.toISOString(),
+    endsAt: slot.endsAt.toISOString(),
+    localDate: slot.localDate,
+    localStart: fromMinutes(utcToIstMinute(slot.localDate, slot.startsAt)),
+    localEnd: fromMinutes(utcToIstMinute(slot.localDate, slot.endsAt)),
+    temple: {
+      id: temple.id,
+      slug: temple.slug,
+      name: temple.name,
+      bookingMode: temple.bookingMode as "NATIVE" | "DEMO",
+    },
+    darshanType: { id: type.id, name: type.nameEn, maxGroupSize: type.maxGroupSize },
+  };
+}
+
+function holdDto(h: typeof bookingHolds.$inferSelect, ctx: SlotRow, now: Date): Hold {
+  return {
+    id: h.id,
+    status: h.status as Hold["status"],
+    pax: h.pax,
+    expiresAt: h.expiresAt.toISOString(),
+    expiresInSeconds: Math.max(0, Math.floor((h.expiresAt.getTime() - now.getTime()) / 1000)),
+    slot: slotSummary(ctx),
+  };
+}
+
+function bookingDto(
+  b: typeof bookings.$inferSelect,
+  attendees: Attendee[],
+  ctx: SlotRow,
+  now: Date,
+): Booking {
+  const deadline = cancelDeadline(ctx.slot.startsAt, ctx.type.cancellationCutoffMinutes);
+  return {
+    ref: b.ref,
+    status: b.status as BookingStatus,
+    pax: b.pax,
+    attendees,
+    slot: slotSummary(ctx),
+    createdAt: b.createdAt.toISOString(),
+    cancelledAt: b.cancelledAt?.toISOString() ?? null,
+    cancelReason: b.cancelReason,
+    cancellable: b.status === "CONFIRMED" && now < deadline,
+    cancelBefore: deadline.toISOString(),
+  };
+}

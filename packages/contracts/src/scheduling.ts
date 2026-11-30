@@ -292,3 +292,18 @@ export function remainingBucket(capacity: number, taken: number): RemainingBucke
   if (left === 0) return "NONE";
   return left <= Math.min(50, Math.ceil(capacity * 0.2)) ? "FEW" : "MANY";
 }
+
+/** One bookable slot with its temple and darshan type, for the booking page. */
+export const PublicSlot = AvailabilitySlot.extend({
+  endsAt: z.iso.datetime({ offset: true }),
+  localDate: IsoDate,
+  temple: z.object({ slug: z.string(), name: z.string(), bookingMode: z.enum(["NATIVE", "DEMO"]) }),
+  darshanType: z.object({
+    id: z.uuid(),
+    name: z.string(),
+    description: z.string().nullable(),
+    durationMinutes: z.number().int(),
+    maxGroupSize: z.number().int(),
+  }),
+});
+export type PublicSlot = z.infer<typeof PublicSlot>;

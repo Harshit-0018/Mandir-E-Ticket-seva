@@ -7,6 +7,7 @@ import type {
   PublicDarshanTypes,
 } from "@mds/contracts";
 import type { MessageKey } from "@mds/i18n";
+import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { API_URL } from "@/lib/api";
 import { formatTime } from "@/lib/format";
@@ -236,6 +237,17 @@ export function DarshanAvailability({ slug, isDemo }: { slug: string; isDemo: bo
                       <span aria-hidden="true">{style.mark} </span>
                       {t(`avail.state.${s.state}` as MessageKey)}
                     </span>
+                    {s.state !== "FULL" && (
+                      <Link
+                        href={`/book?slot=${s.slotId}`}
+                        aria-label={t("avail.bookSlot", {
+                          time: `${formatTime(s.localStart)} – ${formatTime(s.localEnd === "24:00" ? "00:00" : s.localEnd)}`,
+                        })}
+                        className="mt-2 inline-flex min-h-10 items-center justify-center rounded-md bg-primary px-3 text-sm font-medium text-on-primary hover:brightness-95"
+                      >
+                        {t("avail.book")}
+                      </Link>
+                    )}
                   </li>
                 );
               })}

@@ -1,0 +1,47 @@
+import { Inject, Injectable, Logger } from "@nestjs/common";
+import { Clock } from "../../../common/clock.js";
+import { BookingService } from "./booking.service.js";
+import { IdempotencyService } from "./idempotency.service.js";
+
+/** Releases expired holds and purges old idempotency keys. Runs in the worker process. */
+@Injectable()
+export class HoldSweeper {
+  private readonly log = new Logger(HoldSweeper.name);
+  private timer: NodeJS.Timeout | null = null;
+  private running: Promise<unknown> | null = null;
+  private lastPurge = 0;
+
+  constructor(
+    @Inject(BookingService) private readonly booking: BookingService,
+    @Inject(IdempotencyService) private readonly idempotency: IdempotencyService,
+    @Inject(Clock) private readonly clock: Clock,
+  ) {}
+
+  start(intervalMs = 15_000): void {
+    if (this.timer) return;
+    const tick = () => {
+      if (this.running) return;
+      this.running = this.runOnce()
+        .catch((err: unknown) => this.log.error({ err }, "Hold sweep failed"))
+        .finally(() => (this.running = null));
+    };
+    tick();
+    this.timer = setInterval(tick, intervalMs);
+    this.timer.unref();
+  }
+
+  async runOnce(): Promise<void> {
+    await this.booking.sweepExpiredHolds();
+    const now = this.clock.now().getTime();
+    if (now - this.lastPurge > 3_600_000) {
+      this.lastPurge = now;
+      await this.idempotency.purge(this.clock.now());
+    }
+  }
+
+  async stop(): Promise<void> {
+    if (this.timer) clearInterval(this.timer);
+    this.timer = null;
+    await this.running;
+  }
+}

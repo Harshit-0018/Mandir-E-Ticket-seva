@@ -50,6 +50,12 @@ export const EnvSchema = z
     /** Run background jobs (outbox delivery + slot-window sweeper) inside the API process (single-server deployments, local dev, E2E). */
     RUN_OUTBOX_WORKER: bool("false"),
     /** How often the worker extends slot windows; it catches up on start and after downtime. */
+    /** PostgreSQL connections per process. */
+    DB_POOL_MAX: z.coerce.number().int().min(2).max(100).default(10),
+    /** How long a booking hold reserves places before they return to availability. */
+    HOLD_TTL_SECONDS: z.coerce.number().int().min(60).max(3600).default(600),
+    /** How often the worker releases expired holds; public availability lags by at most this long (capacity checks expire holds immediately). */
+    HOLD_SWEEP_MS: z.coerce.number().int().min(1000).max(600_000).default(15_000),
     SCHEDULE_SWEEP_MS: z.coerce.number().int().min(10_000).max(86_400_000).default(300_000),
   })
   .superRefine((env, ctx) => {

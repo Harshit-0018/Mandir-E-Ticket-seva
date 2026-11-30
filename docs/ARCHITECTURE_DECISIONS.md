@@ -1,7 +1,7 @@
 # Architecture Decision Records (ADRs)
 
 **Status of all ADRs below:** `ACCEPTED` — approved by the founder on 2026-11-28 (Drizzle ORM and the separate console app included). ADR-021 hosting follows the zero-cost plan in `COST_PLAN.md`. Changes require a new ADR that supersedes the old one (never silent edits). ADR-026 records amendments found while implementing M0.
-**Last updated:** 2026-11-29
+**Last updated:** 2026-11-30
 **Version facts** were checked against official sources on 2026-11-28 (see Sources). Exact versions are re-verified and pinned at repository setup (Stage 8).
 
 Legend for deviations from the founder's preferred stack: **⚠ Deviation** = recommendation differs from the stated preference; requires explicit approval.
@@ -202,6 +202,18 @@ Findings from building M0. None of them changes the product architecture.
 5. **Daily roll-forward uses a Postgres sweeper, not BullMQ** (supersedes the BullMQ note in ADR-027 §8 for this job). The worker extends any active darshan type whose `materialised_through` is behind its booking window (`FOR UPDATE SKIP LOCKED`, every `SCHEDULE_SWEEP_MS`, default 5 min). It needs no Valkey, is safe with several workers, and catches up automatically after downtime. BullMQ remains an option for later jobs that need it.
 6. **Public availability shows buckets, never counts:** `AVAILABLE` / `FILLING_FAST` (≤ 20 % and ≤ 50 places left) / `FULL`, plus `CLOSED` and `NO_SLOTS` days with the temple's reason. It is fetched in the browser and revalidated on every request (`Cache-Control: max-age=15`, `fetch` `cache: "no-cache"`), never baked into cached pages (ADR-003). Availability is not crowd data and is not labelled as such.
 7. **Darshan-type lifecycle:** `DRAFT → ACTIVE ⇄ INACTIVE`. Activation requires at least one weekly window. Deactivation removes unbooked future slots and flags booked ones.
+
+## ADR-030 — M4 booking decisions (ACCEPTED, engineering-owned)
+1. **Holds then confirmation.** A hold reserves places for `HOLD_TTL_SECONDS` (default 10 min); confirming it with attendee details turns it into a booking. Taking a new hold for the same darshan type releases the user's previous one (one active hold per user per type, also a partial unique index).
+2. **Capacity is decided by one conditional `UPDATE` of `slot_inventory`**, the last write of the hold transaction (`held + booked + Δ ≤ capacity`), backed by the CHECK constraint. Releasing the user's previous hold on the same slot and expiring lapsed holds are folded into the same statement, so the hot row's lock is held as briefly as possible.
+3. **Expiry:** capacity decisions expire lapsed holds immediately (lazy release); a worker sweeper (`HOLD_SWEEP_MS`, default 15 s, `SKIP LOCKED`) returns the rest. Public availability can lag by at most one sweep. It never reads `booking_holds`, so the scheduling module doesn't depend on booking.
+4. **Idempotency:** `POST /holds`, `POST /bookings` and `POST /bookings/{ref}/cancel` require an `Idempotency-Key`. The work and the stored response commit in one transaction; same-key requests are serialised with a transaction-scoped advisory lock and replay the first response (`Idempotent-Replayed: true`); a reused key with a different body gets `422 IDEMPOTENCY_KEY_REUSED`. Failed requests aren't stored, so they can be retried. Keys are purged after 24 h.
+5. **Limits:** at most `pax ≤ maxGroupSize`, and 2 confirmed bookings per user per temple per date, checked when holding (early feedback) and enforced exactly, under an advisory lock, at confirmation. Cancellation closes `cancellationCutoffMinutes` before the slot.
+6. **Booking references:** 10 characters of Crockford base32 (no I, L, O, U), random, unique, with a DB format check.
+7. **Personal data:** attendees are a display name and an age band (child / adult / senior), with no ID numbers. Names are visible to the owner and to temple staff with `bookings.read` (admin, manager, ops officer, gate staff; not viewers or content editors). They are never written to the audit log. The email address in outbox payloads is redacted after delivery. A deferred constraint trigger keeps the attendee count equal to `pax`.
+8. **Holds are not audited** (high volume, transient; `booking_holds` itself is their history). Confirmations and cancellations are audited.
+9. **Demo honesty:** every DEMO booking page and email says it is fictional and admits no one. NATIVE temples can take bookings technically; recording temple authorisation evidence before a temple is switched to NATIVE remains a platform rule (ADR-012 / OD).
+10. **Load test:** `apps/api/scripts/load-booking.mjs` (Node, no extra tools) — 200 signed-in devotees, steady hold traffic on one 120-place slot, then mass confirmation, while sampling the inventory. In the 2-vCPU development sandbox (load generator, API and Postgres sharing the same two cores) it sustained **~170 holds/s with zero overbooking, exact counts and no server errors**; profiling showed the shared CPU as the limit (not the inventory row lock or commit flushes). The 200 req/s target is re-verified on the staging host at M8. k6 was not used because installing an external binary was not permitted in the sandbox.
 
 ## Sources (checked 2026-11-28)
 - Next.js blog & releases — https://nextjs.org/blog

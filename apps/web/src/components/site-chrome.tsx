@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { AccountNav } from "@/components/account-nav";
 import { t } from "@/lib/i18n";
 
 export function SiteHeader() {
@@ -21,6 +22,7 @@ export function SiteHeader() {
                 {t("web.navTemples")}
               </Link>
             </li>
+            <AccountNav />
           </ul>
         </nav>
       </div>

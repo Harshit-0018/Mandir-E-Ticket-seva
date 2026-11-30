@@ -23,7 +23,11 @@ export default defineConfig({
   timeout: 60_000,
   projects: [
     { name: "desktop", use: { ...devices["Desktop Chrome"] } },
-    { name: "mobile", use: { ...devices["Pixel 7"] }, testIgnore: /console-m1|catalog-m2|schedule-m3/ },
+    {
+      name: "mobile",
+      use: { ...devices["Pixel 7"] },
+      testIgnore: /console-m1|catalog-m2|schedule-m3|booking-m4/,
+    },
   ],
   webServer: [
     {

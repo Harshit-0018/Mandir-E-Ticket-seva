@@ -8,3 +8,4 @@ export * from "../../../modules/audit/infra/schema.js";
 export * from "../../../modules/outbox/infra/schema.js";
 export * from "../../../modules/catalog/infra/schema.js";
 export * from "../../../modules/scheduling/infra/schema.js";
+export * from "../../../modules/booking/infra/schema.js";

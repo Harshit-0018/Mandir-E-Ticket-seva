@@ -1,5 +1,6 @@
 /**
- * Worker process: delivers outbox events (emails, cache revalidation) and rolls slot windows forward.
+ * Worker process: delivers outbox events (emails, cache revalidation), rolls slot windows forward
+ * and releases expired booking holds.
  * Run alongside the API: `node dist/worker.js`. Safe to run several instances (SKIP LOCKED).
  */
 import "reflect-metadata";
@@ -10,6 +11,7 @@ import { ENV } from "./config/config.module.js";
 import type { Env } from "./config/env.js";
 import { OutboxWorker } from "./modules/outbox/index.js";
 import { ScheduleSweeper } from "./modules/scheduling/index.js";
+import { HoldSweeper } from "./modules/booking/index.js";
 
 const app = await NestFactory.createApplicationContext(AppModule, { bufferLogs: true });
 app.useLogger(app.get(Logger));
@@ -17,10 +19,12 @@ app.enableShutdownHooks();
 const worker = app.get(OutboxWorker);
 const sweeper = app.get(ScheduleSweeper);
 worker.start();
+const holds = app.get(HoldSweeper);
 sweeper.start(app.get<Env>(ENV).SCHEDULE_SWEEP_MS);
+holds.start(app.get<Env>(ENV).HOLD_SWEEP_MS);
 
 const shutdown = async () => {
-  await Promise.all([worker.stop(), sweeper.stop()]);
+  await Promise.all([worker.stop(), sweeper.stop(), holds.stop()]);
   await app.close();
   process.exit(0);
 };
