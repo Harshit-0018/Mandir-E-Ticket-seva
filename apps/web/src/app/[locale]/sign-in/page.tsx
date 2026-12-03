@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { Alert } from "@mds/ui-web";
 import { useRouter, useSearchParams } from "next/navigation";
 import { type FormEvent, Suspense, useState } from "react";
@@ -122,7 +123,12 @@ function SignIn() {
           </div>
         </form>
       )}
-      <p className="text-sm text-text-muted">{t("signin.privacy")}</p>
+      <p className="text-sm text-text-muted">
+        {t("signin.privacy")}{" "}
+        <Link href={lp("/privacy")} className="font-medium text-primary underline-offset-4 hover:underline">
+          {t("footer.privacy")}
+        </Link>
+      </p>
     </div>
   );
 }

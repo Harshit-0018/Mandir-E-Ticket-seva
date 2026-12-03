@@ -8,11 +8,13 @@ import { EMAIL_SENDER, type EmailSender } from "../notifications/index.js";
 import { AUTH, createAuth } from "./application/auth.js";
 import { AuthGuard } from "./application/auth.guard.js";
 import { MeService } from "./application/me.service.js";
+import { RetentionSweeper } from "./application/retention-sweeper.js";
 import { UserLifecycleService } from "./application/user-lifecycle.service.js";
 import { MeController } from "./http/me.controller.js";
 
 export { AUTH, AUTH_BASE_PATH, CLIENT_IP_HEADER, type Auth } from "./application/auth.js";
 export { UserLifecycleService } from "./application/user-lifecycle.service.js";
+export { RetentionSweeper } from "./application/retention-sweeper.js";
 
 @Global()
 @Module({
@@ -40,7 +42,8 @@ export { UserLifecycleService } from "./application/user-lifecycle.service.js";
     { provide: APP_GUARD, useClass: AuthGuard },
     MeService,
     UserLifecycleService,
+    RetentionSweeper,
   ],
-  exports: [AUTH, UserLifecycleService],
+  exports: [AUTH, UserLifecycleService, RetentionSweeper],
 })
 export class IdentityModule {}

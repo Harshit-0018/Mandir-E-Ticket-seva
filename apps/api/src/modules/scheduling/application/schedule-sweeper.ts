@@ -1,4 +1,5 @@
 import { Inject, Injectable, Logger } from "@nestjs/common";
+import { Monitoring } from "../../../infra/monitoring/monitoring.module.js";
 import { ScheduleService } from "./schedule.service.js";
 
 /** Periodically extends slot windows (daily roll-forward). Runs in the worker process. */
@@ -8,7 +9,10 @@ export class ScheduleSweeper {
   private timer: NodeJS.Timeout | null = null;
   private running: Promise<unknown> | null = null;
 
-  constructor(@Inject(ScheduleService) private readonly schedule: ScheduleService) {}
+  constructor(
+    @Inject(ScheduleService) private readonly schedule: ScheduleService,
+    @Inject(Monitoring) private readonly monitoring: Monitoring,
+  ) {}
 
   start(intervalMs = 5 * 60_000): void {
     if (this.timer) return;
@@ -16,6 +20,7 @@ export class ScheduleSweeper {
       if (this.running) return;
       this.running = this.schedule
         .sweep()
+        .then(() => this.monitoring.beat("schedule"))
         .catch((err: unknown) => this.log.error({ err }, "Schedule sweep failed"))
         .finally(() => (this.running = null));
     };

@@ -4,6 +4,7 @@ import { LoggerModule } from "nestjs-pino";
 import { AppConfigModule, ENV } from "./config/config.module.js";
 import type { Env } from "./config/env.js";
 import { CacheModule } from "./infra/cache/cache.module.js";
+import { MonitoringModule } from "./infra/monitoring/monitoring.module.js";
 import { DatabaseModule } from "./infra/database/database.module.js";
 import { AuditModule } from "./modules/audit/index.js";
 import { CatalogModule } from "./modules/catalog/index.js";
@@ -21,6 +22,7 @@ import { NotificationsModule } from "./modules/notifications/index.js";
 import { OutboxModule } from "./modules/outbox/index.js";
 import { PrivacyModule } from "./modules/privacy/index.js";
 import { ReportingModule } from "./modules/reporting/index.js";
+import { SystemModule } from "./modules/system/index.js";
 import { TenancyModule } from "./modules/tenancy/index.js";
 
 @Module({
@@ -54,6 +56,7 @@ import { TenancyModule } from "./modules/tenancy/index.js";
     }),
     DatabaseModule,
     CacheModule,
+    MonitoringModule,
     LiveModule,
     NotificationsModule,
     OutboxModule,
@@ -69,6 +72,7 @@ import { TenancyModule } from "./modules/tenancy/index.js";
     CrowdModule,
     PrivacyModule,
     ReportingModule,
+    SystemModule,
     HealthModule,
   ],
 })

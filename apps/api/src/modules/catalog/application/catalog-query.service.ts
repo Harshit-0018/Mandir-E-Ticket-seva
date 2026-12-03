@@ -78,7 +78,12 @@ export class CatalogQueryService {
       distance = sql`ST_Distance(p.location, ${point})`;
     }
 
-    const order = q.near ? sql`distance_m asc` : q.q ? sql`rank desc, t.name asc` : sql`t.name asc`;
+    // Browsing without a query lists real temples before the fictional demonstration ones.
+    const order = q.near
+      ? sql`distance_m asc`
+      : q.q
+        ? sql`rank desc, t.name asc`
+        : sql`(t.booking_mode = 'DEMO') asc, t.name asc`;
     const offset = (q.page - 1) * q.pageSize;
     const rows = await this.db.execute<SummaryRow>(sql`
       select t.id, t.slug, t.booking_mode, p.document, p.city, p.district, p.state_code, p.deities,
@@ -124,7 +129,7 @@ export class CatalogQueryService {
   async nearby(slug: string, locale: SupportedLocale, radiusKm = 50, limit = 6): Promise<TempleSummary[]> {
     const rows = await this.db.execute<SummaryRow>(sql`
       with origin as (
-        select p.location, t.id from temple_profiles p join temples t on t.id = p.temple_id
+        select p.location, t.id, t.booking_mode from temple_profiles p join temples t on t.id = p.temple_id
          where t.slug = ${slug} and ${PUBLIC})
       select t.id, t.slug, t.booking_mode, p.document, p.city, p.district, p.state_code, p.deities,
              ST_Distance(p.location, o.location) as distance_m, 0 as total
@@ -132,6 +137,8 @@ export class CatalogQueryService {
         join temples t on t.id = p.temple_id
         cross join origin o
        where ${PUBLIC} and t.id <> o.id and ST_DWithin(p.location, o.location, ${radiusKm * 1000})
+         -- Real temples list only real neighbours; fictional demo temples only each other.
+         and (t.booking_mode = 'DEMO') = (o.booking_mode = 'DEMO')
        order by distance_m asc
        limit ${limit}`);
     return rows.map((r) => summarise(r, locale));

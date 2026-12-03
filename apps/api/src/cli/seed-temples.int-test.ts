@@ -4,6 +4,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { DATABASE_URL, type Harness, startHarness, uniqueEmail } from "../test-support/harness.js";
 import { bootstrapPlatformAdmin } from "./bootstrap-admin.js";
 import { REAL_TEMPLES } from "./real-temples.js";
+import { seedDemoTemples } from "./seed-demo.js";
 import { seedRealTemples } from "./seed-temples.js";
 
 describe("verified real temples seed", () => {
@@ -44,5 +45,31 @@ describe("verified real temples seed", () => {
     expect((search.body as { items: { slug: string }[] }).items.map((i) => i.slug)).toContain(
       "kashi-vishwanath-temple-varanasi",
     );
+  });
+
+  it("keeps fictional demo temples apart from real ones in nearby lists and browsing order", async () => {
+    const email = uniqueEmail("content2");
+    const { userId } = await bootstrapPlatformAdmin(DATABASE_URL, email);
+    const actor = { userId, email, name: "Content", platformRoles: ["platform_admin" as const] };
+    await seedRealTemples(h.app, actor);
+    await seedDemoTemples(h.app, actor);
+    const api = request(h.app.getHttpServer());
+    const slugsOf = (r: request.Response) => r.body as { slug: string }[] | { items: { slug: string }[] };
+    // Kashi Vishwanath and the demo Shiva temple share a city; neither lists the other.
+    const realNearby = slugsOf(
+      await api.get("/v1/catalog/temples/kashi-vishwanath-temple-varanasi/nearby").expect(200),
+    );
+    const demoNearby = slugsOf(
+      await api.get("/v1/catalog/temples/demo-shiva-temple-varanasi/nearby").expect(200),
+    );
+    const list = (x: ReturnType<typeof slugsOf>) => (Array.isArray(x) ? x : x.items).map((i) => i.slug);
+    expect(list(realNearby)).not.toContain("demo-shiva-temple-varanasi");
+    expect(list(demoNearby)).not.toContain("kashi-vishwanath-temple-varanasi");
+    // Browsing without a search lists every real temple before any demo temple.
+    const all = await api.get("/v1/catalog/temples?pageSize=50").expect(200);
+    const modes = (all.body as { items: { bookingMode: string }[] }).items.map(
+      (i) => i.bookingMode === "DEMO",
+    );
+    expect(modes.indexOf(true)).toBeGreaterThan(modes.lastIndexOf(false));
   });
 });

@@ -93,7 +93,8 @@ export const en = {
   "audit.empty": "No activity recorded yet.",
 
   "temples.title": "Temples",
-  "temples.subtitle": "Temple tenants on the platform. Profiles and content are added in the next milestone.",
+  "temples.subtitle":
+    "Temple tenants on the platform, their booking mode and status. Use Content to edit a temple profile.",
   "temples.create": "Onboard a temple",
   "temples.name": "Temple name",
   "temples.slug": "URL slug",
@@ -820,6 +821,96 @@ export const en = {
   "console.errorBody": "This screen could not be shown. Try again, or go back to the start.",
   "console.notFoundTitle": "Page not found",
   "console.goHome": "Go to the console home",
+  // M8 — about, privacy and terms (website)
+  "footer.about": "About",
+  "footer.privacy": "Privacy",
+  "footer.terms": "Terms",
+  "footer.contact": "Contact: {email}",
+  "footer.nav": "About this site",
+  "legal.updated": "Last updated {date}",
+  "legal.reviewNote":
+    "This page describes how the service works today. It will be reviewed by a legal professional before public launch.",
+  "about.title": "About Mandir Darshan Seva",
+  "about.intro":
+    "Mandir Darshan Seva helps devotees plan calm, well-prepared temple visits: verified temple information, honest crowd guidance and, where a temple has authorised it, darshan slot booking with a QR entry pass.",
+  "about.s1.title": "What you can do here",
+  "about.s1.body":
+    "Find temples by name, city, deity or state, and read their timings, rules, dress code, facilities and directions.\nSee how busy a temple usually is by day and hour, and suggested quieter times, where the temple shares data.\nBook a darshan slot and get a QR entry pass, only at temples that use Mandir Darshan Seva for bookings.\nFor temples with their own official booking systems, we link you to the official website. We never sell or resell their tickets.",
+  "about.s2.title": "How we keep information honest",
+  "about.s2.body":
+    "Every section of a temple page shows where it came from and when it was last checked.\nEvery crowd or waiting-time figure says whether it was reported by temple staff, estimated, based on past patterns or simulated.\nDemonstration temples are fictional and clearly marked. We never present simulated figures as real.\nWe do not collect government ID numbers, and we do not use cameras or face recognition.",
+  "about.s3.title": "Status",
+  "about.s3.body":
+    "Mandir Darshan Seva is being built and is currently in private review. It is independent and is not run by any temple or government body. A temple is shown as working with us only when it has authorised us.",
+  "privacy.title": "Privacy notice",
+  "privacy.intro":
+    "This notice explains what personal data Mandir Darshan Seva holds, why, who can see it, how long we keep it and how you can use your rights under India's Digital Personal Data Protection Act, 2023.",
+  "privacy.s1.title": "What we collect",
+  "privacy.s1.body":
+    "Your email address, to sign you in with a one-time code and to send booking emails.\nYour name, if you choose to add it.\nYour bookings: temple, date, time, number of people, and the name and age band (child, adult, senior) of each person.\nSecurity records: sign-in attempts and the IP address they came from, to stop abuse.\nWe do not collect government ID numbers, payment details, your location, or photos, and we use no advertising or tracking cookies. The only cookie is the one that keeps you signed in.",
+  "privacy.s2.title": "Why we use it",
+  "privacy.s2.body":
+    "To sign you in and keep your account secure.\nTo hold and confirm your bookings and let the temple check your entry pass.\nTo send you emails about your sign-in and bookings. We send no marketing.",
+  "privacy.s3.title": "Who can see it",
+  "privacy.s3.body":
+    "Staff of the temple you booked see your booking reference, the names and age bands on it and whether you have entered, so they can let your group in. They do not see your email address.\nOur service providers that host the platform and deliver email process data only to run the service.\nWe do not sell or rent personal data.",
+  "privacy.s4.title": "How long we keep it",
+  "privacy.s4.body":
+    "Your account and bookings: until you delete your account.\nWhen you delete your account, your name and email are erased, the names on your bookings are removed, and only anonymous booking counts remain for the temple's records.\nSecurity records: up to 12 months.",
+  "privacy.s5.title": "Your rights",
+  "privacy.s5.body":
+    "On the My account page you can download a copy of your data, correct your name and delete your account at any time.\nPeople under 18 can be named as members of a group, but cannot hold an account.\nFor any question or complaint about your data, contact us using the address at the bottom of every page.",
+  "terms.title": "Terms of use",
+  "terms.intro": "By using Mandir Darshan Seva you agree to these terms.",
+  "terms.s1.title": "The service",
+  "terms.s1.body":
+    "Mandir Darshan Seva provides temple information, crowd guidance and, at temples that have authorised it, darshan slot booking. It is in private review and may change.\nDemonstration temples are fictional. Bookings and passes for them do not give entry anywhere.",
+  "terms.s2.title": "Information",
+  "terms.s2.body":
+    "We show where information comes from and when it was checked, but temples can change timings and rules at short notice, especially on festival days. Check official announcements before travelling.\nCrowd figures are guidance, not guarantees.",
+  "terms.s3.title": "Bookings",
+  "terms.s3.body":
+    "A booking is valid for the temple, date, time and number of people shown on it, and the temple's own rules apply at entry.\nYou can cancel online until the cut-off shown on your booking.\nWhere a temple uses its own official booking system, your booking is with the temple, on its website.",
+  "terms.s4.title": "Fair use",
+  "terms.s4.body":
+    "Do not book places you do not intend to use, resell passes, or use automated tools to book or collect data. We may cancel bookings or close accounts that do.",
+  // M8 — platform system status (console)
+  "system.nav": "System status",
+  "system.title": "System status",
+  "system.subtitle": "Health of the platform right now. Refreshes every 30 seconds. No personal data.",
+  "system.overall.ok": "All systems working",
+  "system.overall.problem": "Something needs attention",
+  "system.version": "Version {version} · {environment} · up {uptime}",
+  "system.checks": "Services",
+  "system.check.database": "Database (PostgreSQL)",
+  "system.check.postgis": "Maps extension (PostGIS)",
+  "system.check.cache": "Cache and live updates (Valkey)",
+  "system.ok": "Working",
+  "system.down": "Not responding",
+  "system.latency": "{ms} ms",
+  "system.jobs": "Background jobs",
+  "system.job.outbox": "Emails and page refresh",
+  "system.job.schedule": "Slot calendar roll-forward",
+  "system.job.holds": "Booking holds, no-shows",
+  "system.job.crowd": "Crowd patterns and demo simulation",
+  "system.job.retention": "Removing expired sign-in data",
+  "system.jobStatus.OK": "On time",
+  "system.jobStatus.LATE": "Late",
+  "system.jobStatus.NEVER": "Not run since restart",
+  "system.lastRun": "Last run {time}",
+  "system.every": "every {minutes} min",
+  "system.outbox": "Outgoing messages",
+  "system.outboxPending": "Waiting: {count}",
+  "system.outboxFailed": "Failed: {count}",
+  "system.outboxOldest": "Oldest waiting: {minutes} min",
+  "system.errors": "Server errors in the last 24 hours",
+  "system.errorsUnknown": "Not available (cache down)",
+  "system.totals": "Totals",
+  "system.total.temples": "Published temples",
+  "system.total.accounts": "Accounts",
+  "system.total.next7": "Bookings in the next 7 days",
+  "system.total.last24": "Bookings made in the last 24 hours",
+  "system.checkedAt": "Checked {time}",
 } as const;
 
 export type MessageKey = keyof typeof en;

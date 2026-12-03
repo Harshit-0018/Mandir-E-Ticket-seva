@@ -53,7 +53,16 @@ test.describe("website budgets and accessibility basics", () => {
     page,
   }) => {
     await page.setViewportSize({ width: 320, height: 640 });
-    for (const path of ["/", "/hi", "/temples", "/hi/temples", "/hi/sign-in"]) {
+    for (const path of [
+      "/",
+      "/hi",
+      "/temples",
+      "/hi/temples",
+      "/hi/sign-in",
+      "/about",
+      "/hi/privacy",
+      "/hi/terms",
+    ]) {
       await page.goto(`${WEB}${path}`);
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
       expect(overflow, `${path} overflows by ${overflow}px`).toBeLessThanOrEqual(0);

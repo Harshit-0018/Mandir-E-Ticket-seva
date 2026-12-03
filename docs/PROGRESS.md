@@ -3,12 +3,37 @@
 **Last updated:** 2026-12-03
 
 ## Current state
-- **Implementation:** M0–M7 complete (foundation; identity, tenancy & audit; catalog & content; scheduling; booking; ticketing & check-in; crowd intelligence & operations; quality pass with Hindi website, account rights, reports and performance budgets). Private review deployment built (`docs/DEPLOY_REVIEW.md`); not yet deployed — waiting for the founder's server setup.
-- **Documentation:** foundation set approved 2026-11-28 (ADRs ACCEPTED, plus ADR-026 amendments); M6 decisions in ADR-032; M7 decisions in ADR-033; accessibility audit in `ACCESSIBILITY_AUDIT.md`.
+- **Implementation:** M0–M8 complete (foundation; identity, tenancy & audit; catalog & content; scheduling; booking; ticketing & check-in; crowd intelligence & operations; quality pass with Hindi website, account rights, reports and performance budgets; staging release with monitoring, security review and demo script). Private review deployment built (`docs/DEPLOY_REVIEW.md`); not yet deployed — waiting for the founder's server setup.
+- **Documentation:** foundation set approved 2026-11-28 (ADRs ACCEPTED, plus ADR-026 amendments); M6 decisions in ADR-032; M7 decisions in ADR-033; M8 decisions in ADR-034; `ACCESSIBILITY_AUDIT.md`, `SECURITY_REVIEW.md` (ASVS L2), `DEMO_SCRIPT.md`.
 - **Repository:** https://github.com/Harshit-0018/Mandir-E-Ticket-seva (public).
-- **Next:** M8 — staging release (the review site is that staging: founder's 5 setup steps in `DEPLOY_REVIEW.md`), monitoring, security review (ASVS L2), demo script. Founder: set up the review site; have a native Hindi speaker review the Hindi wording; optionally choose Wikimedia photos.
+- **Next:** Release 1 is feature-complete. Founder: switch on the review site (`DEPLOY_REVIEW.md`), run the demo (`DEMO_SCRIPT.md`) and sign it off; native-speaker review of Hindi; choose temple photos. Then R2 (mobile app, festival calendar, family profiles, maps) on request.
 
 ## Log
+### 2026-12-03 — M8 Staging release
+**Audit of the running product (screenshots of every page, desktop and phone, English and Hindi) — found and fixed**
+- Temple pages with crowd history scrolled sideways on phones (positioned elements escaped their scroll areas) → contained; E2E now checks a demo temple page at 320 px in both languages.
+- Every signed-out page logged a failed request (401) in the browser console → session check that answers 200. Testing that fix found that session reads counted against the sign-in rate limit (people sharing a temple's Wi-Fi could appear signed out) → session reads exempted (test: 120 reads from one IP).
+- Real temples listed a fictional demo temple as "Nearby, 0.0 km" → real and demo temples never mix in Nearby; browsing lists real temples first.
+- Hindi pages showed state names and darshan type names in English → Hindi state names; type names follow the page language.
+- No About, Privacy or Terms pages and no contact address → added in English and Hindi, linked from the footer and the sign-in page; contact address on the review site.
+- The temple list's loading skeleton caused layout shift (CLS budget failure) → removed.
+- Console: stale "added in the next milestone" text; the founder (platform admin) could not open any temple workspace for demos → `demo-access` CLI makes them admin of the demo temples (run by each deploy).
+
+**Built**
+- **Monitoring:** heartbeats from every background job, 5xx counter, `GET /v1/admin/system` and the console **System status** page (services with latency, jobs On time/Late/Not run, outgoing-message backlog and failures, server errors in 24 h, totals, version); scheduled **uptime + certificate check** workflow every 30 minutes (GitHub emails on failure).
+- **Security (ASVS L2 self-review, `SECURITY_REVIEW.md`):** per-IP API rate limit (429 with Retry-After), defensive headers on all API responses, Content Security Policy and anti-framing on website and console, hourly deletion of expired sessions/codes/attempt counters; dependency audit (1 moderate build-tool finding, accepted).
+- **Staging:** the review site is the staging environment (CD after CI, backups); deploy now sets the version, rate limit, contact address and demo access.
+- **Demo:** `DEMO_SCRIPT.md` — a 15-minute walkthrough.
+
+**Tests run (all passing locally, fresh databases)**
+- Unit: contracts 25, design-tokens 56, api-client 1, i18n 7, api 70 (incl. rate-limit windows), console 5 → **164 passed**.
+- Integration: **80 passed** — new: API security headers; status page for platform staff only, heartbeats and error count, no emails in it; retention removes expired sessions/codes/counters and keeps live sessions; demo access only for demo temples, idempotent; rate limit 429 with headers, health exempt; Nearby keeps demo and real apart; real temples listed first.
+- E2E (Playwright + Chrome): **36 passed, no retries** — new M8 journey: no console errors for signed-out visitors, CSP and anti-framing headers, About/Privacy/Terms in English and Hindi with axe, privacy link on Hindi sign-in, System status page with axe, demo temple with simulated history at 320 px in both languages without sideways scrolling; reflow test extended to the new pages.
+
+**Not done (needs the founder or paid services):** first real deploy (founder's setup steps), demo sign-off, independent penetration test and legal review before public launch, temple photos, external error tracking (Sentry) and managed secrets with paid hosting.
+
+**Decisions:** ADR-034.
+
 ### 2026-12-03 — M7 Quality pass
 **Built**
 - **Hindi website:** every devotee page in Hindi at `/hi/…` (English stays at plain paths), a language switch in the header that keeps the page and filters, Hindi dates, `hreflang` alternates and a bilingual sitemap. Temple content stays English (marked `lang="en"`) until reviewed Hindi content exists. ~230 Hindi messages; tests ensure every website message has a Hindi version with matching placeholders.
@@ -177,4 +202,4 @@
 | M5 Ticketing | ✅ Done (PR #6) | 133 unit, 57 integration, 17 E2E — all passing |
 | M6 Crowd v1 & ops | ✅ Done (PR #7) | 154 unit, 67 integration, 18 E2E — all passing |
 | M7 Quality pass | ✅ Done (PR #11) | 163 unit, 73 integration, 35 E2E (incl. budgets) — all passing |
-| M8 Staging release | ⬜ | — |
+| M8 Staging release | ✅ Done (PR #12) — founder demo sign-off pending | 164 unit, 80 integration, 36 E2E — all passing |

@@ -238,7 +238,7 @@ function Crowd() {
         ) : history.items.length === 0 ? (
           <p className="mt-2 text-text-muted">{t("crowdc.noHistory")}</p>
         ) : (
-          <div className="mt-3 overflow-x-auto rounded-lg border border-border">
+          <div className="relative mt-3 overflow-x-auto rounded-lg border border-border">
             <table className="w-full min-w-[40rem] text-left text-sm">
               <caption className="sr-only">{t("crowdc.history")}</caption>
               <thead className="bg-surface-muted">

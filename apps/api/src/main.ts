@@ -5,6 +5,7 @@ import { OutboxWorker } from "./modules/outbox/index.js";
 import { ScheduleSweeper } from "./modules/scheduling/index.js";
 import { HoldSweeper } from "./modules/booking/index.js";
 import { CrowdSweeper } from "./modules/crowd/index.js";
+import { RetentionSweeper } from "./modules/identity/index.js";
 
 async function bootstrap(): Promise<void> {
   const app = await createApp();
@@ -20,7 +21,10 @@ async function bootstrap(): Promise<void> {
     holds.start(env.HOLD_SWEEP_MS);
     const crowd = app.get(CrowdSweeper);
     crowd.start(env.CROWD_SWEEP_MS);
-    const stop = () => void Promise.all([worker.stop(), sweeper.stop(), holds.stop(), crowd.stop()]);
+    const retention = app.get(RetentionSweeper);
+    retention.start();
+    const stop = () =>
+      void Promise.all([worker.stop(), sweeper.stop(), holds.stop(), crowd.stop(), retention.stop()]);
     process.once("SIGTERM", stop);
     process.once("SIGINT", stop);
   }

@@ -105,7 +105,7 @@ function Members() {
       {!data ? (
         !error && <Spinner label={t("common.loading")} />
       ) : (
-        <div className="overflow-x-auto rounded-lg border border-border bg-surface">
+        <div className="relative overflow-x-auto rounded-lg border border-border bg-surface">
           <table className="w-full text-left text-sm">
             <thead className="border-b border-border bg-surface-muted text-text-muted">
               <tr>

@@ -1,6 +1,7 @@
 import { Inject, Injectable, Logger } from "@nestjs/common";
 import { PATTERN_WEEKS } from "@mds/contracts";
 import { gte, sql } from "drizzle-orm";
+import { Monitoring } from "../../../infra/monitoring/monitoring.module.js";
 import { Clock } from "../../../common/clock.js";
 import { DRIZZLE, type Database } from "../../../infra/database/database.module.js";
 import { crowdSnapshots } from "../infra/schema.js";
@@ -25,6 +26,7 @@ export class CrowdSweeper {
     @Inject(Clock) private readonly clock: Clock,
     @Inject(SimulatorService) private readonly simulator: SimulatorService,
     @Inject(InsightsService) private readonly insights: InsightsService,
+    @Inject(Monitoring) private readonly monitoring: Monitoring,
   ) {}
 
   start(intervalMs = 60_000): void {
@@ -42,6 +44,7 @@ export class CrowdSweeper {
 
   async runOnce(): Promise<void> {
     await this.simulator.tick();
+    await this.monitoring.beat("crowd");
     const now = this.clock.now();
     if (now.getTime() - this.lastHourly < HOUR) return;
     this.lastHourly = now.getTime();

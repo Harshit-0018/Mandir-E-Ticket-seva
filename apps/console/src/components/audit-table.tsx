@@ -62,7 +62,7 @@ export function AuditTable({
       {error && <Alert tone="error">{error}</Alert>}
       {!loading && items.length === 0 && !error && <EmptyState>{t("audit.empty")}</EmptyState>}
       {items.length > 0 && (
-        <div className="overflow-x-auto rounded-lg border border-border bg-surface">
+        <div className="relative overflow-x-auto rounded-lg border border-border bg-surface">
           <table className="w-full text-left text-sm">
             <thead className="border-b border-border bg-surface-muted text-text-muted">
               <tr>

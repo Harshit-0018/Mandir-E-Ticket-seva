@@ -1,0 +1,41 @@
+import { z } from "zod";
+
+const Check = z.object({
+  ok: z.boolean(),
+  latencyMs: z.number().nullable(),
+  detail: z.string().nullable(),
+});
+
+export const JobStatus = z.enum(["OK", "LATE", "NEVER"]);
+export type JobStatus = z.infer<typeof JobStatus>;
+
+/** Platform health for the operations status page (M8, ADR-034). No personal data. */
+export const SystemStatus = z.object({
+  version: z.string(),
+  environment: z.string(),
+  startedAt: z.iso.datetime(),
+  checkedAt: z.iso.datetime(),
+  uptimeSeconds: z.number().int(),
+  checks: z.object({ database: Check, postgis: Check, cache: Check }),
+  jobs: z.array(
+    z.object({
+      name: z.enum(["outbox", "schedule", "holds", "crowd", "retention"]),
+      lastRunAt: z.iso.datetime().nullable(),
+      expectedEverySeconds: z.number().int(),
+      status: JobStatus,
+    }),
+  ),
+  outbox: z.object({
+    pending: z.number().int(),
+    failed: z.number().int(),
+    oldestPendingSeconds: z.number().int().nullable(),
+  }),
+  serverErrorsLast24h: z.number().int().nullable(),
+  totals: z.object({
+    publishedTemples: z.number().int(),
+    accounts: z.number().int(),
+    bookingsNext7Days: z.number().int(),
+    bookingsLast24h: z.number().int(),
+  }),
+});
+export type SystemStatus = z.infer<typeof SystemStatus>;

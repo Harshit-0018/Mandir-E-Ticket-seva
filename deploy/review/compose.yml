@@ -47,6 +47,7 @@ services:
         NEXT_PUBLIC_API_URL: https://api.${SITE_DOMAIN}
         NEXT_PUBLIC_SITE_URL: https://${SITE_DOMAIN}
         NEXT_PUBLIC_WEB_URL: https://${SITE_DOMAIN}
+        NEXT_PUBLIC_CONTACT_EMAIL: ${CONTACT_EMAIL:-}
     command: ["node", "apps/api/dist/main.js"]
     depends_on:
       postgres: { condition: service_healthy }
@@ -60,6 +61,8 @@ services:
       AUTH_BASE_URL: https://api.${SITE_DOMAIN}
       AUTH_SECRET: ${AUTH_SECRET:?}
       AUTH_RATE_LIMIT: "true"
+      API_RATE_LIMIT: "true"
+      APP_VERSION: ${APP_VERSION:-unknown}
       EMAIL_TRANSPORT: smtp
       SMTP_URL: ${SMTP_URL:?}
       EMAIL_FROM: ${EMAIL_FROM:?}

@@ -121,6 +121,9 @@ export function AppShell({ children }: { children: ReactNode }) {
               <NavLink href="/admin/reviews">{t("nav.reviews")}</NavLink>
             )}
             {isPlatform && <NavLink href="/admin/audit">{t("audit.platformTitle")}</NavLink>}
+            {platformRolesAllow(me.platformRoles, "platform.system.read") && (
+              <NavLink href="/admin/system">{t("system.nav")}</NavLink>
+            )}
           </nav>
 
           <div className="ml-auto flex items-center gap-3 text-sm">
