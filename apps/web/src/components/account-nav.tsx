@@ -3,19 +3,21 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { signOut, useAccount } from "@/lib/client";
-import { t } from "@/lib/i18n";
+import { useLocalePath, useT } from "@/lib/i18n-client";
 
 const linkCls =
   "inline-flex min-h-11 items-center rounded-md px-3 font-medium text-text hover:bg-surface-muted";
 
 export function AccountNav() {
+  const t = useT();
+  const lp = useLocalePath();
   // The header persists across client navigations; re-check the session on each route (e.g. after sign-in).
   const account = useAccount(usePathname());
   if (account.status === "loading") return null;
   if (account.status === "signed-out") {
     return (
       <li>
-        <Link href="/sign-in" className={linkCls}>
+        <Link href={lp("/sign-in")} className={linkCls}>
           {t("account.signIn")}
         </Link>
       </li>
@@ -24,8 +26,17 @@ export function AccountNav() {
   return (
     <>
       <li>
-        <Link href="/bookings" className={linkCls}>
+        <Link href={lp("/bookings")} className={linkCls}>
           {t("account.myBookings")}
+        </Link>
+      </li>
+      <li>
+        <Link
+          href={lp("/account")}
+          className={linkCls}
+          title={t("account.signedInAs", { email: account.email })}
+        >
+          {t("account.link")}
         </Link>
       </li>
       <li>
@@ -35,7 +46,7 @@ export function AccountNav() {
           title={t("account.signedInAs", { email: account.email })}
           onClick={async () => {
             await signOut();
-            window.location.assign("/");
+            window.location.assign(lp("/"));
           }}
         >
           {t("account.signOut")}

@@ -3,10 +3,19 @@ import Link from "next/link";
 import type { TempleSummary } from "@mds/contracts";
 import { INDIAN_STATES } from "@mds/contracts";
 import { Badge } from "@mds/ui-web";
-import { t } from "@/lib/i18n";
+import { getI18n } from "@/lib/i18n";
 
-export function TempleCard({ temple, headingLevel = 3 }: { temple: TempleSummary; headingLevel?: 2 | 3 }) {
+export async function TempleCard({
+  temple,
+  headingLevel = 3,
+}: {
+  temple: TempleSummary;
+  headingLevel?: 2 | 3;
+}) {
   const Heading = headingLevel === 2 ? "h2" : "h3";
+  const { t, lp, locale } = await getI18n();
+  // Temple content is English-only for now; mark it so screen readers pronounce it correctly.
+  const contentLang = locale === "en" ? undefined : "en";
   return (
     <article className="group relative flex h-full flex-col overflow-hidden rounded-lg border border-border bg-surface transition-shadow hover:shadow-md focus-within:shadow-md">
       {temple.image ? (
@@ -35,14 +44,20 @@ export function TempleCard({ temple, headingLevel = 3 }: { temple: TempleSummary
           )}
         </div>
         <Heading className="text-lg font-semibold leading-snug">
-          <Link href={`/temples/${temple.slug}`} className="after:absolute after:inset-0 focus:outline-none">
+          <Link
+            href={lp(`/temples/${temple.slug}`)}
+            lang={contentLang}
+            className="after:absolute after:inset-0 focus:outline-none"
+          >
             {temple.name}
           </Link>
         </Heading>
         <p className="text-sm text-text-muted">
           {temple.city}, {INDIAN_STATES[temple.stateCode]}
         </p>
-        <p className="line-clamp-3 text-sm">{temple.shortDescription}</p>
+        <p className="line-clamp-3 text-sm" lang={contentLang}>
+          {temple.shortDescription}
+        </p>
       </div>
     </article>
   );

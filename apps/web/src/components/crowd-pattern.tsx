@@ -5,7 +5,7 @@ import type { MessageKey } from "@mds/i18n";
 import { useEffect, useState } from "react";
 import { API_URL } from "@/lib/api";
 import { formatDate, formatTime } from "@/lib/format";
-import { t } from "@/lib/i18n";
+import { useLocale, useT } from "@/lib/i18n-client";
 import { classLabel } from "./provenance-badge";
 
 /** Light tints only, so the minutes inside every cell keep AA contrast in both themes. */
@@ -18,6 +18,8 @@ const WEEK = [1, 2, 3, 4, 5, 6, 0];
  * only reinforces it. Labelled with its data class (past pattern, or simulated demo data).
  */
 export function CrowdPattern({ slug, standalone = false }: { slug: string; standalone?: boolean }) {
+  const t = useT();
+  const locale = useLocale();
   const [pattern, setPattern] = useState<Pattern["pattern"] | undefined>(undefined);
   useEffect(() => {
     const ctl = new AbortController();
@@ -54,13 +56,13 @@ export function CrowdPattern({ slug, standalone = false }: { slug: string; stand
           }`}
           data-data-class={pattern.dataClass}
         >
-          {classLabel(pattern.dataClass)}
+          {classLabel(t, pattern.dataClass)}
         </span>{" "}
         <span className="text-text-muted">
           {t("pattern.basis", {
-            class: classLabel(pattern.dataClass),
+            class: classLabel(t, pattern.dataClass),
             samples: pattern.sampleSize ?? 0,
-            date: formatDate(pattern.asOf),
+            date: formatDate(pattern.asOf, locale),
           })}
         </span>
       </p>

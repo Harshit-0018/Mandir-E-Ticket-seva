@@ -1,17 +1,30 @@
-const dateFmt = new Intl.DateTimeFormat("en-IN", {
-  day: "numeric",
-  month: "long",
-  year: "numeric",
-  timeZone: "Asia/Kolkata",
-});
+import { INTL_LOCALE, type Locale } from "@mds/i18n";
 
-/** Formats an ISO date or datetime for Indian readers, e.g. "28 November 2026". */
-export function formatDate(iso: string): string {
-  const d = /^\d{4}-\d{2}-\d{2}$/.test(iso) ? new Date(`${iso}T00:00:00+05:30`) : new Date(iso);
-  return dateFmt.format(d);
+const cache = new Map<string, Intl.DateTimeFormat>();
+function fmt(locale: Locale, kind: "date" | "clock" | "short"): Intl.DateTimeFormat {
+  const key = `${locale}:${kind}`;
+  let f = cache.get(key);
+  if (!f) {
+    const base = { timeZone: "Asia/Kolkata" } as const;
+    const options: Intl.DateTimeFormatOptions =
+      kind === "date"
+        ? { ...base, day: "numeric", month: "long", year: "numeric" }
+        : kind === "clock"
+          ? { ...base, hour: "numeric", minute: "2-digit", hour12: true }
+          : { ...base, day: "numeric", month: "short", hour: "numeric", minute: "2-digit", hour12: true };
+    f = new Intl.DateTimeFormat(INTL_LOCALE[locale], options);
+    cache.set(key, f);
+  }
+  return f;
 }
 
-/** "06:30" → "6:30 AM". */
+/** Formats an ISO date or datetime for Indian readers, e.g. "28 November 2026" / "28 नवंबर 2026". */
+export function formatDate(iso: string, locale: Locale = "en"): string {
+  const d = /^\d{4}-\d{2}-\d{2}$/.test(iso) ? new Date(`${iso}T00:00:00+05:30`) : new Date(iso);
+  return fmt(locale, "date").format(d);
+}
+
+/** "06:30" → "6:30 AM" (same in Hindi, where AM/PM is the usual written form). */
 export function formatTime(hhmm: string): string {
   const [h = 0, m = 0] = hhmm.split(":").map(Number);
   const suffix = h >= 12 ? "PM" : "AM";
@@ -19,29 +32,14 @@ export function formatTime(hhmm: string): string {
   return `${hour}:${String(m).padStart(2, "0")} ${suffix}`;
 }
 
-const clockFmt = new Intl.DateTimeFormat("en-IN", {
-  hour: "numeric",
-  minute: "2-digit",
-  hour12: true,
-  timeZone: "Asia/Kolkata",
-});
-const shortDateTimeFmt = new Intl.DateTimeFormat("en-IN", {
-  day: "numeric",
-  month: "short",
-  hour: "numeric",
-  minute: "2-digit",
-  hour12: true,
-  timeZone: "Asia/Kolkata",
-});
-
 /** An instant as an IST clock time, e.g. "6:05 pm". */
-export function formatClock(iso: string): string {
-  return clockFmt.format(new Date(iso));
+export function formatClock(iso: string, locale: Locale = "en"): string {
+  return fmt(locale, "clock").format(new Date(iso));
 }
 
 /** An instant as a short IST date and time, e.g. "7 Dec, 6:05 pm". */
-export function formatDateTime(iso: string): string {
-  return shortDateTimeFmt.format(new Date(iso));
+export function formatDateTime(iso: string, locale: Locale = "en"): string {
+  return fmt(locale, "short").format(new Date(iso));
 }
 
 /** Whole minutes between an instant and now (never negative). */

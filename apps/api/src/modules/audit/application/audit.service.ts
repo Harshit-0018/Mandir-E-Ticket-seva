@@ -36,7 +36,7 @@ export class AuditService {
   async record(tx: Tx, r: AuditRecord): Promise<void> {
     await tx.insert(auditLog).values({
       actorId: r.actor?.userId ?? null,
-      actorEmail: r.actor?.email ?? null,
+      actorEmail: r.actor?.email || null,
       templeId: r.templeId ?? null,
       action: r.action,
       entity: r.entity,

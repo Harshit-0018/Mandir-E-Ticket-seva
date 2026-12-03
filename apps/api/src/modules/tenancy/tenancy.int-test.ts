@@ -275,6 +275,7 @@ describe("tenancy", () => {
         "/holds/:holdId",
         "/bookings",
         "/me/bookings",
+        "/me/export",
         "/bookings/:ref",
         "/bookings/:ref/cancel",
         "/bookings/:ref/pass",

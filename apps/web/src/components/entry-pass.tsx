@@ -4,15 +4,8 @@ import type { BookingPass } from "@mds/contracts";
 import QRCode from "qrcode";
 import { useEffect, useState } from "react";
 import { api } from "@/lib/client";
-import { t } from "@/lib/i18n";
-
-const timeFmt = new Intl.DateTimeFormat("en-IN", {
-  day: "numeric",
-  month: "short",
-  hour: "numeric",
-  minute: "2-digit",
-  timeZone: "Asia/Kolkata",
-});
+import { useLocale, useT } from "@/lib/i18n-client";
+import { formatDateTime } from "@/lib/format";
 
 /** The booking's signed QR pass. Rendered on the device; the token holds no personal data. */
 export function EntryPass({
@@ -24,6 +17,8 @@ export function EntryPass({
   pax: number;
   admitted: number;
 }) {
+  const t = useT();
+  const locale = useLocale();
   const [pass, setPass] = useState<BookingPass | null>(null);
   const [svg, setSvg] = useState<string | null>(null);
   const [failed, setFailed] = useState(false);
@@ -81,8 +76,8 @@ export function EntryPass({
           <p className="text-sm">{t("pass.help")}</p>
           <p className="text-sm text-text-muted">
             {t("pass.validity", {
-              from: timeFmt.format(new Date(pass.validFrom)),
-              until: timeFmt.format(new Date(pass.validUntil)),
+              from: formatDateTime(pass.validFrom, locale),
+              until: formatDateTime(pass.validUntil, locale),
             })}
           </p>
           {admitted > 0 && <p className="text-sm font-medium">{t("pass.entered", { admitted, pax })}</p>}

@@ -49,7 +49,11 @@ export interface paths {
         get: operations["MeController_get"];
         put?: never;
         post?: never;
-        delete?: never;
+        /**
+         * Delete my account
+         * @description Cancels upcoming bookings (places return to availability), removes attendee names, signs out everywhere and erases name and email. Refused while the account has temple or platform staff access.
+         */
+        delete: operations["PrivacyController_delete"];
         options?: never;
         head?: never;
         /** Update name or preferred language */
@@ -1120,6 +1124,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/me/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Download everything held about me (profile, staff access, bookings) as JSON */
+        get: operations["PrivacyController_export"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/temples/{templeId}/reports/daily": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Daily totals of slots, bookings, entries and crowd reports for up to 92 days (no personal data) */
+        get: operations["ReportController_daily"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/health/live": {
         parameters: {
             query?: never;
@@ -1315,6 +1353,60 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    PrivacyController_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    confirm: "DELETE";
+                };
+            };
+        };
+        responses: {
+            /** @description Deleted */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Staff access must be removed first */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        type: string;
+                        title: string;
+                        status: number;
+                        /** @enum {string} */
+                        code: "VALIDATION_FAILED" | "UNAUTHENTICATED" | "FORBIDDEN" | "NOT_FOUND" | "CONFLICT" | "RATE_LIMITED" | "INTERNAL_ERROR" | "SERVICE_UNAVAILABLE" | "SLOT_FULL" | "SLOT_NOT_OPEN" | "BOOKING_WINDOW_CLOSED" | "GROUP_TOO_LARGE" | "HOLD_EXPIRED" | "HOLD_LIMIT_REACHED" | "BOOKING_LIMIT_REACHED" | "CANCELLATION_CUTOFF_PASSED" | "TEMPLE_PAUSED" | "BOOKING_MODE_NOT_SUPPORTED" | "IDEMPOTENCY_KEY_REUSED" | "TICKET_INVALID_SIGNATURE" | "TICKET_ALREADY_USED" | "TICKET_WRONG_TEMPLE" | "TICKET_OUTSIDE_WINDOW" | "TICKET_CANCELLED" | "ACCOUNT_HAS_STAFF_ACCESS" | "REPORT_RANGE_TOO_LONG";
+                        detail?: string;
+                        instance?: string;
+                        traceId?: string;
+                        errors?: {
+                            path: string;
+                            message: string;
+                        }[];
+                    };
+                };
             };
         };
     };
@@ -5861,6 +5953,220 @@ export interface operations {
         requestBody?: never;
         responses: {
             200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    PrivacyController_export: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: date-time */
+                        exportedAt: string;
+                        profile: {
+                            /** Format: uuid */
+                            id: string;
+                            email: string;
+                            name: string;
+                            /** @enum {string} */
+                            preferredLocale: "en" | "hi";
+                            /** Format: date-time */
+                            createdAt: string;
+                        };
+                        memberships: {
+                            /** Format: uuid */
+                            membershipId: string;
+                            /** Format: uuid */
+                            templeId: string;
+                            templeSlug: string;
+                            templeName: string;
+                            /** @enum {string} */
+                            bookingMode: "NATIVE" | "EXTERNAL_OFFICIAL" | "INFO_ONLY" | "DEMO";
+                            /** @enum {string} */
+                            role: "temple_admin" | "temple_manager" | "ops_officer" | "gate_staff" | "content_editor" | "viewer";
+                        }[];
+                        platformRoles: ("platform_admin" | "content_reviewer" | "support_agent")[];
+                        bookings: {
+                            ref: string;
+                            status: string;
+                            temple: string;
+                            darshanType: string;
+                            date: string;
+                            start: string;
+                            end: string;
+                            pax: number;
+                            admitted: number;
+                            attendees: {
+                                name: string;
+                                ageBand: string;
+                            }[];
+                            /** Format: date-time */
+                            createdAt: string;
+                            /** Format: date-time */
+                            cancelledAt: string | null;
+                        }[];
+                    };
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ReportController_daily: {
+        parameters: {
+            query: {
+                from: string;
+                to: string;
+                format?: "json" | "csv";
+            };
+            header?: never;
+            path: {
+                templeId: unknown;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        templeId: string;
+                        /** Format: date */
+                        from: string;
+                        /** Format: date */
+                        to: string;
+                        /** @enum {string} */
+                        timeZone: "Asia/Kolkata";
+                        /** @enum {string|null} */
+                        crowdDataClass: "OBSERVED" | "ESTIMATED" | "HISTORICAL" | "FORECAST" | "SIMULATED" | null;
+                        /** Format: date-time */
+                        generatedAt: string;
+                        rows: {
+                            slots: number;
+                            capacity: number;
+                            bookings: number;
+                            bookedPax: number;
+                            cancelled: number;
+                            admitted: number;
+                            noShows: number;
+                            crowdReports: number;
+                            avgReportedWaitMinutes: number | null;
+                            /** Format: date */
+                            date: string;
+                        }[];
+                        totals: {
+                            slots: number;
+                            capacity: number;
+                            bookings: number;
+                            bookedPax: number;
+                            cancelled: number;
+                            admitted: number;
+                            noShows: number;
+                            crowdReports: number;
+                            avgReportedWaitMinutes: number | null;
+                        };
+                    };
+                    "text/csv": {
+                        /** Format: uuid */
+                        templeId: string;
+                        /** Format: date */
+                        from: string;
+                        /** Format: date */
+                        to: string;
+                        /** @enum {string} */
+                        timeZone: "Asia/Kolkata";
+                        /** @enum {string|null} */
+                        crowdDataClass: "OBSERVED" | "ESTIMATED" | "HISTORICAL" | "FORECAST" | "SIMULATED" | null;
+                        /** Format: date-time */
+                        generatedAt: string;
+                        rows: {
+                            slots: number;
+                            capacity: number;
+                            bookings: number;
+                            bookedPax: number;
+                            cancelled: number;
+                            admitted: number;
+                            noShows: number;
+                            crowdReports: number;
+                            avgReportedWaitMinutes: number | null;
+                            /** Format: date */
+                            date: string;
+                        }[];
+                        totals: {
+                            slots: number;
+                            capacity: number;
+                            bookings: number;
+                            bookedPax: number;
+                            cancelled: number;
+                            admitted: number;
+                            noShows: number;
+                            crowdReports: number;
+                            avgReportedWaitMinutes: number | null;
+                        };
+                    };
+                };
+            };
+            /** @description Range longer than 92 days */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        type: string;
+                        title: string;
+                        status: number;
+                        /** @enum {string} */
+                        code: "VALIDATION_FAILED" | "UNAUTHENTICATED" | "FORBIDDEN" | "NOT_FOUND" | "CONFLICT" | "RATE_LIMITED" | "INTERNAL_ERROR" | "SERVICE_UNAVAILABLE" | "SLOT_FULL" | "SLOT_NOT_OPEN" | "BOOKING_WINDOW_CLOSED" | "GROUP_TOO_LARGE" | "HOLD_EXPIRED" | "HOLD_LIMIT_REACHED" | "BOOKING_LIMIT_REACHED" | "CANCELLATION_CUTOFF_PASSED" | "TEMPLE_PAUSED" | "BOOKING_MODE_NOT_SUPPORTED" | "IDEMPOTENCY_KEY_REUSED" | "TICKET_INVALID_SIGNATURE" | "TICKET_ALREADY_USED" | "TICKET_WRONG_TEMPLE" | "TICKET_OUTSIDE_WINDOW" | "TICKET_CANCELLED" | "ACCOUNT_HAS_STAFF_ACCESS" | "REPORT_RANGE_TOO_LONG";
+                        detail?: string;
+                        instance?: string;
+                        traceId?: string;
+                        errors?: {
+                            path: string;
+                            message: string;
+                        }[];
+                    };
+                    "text/csv": {
+                        type: string;
+                        title: string;
+                        status: number;
+                        /** @enum {string} */
+                        code: "VALIDATION_FAILED" | "UNAUTHENTICATED" | "FORBIDDEN" | "NOT_FOUND" | "CONFLICT" | "RATE_LIMITED" | "INTERNAL_ERROR" | "SERVICE_UNAVAILABLE" | "SLOT_FULL" | "SLOT_NOT_OPEN" | "BOOKING_WINDOW_CLOSED" | "GROUP_TOO_LARGE" | "HOLD_EXPIRED" | "HOLD_LIMIT_REACHED" | "BOOKING_LIMIT_REACHED" | "CANCELLATION_CUTOFF_PASSED" | "TEMPLE_PAUSED" | "BOOKING_MODE_NOT_SUPPORTED" | "IDEMPOTENCY_KEY_REUSED" | "TICKET_INVALID_SIGNATURE" | "TICKET_ALREADY_USED" | "TICKET_WRONG_TEMPLE" | "TICKET_OUTSIDE_WINDOW" | "TICKET_CANCELLED" | "ACCOUNT_HAS_STAFF_ACCESS" | "REPORT_RANGE_TOO_LONG";
+                        detail?: string;
+                        instance?: string;
+                        traceId?: string;
+                        errors?: {
+                            path: string;
+                            message: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description Requires temple permission reports.read */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };

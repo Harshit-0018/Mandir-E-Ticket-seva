@@ -41,7 +41,7 @@
 DPDP Rules were notified on 13–14 Nov 2025 with phased commencement; most data-fiduciary obligations apply from **13 May 2027**. We design for them now so R4 pilot launch is compliant:
 - Clear, itemised notice at sign-up (purpose, data, rights, grievance contact), in English and Hindi.
 - Consent records (versioned notice, timestamp) stored; withdrawal as easy as giving.
-- Data principal rights: access, correction, erasure (US-704), grievance redressal channel.
+- Data principal rights: access, correction, erasure (US-704), grievance redressal channel. **Built in M7:** access (`GET /me/export`, "Download my data"), correction (name on the account page) and erasure (`DELETE /me`, ADR-033 §4). Still to build: grievance channel and consent records.
 - Purpose limitation & retention schedule (DATABASE_DESIGN §4); automated anonymisation jobs.
 - Breach response runbook (detection → assessment → notification to Board and affected users within the timelines the Rules prescribe).
 - Processor contracts with email/SMS/cloud vendors.

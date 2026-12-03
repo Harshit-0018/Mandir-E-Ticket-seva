@@ -110,6 +110,9 @@ export function AppShell({ children }: { children: ReactNode }) {
             {current && templeRoleAllows(current.role, "bookings.read") && (
               <NavLink href={`/temples/${current.templeId}/bookings`}>{t("nav.bookings")}</NavLink>
             )}
+            {current && templeRoleAllows(current.role, "reports.read") && (
+              <NavLink href={`/temples/${current.templeId}/reports`}>{t("reports.nav")}</NavLink>
+            )}
             {current && templeRoleAllows(current.role, "audit.read") && (
               <NavLink href={`/temples/${current.templeId}/audit`}>{t("nav.audit")}</NavLink>
             )}
