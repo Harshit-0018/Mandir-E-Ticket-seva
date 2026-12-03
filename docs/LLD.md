@@ -115,7 +115,7 @@ booking window open/close; `pax ≤ max_group_size`; per-user limits (active hol
 - **Materialisation job** (daily + on change): generates `slots` + `slot_inventory` for the next `booking_window_days`. Idempotent (unique `(darshan_type_id, starts_at)`). Changing a template never deletes slots with bookings; affected slots are flagged for admin review.
 - Overlap prevention for templates: exclusion constraint on `tsrange` per darshan type.
 
-## 5. Ticketing (✅)
+## 5. Ticketing (✅ implemented in M5 — see ADR-031)
 - Token: PASETO v4.public (Ed25519). Claims: `v`, `kid`, `bid` (booking public id, 12-char base32), `tid`, `sid`, `pax`, `iat`, `exp` (= slot end + grace). ~180–220 bytes → QR version ~10, error correction M.
 - Validation order: parse → signature/kid → `tid` matches staff temple → booking lookup → status → date & window (`starts_at − early_grace` … `ends_at + late_grace`, temple-configurable) → remaining pax → record check-in.
 - `check_ins(id, booking_id, temple_id, admitted, staff_user_id, device_id, scanned_at, result)`; failures also recorded (for fraud/ops analysis). Constraint: `bookings.admitted ≤ bookings.pax`.

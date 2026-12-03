@@ -7,6 +7,7 @@ import Link from "next/link";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useRef, useState } from "react";
 import { bookingWhen, BookingStatusBadge, peopleLabel } from "@/components/booking-card";
+import { EntryPass } from "@/components/entry-pass";
 import { api, problemText, useAccount } from "@/lib/client";
 import { t } from "@/lib/i18n";
 
@@ -75,6 +76,10 @@ function BookingDetail() {
       )}
       {notice && <Alert tone="success">{notice}</Alert>}
       {b.slot.temple.bookingMode === "DEMO" && <Alert tone="info">{t("book.demoNotice")}</Alert>}
+
+      {b.status === "CONFIRMED" && new Date(b.slot.endsAt).getTime() + 60 * 60_000 > Date.now() && (
+        <EntryPass bookingRef={b.ref} pax={b.pax} admitted={b.admitted} />
+      )}
 
       <section
         aria-labelledby="booking-heading"

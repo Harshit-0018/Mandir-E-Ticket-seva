@@ -2,7 +2,10 @@ import { Inject, Injectable, Logger } from "@nestjs/common";
 import {
   type Attendee,
   type Booking,
+  type BookingPass,
   type BookingStatus,
+  CHECKIN_EARLY_MINUTES,
+  CHECKIN_LATE_MINUTES,
   type ConfirmBookingBody,
   type CreateHoldBody,
   fromMinutes,
@@ -21,6 +24,7 @@ import { DRIZZLE, type Database } from "../../../infra/database/database.module.
 import type { Tx } from "../../../infra/database/transaction.js";
 import { AuditService } from "../../audit/index.js";
 import { OutboxWriter } from "../../outbox/index.js";
+import { PassTokenService } from "../../passes/index.js";
 import { darshanTypes, slotInventory, slots } from "../../scheduling/infra/schema.js";
 import { addDays, istToday, utcToIstMinute } from "../../scheduling/index.js";
 import { temples } from "../../tenancy/infra/schema.js";
@@ -28,6 +32,31 @@ import { cancelDeadline, checkHold, generateBookingRef } from "../domain/policy.
 import { bookingAttendees, bookingHolds, bookings } from "../infra/schema.js";
 
 export const BOOKING_CONFIRMED = "booking.confirmed";
+
+/** What the gate scanner needs to know about a booking. */
+export interface AdmissionView {
+  id: string;
+  ref: string;
+  templeId: string;
+  status: BookingStatus;
+  pax: number;
+  admitted: number;
+  darshanTypeName: string;
+  localDate: string;
+  localStart: string;
+  localEnd: string;
+  window: { opensAt: Date; closesAt: Date };
+  demo: boolean;
+  attendees: Attendee[];
+}
+
+/** Gates open CHECKIN_EARLY_MINUTES before the slot and close CHECKIN_LATE_MINUTES after it ends. */
+export function passWindow(slot: { startsAt: Date; endsAt: Date }) {
+  return {
+    opensAt: new Date(slot.startsAt.getTime() - CHECKIN_EARLY_MINUTES * 60_000),
+    closesAt: new Date(slot.endsAt.getTime() + CHECKIN_LATE_MINUTES * 60_000),
+  };
+}
 export const BOOKING_CANCELLED = "booking.cancelled";
 
 type Actor = Pick<Principal, "userId" | "email" | "name">;
@@ -47,6 +76,7 @@ export class BookingService {
     @Inject(OutboxWriter) private readonly outbox: OutboxWriter,
     @Inject(Clock) private readonly clock: Clock,
     @Inject(ENV) private readonly env: Env,
+    @Inject(PassTokenService) private readonly passes: PassTokenService,
   ) {}
 
   // ---------- holds ----------
@@ -291,6 +321,14 @@ export class BookingService {
         "This booking has already been cancelled.",
       );
     }
+    if (row.admitted > 0) {
+      throw new AppException(
+        "CONFLICT",
+        409,
+        "Already used",
+        "Someone has already entered with this booking.",
+      );
+    }
     const ctx = (await this.loadSlot(tx, row.slotId))!;
     if (now >= cancelDeadline(ctx.slot.startsAt, ctx.type.cancellationCutoffMinutes)) {
       throw new AppException(
@@ -327,6 +365,115 @@ export class BookingService {
       redactAfterDispatch: ["email"],
     });
     return bookingDto(updated!, await this.attendeesOf(tx, row.id), ctx, now);
+  }
+
+  /** The entry pass of one of my confirmed bookings, until its gate window closes. */
+  async getPass(user: Actor, ref: string): Promise<BookingPass> {
+    const [row] = await this.db
+      .select()
+      .from(bookings)
+      .where(and(eq(bookings.ref, ref.toUpperCase()), eq(bookings.userId, user.userId)));
+    if (!row) throw new AppException("NOT_FOUND", 404, "Booking not found");
+    if (row.status !== "CONFIRMED") {
+      throw new AppException("CONFLICT", 409, "No pass", "Only confirmed bookings have an entry pass.");
+    }
+    const ctx = (await this.loadSlot(this.db, row.slotId))!;
+    const window = passWindow(ctx.slot);
+    if (this.clock.now() > window.closesAt) {
+      throw new AppException(
+        "CONFLICT",
+        409,
+        "Pass expired",
+        "The entry window for this booking has closed.",
+      );
+    }
+    return {
+      ref: row.ref,
+      token: this.passes.sign({
+        bid: row.ref,
+        pax: row.pax,
+        iat: row.createdAt.toISOString(),
+        exp: window.closesAt.toISOString(),
+      }),
+      validFrom: window.opensAt.toISOString(),
+      validUntil: window.closesAt.toISOString(),
+      demo: ctx.temple.bookingMode === "DEMO",
+    };
+  }
+
+  // ---------- admission (used by the ticketing module) ----------
+
+  /** A temple's booking by reference, locked for update when admitting. */
+  async findForAdmission(
+    tx: Tx,
+    templeId: string | null,
+    ref: string,
+    lock: boolean,
+  ): Promise<AdmissionView | null> {
+    const q = tx
+      .select({ b: bookings, slot: slots, type: darshanTypes, temple: temples })
+      .from(bookings)
+      .innerJoin(slots, eq(slots.id, bookings.slotId))
+      .innerJoin(darshanTypes, eq(darshanTypes.id, bookings.darshanTypeId))
+      .innerJoin(temples, eq(temples.id, bookings.templeId))
+      .where(
+        and(eq(bookings.ref, ref.toUpperCase()), templeId ? eq(bookings.templeId, templeId) : undefined),
+      );
+    const [row] = lock ? await q.for("update", { of: bookings }) : await q;
+    if (!row) return null;
+    return {
+      id: row.b.id,
+      ref: row.b.ref,
+      templeId: row.b.templeId,
+      status: row.b.status as BookingStatus,
+      pax: row.b.pax,
+      admitted: row.b.admitted,
+      darshanTypeName: row.type.nameEn,
+      localDate: row.slot.localDate,
+      localStart: fromMinutes(utcToIstMinute(row.slot.localDate, row.slot.startsAt)),
+      localEnd: fromMinutes(utcToIstMinute(row.slot.localDate, row.slot.endsAt)),
+      window: passWindow(row.slot),
+      demo: row.temple.bookingMode === "DEMO",
+      attendees: await this.attendeesOf(tx, row.b.id),
+    };
+  }
+
+  /** Adds `count` admissions; the database guarantees admitted ≤ pax and never decreases. */
+  async recordAdmission(tx: Tx, bookingId: string, count: number): Promise<number> {
+    const [row] = await tx
+      .update(bookings)
+      .set({ admitted: sql`${bookings.admitted} + ${count}` })
+      .where(
+        and(
+          eq(bookings.id, bookingId),
+          eq(bookings.status, "CONFIRMED"),
+          sql`${bookings.admitted} + ${count} <= ${bookings.pax}`,
+        ),
+      )
+      .returning({ admitted: bookings.admitted });
+    if (!row) throw new AppException("TICKET_ALREADY_USED", 409, "Not enough places left on this pass");
+    return row.admitted;
+  }
+
+  /**
+   * Marks confirmed bookings with nobody admitted as NO_SHOW once their gate window has closed. Places are
+   * not returned: the slot is over. Runs in the worker.
+   */
+  async markNoShows(batch = 500): Promise<number> {
+    const now = this.clock.now();
+    const cutoff = new Date(now.getTime() - CHECKIN_LATE_MINUTES * 60_000);
+    const rows = await this.db.execute<{ id: string; temple_id: string; ref: string }>(sql`
+      update bookings b set status = 'NO_SHOW'
+        from slots s
+       where s.id = b.slot_id and b.status = 'CONFIRMED' and b.admitted = 0
+         and s.ends_at <= ${cutoff.toISOString()}::timestamptz
+         and b.id in (select b2.id from bookings b2 join slots s2 on s2.id = b2.slot_id
+                       where b2.status = 'CONFIRMED' and b2.admitted = 0
+                         and s2.ends_at <= ${cutoff.toISOString()}::timestamptz
+                       limit ${batch} for update of b2 skip locked)
+      returning b.id, b.temple_id, b.ref`);
+    if (rows.length > 0) this.log.log(`Marked ${rows.length} booking(s) as no-show`);
+    return rows.length;
   }
 
   async getBooking(user: Actor, ref: string): Promise<Booking> {
@@ -382,11 +529,16 @@ export class BookingService {
     const confirmed = rows.filter((r) => r.b.status === "CONFIRMED");
     return {
       date: q.date,
-      totals: { bookings: confirmed.length, confirmedPax: confirmed.reduce((n, r) => n + r.b.pax, 0) },
+      totals: {
+        bookings: confirmed.length,
+        confirmedPax: confirmed.reduce((n, r) => n + r.b.pax, 0),
+        admitted: rows.reduce((n, r) => n + r.b.admitted, 0),
+      },
       items: rows.map((r) => ({
         ref: r.b.ref,
         status: r.b.status as BookingStatus,
         pax: r.b.pax,
+        admitted: r.b.admitted,
         attendees: attendees.get(r.b.id) ?? [],
         darshanTypeName: r.typeName,
         localStart: fromMinutes(utcToIstMinute(r.slot.localDate, r.slot.startsAt)),
@@ -529,6 +681,9 @@ export class BookingService {
       localEnd: s.localEnd,
       pax: row.pax,
       demo: ctx.temple.bookingMode === "DEMO",
+      // For the pass QR in the confirmation email (identical to the pass page: signing is deterministic).
+      iat: row.createdAt.toISOString(),
+      exp: passWindow(ctx.slot).closesAt.toISOString(),
     };
   }
 }
@@ -576,12 +731,13 @@ function bookingDto(
     ref: b.ref,
     status: b.status as BookingStatus,
     pax: b.pax,
+    admitted: b.admitted,
     attendees,
     slot: slotSummary(ctx),
     createdAt: b.createdAt.toISOString(),
     cancelledAt: b.cancelledAt?.toISOString() ?? null,
     cancelReason: b.cancelReason,
-    cancellable: b.status === "CONFIRMED" && now < deadline,
+    cancellable: b.status === "CONFIRMED" && b.admitted === 0 && now < deadline,
     cancelBefore: deadline.toISOString(),
   };
 }

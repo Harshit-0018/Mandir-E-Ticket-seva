@@ -71,7 +71,8 @@ function Bookings() {
       {data && (
         <>
           <p className="font-medium" aria-live="polite">
-            {t("tbook.totals", { bookings: data.totals.bookings, pax: data.totals.confirmedPax })}
+            {t("tbook.totals", { bookings: data.totals.bookings, pax: data.totals.confirmedPax })} ·{" "}
+            {t("tbook.totalsEntered", { admitted: data.totals.admitted })}
           </p>
           {data.items.length === 0 ? (
             <p className="text-text-muted">{t("tbook.empty")}</p>
@@ -81,7 +82,7 @@ function Bookings() {
                 <caption className="sr-only">{`${t("tbook.title")} ${data.date}`}</caption>
                 <thead className="bg-surface-muted">
                   <tr>
-                    {(["time", "ref", "darshan", "people", "status"] as const).map((c) => (
+                    {(["time", "ref", "darshan", "people", "entered", "status"] as const).map((c) => (
                       <th key={c} scope="col" className="px-3 py-2">
                         {t(`tbook.col.${c}` as MessageKey)}
                       </th>
@@ -107,6 +108,9 @@ function Bookings() {
                             </li>
                           ))}
                         </ul>
+                      </td>
+                      <td className="px-3 py-2 tabular-nums">
+                        {b.admitted}/{b.pax}
                       </td>
                       <td className="px-3 py-2">
                         <Badge tone={b.status === "CONFIRMED" ? "success" : "neutral"}>

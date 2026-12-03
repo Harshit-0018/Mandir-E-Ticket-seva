@@ -97,11 +97,17 @@ export const bookings = pgTable(
     index("bookings_user_idx").on(t.userId, t.createdAt),
     index("bookings_temple_date_idx").on(t.templeId, t.localDate),
     index("bookings_slot_idx").on(t.slotId),
-    check("bookings_status_ck", sql`${t.status} in ('CONFIRMED','CANCELLED_BY_USER','CANCELLED_BY_TEMPLE')`),
+    check(
+      "bookings_status_ck",
+      sql`${t.status} in ('CONFIRMED','CANCELLED_BY_USER','CANCELLED_BY_TEMPLE','NO_SHOW')`,
+    ),
     check("bookings_pax_ck", sql`${t.pax} between 1 and 20 and ${t.admitted} between 0 and ${t.pax}`),
     check("bookings_channel_ck", sql`${t.channel} in ('WEB','APP','CONSOLE_ASSISTED')`),
     check("bookings_ref_ck", sql`${t.ref} ~ '^[0-9A-HJKMNP-TV-Z]{10}$'`),
-    check("bookings_cancel_ck", sql`(${t.status} = 'CONFIRMED') = (${t.cancelledAt} is null)`),
+    check(
+      "bookings_cancel_ck",
+      sql`(${t.status} in ('CANCELLED_BY_USER','CANCELLED_BY_TEMPLE')) = (${t.cancelledAt} is not null)`,
+    ),
   ],
 );
 

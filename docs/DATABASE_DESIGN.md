@@ -131,6 +131,13 @@ Translations, facilities, sources and media live inside the revision document fo
 | `signing_keys` | `kid, public_key, status, created_at, retired_at` | private keys in secrets manager only |
 | `check_ins` | `id, booking_id, temple_id, gate_id, admitted, result, staff_user_id, device_id, scanned_at` | failed scans stored with `result` ≠ VALID |
 
+**As implemented in M5 (ADR-031, migration `0006_ticketing`):**
+| Table | Key columns | Constraints |
+|---|---|---|
+| `signing_keys` | `kid PK, algorithm, public_key (base64url), status (ACTIVE, RETIRED, REVOKED), created_at, retired_at` | public halves only |
+| `check_ins` | `id, temple_id, booking_id?, gate_id?, admitted, result, method (QR, MANUAL), staff_user_id, device_id, scanned_at` | `result = 'VALID' ⇔ admitted > 0`; index `(temple_id, scanned_at)` |
+| `bookings` (changed) | `status` gains `NO_SHOW` | cancelled statuses ⇔ `cancelled_at`; **trigger: `admitted` never decreases** |
+
 ### 3.5 Crowd
 | Table | Key columns | Constraints |
 |---|---|---|

@@ -19,6 +19,7 @@
     "pino": "^10.4.0",
     "pino-http": "^11.0.0",
     "postgres": "^4.1.1",
+    "qrcode": "^1.5.4",
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.2",
     "zod": "^4.6.7"
@@ -30,6 +31,7 @@
     "@types/express": "^5.0.6",
     "@types/node": "^24.19.4",
     "@types/nodemailer": "^8.0.2",
+    "@types/qrcode": "^1.5.6",
     "@types/supertest": "^7.2.1",
     "drizzle-kit": "^0.31.11",
     "pino-pretty": "^13.2.0",
@@ -53,6 +55,7 @@
     "openapi:emit": "node dist/openapi/emit.js",
     "worker": "node --env-file-if-exists=.env dist/worker.js",
     "admin:bootstrap": "node --env-file-if-exists=.env dist/cli/bootstrap-admin.main.js",
-    "db:seed:demo": "node --env-file-if-exists=.env dist/cli/seed-demo.main.js"
+    "db:seed:demo": "node --env-file-if-exists=.env dist/cli/seed-demo.main.js",
+    "ticket:keygen": "node dist/cli/ticket-keygen.main.js"
   }
 }

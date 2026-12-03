@@ -36,6 +36,7 @@
 - ✅ M3 public: `GET /catalog/temples/{slug}/darshan-types`, `GET …/darshan-types/{typeId}/calendar`, `GET …/darshan-types/{typeId}/availability?date` (NATIVE/DEMO published temples only; remaining-capacity buckets, no counts)
 - ✅ M4 devotee (signed in): `POST /holds` 🔑, `GET /holds/{holdId}`, `DELETE /holds/{holdId}`, `POST /bookings` 🔑, `GET /me/bookings?when=upcoming|past`, `GET /bookings/{ref}`, `POST /bookings/{ref}/cancel` 🔑 (🔑 = `Idempotency-Key` header required; replays carry `Idempotent-Replayed: true`)
 - ✅ M4 temple workspace: `GET /temples/{templeId}/bookings?date&darshanTypeId&ref` (`bookings.read`); public `GET /catalog/slots/{slotId}`
+- ✅ M5: `GET /bookings/{ref}/pass` (owner), `GET /temples/{templeId}/gates`, `POST /temples/{templeId}/check-ins/verify`, `POST /temples/{templeId}/check-ins` 🔑 (`checkin.perform`). Check-in results are returned as `200` with `result` ∈ VALID, ALREADY_USED, CANCELLED, NO_SHOW, TOO_EARLY, TOO_LATE, WRONG_TEMPLE, INVALID, NOT_FOUND; asking to admit more than remain is `422`.
 - M2 note: public catalog routes live under `/catalog/…` (not `/temples/…`) so they never collide with the authenticated temple workspace routes.
 - M1 note: staff are added via email invitations (not a `/members` POST); `/me/attendees` and `/me/delete-request` move to M4/M7.
 

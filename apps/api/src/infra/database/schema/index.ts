@@ -9,3 +9,5 @@ export * from "../../../modules/outbox/infra/schema.js";
 export * from "../../../modules/catalog/infra/schema.js";
 export * from "../../../modules/scheduling/infra/schema.js";
 export * from "../../../modules/booking/infra/schema.js";
+export * from "../../../modules/passes/infra/schema.js";
+export * from "../../../modules/ticketing/infra/schema.js";

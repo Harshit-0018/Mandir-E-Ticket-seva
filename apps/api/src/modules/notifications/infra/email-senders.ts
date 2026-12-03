@@ -19,6 +19,12 @@ export class SmtpEmailSender implements EmailSender {
       subject: m.subject,
       text: m.text,
       html: m.html,
+      attachments: m.attachments?.map((a) => ({
+        filename: a.filename,
+        content: a.content,
+        contentType: a.contentType,
+        cid: a.cid,
+      })),
     });
   }
 }

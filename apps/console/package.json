@@ -18,6 +18,7 @@
     "@mds/design-tokens": "workspace:*",
     "@mds/i18n": "workspace:*",
     "@mds/ui-web": "workspace:*",
+    "jsqr": "^1.4.0",
     "next": "^16.4.6",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"

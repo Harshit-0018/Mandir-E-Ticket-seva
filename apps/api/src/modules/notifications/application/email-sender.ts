@@ -3,6 +3,8 @@ export interface EmailMessage {
   subject: string;
   text: string;
   html?: string;
+  /** Inline images (referenced from html as cid:<cid>) or files. */
+  attachments?: { filename: string; content: Buffer; contentType: string; cid?: string }[];
 }
 
 /** Channel adapter interface (ADR-020). Implementations live in infra/. */

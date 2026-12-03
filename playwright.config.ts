@@ -26,7 +26,7 @@ export default defineConfig({
     {
       name: "mobile",
       use: { ...devices["Pixel 7"] },
-      testIgnore: /console-m1|catalog-m2|schedule-m3|booking-m4/,
+      testIgnore: /console-m1|catalog-m2|schedule-m3|booking-m4|checkin-m5/,
     },
   ],
   webServer: [
