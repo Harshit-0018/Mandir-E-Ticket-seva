@@ -142,6 +142,7 @@ Legend for deviations from the founder's preferred stack: **⚠ Deviation** = re
 ## ADR-021 — Hosting (OPEN — needs approval because it costs money)
 **Update 2026-11-28: zero-cost constraint.** The founder wants to spend nothing in the initial stage, so build everything locally with Docker Compose, then host staging/demo on Oracle Cloud Always Free (single Arm VM, Docker Compose, Caddy for HTTPS), with Cloudflare R2 free for object storage and Resend Free for email. The AWS proposal below is deferred until there is a budget for a real pilot. Details: `COST_PLAN.md`.
 **Original recommendation (deferred).** India region for latency and data-residency posture. Proposed: AWS `ap-south-1` (Mumbai) — RDS PostgreSQL (PostGIS supported), ElastiCache for Valkey, S3 + CloudFront, ECS Fargate for API/console/web/worker containers, SES. Staging can run cheaper (single small instance with Docker Compose + managed Postgres) until a pilot.
+**Update 2026-12-03: private review site built.** Founder approved a private, password-protected review deployment on Oracle Always Free (single VM, Docker Compose, Caddy, free DuckDNS subdomain, Gmail SMTP instead of Resend because Resend Free cannot verify a DuckDNS domain). Not a public release. Details: `DEPLOY_REVIEW.md`.
 **Alternatives.** GCP Mumbai/Delhi (TTD runs on GCP — equally viable); Vercel for `web` (simplest Next.js hosting; check function region availability and data flows); single VPS (cheapest, more ops work). Decide before first staging deploy → OD-05.
 
 ## ADR-022 — Payments (deferred)

@@ -1,0 +1,86 @@
+name: Deploy review site
+
+# Private, password-protected review site on the founder's free server (docs/DEPLOY_REVIEW.md).
+# Runs after CI passes on main (once the server is set up), or by hand from the Actions tab.
+on:
+  workflow_dispatch:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+
+concurrency:
+  group: deploy-review
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    name: Deploy to review server
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    env:
+      DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+      DEPLOY_USER: ${{ secrets.DEPLOY_USER || 'ubuntu' }}
+    steps:
+      - name: Server configured?
+        id: gate
+        run: |
+          if [ -z "$DEPLOY_HOST" ]; then
+            echo "::notice::DEPLOY_HOST secret not set yet; skipping review deploy (see docs/DEPLOY_REVIEW.md)."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Prepare SSH
+        if: steps.gate.outputs.skip != 'true'
+        env:
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/id_deploy
+          chmod 600 ~/.ssh/id_deploy
+          ssh-keyscan -T 20 -H "$DEPLOY_HOST" >> ~/.ssh/known_hosts 2>/dev/null
+          printf 'Host review\n  HostName %s\n  User %s\n  IdentityFile ~/.ssh/id_deploy\n  ServerAliveInterval 30\n' \
+            "$DEPLOY_HOST" "$DEPLOY_USER" > ~/.ssh/config
+
+      - name: Send settings
+        if: steps.gate.outputs.skip != 'true'
+        env:
+          SITE_DOMAIN: ${{ secrets.SITE_DOMAIN }}
+          REVIEW_USERNAME: ${{ secrets.REVIEW_USERNAME }}
+          REVIEW_PASSWORD: ${{ secrets.REVIEW_PASSWORD }}
+          GMAIL_ADDRESS: ${{ secrets.GMAIL_ADDRESS }}
+          GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+          ADMIN_EMAIL: ${{ secrets.ADMIN_EMAIL }}
+        run: |
+          umask 077
+          : > deploy.env
+          for v in SITE_DOMAIN REVIEW_USERNAME REVIEW_PASSWORD GMAIL_ADDRESS GMAIL_APP_PASSWORD ADMIN_EMAIL; do
+            printf "%s=%q\n" "$v" "${!v}" >> deploy.env
+          done
+          scp -q deploy.env review:/tmp/mds-deploy.env
+          rm deploy.env
+
+      - name: Deploy
+        if: steps.gate.outputs.skip != 'true'
+        env:
+          REPO: https://github.com/${{ github.repository }}.git
+          SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+        run: |
+          # shellcheck disable=SC2029 # repo URL and commit are meant to expand here
+          ssh review "sudo bash -s -- '$REPO' '$SHA'" <<'SCRIPT'
+          set -euo pipefail
+          command -v git >/dev/null || (apt-get update -qq && apt-get install -y -qq git)
+          [ -d /opt/mds/.git ] || git clone --quiet "$1" /opt/mds
+          cd /opt/mds
+          git fetch --quiet origin
+          git checkout --quiet --force --detach "$2"
+          bash deploy/review/deploy.sh /tmp/mds-deploy.env
+          SCRIPT
+
+      - name: Clean up key
+        if: always()
+        run: rm -f ~/.ssh/id_deploy

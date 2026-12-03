@@ -1,0 +1,15 @@
+# Keep the Docker build context small and free of secrets.
+**/node_modules
+**/.next
+**/dist
+**/.turbo
+**/coverage
+**/*.tsbuildinfo
+**/.env
+**/.env.*
+!**/.env.example
+.git
+playwright-report
+test-results
+services/intelligence/.venv
+dump.rdb

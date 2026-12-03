@@ -1,0 +1,53 @@
+# Private review site: HTTPS (Let's Encrypt), password on website + console, never indexed.
+{
+	email {$ACME_EMAIL}
+}
+
+(private) {
+	header {
+		X-Robots-Tag "noindex, nofollow, noarchive"
+		Strict-Transport-Security "max-age=31536000"
+		-Server
+	}
+	encode zstd gzip
+}
+
+(review_login) {
+	basic_auth {
+		{$REVIEW_USERNAME} {$REVIEW_PASSWORD_HASH}
+	}
+}
+
+{$SITE_DOMAIN} {
+	import private
+	route {
+		respond /robots.txt "User-agent: *
+Disallow: /
+" 200
+		import review_login
+		reverse_proxy web:3000
+	}
+}
+
+console.{$SITE_DOMAIN} {
+	import private
+	route {
+		respond /robots.txt "User-agent: *
+Disallow: /
+" 200
+		import review_login
+		reverse_proxy console:3001
+	}
+}
+
+# The API is called by the browser from the two sites above (cookies + live updates), so it has
+# no second password; it is not linked anywhere, and sign-in still needs an emailed code.
+api.{$SITE_DOMAIN} {
+	import private
+	route {
+		respond /robots.txt "User-agent: *
+Disallow: /
+" 200
+		reverse_proxy api:4000
+	}
+}

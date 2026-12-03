@@ -47,4 +47,20 @@ describe("parseEnv", () => {
   it("rejects an invalid port", () => {
     expect(() => parseEnv({ ...valid, PORT: "70000" })).toThrow(/PORT/);
   });
+
+  it("accepts the review-site settings (Gmail SMTP with an encoded app password, internal website URL)", () => {
+    const env = parseEnv({
+      ...valid,
+      NODE_ENV: "production",
+      EMAIL_TRANSPORT: "smtp",
+      SMTP_URL: "smtps://mds.review%40gmail.com:abcdefghijklmnop@smtp.gmail.com:465",
+      TICKET_SIGNING_KEY: "A".repeat(43),
+      TICKET_KEY_ID: "k20261203-abc123",
+      WEB_INTERNAL_URL: "http://web:3000",
+      CORS_ORIGINS: "https://mds.duckdns.org,https://console.mds.duckdns.org",
+    });
+    expect(env.WEB_INTERNAL_URL).toBe("http://web:3000");
+    expect(env.CORS_ORIGINS).toEqual(["https://mds.duckdns.org", "https://console.mds.duckdns.org"]);
+    expect(() => parseEnv({ ...valid, WEB_INTERNAL_URL: "not a url" })).toThrow(/WEB_INTERNAL_URL/);
+  });
 });
