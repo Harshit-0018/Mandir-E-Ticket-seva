@@ -10,3 +10,5 @@ export * from "./catalog.js";
 export * from "./scheduling.js";
 export * from "./booking.js";
 export * from "./ticketing.js";
+export * from "./crowd.js";
+export * from "./operations.js";

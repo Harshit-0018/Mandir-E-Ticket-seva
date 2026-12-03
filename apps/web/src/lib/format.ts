@@ -18,3 +18,33 @@ export function formatTime(hhmm: string): string {
   const hour = h % 12 === 0 ? 12 : h % 12;
   return `${hour}:${String(m).padStart(2, "0")} ${suffix}`;
 }
+
+const clockFmt = new Intl.DateTimeFormat("en-IN", {
+  hour: "numeric",
+  minute: "2-digit",
+  hour12: true,
+  timeZone: "Asia/Kolkata",
+});
+const shortDateTimeFmt = new Intl.DateTimeFormat("en-IN", {
+  day: "numeric",
+  month: "short",
+  hour: "numeric",
+  minute: "2-digit",
+  hour12: true,
+  timeZone: "Asia/Kolkata",
+});
+
+/** An instant as an IST clock time, e.g. "6:05 pm". */
+export function formatClock(iso: string): string {
+  return clockFmt.format(new Date(iso));
+}
+
+/** An instant as a short IST date and time, e.g. "7 Dec, 6:05 pm". */
+export function formatDateTime(iso: string): string {
+  return shortDateTimeFmt.format(new Date(iso));
+}
+
+/** Whole minutes between an instant and now (never negative). */
+export function minutesSince(iso: string, now: number): number {
+  return Math.max(0, Math.floor((now - new Date(iso).getTime()) / 60_000));
+}

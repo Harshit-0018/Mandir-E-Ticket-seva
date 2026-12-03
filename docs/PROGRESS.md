@@ -3,12 +3,30 @@
 **Last updated:** 2026-12-03
 
 ## Current state
-- **Implementation:** M0–M5 complete (foundation; identity, tenancy & audit; catalog & content; scheduling; booking; ticketing & check-in). Crowd intelligence & operations (M6) is next. Nothing is deployed.
-- **Documentation:** foundation set approved 2026-11-28 (ADRs ACCEPTED, plus ADR-026 amendments).
+- **Implementation:** M0–M6 complete (foundation; identity, tenancy & audit; catalog & content; scheduling; booking; ticketing & check-in; crowd intelligence & operations). Nothing is deployed.
+- **Documentation:** foundation set approved 2026-11-28 (ADRs ACCEPTED, plus ADR-026 amendments); M6 decisions in ADR-032.
 - **Repository:** https://github.com/Harshit-0018/Mandir-E-Ticket-seva (public).
-- **Next:** M6 — crowd intelligence v1 & operations (data sources, staff observations, simulator, wait estimates, hourly patterns, slot recommendations, live updates, ops dashboard, pauses, announcements). Founder: collect verified content for 10–15 real temples (see `CONTENT_GUIDE.md`); decide on free online demo hosting.
+- **Next:** M7 — quality pass (Hindi UI, accessibility audit, performance budgets, reports, empty/error/offline states, account deletion). Founder: verify the researched 15-temple sheet (shared as a claude.ai sheet); decide on free online demo hosting.
 
 ## Log
+### 2026-12-03 — M6 Crowd intelligence & operations
+**Built**
+- **Provenance in the database (migration 0007):** data sources (staff, check-ins, simulator); a simulator can exist only on a DEMO temple; every observation's class follows its source; snapshots and hourly statistics that touch a simulated source must be SIMULATED, and real-only ones can never claim to be (triggers); observations append-only and partitioned by month.
+- **Crowd module:** staff observations (queue length, waiting minutes, crowd level 1–4; per gate or whole temple; up to 2 h late), snapshots recomputed on every observation — wait by Little's law from the queue and the live gate-scan rate (or the temple's nominal rate) as a range with confidence; levels from temple thresholds; fresher staff reports shown as observed; stale after the freshness limit, hidden after 6 h. Weekday × hour patterns rebuilt hourly by the worker. Rules-based slot suggestions (top 3, reasons, basis and data class, never full slots). Demo simulator (deterministic, idempotent, DEMO-only; live reading every 10 min). Operations dashboard. Public crowd, pattern, status and recommendation endpoints and a Server-Sent Events stream (Valkey pub/sub across processes; full state on every event).
+- **Operations module:** booking pauses (per darshan type or whole temple, optional end; enforced on hold and confirm; shown in availability and live) and announcements (draft / publish / edit / withdraw, severity, schedule). Everything audited.
+- **Website:** one live connection per temple page (polling fallback); "Crowd right now" with a provenance badge on every value (class in words, time, age, confidence, "Out of date"); usual-wait heatmap as an accessible table; "Suggested times on this day" with their basis; pause notices that hide Book buttons; announcements banner.
+- **Console:** Today (tiles, crowd, pause/resume with confirmation, announcements showing), Crowd (record, current view, history, settings, demo simulation), Announcements.
+- **Demo seed:** eight weeks of simulated crowd history and thresholds for the three fictional demo temples.
+
+**Tests run (all passing locally, fresh databases)**
+- Unit: contracts 25, design-tokens 56, api-client 1, i18n 3, api 64 (incl. estimator, patterns, recommendations, simulator 16), console 5 → **154 passed**.
+- Integration (real PostgreSQL + PostGIS + Valkey): **67 passed** — new: database refuses simulated sources on real temples, mislabelled observations, untainted snapshots/statistics built from simulated sources, foreign sources and edits to observations; staff observations → estimates/levels with confidence, staleness after the freshness limit and hiding after 6 h, public view; validation and roles; simulator end to end (all SIMULATED, idempotent, pattern, recommendations by pattern vs booking load, refused on real temples); racing workers write one live tick; pauses block holds and confirmations with the reason, other types unaffected, audit; announcements lifecycle and ordering; dashboard; **SSE: full state on connect, pushed updates, complete again after reconnect, 404 before streaming**.
+- E2E (Playwright + Chrome): **18 passed** — new M6 journey: devotee page shows an honest empty state → a late staff report arrives live with "Reported by temple staff" and its age → marked "Out of date" past the freshness limit → queue report shown live as an estimate with confidence → staff level replaces it → simulated history labelled "Simulated demo data" on the heatmap and suggestions → pause appears live and Book buttons disappear → resume → urgent announcement appears live → withdraw; axe WCAG 2.2 AA clean on every new page.
+
+**Not built in M6 (planned later):** per-slot capacity override (date-level capacity exceptions from M3 cover it today), festival-separated statistics (needs the festival calendar, R2), authorised counter/partner feeds (R3), forecasts (R3).
+
+**Decisions:** ADR-032 (M6 crowd & operations decisions).
+
 ### 2026-12-03 — M5 Ticketing & check-in
 **Built**
 - **Passes:** PASETO v4.public (Ed25519) tokens on Node's built-in crypto, matching the official test vectors; minimal claims (reference, party size, validity), with no personal data; key registry with rotation and revocation; `ticket:keygen` CLI; production requires a configured key.

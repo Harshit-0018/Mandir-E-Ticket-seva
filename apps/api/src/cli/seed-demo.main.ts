@@ -9,7 +9,7 @@ import { AppModule } from "../app.module.js";
 import { DRIZZLE, type Database } from "../infra/database/database.module.js";
 import { users } from "../modules/identity/infra/schema.js";
 import { bootstrapPlatformAdmin } from "./bootstrap-admin.js";
-import { seedDemoSchedules, seedDemoTemples } from "./seed-demo.js";
+import { seedDemoCrowd, seedDemoSchedules, seedDemoTemples } from "./seed-demo.js";
 
 const SEED_EMAIL = "demo-seed@mandirdarshanseva.local";
 const url = process.env.DATABASE_URL;
@@ -30,10 +30,12 @@ try {
   };
   const created = await seedDemoTemples(app, actor);
   const schedules = await seedDemoSchedules(app, actor);
+  const crowd = await seedDemoCrowd(app, actor);
   console.warn(created.length ? `Seeded temples: ${created.join(", ")}` : "Demo temples already present.");
   console.warn(
     schedules.length ? `Seeded schedules: ${schedules.join(", ")}` : "Demo schedules already present.",
   );
+  console.warn(`Simulated crowd data (labelled SIMULATED): ${crowd.join(", ") || "none"}`);
 } finally {
   await app.close();
 }

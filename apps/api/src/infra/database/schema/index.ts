@@ -11,3 +11,5 @@ export * from "../../../modules/scheduling/infra/schema.js";
 export * from "../../../modules/booking/infra/schema.js";
 export * from "../../../modules/passes/infra/schema.js";
 export * from "../../../modules/ticketing/infra/schema.js";
+export * from "../../../modules/crowd/infra/schema.js";
+export * from "../../../modules/operations/infra/schema.js";

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { PublicPause } from "./operations.js";
 
 /**
  * Scheduling (M3): darshan types, weekly templates, date exceptions and the slots materialised from them.
@@ -282,6 +283,8 @@ export const DayAvailability = z.object({
   darshanTypeId: z.uuid(),
   date: IsoDate,
   note: z.string().nullable(),
+  /** Bookings for this darshan type are paused right now (M6); slots are still listed for planning. */
+  pause: PublicPause.nullable(),
   slots: z.array(AvailabilitySlot),
 });
 export type DayAvailability = z.infer<typeof DayAvailability>;

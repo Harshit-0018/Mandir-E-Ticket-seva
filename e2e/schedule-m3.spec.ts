@@ -114,7 +114,10 @@ test("M3 journey: temple admin builds a darshan schedule → slots generated →
   await expect(visitor.getByText("Note from the temple: Closed for E2E cleaning")).toBeVisible();
   await expect(visitor.getByText("No slots on this date.")).toBeVisible();
   await visitor.getByRole("button", { name: new RegExp(chipLabel(tomorrow)) }).click();
-  const firstSlot = visitor.getByRole("listitem").filter({ hasText: "6:00 AM – 6:30 AM" });
+  const firstSlot = visitor
+    .getByRole("list", { name: /^Slots on/ })
+    .getByRole("listitem")
+    .filter({ hasText: "6:00 AM – 6:30 AM" });
   await expect(firstSlot).toContainText("Available");
   await expect(visitor.getByText(/capacity|booked/i)).toHaveCount(0); // counts stay internal
   await expectAccessible(visitor);

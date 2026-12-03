@@ -14,6 +14,7 @@ import { and, asc, eq, gt, gte, inArray, lte, sql } from "drizzle-orm";
 import { AppException } from "../../../common/app-exception.js";
 import { Clock } from "../../../common/clock.js";
 import { DRIZZLE, type Database } from "../../../infra/database/database.module.js";
+import { PauseService } from "../../operations/index.js";
 import { temples } from "../../tenancy/infra/schema.js";
 import { addDays, istToday, utcToIstMinute } from "../domain/materialiser.js";
 import { darshanTypes, scheduleExceptions, slotInventory, slots } from "../infra/schema.js";
@@ -27,6 +28,7 @@ export class AvailabilityService {
   constructor(
     @Inject(DRIZZLE) private readonly db: Database,
     @Inject(Clock) private readonly clock: Clock,
+    @Inject(PauseService) private readonly pauses: PauseService,
   ) {}
 
   async darshanTypes(slug: string, locale: SupportedLocale): Promise<PublicDarshanTypes> {
@@ -93,9 +95,9 @@ export class AvailabilityService {
   }
 
   async day(slug: string, typeId: string, date: string): Promise<DayAvailability> {
-    await this.publicType(slug, typeId);
+    const type = await this.publicType(slug, typeId);
     const now = this.clock.now();
-    const [rows, exceptions] = await Promise.all([
+    const [rows, exceptions, pause] = await Promise.all([
       this.db
         .select({ s: slots, i: slotInventory })
         .from(slots)
@@ -110,11 +112,13 @@ export class AvailabilityService {
         )
         .orderBy(asc(slots.startsAt)),
       this.exceptionsBetween(typeId, date, date),
+      this.pauses.blocking(this.db, type.templeId, typeId, now),
     ]);
     return {
       darshanTypeId: typeId,
       date,
       note: exceptions.get(date)?.reason ?? null,
+      pause,
       slots: rows.map(({ s, i }) => {
         const bucket = remainingBucket(i.capacity, i.held + i.booked);
         return {
@@ -126,6 +130,51 @@ export class AvailabilityService {
           remainingBucket: bucket,
         };
       }),
+    };
+  }
+
+  /** Open future slots of a day with their load, for crowd-aware recommendations (internal: exact counts). */
+  async slotsWithLoad(
+    slug: string,
+    typeId: string,
+    date: string,
+  ): Promise<{
+    templeId: string;
+    slots: {
+      id: string;
+      startsAt: Date;
+      endsAt: Date;
+      localStart: string;
+      localEnd: string;
+      capacity: number;
+      taken: number;
+    }[];
+  }> {
+    const type = await this.publicType(slug, typeId);
+    const rows = await this.db
+      .select({ s: slots, i: slotInventory })
+      .from(slots)
+      .innerJoin(slotInventory, eq(slotInventory.slotId, slots.id))
+      .where(
+        and(
+          eq(slots.darshanTypeId, typeId),
+          eq(slots.localDate, date),
+          eq(slots.status, "OPEN"),
+          gt(slots.startsAt, this.clock.now()),
+        ),
+      )
+      .orderBy(asc(slots.startsAt));
+    return {
+      templeId: type.templeId,
+      slots: rows.map(({ s, i }) => ({
+        id: s.id,
+        startsAt: s.startsAt,
+        endsAt: s.endsAt,
+        localStart: fromMinutes(utcToIstMinute(s.localDate, s.startsAt)),
+        localEnd: fromMinutes(utcToIstMinute(s.localDate, s.endsAt)),
+        capacity: i.capacity,
+        taken: i.held + i.booked,
+      })),
     };
   }
 

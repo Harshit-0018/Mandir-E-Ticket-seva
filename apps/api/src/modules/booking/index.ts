@@ -1,4 +1,5 @@
 import { Module } from "@nestjs/common";
+import { OperationsModule } from "../operations/index.js";
 import { PassesModule } from "../passes/index.js";
 import { BookingEmailHandler } from "./application/booking-email.handler.js";
 import { BookingService } from "./application/booking.service.js";
@@ -11,7 +12,7 @@ export { type AdmissionView, BookingService, passWindow } from "./application/bo
 export { IdempotencyService } from "./application/idempotency.service.js";
 
 @Module({
-  imports: [PassesModule],
+  imports: [PassesModule, OperationsModule],
   controllers: [BookingController, TempleBookingsController],
   providers: [BookingService, IdempotencyService, HoldSweeper, BookingEmailHandler],
   exports: [BookingService, HoldSweeper, IdempotencyService],

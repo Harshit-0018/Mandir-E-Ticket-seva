@@ -5,13 +5,17 @@ import type {
   AvailabilityDay,
   DayAvailability,
   PublicDarshanTypes,
+  PublicPause,
+  Recommendations,
 } from "@mds/contracts";
 import type { MessageKey } from "@mds/i18n";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { API_URL } from "@/lib/api";
-import { formatTime } from "@/lib/format";
+import { formatDateTime, formatTime } from "@/lib/format";
 import { t } from "@/lib/i18n";
+import { classLabel } from "./provenance-badge";
+import { useTempleLive } from "./temple-live";
 
 type Load<T> = { status: "loading" } | { status: "error" } | { status: "ready"; data: T };
 type DayState = AvailabilityDay["state"];
@@ -60,7 +64,9 @@ export function DarshanAvailability({ slug, isDemo }: { slug: string; isDemo: bo
   const [calendar, setCalendar] = useState<Load<AvailabilityCalendar>>({ status: "loading" });
   const [date, setDate] = useState<string | null>(null);
   const [day, setDay] = useState<Load<DayAvailability>>({ status: "loading" });
+  const [recs, setRecs] = useState<Recommendations | null>(null);
   const [attempt, setAttempt] = useState(0);
+  const live = useTempleLive();
 
   useEffect(() => {
     const ctl = new AbortController();
@@ -103,6 +109,19 @@ export function DarshanAvailability({ slug, isDemo }: { slug: string; isDemo: bo
     return () => ctl.abort();
   }, [slug, typeId, date, attempt]);
 
+  useEffect(() => {
+    if (!typeId || !date) return;
+    const ctl = new AbortController();
+    setRecs(null);
+    getJson<Recommendations>(
+      `temples/${slug}/darshan-types/${typeId}/recommendations?date=${date}`,
+      ctl.signal,
+    )
+      .then(setRecs)
+      .catch(() => undefined); // suggestions are optional; the slot list still works without them
+    return () => ctl.abort();
+  }, [slug, typeId, date, attempt]);
+
   const retry = useCallback(() => setAttempt((n) => n + 1), []);
 
   if (types.status === "ready" && types.data.length === 0) return null;
@@ -115,6 +134,15 @@ export function DarshanAvailability({ slug, isDemo }: { slug: string; isDemo: bo
     );
   }
   const type = types.status === "ready" ? types.data.find((x) => x.id === typeId) : undefined;
+  // The live stream is fresher than the day's response; fall back to the latter without it.
+  const liveStatus = live?.status.status === "ready" ? live.status.data : null;
+  const pause: PublicPause | null = liveStatus
+    ? (liveStatus.pause ?? (typeId ? liveStatus.typePauses[typeId] : undefined) ?? null)
+    : day.status === "ready"
+      ? day.data.pause
+      : null;
+  const slotLabel = (start: string, end: string) =>
+    `${formatTime(start)} – ${formatTime(end === "24:00" ? "00:00" : end)}`;
   const failed = types.status === "error" || calendar.status === "error" || day.status === "error";
 
   return (
@@ -213,16 +241,63 @@ export function DarshanAvailability({ slug, isDemo }: { slug: string; isDemo: bo
 
       {date && day.status === "ready" && day.data.date === date && (
         <div className="mt-4" aria-live="polite">
-          <h3 className="font-semibold">{t("avail.slotsOn", { date: longFmt.format(asDate(date)) })}</h3>
+          <h3 id="slots-heading" className="font-semibold">
+            {t("avail.slotsOn", { date: longFmt.format(asDate(date)) })}
+          </h3>
           {day.data.note && (
             <p className="mt-2 rounded-md bg-surface-muted p-3 text-sm">
               {t("avail.note", { note: day.data.note })}
             </p>
           )}
+          {pause && (
+            <p role="status" className="mt-2 rounded-md border border-danger/50 bg-danger/10 p-3 font-medium">
+              {pause.until
+                ? t("avail.pausedUntil", { reason: pause.reason, until: formatDateTime(pause.until) })
+                : t("avail.paused", { reason: pause.reason })}
+            </p>
+          )}
+          {recs && recs.date === date && recs.items.length > 0 && (
+            <div className="mt-3 rounded-md border border-primary/30 bg-primary/5 p-3">
+              <h4 className="font-semibold">{t("rec.title")}</h4>
+              <p className="mt-1 text-xs text-text-muted">
+                {recs.basis === "HISTORICAL_PATTERN"
+                  ? t("rec.basis.HISTORICAL_PATTERN", {
+                      class: classLabel(recs.basisDataClass ?? "HISTORICAL"),
+                    })
+                  : t("rec.basis.BOOKING_LOAD")}
+              </p>
+              <ol className="mt-2 flex flex-col gap-2">
+                {recs.items.map((r) => (
+                  <li
+                    key={r.slotId}
+                    className="flex flex-wrap items-center justify-between gap-2"
+                    data-recommended-slot={r.slotId}
+                  >
+                    <span>
+                      <span className="font-medium tabular-nums">{slotLabel(r.localStart, r.localEnd)}</span>
+                      <span className="block text-sm text-text-muted">{r.reasons.join(" · ")}</span>
+                    </span>
+                    {!pause && (
+                      <Link
+                        href={`/book?slot=${r.slotId}`}
+                        aria-label={t("rec.book", { time: slotLabel(r.localStart, r.localEnd) })}
+                        className="inline-flex min-h-10 items-center justify-center rounded-md border border-primary px-3 text-sm font-medium hover:bg-primary/10"
+                      >
+                        {t("avail.book")}
+                      </Link>
+                    )}
+                  </li>
+                ))}
+              </ol>
+            </div>
+          )}
           {day.data.slots.length === 0 ? (
             <p className="mt-2 text-text-muted">{t("avail.noSlotsDay")}</p>
           ) : (
-            <ul className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
+            <ul
+              aria-labelledby="slots-heading"
+              className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4"
+            >
               {day.data.slots.map((s) => {
                 const style = STATE_STYLE[s.state];
                 return (
@@ -237,7 +312,7 @@ export function DarshanAvailability({ slug, isDemo }: { slug: string; isDemo: bo
                       <span aria-hidden="true">{style.mark} </span>
                       {t(`avail.state.${s.state}` as MessageKey)}
                     </span>
-                    {s.state !== "FULL" && (
+                    {s.state !== "FULL" && !pause && (
                       <Link
                         href={`/book?slot=${s.slotId}`}
                         aria-label={t("avail.bookSlot", {

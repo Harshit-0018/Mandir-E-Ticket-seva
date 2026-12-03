@@ -1,0 +1,65 @@
+/**
+ * Temple operations (M6): booking pauses and announcements. A pause stops new holds and confirmations
+ * for its darshan type (or the whole temple) while it is in effect; it never touches existing bookings.
+ */
+import { sql } from "drizzle-orm";
+import { check, index, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import { users } from "../../identity/infra/schema.js";
+import { darshanTypes } from "../../scheduling/infra/schema.js";
+import { temples } from "../../tenancy/infra/schema.js";
+
+const ts = (name: string) => timestamp(name, { withTimezone: true, mode: "date" });
+
+export const bookingPauses = pgTable(
+  "booking_pauses",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    templeId: uuid("temple_id")
+      .notNull()
+      .references(() => temples.id),
+    darshanTypeId: uuid("darshan_type_id").references(() => darshanTypes.id),
+    startsAt: ts("starts_at").notNull(),
+    endsAt: ts("ends_at"),
+    reason: text("reason").notNull(),
+    createdBy: uuid("created_by")
+      .notNull()
+      .references(() => users.id),
+    createdAt: ts("created_at").notNull().defaultNow(),
+    liftedAt: ts("lifted_at"),
+    liftedBy: uuid("lifted_by").references(() => users.id),
+  },
+  (t) => [
+    index("booking_pauses_temple_idx").on(t.templeId, t.startsAt),
+    check("booking_pauses_range_ck", sql`${t.endsAt} is null or ${t.endsAt} > ${t.startsAt}`),
+    check("booking_pauses_lift_ck", sql`(${t.liftedAt} is null) = (${t.liftedBy} is null)`),
+  ],
+);
+
+export const announcements = pgTable(
+  "announcements",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    templeId: uuid("temple_id")
+      .notNull()
+      .references(() => temples.id),
+    title: text("title").notNull(),
+    body: text("body").notNull(),
+    severity: text("severity").notNull().default("INFO"),
+    status: text("status").notNull().default("DRAFT"),
+    startsAt: ts("starts_at").notNull(),
+    endsAt: ts("ends_at"),
+    publishedAt: ts("published_at"),
+    createdBy: uuid("created_by")
+      .notNull()
+      .references(() => users.id),
+    createdAt: ts("created_at").notNull().defaultNow(),
+    updatedAt: ts("updated_at").notNull().defaultNow(),
+  },
+  (t) => [
+    index("announcements_temple_idx").on(t.templeId, t.status),
+    check("announcements_severity_ck", sql`${t.severity} in ('INFO','ADVISORY','URGENT')`),
+    check("announcements_status_ck", sql`${t.status} in ('DRAFT','PUBLISHED','WITHDRAWN')`),
+    check("announcements_range_ck", sql`${t.endsAt} is null or ${t.endsAt} > ${t.startsAt}`),
+    check("announcements_published_ck", sql`(${t.status} = 'DRAFT') = (${t.publishedAt} is null)`),
+  ],
+);
