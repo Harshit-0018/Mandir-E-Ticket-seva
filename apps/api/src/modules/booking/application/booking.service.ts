@@ -8,6 +8,7 @@ import {
   CHECKIN_LATE_MINUTES,
   type ConfirmBookingBody,
   type CreateHoldBody,
+  type ExportedBooking,
   fromMinutes,
   type Hold,
   MAX_BOOKINGS_PER_USER_PER_TEMPLE_DAY,
@@ -30,9 +31,11 @@ import { darshanTypes, slotInventory, slots } from "../../scheduling/infra/schem
 import { addDays, istToday, utcToIstMinute } from "../../scheduling/index.js";
 import { temples } from "../../tenancy/infra/schema.js";
 import { cancelDeadline, checkHold, generateBookingRef } from "../domain/policy.js";
-import { bookingAttendees, bookingHolds, bookings } from "../infra/schema.js";
+import { bookingAttendees, bookingHolds, bookings, idempotencyKeys } from "../infra/schema.js";
 
 export const BOOKING_CONFIRMED = "booking.confirmed";
+/** What replaces attendee names when an account is deleted. */
+export const DELETED_ATTENDEE_NAME = "(removed)";
 
 /** What the gate scanner needs to know about a booking. */
 export interface AdmissionView {
@@ -508,6 +511,90 @@ export class BookingService {
       .limit(100);
     const attendees = await this.attendeesFor(rows.map((r) => r.b.id));
     return rows.map((r) => bookingDto(r.b, attendees.get(r.b.id) ?? [], r, now));
+  }
+
+  /** All of a person's bookings for their personal data export (DPDP right to access). */
+  async exportForUser(userId: string): Promise<ExportedBooking[]> {
+    const rows = await this.db
+      .select({ b: bookings, slot: slots, type: darshanTypes, temple: temples })
+      .from(bookings)
+      .innerJoin(slots, eq(slots.id, bookings.slotId))
+      .innerJoin(darshanTypes, eq(darshanTypes.id, bookings.darshanTypeId))
+      .innerJoin(temples, eq(temples.id, bookings.templeId))
+      .where(eq(bookings.userId, userId))
+      .orderBy(desc(slots.startsAt));
+    const attendees = await this.attendeesFor(rows.map((r) => r.b.id));
+    return rows.map((r) => {
+      return {
+        ref: r.b.ref,
+        status: r.b.status,
+        temple: r.temple.name,
+        darshanType: r.type.nameEn,
+        date: r.b.localDate,
+        start: fromMinutes(utcToIstMinute(r.slot.localDate, r.slot.startsAt)),
+        end: fromMinutes(utcToIstMinute(r.slot.localDate, r.slot.endsAt)),
+        pax: r.b.pax,
+        admitted: r.b.admitted,
+        attendees: (attendees.get(r.b.id) ?? []).map((a) => ({ name: a.displayName, ageBand: a.ageBand })),
+        createdAt: r.b.createdAt.toISOString(),
+        cancelledAt: r.b.cancelledAt?.toISOString() ?? null,
+      };
+    });
+  }
+
+  /**
+   * Account deletion (ADR-033), inside the caller's transaction: releases active holds, cancels bookings
+   * whose slot has not started and nobody has entered (ignoring the usual cut-off, so places return),
+   * removes attendee names from every booking and drops stored idempotent responses. Booking rows stay
+   * for temple counts, without names. No emails are sent: the address is about to be erased.
+   */
+  async closeForDeletedUser(tx: Tx, actor: Actor): Promise<{ cancelled: number; holdsReleased: number }> {
+    const now = this.clock.now();
+    const holds = await tx
+      .update(bookingHolds)
+      .set({ status: "RELEASED", closedAt: now })
+      .where(and(eq(bookingHolds.userId, actor.userId), eq(bookingHolds.status, "ACTIVE")))
+      .returning({ slotId: bookingHolds.slotId, pax: bookingHolds.pax });
+    for (const h of holds) await this.returnHeld(tx, h.slotId, h.pax);
+
+    const open = await tx
+      .select({ b: bookings })
+      .from(bookings)
+      .innerJoin(slots, eq(slots.id, bookings.slotId))
+      .where(
+        and(
+          eq(bookings.userId, actor.userId),
+          eq(bookings.status, "CONFIRMED"),
+          eq(bookings.admitted, 0),
+          gt(slots.startsAt, now),
+        ),
+      )
+      .for("update", { of: bookings });
+    for (const { b } of open) {
+      await tx
+        .update(slotInventory)
+        .set({ booked: sql`${slotInventory.booked} - ${b.pax}`, version: sql`${slotInventory.version} + 1` })
+        .where(eq(slotInventory.slotId, b.slotId));
+      await tx
+        .update(bookings)
+        .set({ status: "CANCELLED_BY_USER", cancelledAt: now, cancelReason: "ACCOUNT_DELETED" })
+        .where(eq(bookings.id, b.id));
+      await this.audit.record(tx, {
+        actor,
+        templeId: b.templeId,
+        action: "booking.cancelled_by_user",
+        entity: "booking",
+        entityId: b.id,
+        before: { status: "CONFIRMED" },
+        after: { status: "CANCELLED_BY_USER", ref: b.ref, pax: b.pax, reason: "ACCOUNT_DELETED" },
+      });
+    }
+
+    await tx.execute(sql`
+      update booking_attendees a set display_name = ${DELETED_ATTENDEE_NAME}
+        from bookings b where b.id = a.booking_id and b.user_id = ${actor.userId}`);
+    await tx.delete(idempotencyKeys).where(eq(idempotencyKeys.userId, actor.userId));
+    return { cancelled: open.length, holdsReleased: holds.length };
   }
 
   async templeBookings(

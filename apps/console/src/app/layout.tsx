@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
+import { OfflineBanner } from "@/components/offline-banner";
 import { SessionProvider } from "@/lib/session";
 import "./globals.css";
 
@@ -13,6 +14,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en">
       <body>
+        <OfflineBanner />
         <SessionProvider>{children}</SessionProvider>
       </body>
     </html>

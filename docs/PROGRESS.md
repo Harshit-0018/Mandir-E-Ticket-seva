@@ -3,12 +3,29 @@
 **Last updated:** 2026-12-03
 
 ## Current state
-- **Implementation:** M0–M6 complete (foundation; identity, tenancy & audit; catalog & content; scheduling; booking; ticketing & check-in; crowd intelligence & operations). Private review deployment built (`docs/DEPLOY_REVIEW.md`); not yet deployed — waiting for the founder's server setup.
-- **Documentation:** foundation set approved 2026-11-28 (ADRs ACCEPTED, plus ADR-026 amendments); M6 decisions in ADR-032.
+- **Implementation:** M0–M7 complete (foundation; identity, tenancy & audit; catalog & content; scheduling; booking; ticketing & check-in; crowd intelligence & operations; quality pass with Hindi website, account rights, reports and performance budgets). Private review deployment built (`docs/DEPLOY_REVIEW.md`); not yet deployed — waiting for the founder's server setup.
+- **Documentation:** foundation set approved 2026-11-28 (ADRs ACCEPTED, plus ADR-026 amendments); M6 decisions in ADR-032; M7 decisions in ADR-033; accessibility audit in `ACCESSIBILITY_AUDIT.md`.
 - **Repository:** https://github.com/Harshit-0018/Mandir-E-Ticket-seva (public).
-- **Next:** M7 — quality pass (Hindi UI, accessibility audit, performance budgets, reports, empty/error/offline states, account deletion). Founder: complete the review-site setup steps (Oracle VM, DuckDNS, Gmail app password, GitHub secrets); optionally choose free Wikimedia photos for the 15 real temples.
+- **Next:** M8 — staging release (the review site is that staging: founder's 5 setup steps in `DEPLOY_REVIEW.md`), monitoring, security review (ASVS L2), demo script. Founder: set up the review site; have a native Hindi speaker review the Hindi wording; optionally choose Wikimedia photos.
 
 ## Log
+### 2026-12-03 — M7 Quality pass
+**Built**
+- **Hindi website:** every devotee page in Hindi at `/hi/…` (English stays at plain paths), a language switch in the header that keeps the page and filters, Hindi dates, `hreflang` alternates and a bilingual sitemap. Temple content stays English (marked `lang="en"`) until reviewed Hindi content exists. ~230 Hindi messages; tests ensure every website message has a Hindi version with matching placeholders.
+- **Account rights (DPDP):** "My account" page — edit name, **Download my data** (JSON: profile, staff access, bookings with attendees), **Delete account** (type DELETE): upcoming bookings cancelled and places returned, holds released, attendee names removed, sessions ended, name/email erased; refused while the person has staff access. Migration `0008_account_deletion` (database CHECK keeps deleted rows anonymous).
+- **Temple reports:** console Reports page — daily slots, places, bookings, people, cancellations, entries, no-shows, fill %, crowd reports and average reported wait (labelled Observed/Simulated), totals, **Download CSV**; up to 92 days; no personal data. New permission `reports.read`.
+- **States:** error pages with retry on website and console, translated not-found pages, loading skeletons for temple pages, offline/back-online banner on both apps.
+- **Performance and accessibility in CI:** budgets on the production build (JS ≤ 300 KB compressed, LCP ≤ 2.5 s, CLS ≤ 0.1; measured ≈ 165 KB, ≤ 0.3 s, ≈ 0), reflow at 320 px, skip-link keyboard check, Hindi axe scans. Audit notes in `ACCESSIBILITY_AUDIT.md`.
+
+**Tests run (all passing locally, fresh databases)**
+- Unit: contracts 25, design-tokens 56, api-client 1, i18n 7, api 69 (incl. report domain 4), console 5 → **163 passed**.
+- Integration (real PostgreSQL + PostGIS + Valkey): **73 passed** — new: personal data export (own data only, download headers, sign-in required); account deletion (confirmation and origin check, places returned, holds released, names removed, idempotent responses dropped, identity erased, sessions gone, audited without email, same email can sign up afresh); started bookings kept; database refuses a "deleted" row that still identifies someone; deletion refused for temple and platform staff; daily report JSON and CSV, 92-day limit, no names, other temples and devotees forbidden; route-guard structure test updated.
+- E2E (Playwright + Chrome): **35 passed** (desktop + mobile) — new M7 journey: switch to Hindi → Hindi temple page with English content marked → Hindi sign-in and booking → back to English on the same page → temple report and CSV → download my data → delete account → report shows the cancellation; plus budgets, 320 px reflow, skip link, Hindi 404 and offline banner, `/en/…` redirect; axe clean throughout.
+
+**Not done in M7 (open):** native-speaker review of the Hindi wording; Hindi temple content; Hindi console; screen-reader walkthroughs on real devices (M8); service-worker offline caching (R2).
+
+**Decisions:** ADR-033 (M7 decisions).
+
 ### 2026-12-03 — Private review site (infrastructure)
 - Founder approved a private, password-protected review deployment on Oracle Cloud Always Free (₹0). Built `deploy/review/`: one app image for api/web/console, PostgreSQL 17 + PostGIS built for Arm, Valkey, Caddy (HTTPS, basic auth on website + console, `noindex` + `robots.txt` disallow everywhere), nightly `pg_dump` backups kept 14 days.
 - `deploy.sh` is idempotent: installs Docker, opens ports, adds swap, generates server-only secrets once, builds, migrates, grants platform admin, loads real + demo temples, health-checks. `.github/workflows/deploy-review.yml` runs it after CI passes on `main` or by hand; skips until `DEPLOY_HOST` is set.
@@ -159,5 +176,5 @@
 | M4 Booking | ✅ Done (PR #5) | 129 unit, 52 integration, 16 E2E, load test (zero overbooking) |
 | M5 Ticketing | ✅ Done (PR #6) | 133 unit, 57 integration, 17 E2E — all passing |
 | M6 Crowd v1 & ops | ✅ Done (PR #7) | 154 unit, 67 integration, 18 E2E — all passing |
-| M7 Quality pass | ⬜ | — |
+| M7 Quality pass | ✅ Done (PR #11) | 163 unit, 73 integration, 35 E2E (incl. budgets) — all passing |
 | M8 Staging release | ⬜ | — |

@@ -1,7 +1,9 @@
+"use client";
+
 import type { DataClass, ProvenancedValue } from "@mds/contracts";
-import type { MessageKey } from "@mds/i18n";
+import type { MessageKey, Translator } from "@mds/i18n";
 import { formatClock, minutesSince } from "@/lib/format";
-import { t } from "@/lib/i18n";
+import { useLocale, useT } from "@/lib/i18n-client";
 
 const CLASS_STYLE: Record<DataClass, string> = {
   OBSERVED: "border-success/50 bg-success/10",
@@ -11,11 +13,11 @@ const CLASS_STYLE: Record<DataClass, string> = {
   SIMULATED: "border-warning/60 bg-warning/15",
 };
 
-export function classLabel(c: DataClass): string {
+export function classLabel(t: Translator, c: DataClass): string {
   return t(`crowd.class.${c}` as MessageKey);
 }
 
-export function ageText(iso: string, now: number): string {
+export function ageText(t: Translator, iso: string, now: number): string {
   const m = minutesSince(iso, now);
   if (m < 1) return t("crowd.justNow");
   if (m < 120) return t("crowd.minutesAgo", { minutes: m });
@@ -41,6 +43,8 @@ export function ProvenanceBadge({
   freshnessMinutes: number;
   now: number;
 }) {
+  const t = useT();
+  const locale = useLocale();
   const stale = isStaleNow(value, freshnessMinutes, now);
   return (
     <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">
@@ -48,10 +52,10 @@ export function ProvenanceBadge({
         className={`rounded-full border px-2 py-0.5 font-medium ${CLASS_STYLE[value.dataClass]}`}
         data-data-class={value.dataClass}
       >
-        {classLabel(value.dataClass)}
+        {classLabel(t, value.dataClass)}
       </span>
       <span className="text-text-muted">
-        {t("crowd.asOf", { time: formatClock(value.asOf), ago: ageText(value.asOf, now) })}
+        {t("crowd.asOf", { time: formatClock(value.asOf, locale), ago: ageText(t, value.asOf, now) })}
         {value.dataClass === "ESTIMATED" && value.confidence !== undefined && (
           <> · {t("crowd.confidence", { percent: Math.round(value.confidence * 100) })}</>
         )}

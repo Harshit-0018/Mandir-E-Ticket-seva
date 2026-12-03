@@ -34,3 +34,40 @@ export const UpdateMeBody = z
   .strict()
   .refine((b) => Object.keys(b).length > 0, { message: "Provide at least one field" });
 export type UpdateMeBody = z.infer<typeof UpdateMeBody>;
+
+/** Account deletion (DPDP right to erasure, ADR-033): the caller types DELETE to confirm. */
+export const DeleteAccountBody = z.object({ confirm: z.literal("DELETE") }).strict();
+export type DeleteAccountBody = z.infer<typeof DeleteAccountBody>;
+
+/** Booking as included in a personal data export. */
+export const ExportedBooking = z.object({
+  ref: z.string(),
+  status: z.string(),
+  temple: z.string(),
+  darshanType: z.string(),
+  date: z.string(),
+  start: z.string(),
+  end: z.string(),
+  pax: z.number().int(),
+  admitted: z.number().int(),
+  attendees: z.array(z.object({ name: z.string(), ageBand: z.string() })),
+  createdAt: z.iso.datetime(),
+  cancelledAt: z.iso.datetime().nullable(),
+});
+export type ExportedBooking = z.infer<typeof ExportedBooking>;
+
+/** Everything Mandir Darshan Seva holds about the signed-in person (DPDP right to access). */
+export const AccountExport = z.object({
+  exportedAt: z.iso.datetime(),
+  profile: z.object({
+    id: z.uuid(),
+    email: z.string(),
+    name: z.string(),
+    preferredLocale: SupportedLocale,
+    createdAt: z.iso.datetime(),
+  }),
+  memberships: z.array(MembershipSummary),
+  platformRoles: z.array(PlatformRole),
+  bookings: z.array(ExportedBooking),
+});
+export type AccountExport = z.infer<typeof AccountExport>;

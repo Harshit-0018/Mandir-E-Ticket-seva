@@ -66,7 +66,7 @@ erDiagram
 ### 3.1 Identity & tenancy
 | Table | Key columns | Notes |
 |---|---|---|
-| `users`, `sessions`, `accounts`, `verifications` | Better Auth managed | phone (E.164) / email unique when present; `preferred_locale` |
+| `users`, `sessions`, `accounts`, `verifications` | Better Auth managed | phone (E.164) / email unique when present; `preferred_locale`; `deleted_at` (M7) with CHECK `users_deleted_anonymous`: a deleted row has empty name, no image and a `deleted-<id>@deleted.invalid` email |
 | `platform_roles` | `user_id, role` | `platform_admin`, `content_reviewer`, `support_agent` |
 | `memberships` | `id, user_id, temple_id, role, status, invited_by, created_at` | unique `(user_id, temple_id)`; role ∈ temple roles |
 | `saved_attendees` | `user_id, display_name, age_band` | no ID numbers |
@@ -161,11 +161,13 @@ Translations, facilities, sources and media live inside the revision document fo
 ## 4. Personal data inventory (DPDP-relevant)
 | Data | Table | Purpose | Retention (proposed) |
 |---|---|---|---|
-| Phone / email | users | login, booking notifications | while account active; deleted on request |
-| Attendee names, age band | booking_attendees, saved_attendees | gate verification of group | bookings: anonymise 12 months after slot (subject to legal review of DPDP Rule retention requirements); saved: until user deletes |
+| Phone / email | users | login, booking notifications | while account active; erased immediately on deletion (M7: row kept anonymous as a foreign-key anchor) |
+| Attendee names, age band | booking_attendees, saved_attendees | gate verification of group | names replaced by "(removed)" when the account is deleted (M7); bookings: anonymise 12 months after slot (subject to legal review of DPDP Rule retention requirements); saved: until user deletes |
 | IP (hashed), device id | audit_log, check_ins | security, fraud | 12 months |
 | Staff identity on actions | audit_log | accountability | per audit policy |
 No government ID numbers, no biometrics, no precise device location stored in R1.
+
+M7: migration `0008_account_deletion` adds `users.deleted_at` and its CHECK. Reports (`reporting` module) are a read-only query over `slots`, `slot_inventory`, `bookings` and `crowd_observations`; no report tables.
 
 ## 5. Seed & demo data
 - `DEMO` temples (fictional names, marked) with full schedules, bookings and simulated crowd data.

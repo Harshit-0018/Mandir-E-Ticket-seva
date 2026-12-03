@@ -2,7 +2,7 @@
 
 import type { MessageKey } from "@mds/i18n";
 import { formatDateTime } from "@/lib/format";
-import { t } from "@/lib/i18n";
+import { useLocale, useT } from "@/lib/i18n-client";
 import { useTempleLive } from "./temple-live";
 
 const TONE = {
@@ -13,6 +13,8 @@ const TONE = {
 
 /** Temple announcements and a temple-wide booking pause, live. Severity is written out, not only coloured. */
 export function AnnouncementsBanner() {
+  const t = useT();
+  const locale = useLocale();
   const live = useTempleLive();
   if (!live || live.status.status !== "ready") return null;
   const { announcements, pause } = live.status.data;
@@ -33,7 +35,7 @@ export function AnnouncementsBanner() {
           <p className="mt-1 whitespace-pre-line text-sm">{a.body}</p>
           {a.endsAt && (
             <p className="mt-2 text-xs text-text-muted">
-              {t("announce.until", { time: formatDateTime(a.endsAt) })}
+              {t("announce.until", { time: formatDateTime(a.endsAt, locale) })}
             </p>
           )}
         </article>

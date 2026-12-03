@@ -1,0 +1,25 @@
+import { type NextRequest, NextResponse } from "next/server";
+
+/**
+ * Website language routing (ADR-033). English lives at plain paths ("/temples") and Hindi under
+ * "/hi" ("/hi/temples"). Internally every page sits under app/[locale], so plain paths are rewritten
+ * to "/en/…"; an explicit "/en/…" address redirects to its plain form so each page has one URL.
+ */
+export function proxy(req: NextRequest) {
+  const { pathname, search } = req.nextUrl;
+  if (pathname === "/hi" || pathname.startsWith("/hi/")) return NextResponse.next();
+  if (pathname === "/en" || pathname.startsWith("/en/")) {
+    const url = req.nextUrl.clone();
+    url.pathname = pathname.slice(3) || "/";
+    return NextResponse.redirect(url, 308);
+  }
+  const url = req.nextUrl.clone();
+  url.pathname = `/en${pathname === "/" ? "" : pathname}`;
+  url.search = search;
+  return NextResponse.rewrite(url);
+}
+
+export const config = {
+  // Everything except Next internals, the revalidation API and root-level files (icon, robots, sitemap).
+  matcher: ["/((?!_next/|api/|icon\\.svg|robots\\.txt|sitemap\\.xml|favicon\\.ico).*)"],
+};

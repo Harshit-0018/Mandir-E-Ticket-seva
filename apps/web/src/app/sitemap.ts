@@ -1,19 +1,31 @@
 import type { MetadataRoute } from "next";
 import { getSitemap } from "@/lib/catalog";
+import { localePath } from "@/lib/locale";
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
 export const dynamic = "force-dynamic";
 
+/** Each page in English with its Hindi alternate (hreflang), as Google recommends for translated pages. */
+function entry(
+  path: string,
+  extra: Omit<MetadataRoute.Sitemap[number], "url" | "alternates">,
+): MetadataRoute.Sitemap[number] {
+  const en = `${SITE_URL}${localePath("en", path)}`;
+  const hi = `${SITE_URL}${localePath("hi", path)}`;
+  return { url: en, alternates: { languages: { en, hi } }, ...extra };
+}
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const temples = await getSitemap().catch(() => []);
   return [
-    { url: `${SITE_URL}/`, changeFrequency: "weekly", priority: 1 },
-    { url: `${SITE_URL}/temples`, changeFrequency: "daily", priority: 0.8 },
-    ...temples.map((t) => ({
-      url: `${SITE_URL}/temples/${t.slug}`,
-      lastModified: new Date(t.publishedAt),
-      changeFrequency: "weekly" as const,
-      priority: 0.7,
-    })),
+    entry("/", { changeFrequency: "weekly", priority: 1 }),
+    entry("/temples", { changeFrequency: "daily", priority: 0.8 }),
+    ...temples.map((t) =>
+      entry(`/temples/${t.slug}`, {
+        lastModified: new Date(t.publishedAt),
+        changeFrequency: "weekly",
+        priority: 0.7,
+      }),
+    ),
   ];
 }

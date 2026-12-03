@@ -19,6 +19,8 @@ import { HealthModule } from "./modules/health/index.js";
 import { IdentityModule } from "./modules/identity/index.js";
 import { NotificationsModule } from "./modules/notifications/index.js";
 import { OutboxModule } from "./modules/outbox/index.js";
+import { PrivacyModule } from "./modules/privacy/index.js";
+import { ReportingModule } from "./modules/reporting/index.js";
 import { TenancyModule } from "./modules/tenancy/index.js";
 
 @Module({
@@ -65,6 +67,8 @@ import { TenancyModule } from "./modules/tenancy/index.js";
     TicketingModule,
     OperationsModule,
     CrowdModule,
+    PrivacyModule,
+    ReportingModule,
     HealthModule,
   ],
 })

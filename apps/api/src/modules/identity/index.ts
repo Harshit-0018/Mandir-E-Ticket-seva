@@ -8,9 +8,11 @@ import { EMAIL_SENDER, type EmailSender } from "../notifications/index.js";
 import { AUTH, createAuth } from "./application/auth.js";
 import { AuthGuard } from "./application/auth.guard.js";
 import { MeService } from "./application/me.service.js";
+import { UserLifecycleService } from "./application/user-lifecycle.service.js";
 import { MeController } from "./http/me.controller.js";
 
 export { AUTH, AUTH_BASE_PATH, CLIENT_IP_HEADER, type Auth } from "./application/auth.js";
+export { UserLifecycleService } from "./application/user-lifecycle.service.js";
 
 @Global()
 @Module({
@@ -37,7 +39,8 @@ export { AUTH, AUTH_BASE_PATH, CLIENT_IP_HEADER, type Auth } from "./application
     },
     { provide: APP_GUARD, useClass: AuthGuard },
     MeService,
+    UserLifecycleService,
   ],
-  exports: [AUTH],
+  exports: [AUTH, UserLifecycleService],
 })
 export class IdentityModule {}

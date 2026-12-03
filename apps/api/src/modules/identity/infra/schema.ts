@@ -18,10 +18,16 @@ export const users = pgTable(
     preferredLocale: text("preferred_locale").notNull().default("en"),
     createdAt: ts("created_at").notNull().defaultNow(),
     updatedAt: ts("updated_at").notNull().defaultNow(),
+    /** Set when the person deleted their account (M7); the row stays only as an anonymous anchor. */
+    deletedAt: ts("deleted_at"),
   },
   (t) => [
     check("users_email_lowercase", sql`${t.email} = lower(${t.email})`),
     check("users_locale_valid", sql`${t.preferredLocale} in ('en', 'hi')`),
+    check(
+      "users_deleted_anonymous",
+      sql`${t.deletedAt} is null or (${t.name} = '' and ${t.image} is null and ${t.email} like 'deleted-%@deleted.invalid')`,
+    ),
   ],
 );
 

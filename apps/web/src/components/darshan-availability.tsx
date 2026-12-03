@@ -8,30 +8,33 @@ import type {
   PublicPause,
   Recommendations,
 } from "@mds/contracts";
-import type { MessageKey } from "@mds/i18n";
+import { INTL_LOCALE, type Locale, type MessageKey } from "@mds/i18n";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { API_URL } from "@/lib/api";
 import { formatDateTime, formatTime } from "@/lib/format";
-import { t } from "@/lib/i18n";
+import { useLocale, useLocalePath, useT } from "@/lib/i18n-client";
 import { classLabel } from "./provenance-badge";
 import { useTempleLive } from "./temple-live";
 
 type Load<T> = { status: "loading" } | { status: "error" } | { status: "ready"; data: T };
 type DayState = AvailabilityDay["state"];
 
-const dayFmt = new Intl.DateTimeFormat("en-IN", {
-  weekday: "short",
-  day: "numeric",
-  month: "short",
-  timeZone: "UTC",
-});
-const longFmt = new Intl.DateTimeFormat("en-IN", {
-  weekday: "long",
-  day: "numeric",
-  month: "long",
-  timeZone: "UTC",
-});
+const fmts = new Map<string, Intl.DateTimeFormat>();
+function dateFmt(locale: Locale, long: boolean): Intl.DateTimeFormat {
+  const key = `${locale}:${long}`;
+  let f = fmts.get(key);
+  if (!f) {
+    f = new Intl.DateTimeFormat(INTL_LOCALE[locale], {
+      weekday: long ? "long" : "short",
+      day: "numeric",
+      month: long ? "long" : "short",
+      timeZone: "UTC",
+    });
+    fmts.set(key, f);
+  }
+  return f;
+}
 const asDate = (iso: string) => new Date(`${iso}T00:00:00Z`);
 
 /** Text + shape carry the meaning; colour only reinforces it (WCAG 1.4.1). */
@@ -59,6 +62,9 @@ async function getJson<T>(path: string, signal?: AbortSignal): Promise<T> {
  * Shows remaining-capacity buckets only; it says nothing about crowd levels.
  */
 export function DarshanAvailability({ slug, isDemo }: { slug: string; isDemo: boolean }) {
+  const t = useT();
+  const locale = useLocale();
+  const lp = useLocalePath();
   const [types, setTypes] = useState<Load<PublicDarshanTypes["items"]>>({ status: "loading" });
   const [typeId, setTypeId] = useState<string | null>(null);
   const [calendar, setCalendar] = useState<Load<AvailabilityCalendar>>({ status: "loading" });
@@ -227,7 +233,9 @@ export function DarshanAvailability({ slug, isDemo }: { slug: string; isDemo: bo
                     selected ? "outline outline-2 outline-offset-1 outline-primary" : ""
                   }`}
                 >
-                  <span className="font-medium text-text">{dayFmt.format(asDate(d.date))}</span>
+                  <span className="font-medium text-text">
+                    {dateFmt(locale, false).format(asDate(d.date))}
+                  </span>
                   <span>
                     <span aria-hidden="true">{style.mark} </span>
                     {t(`avail.state.${d.state}` as MessageKey)}
@@ -242,7 +250,7 @@ export function DarshanAvailability({ slug, isDemo }: { slug: string; isDemo: bo
       {date && day.status === "ready" && day.data.date === date && (
         <div className="mt-4" aria-live="polite">
           <h3 id="slots-heading" className="font-semibold">
-            {t("avail.slotsOn", { date: longFmt.format(asDate(date)) })}
+            {t("avail.slotsOn", { date: dateFmt(locale, true).format(asDate(date)) })}
           </h3>
           {day.data.note && (
             <p className="mt-2 rounded-md bg-surface-muted p-3 text-sm">
@@ -252,7 +260,7 @@ export function DarshanAvailability({ slug, isDemo }: { slug: string; isDemo: bo
           {pause && (
             <p role="status" className="mt-2 rounded-md border border-danger/50 bg-danger/10 p-3 font-medium">
               {pause.until
-                ? t("avail.pausedUntil", { reason: pause.reason, until: formatDateTime(pause.until) })
+                ? t("avail.pausedUntil", { reason: pause.reason, until: formatDateTime(pause.until, locale) })
                 : t("avail.paused", { reason: pause.reason })}
             </p>
           )}
@@ -262,7 +270,7 @@ export function DarshanAvailability({ slug, isDemo }: { slug: string; isDemo: bo
               <p className="mt-1 text-xs text-text-muted">
                 {recs.basis === "HISTORICAL_PATTERN"
                   ? t("rec.basis.HISTORICAL_PATTERN", {
-                      class: classLabel(recs.basisDataClass ?? "HISTORICAL"),
+                      class: classLabel(t, recs.basisDataClass ?? "HISTORICAL"),
                     })
                   : t("rec.basis.BOOKING_LOAD")}
               </p>
@@ -279,7 +287,7 @@ export function DarshanAvailability({ slug, isDemo }: { slug: string; isDemo: bo
                     </span>
                     {!pause && (
                       <Link
-                        href={`/book?slot=${r.slotId}`}
+                        href={lp(`/book?slot=${r.slotId}`)}
                         aria-label={t("rec.book", { time: slotLabel(r.localStart, r.localEnd) })}
                         className="inline-flex min-h-10 items-center justify-center rounded-md border border-primary px-3 text-sm font-medium hover:bg-primary/10"
                       >
@@ -314,7 +322,7 @@ export function DarshanAvailability({ slug, isDemo }: { slug: string; isDemo: bo
                     </span>
                     {s.state !== "FULL" && !pause && (
                       <Link
-                        href={`/book?slot=${s.slotId}`}
+                        href={lp(`/book?slot=${s.slotId}`)}
                         aria-label={t("avail.bookSlot", {
                           time: `${formatTime(s.localStart)} – ${formatTime(s.localEnd === "24:00" ? "00:00" : s.localEnd)}`,
                         })}

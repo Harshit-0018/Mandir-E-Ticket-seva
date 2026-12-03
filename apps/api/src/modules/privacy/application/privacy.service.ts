@@ -1,0 +1,92 @@
+import { Inject, Injectable, Logger } from "@nestjs/common";
+import {
+  type AccountExport,
+  MembershipSummary,
+  PlatformRole,
+  SupportedLocale,
+  BookingMode,
+  TempleRole,
+} from "@mds/contracts";
+import { and, asc, eq } from "drizzle-orm";
+import type { Principal } from "../../../common/auth/principal.js";
+import { Clock } from "../../../common/clock.js";
+import { DRIZZLE, type Database } from "../../../infra/database/database.module.js";
+import { AuditService } from "../../audit/index.js";
+import { BookingService } from "../../booking/index.js";
+import { UserLifecycleService } from "../../identity/index.js";
+import { memberships, temples } from "../../tenancy/infra/schema.js";
+
+/**
+ * The person's rights over their own data (India's DPDP Act; ADR-033): a full export, and deletion
+ * that cancels what is still upcoming and erases what identifies them, in one transaction.
+ */
+@Injectable()
+export class PrivacyService {
+  private readonly logger = new Logger(PrivacyService.name);
+
+  constructor(
+    @Inject(DRIZZLE) private readonly db: Database,
+    @Inject(Clock) private readonly clock: Clock,
+    @Inject(AuditService) private readonly audit: AuditService,
+    @Inject(BookingService) private readonly bookings: BookingService,
+    @Inject(UserLifecycleService) private readonly users: UserLifecycleService,
+  ) {}
+
+  async export(p: Principal): Promise<AccountExport> {
+    const [profile, bookings, rows] = await Promise.all([
+      this.users.profile(p.userId),
+      this.bookings.exportForUser(p.userId),
+      this.db
+        .select({
+          membershipId: memberships.id,
+          templeId: temples.id,
+          templeSlug: temples.slug,
+          templeName: temples.name,
+          bookingMode: temples.bookingMode,
+          role: memberships.role,
+        })
+        .from(memberships)
+        .innerJoin(temples, eq(temples.id, memberships.templeId))
+        .where(and(eq(memberships.userId, p.userId), eq(memberships.status, "ACTIVE")))
+        .orderBy(asc(temples.name)),
+    ]);
+    return {
+      exportedAt: this.clock.now().toISOString(),
+      profile: {
+        ...profile,
+        preferredLocale: SupportedLocale.parse(profile.preferredLocale),
+        createdAt: profile.createdAt.toISOString(),
+      },
+      memberships: rows.map((r) =>
+        MembershipSummary.parse({
+          ...r,
+          bookingMode: BookingMode.parse(r.bookingMode),
+          role: TempleRole.parse(r.role),
+        }),
+      ),
+      platformRoles: p.platformRoles.map((r) => PlatformRole.parse(r)),
+      bookings,
+    };
+  }
+
+  async deleteAccount(p: Principal, requestId?: string): Promise<void> {
+    const now = this.clock.now();
+    const result = await this.db.transaction(async (tx) => {
+      const { email } = await this.users.lockForDeletion(tx, p.userId);
+      // Cancellation audit rows name the account by id only (empty email is stored as null); the email is about to disappear.
+      const actor = { userId: p.userId, email: "", name: "" };
+      const closed = await this.bookings.closeForDeletedUser(tx, actor);
+      await this.users.anonymise(tx, p.userId, email, now);
+      await this.audit.record(tx, {
+        actor,
+        action: "user.deleted",
+        entity: "user",
+        entityId: p.userId,
+        after: { cancelledBookings: closed.cancelled, releasedHolds: closed.holdsReleased },
+        requestId,
+      });
+      return closed;
+    });
+    this.logger.log(`account ${p.userId} deleted (${result.cancelled} bookings cancelled)`);
+  }
+}

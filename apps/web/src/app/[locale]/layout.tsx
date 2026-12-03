@@ -1,0 +1,70 @@
+import type { Metadata, Viewport } from "next";
+import { notFound } from "next/navigation";
+import type { ReactNode } from "react";
+import { isLocale, LOCALES } from "@mds/i18n";
+import { OfflineBanner } from "@/components/offline-banner";
+import { SiteFooter, SiteHeader } from "@/components/site-chrome";
+import { getI18n } from "@/lib/i18n";
+import { LocaleProvider } from "@/lib/i18n-client";
+import "../globals.css";
+
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
+
+export function generateStaticParams() {
+  return LOCALES.map((locale) => ({ locale }));
+}
+
+export async function generateMetadata(): Promise<Metadata> {
+  const { t, locale } = await getI18n();
+  return {
+    metadataBase: new URL(SITE_URL),
+    title: { default: t("common.productName"), template: `%s · ${t("common.productName")}` },
+    description: t("web.tagline"),
+    openGraph: {
+      siteName: t("common.productName"),
+      type: "website",
+      locale: locale === "hi" ? "hi_IN" : "en_IN",
+    },
+  };
+}
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#FBF8F3" },
+    { media: "(prefers-color-scheme: dark)", color: "#15120F" },
+  ],
+};
+
+export default async function RootLayout({
+  children,
+  params,
+}: {
+  children: ReactNode;
+  params: Promise<{ locale: string }>;
+}) {
+  const { locale: raw } = await params;
+  if (!isLocale(raw)) notFound();
+  const { t } = await getI18n();
+  return (
+    <html lang={raw}>
+      <body className="flex min-h-dvh flex-col">
+        <LocaleProvider locale={raw}>
+          <a
+            href="#main"
+            className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-surface focus:px-4 focus:py-2 focus:shadow"
+          >
+            {t("web.skipToContent")}
+          </a>
+          <OfflineBanner />
+          <SiteHeader />
+          <main id="main" className="flex-1">
+            {children}
+          </main>
+          <SiteFooter />
+        </LocaleProvider>
+      </body>
+    </html>
+  );
+}

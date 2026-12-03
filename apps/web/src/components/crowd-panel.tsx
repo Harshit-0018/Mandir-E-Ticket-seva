@@ -2,7 +2,7 @@
 
 import type { ZoneCrowd } from "@mds/contracts";
 import type { MessageKey } from "@mds/i18n";
-import { t } from "@/lib/i18n";
+import { useT } from "@/lib/i18n-client";
 import { CrowdPattern } from "./crowd-pattern";
 import { isStaleNow, ProvenanceBadge } from "./provenance-badge";
 import { useTempleLive } from "./temple-live";
@@ -15,6 +15,7 @@ const LEVEL_MARK = { LOW: "▁", MODERATE: "▃", HIGH: "▅", VERY_HIGH: "▇" 
  * pattern. Shows an honest empty state for temples that take bookings here; otherwise nothing when there is no data.
  */
 export function CrowdPanel({ slug, bookable }: { slug: string; bookable: boolean }) {
+  const t = useT();
   const live = useTempleLive();
   if (!live) return null;
   const { crowd, mode, now } = live;
@@ -66,6 +67,7 @@ export function CrowdPanel({ slug, bookable }: { slug: string; bookable: boolean
 }
 
 function Zone({ zone, freshness, now }: { zone: ZoneCrowd; freshness: number; now: number }) {
+  const t = useT();
   const anyStale = [zone.level, zone.wait].some((v) => v && isStaleNow(v, freshness, now));
   return (
     <li
