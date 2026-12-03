@@ -168,10 +168,10 @@ Generates `SIMULATED` observations per demo temple from parameterised profiles (
 | `scheduling` | materialise-slots | daily 00:30 IST + on template change |
 | `notifications` | dispatch-outbox | continuous poll (1 s) / LISTEN-NOTIFY |
 | `notifications` | send-reminders | hourly (bookings starting in 24 h) |
-| `crowd` | recompute-snapshot | on observation/check-in event (debounced 15 s) |
-| `crowd` | aggregate-hourly-stats | nightly |
+| `crowd` | recompute-snapshot | ✅ in the observation's transaction (M6) |
+| `crowd` | aggregate-hourly-stats, ensure partitions, live demo simulation | ✅ worker `CrowdSweeper`: hourly / hourly / every 10 min (M6) |
 | `maintenance` | purge-idempotency-keys, purge-expired-otp | daily |
-| intelligence | simulate (R1, demo envs only), forecast (R3) | cron |
+| intelligence | forecast (R3); the R1 simulator runs in the API worker (ADR-032) | cron |
 
 ## 8. Error model (✅)
 RFC 9457 problem details with stable `code`:
