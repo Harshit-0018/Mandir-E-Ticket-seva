@@ -15,12 +15,14 @@ export function useAccount(refreshKey?: string): Account {
   const [account, setAccount] = useState<Account>({ status: "loading" });
   useEffect(() => {
     let live = true;
-    api
-      .GET("/v1/me")
-      .then(
-        ({ data }) =>
-          live && setAccount(data ? { status: "signed-in", email: data.email } : { status: "signed-out" }),
-      )
+    // get-session answers 200 with null when signed out, so signed-out visitors see no error in the console.
+    fetch(`${API_URL}/v1/auth/get-session`, { credentials: "include" })
+      .then((res) => (res.ok ? (res.json() as Promise<{ user?: { email?: string } } | null>) : null))
+      .then((session) => {
+        if (!live) return;
+        const email = session?.user?.email;
+        setAccount(email ? { status: "signed-in", email } : { status: "signed-out" });
+      })
       .catch(() => live && setAccount({ status: "signed-out" }));
     return () => {
       live = false;

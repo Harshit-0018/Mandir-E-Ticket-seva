@@ -1158,6 +1158,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/admin/system": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Platform health: dependencies, background jobs, outbox, recent server errors, totals */
+        get: operations["SystemController_status"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/health/live": {
         parameters: {
             query?: never;
@@ -6166,6 +6183,78 @@ export interface operations {
                 };
             };
             /** @description Requires temple permission reports.read */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    SystemController_status: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        version: string;
+                        environment: string;
+                        /** Format: date-time */
+                        startedAt: string;
+                        /** Format: date-time */
+                        checkedAt: string;
+                        uptimeSeconds: number;
+                        checks: {
+                            database: {
+                                ok: boolean;
+                                latencyMs: number | null;
+                                detail: string | null;
+                            };
+                            postgis: {
+                                ok: boolean;
+                                latencyMs: number | null;
+                                detail: string | null;
+                            };
+                            cache: {
+                                ok: boolean;
+                                latencyMs: number | null;
+                                detail: string | null;
+                            };
+                        };
+                        jobs: {
+                            /** @enum {string} */
+                            name: "outbox" | "schedule" | "holds" | "crowd" | "retention";
+                            /** Format: date-time */
+                            lastRunAt: string | null;
+                            expectedEverySeconds: number;
+                            /** @enum {string} */
+                            status: "OK" | "LATE" | "NEVER";
+                        }[];
+                        outbox: {
+                            pending: number;
+                            failed: number;
+                            oldestPendingSeconds: number | null;
+                        };
+                        serverErrorsLast24h: number | null;
+                        totals: {
+                            publishedTemples: number;
+                            accounts: number;
+                            bookingsNext7Days: number;
+                            bookingsLast24h: number;
+                        };
+                    };
+                };
+            };
+            /** @description Requires platform permission platform.system.read */
             403: {
                 headers: {
                     [name: string]: unknown;

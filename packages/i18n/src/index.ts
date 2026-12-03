@@ -36,6 +36,11 @@ export const WEBSITE_PREFIXES = [
   "pattern.",
   "rec.",
   "announce.",
+  "footer.",
+  "legal.",
+  "about.",
+  "privacy.",
+  "terms.",
 ] as const;
 
 const catalogues: Record<Locale, Partial<Record<MessageKey, string>>> = { en, hi };

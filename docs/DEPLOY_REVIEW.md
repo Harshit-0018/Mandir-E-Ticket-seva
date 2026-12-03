@@ -53,5 +53,14 @@ One free Oracle Cloud Arm VM running everything with Docker Compose (`deploy/rev
 - Keep `/opt/mds-data/secrets.env`: losing it means new sessions and a new pass-signing key (old passes stop verifying).
 - Limits: no SLA; Oracle may reclaim Always Free VMs that stay almost idle for a week; Let's Encrypt allows 50 certificates per registered domain per week (DuckDNS subdomains are their own registered domain under the public suffix).
 
+## Monitoring (M8)
+- **Uptime:** `.github/workflows/uptime-review.yml` checks the API, website, Hindi website and console every 30 minutes (and HTTPS certificate expiry). A failed run appears in the Actions tab and GitHub emails the repository owner. It uses the same secrets; nothing extra to set up.
+- **Status page:** console → *System status* (platform staff): database, PostGIS and Valkey checks with latency, each background job's last run (On time / Late / Not run), outgoing-message backlog and failures, server errors in the last 24 hours, totals. Shows the deployed commit (`APP_VERSION`).
+- **Logs:** `sudo docker compose logs -f api` on the server (JSON, request ids, secrets redacted; rotated at 3 × 10 MB per service).
+- **Limits:** the API allows 1,200 reads and 240 writes a minute per IP address (`API_RATE_LIMIT=true`).
+
+## Demo access
+Each deploy makes `ADMIN_EMAIL` a temple administrator of the three fictional demo temples (`demo-access` CLI; never real temples), so the founder can run `DEMO_SCRIPT.md`. The footer shows `GMAIL_ADDRESS` as the contact address for questions and data-protection requests.
+
 ## Moving to a real domain later
 Change `SITE_DOMAIN`, point the domain's `@`, `api` and `console` records at the VM, run the workflow. A public launch (removing the password) is a separate founder decision.

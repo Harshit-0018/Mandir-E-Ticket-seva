@@ -34,10 +34,12 @@ describe("parseEnv", () => {
       SMTP_URL: "smtp://mail:25",
       TICKET_SIGNING_KEY: "A".repeat(43),
       TICKET_KEY_ID: "k2026-test",
+      API_RATE_LIMIT: "true",
     };
     expect(parseEnv(prod).EMAIL_TRANSPORT).toBe("smtp");
     expect(() => parseEnv({ ...prod, TICKET_SIGNING_KEY: undefined })).toThrow(/TICKET_SIGNING_KEY/);
     expect(() => parseEnv({ ...prod, AUTH_RATE_LIMIT: "false" })).toThrow(/AUTH_RATE_LIMIT/);
+    expect(() => parseEnv({ ...prod, API_RATE_LIMIT: "false" })).toThrow(/API_RATE_LIMIT/);
   });
 
   it("requires SMTP_URL for the smtp transport", () => {
@@ -56,6 +58,7 @@ describe("parseEnv", () => {
       SMTP_URL: "smtps://mds.review%40gmail.com:abcdefghijklmnop@smtp.gmail.com:465",
       TICKET_SIGNING_KEY: "A".repeat(43),
       TICKET_KEY_ID: "k20261203-abc123",
+      API_RATE_LIMIT: "true",
       WEB_INTERNAL_URL: "http://web:3000",
       CORS_ORIGINS: "https://mds.duckdns.org,https://console.mds.duckdns.org",
     });

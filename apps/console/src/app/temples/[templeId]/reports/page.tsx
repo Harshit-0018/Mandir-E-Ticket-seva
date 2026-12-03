@@ -145,7 +145,7 @@ function Reports() {
           <p className="text-text-muted">{t("reports.empty")}</p>
         ) : (
           <div
-            className="overflow-x-auto rounded-lg border border-border"
+            className="relative overflow-x-auto rounded-lg border border-border"
             tabIndex={0}
             role="group"
             aria-label={t("reports.title")}

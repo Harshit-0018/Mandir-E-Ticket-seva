@@ -13,6 +13,7 @@ import { OutboxWorker } from "./modules/outbox/index.js";
 import { ScheduleSweeper } from "./modules/scheduling/index.js";
 import { HoldSweeper } from "./modules/booking/index.js";
 import { CrowdSweeper } from "./modules/crowd/index.js";
+import { RetentionSweeper } from "./modules/identity/index.js";
 
 const app = await NestFactory.createApplicationContext(AppModule, { bufferLogs: true });
 app.useLogger(app.get(Logger));
@@ -25,9 +26,11 @@ sweeper.start(app.get<Env>(ENV).SCHEDULE_SWEEP_MS);
 holds.start(app.get<Env>(ENV).HOLD_SWEEP_MS);
 const crowd = app.get(CrowdSweeper);
 crowd.start(app.get<Env>(ENV).CROWD_SWEEP_MS);
+const retention = app.get(RetentionSweeper);
+retention.start();
 
 const shutdown = async () => {
-  await Promise.all([worker.stop(), sweeper.stop(), holds.stop(), crowd.stop()]);
+  await Promise.all([worker.stop(), sweeper.stop(), holds.stop(), crowd.stop(), retention.stop()]);
   await app.close();
   process.exit(0);
 };

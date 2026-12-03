@@ -77,7 +77,7 @@ export function DarshanAvailability({ slug, isDemo }: { slug: string; isDemo: bo
   useEffect(() => {
     const ctl = new AbortController();
     setTypes({ status: "loading" });
-    getJson<PublicDarshanTypes>(`temples/${slug}/darshan-types`, ctl.signal)
+    getJson<PublicDarshanTypes>(`temples/${slug}/darshan-types?locale=${locale}`, ctl.signal)
       .then((d) => {
         setTypes({ status: "ready", data: d.items });
         setTypeId((cur) => cur ?? d.items[0]?.id ?? null);
@@ -89,7 +89,7 @@ export function DarshanAvailability({ slug, isDemo }: { slug: string; isDemo: bo
           );
       });
     return () => ctl.abort();
-  }, [slug, attempt]);
+  }, [slug, attempt, locale]);
 
   useEffect(() => {
     if (!typeId) return;
@@ -219,7 +219,7 @@ export function DarshanAvailability({ slug, isDemo }: { slug: string; isDemo: bo
       {calendar.status === "ready" && (
         <fieldset className="mt-5 min-w-0">
           <legend className="mb-2 text-sm font-medium">{t("avail.chooseDate")}</legend>
-          <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-2">
+          <div className="relative -mx-1 flex gap-2 overflow-x-auto px-1 pb-2">
             {calendar.data.days.map((d) => {
               const style = STATE_STYLE[d.state];
               const selected = d.date === date;

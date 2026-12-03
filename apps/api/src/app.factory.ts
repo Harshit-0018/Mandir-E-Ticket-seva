@@ -8,10 +8,14 @@ import { Logger } from "nestjs-pino";
 import { AppModule } from "./app.module.js";
 import { AppException } from "./common/app-exception.js";
 import { originCheck } from "./common/origin-check.js";
+import { rateLimit, securityHeaders } from "./common/rate-limit.js";
 import { ProblemDetailsFilter } from "./common/problem-details.filter.js";
 import { ENV } from "./config/config.module.js";
+import { CACHE_CLIENT } from "./infra/cache/cache.module.js";
+import { Monitoring } from "./infra/monitoring/monitoring.module.js";
 import type { Env } from "./config/env.js";
 import { AUTH, AUTH_BASE_PATH, type Auth, CLIENT_IP_HEADER } from "./modules/identity/index.js";
+import type { Redis } from "ioredis";
 
 export const API_PREFIX = "v1";
 
@@ -38,7 +42,17 @@ export async function createApp(options: CreateAppOptions = {}): Promise<INestAp
   server.disable("x-powered-by");
   server.set("trust proxy", 1);
 
+  server.use(securityHeaders(`/${API_PREFIX}/docs`));
   server.use(originCheck(env.CORS_ORIGINS));
+  if (env.API_RATE_LIMIT) {
+    server.use(
+      rateLimit(app.get<Redis>(CACHE_CLIENT), {
+        readsPerMinute: env.API_READS_PER_MINUTE,
+        writesPerMinute: env.API_WRITES_PER_MINUTE,
+        skip: (path) => path.startsWith(`/${API_PREFIX}/health/`),
+      }),
+    );
+  }
   // Rate limiting keys on the real client IP. `trust proxy` = 1 trusts exactly one proxy hop (Caddy/ALB),
   // so req.ip cannot be spoofed with a forged X-Forwarded-For chain.
   server.use((req: express.Request, _res: express.Response, next: express.NextFunction) => {
@@ -65,7 +79,8 @@ export async function createApp(options: CreateAppOptions = {}): Promise<INestAp
         ),
     }),
   );
-  app.useGlobalFilters(new ProblemDetailsFilter());
+  const monitoring = app.get(Monitoring);
+  app.useGlobalFilters(new ProblemDetailsFilter(() => void monitoring.serverError()));
 
   if (env.OPENAPI_UI && env.NODE_ENV !== "production") {
     SwaggerModule.setup(`${API_PREFIX}/docs`, app, () => buildOpenApiDocument(app), {

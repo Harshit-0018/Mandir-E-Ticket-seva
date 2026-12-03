@@ -8,7 +8,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { type FormEvent, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { api, problemText, useAccount } from "@/lib/client";
 import { formatTime } from "@/lib/format";
-import { useLocalePath, useT } from "@/lib/i18n-client";
+import { useLocale, useLocalePath, useT } from "@/lib/i18n-client";
 
 const dateFmt = new Intl.DateTimeFormat("en-IN", {
   weekday: "long",
@@ -47,6 +47,7 @@ const mmss = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, 
 
 function Book() {
   const t = useT();
+  const locale = useLocale();
   const lp = useLocalePath();
   const params = useSearchParams();
   const router = useRouter();
@@ -79,10 +80,10 @@ function Book() {
   useEffect(() => {
     if (!slotId) return;
     api
-      .GET("/v1/catalog/slots/{slotId}", { params: { path: { slotId }, query: {} } })
+      .GET("/v1/catalog/slots/{slotId}", { params: { path: { slotId }, query: { locale } } })
       .then(({ data }) => (data ? setSlot(data) : setSlotError(true)))
       .catch(() => setSlotError(true));
-  }, [slotId]);
+  }, [slotId, locale]);
 
   // Send signed-out visitors to sign in, then straight back here.
   useEffect(() => {

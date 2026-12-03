@@ -14,7 +14,7 @@ import { TempleCard } from "@/components/temple-card";
 import { getNearby, getTemple } from "@/lib/catalog";
 import { formatDate, formatTime } from "@/lib/format";
 import { getI18n } from "@/lib/i18n";
-import { localePath } from "@/lib/locale";
+import { localePath, stateName } from "@/lib/locale";
 
 // Profiles are rendered on first request, cached, and refreshed when the API publishes a change.
 export const revalidate = 3600;
@@ -152,7 +152,7 @@ export default async function TemplePage({ params }: Props) {
                 href={lp(`/temples?state=${d.location.stateCode}`)}
                 className="underline-offset-4 hover:underline"
               >
-                {INDIAN_STATES[d.location.stateCode]}
+                {stateName(d.location.stateCode, locale)}
               </Link>
             </p>
             <h1 className="font-serif text-3xl leading-tight sm:text-4xl" lang={contentLang}>
@@ -165,7 +165,7 @@ export default async function TemplePage({ params }: Props) {
               {[
                 d.location.city,
                 d.location.district === d.location.city ? null : d.location.district,
-                INDIAN_STATES[d.location.stateCode],
+                stateName(d.location.stateCode, locale),
               ]
                 .filter(Boolean)
                 .join(", ")}

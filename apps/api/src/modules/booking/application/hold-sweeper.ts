@@ -1,5 +1,6 @@
 import { Inject, Injectable, Logger } from "@nestjs/common";
 import { Clock } from "../../../common/clock.js";
+import { Monitoring } from "../../../infra/monitoring/monitoring.module.js";
 import { BookingService } from "./booking.service.js";
 import { IdempotencyService } from "./idempotency.service.js";
 
@@ -16,6 +17,7 @@ export class HoldSweeper {
     @Inject(BookingService) private readonly booking: BookingService,
     @Inject(IdempotencyService) private readonly idempotency: IdempotencyService,
     @Inject(Clock) private readonly clock: Clock,
+    @Inject(Monitoring) private readonly monitoring: Monitoring,
   ) {}
 
   start(intervalMs = 15_000): void {
@@ -42,6 +44,7 @@ export class HoldSweeper {
       this.lastPurge = now;
       await this.idempotency.purge(this.clock.now());
     }
+    await this.monitoring.beat("holds");
   }
 
   async stop(): Promise<void> {

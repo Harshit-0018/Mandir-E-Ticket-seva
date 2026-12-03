@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { INDIAN_STATES, type StateCode } from "@mds/contracts";
+import { INDIAN_STATES } from "@mds/contracts";
 import { Alert, EmptyState } from "@mds/ui-web";
 import { TempleCard } from "@/components/temple-card";
 import { CatalogUnavailableError, getFacets, searchTemples } from "@/lib/catalog";
 import { getI18n } from "@/lib/i18n";
+import { stateName } from "@/lib/locale";
 
 export const dynamic = "force-dynamic";
 const PAGE_SIZE = 12;
@@ -33,10 +34,8 @@ export async function generateMetadata({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }): Promise<Metadata> {
   const q = parse(await searchParams);
-  const { t } = await getI18n();
-  const title = q.state
-    ? t("search.statePage", { state: INDIAN_STATES[q.state as StateCode] })
-    : t("search.title");
+  const { t, locale } = await getI18n();
+  const title = q.state ? t("search.statePage", { state: stateName(q.state, locale) }) : t("search.title");
   // Filtered result pages are thin duplicates; only the unfiltered list and state pages are indexed.
   const indexable = !q.q && !q.deity && q.page === "1";
   return {
@@ -66,7 +65,7 @@ export default async function TemplesPage({
 }) {
   const query = parse(await searchParams);
   const page = Number(query.page);
-  const { t, lp } = await getI18n();
+  const { t, lp, locale } = await getI18n();
 
   let data: Awaited<ReturnType<typeof searchTemples>> | null = null;
   let facets: Awaited<ReturnType<typeof getFacets>> | null = null;
@@ -81,7 +80,7 @@ export default async function TemplesPage({
 
   const pages = data ? Math.max(1, Math.ceil(data.total / PAGE_SIZE)) : 1;
   const heading = query.state
-    ? t("search.statePage", { state: INDIAN_STATES[query.state as StateCode] })
+    ? t("search.statePage", { state: stateName(query.state, locale) })
     : t("search.title");
 
   return (
@@ -119,7 +118,7 @@ export default async function TemplesPage({
             <option value="">{t("search.allStates")}</option>
             {facets?.states.map((s) => (
               <option key={s.code} value={s.code}>
-                {s.name}
+                {stateName(s.code, locale)}
               </option>
             ))}
           </select>

@@ -1,0 +1,48 @@
+name: Review site uptime
+
+# Free uptime monitoring for the private review site (M8, ADR-034). Every 30 minutes it checks the
+# website (with the review password), the console and the API's readiness. A failed run is shown in
+# the Actions tab and GitHub emails the repository owner. Skips quietly until SITE_DOMAIN is set.
+on:
+  schedule:
+    - cron: "17,47 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Check review site
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      SITE_DOMAIN: ${{ secrets.SITE_DOMAIN }}
+      REVIEW_USERNAME: ${{ secrets.REVIEW_USERNAME }}
+      REVIEW_PASSWORD: ${{ secrets.REVIEW_PASSWORD }}
+    steps:
+      - name: Check
+        run: |
+          if [ -z "$SITE_DOMAIN" ]; then
+            echo "::notice::SITE_DOMAIN not set yet; nothing to check."
+            exit 0
+          fi
+          fail=0
+          check() {
+            local name="$1" url="$2"; shift 2
+            local code
+            code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 --retry 2 --retry-delay 10 "$@" "$url" || echo 000)
+            if [ "$code" = "200" ]; then echo "OK   $name ($code)"; else echo "::error::$name answered $code ($url)"; fail=1; fi
+          }
+          check "API ready"  "https://api.$SITE_DOMAIN/v1/health/ready"
+          check "Website"    "https://$SITE_DOMAIN/" -u "$REVIEW_USERNAME:$REVIEW_PASSWORD"
+          check "Hindi site" "https://$SITE_DOMAIN/hi" -u "$REVIEW_USERNAME:$REVIEW_PASSWORD"
+          check "Console"    "https://console.$SITE_DOMAIN/" -u "$REVIEW_USERNAME:$REVIEW_PASSWORD"
+          # Certificates renew automatically; warn two weeks before expiry in case renewal is failing.
+          end=$(echo | openssl s_client -connect "$SITE_DOMAIN:443" -servername "$SITE_DOMAIN" 2>/dev/null | openssl x509 -noout -enddate | cut -d= -f2)
+          if [ -n "$end" ]; then
+            days=$(( ($(date -d "$end" +%s) - $(date +%s)) / 86400 ))
+            echo "Certificate expires in $days days"
+            if [ "$days" -lt 14 ]; then echo "::error::HTTPS certificate expires in $days days"; fail=1; fi
+          fi
+          exit $fail

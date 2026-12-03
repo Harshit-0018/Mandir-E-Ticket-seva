@@ -101,7 +101,7 @@ function Review() {
             {changes.length === 0 ? (
               <EmptyState>{t("review.noChanges")}</EmptyState>
             ) : (
-              <div className="overflow-x-auto rounded-lg border border-border bg-surface">
+              <div className="relative overflow-x-auto rounded-lg border border-border bg-surface">
                 <table className="w-full min-w-[40rem] text-left text-sm">
                   <thead className="bg-surface-muted">
                     <tr>

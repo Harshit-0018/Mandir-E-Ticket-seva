@@ -7,6 +7,9 @@ import { toProblemDetails } from "./problem-details.js";
 export class ProblemDetailsFilter implements ExceptionFilter {
   private readonly logger = new Logger(ProblemDetailsFilter.name);
 
+  /** `onServerError` feeds the status page's error count (M8). */
+  constructor(private readonly onServerError?: () => void) {}
+
   catch(exception: unknown, host: ArgumentsHost): void {
     const http = host.switchToHttp();
     const req = http.getRequest<Request & { id?: string }>();
@@ -16,6 +19,7 @@ export class ProblemDetailsFilter implements ExceptionFilter {
 
     if (problem.status >= 500) {
       this.logger.error({ err: exception, traceId }, "Unhandled error");
+      this.onServerError?.();
     }
 
     res.status(problem.status).type(PROBLEM_CONTENT_TYPE).json(problem);

@@ -35,14 +35,44 @@ export async function SiteHeader() {
   );
 }
 
+/** Contact address for questions and data-protection grievances; shown only when configured. */
+const CONTACT_EMAIL = process.env.NEXT_PUBLIC_CONTACT_EMAIL;
+
 export async function SiteFooter() {
-  const { t } = await getI18n();
+  const { t, lp } = await getI18n();
+  const link = "underline-offset-4 hover:text-text hover:underline";
   return (
     <footer className="mt-16 border-t border-border">
-      <div className="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-8 text-sm text-text-muted sm:px-6">
+      <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-8 text-sm text-text-muted sm:px-6">
         <p className="font-medium text-text">{t("web.footerRights")}</p>
         <p>{t("web.tagline")}</p>
         <p>{t("web.footerHonesty")}</p>
+        <nav aria-label={t("footer.nav")}>
+          <ul className="flex flex-wrap gap-x-5 gap-y-2">
+            <li>
+              <Link href={lp("/about")} className={link}>
+                {t("footer.about")}
+              </Link>
+            </li>
+            <li>
+              <Link href={lp("/privacy")} className={link}>
+                {t("footer.privacy")}
+              </Link>
+            </li>
+            <li>
+              <Link href={lp("/terms")} className={link}>
+                {t("footer.terms")}
+              </Link>
+            </li>
+            {CONTACT_EMAIL && (
+              <li>
+                <a href={`mailto:${CONTACT_EMAIL}`} className={link}>
+                  {t("footer.contact", { email: CONTACT_EMAIL })}
+                </a>
+              </li>
+            )}
+          </ul>
+        </nav>
       </div>
     </footer>
   );

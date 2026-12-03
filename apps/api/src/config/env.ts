@@ -31,6 +31,10 @@ export const EnvSchema = z
     /** Public base URL of this API, e.g. https://api.example.in */
     AUTH_BASE_URL: z.url().default("http://localhost:4000"),
     AUTH_RATE_LIMIT: bool("true"),
+    /** Per-IP limit for the whole API (M8). Required in production; off by default for tests and dev. */
+    API_RATE_LIMIT: bool("false"),
+    API_READS_PER_MINUTE: z.coerce.number().int().positive().default(1200),
+    API_WRITES_PER_MINUTE: z.coerce.number().int().positive().default(240),
     AUTH_OTP_SENDS_PER_MINUTE: z.coerce.number().int().min(1).max(1000).default(3),
     AUTH_SIGNINS_PER_MINUTE: z.coerce.number().int().min(1).max(1000).default(10),
 
@@ -109,6 +113,13 @@ export const EnvSchema = z
         code: "custom",
         path: ["AUTH_RATE_LIMIT"],
         message: "Rate limiting cannot be disabled in production",
+      });
+    }
+    if (env.NODE_ENV === "production" && !env.API_RATE_LIMIT) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["API_RATE_LIMIT"],
+        message: "Set API_RATE_LIMIT=true in production",
       });
     }
   });

@@ -135,4 +135,12 @@ describe("identity: OTP rate limiting", () => {
     expect((await send()).status).toBe(200);
     expect((await send()).status).toBe(429);
   });
+
+  it("never limits reading the session (every page view does it; temple Wi-Fi shares one IP)", async () => {
+    const server = h.app.getHttpServer();
+    const ip = `203.0.113.${Math.floor(Math.random() * 250) + 1}, 198.51.100.${Math.floor(Math.random() * 250) + 1}`;
+    for (let i = 0; i < 120; i++) {
+      await request(server).get("/v1/auth/get-session").set("x-forwarded-for", ip).expect(200);
+    }
+  });
 });

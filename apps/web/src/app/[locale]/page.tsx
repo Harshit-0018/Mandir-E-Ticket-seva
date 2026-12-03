@@ -4,6 +4,7 @@ import { SearchForm } from "@/components/search-form";
 import { TempleCard } from "@/components/temple-card";
 import { CatalogUnavailableError, getFacets, searchTemples } from "@/lib/catalog";
 import { getI18n } from "@/lib/i18n";
+import { stateName } from "@/lib/locale";
 
 export const dynamic = "force-dynamic";
 
@@ -18,7 +19,7 @@ async function loadHome() {
 }
 
 export default async function HomePage() {
-  const [{ facets, featured, unavailable }, { t, lp }] = await Promise.all([loadHome(), getI18n()]);
+  const [{ facets, featured, unavailable }, { t, lp, locale }] = await Promise.all([loadHome(), getI18n()]);
   const principles = [t("web.principleSources"), t("web.principleCrowd"), t("web.principleBooking")];
 
   return (
@@ -48,7 +49,7 @@ export default async function HomePage() {
                     href={lp(`/temples?state=${s.code}`)}
                     className="inline-flex min-h-11 items-center gap-2 rounded-full border border-border bg-surface px-4 hover:border-primary"
                   >
-                    {s.name}
+                    {stateName(s.code, locale)}
                     <span className="text-sm text-text-muted">({s.count})</span>
                   </Link>
                 </li>

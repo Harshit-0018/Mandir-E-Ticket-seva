@@ -55,6 +55,9 @@ export function createAuth({ env, db, email, onUserCreated }: AuthDeps) {
       customRules: {
         "/email-otp/send-verification-otp": { window: 60, max: env.AUTH_OTP_SENDS_PER_MINUTE },
         "/sign-in/email-otp": { window: 60, max: env.AUTH_SIGNINS_PER_MINUTE },
+        // Reading the session happens on every page view; many devotees share one temple Wi-Fi IP, so it
+        // must not use the sign-in budget (the general API limit still applies). Found in the M8 audit.
+        "/get-session": false,
       },
     },
     advanced: {

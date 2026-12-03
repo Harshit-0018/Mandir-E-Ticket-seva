@@ -1,9 +1,9 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { TempleSummary } from "@mds/contracts";
-import { INDIAN_STATES } from "@mds/contracts";
 import { Badge } from "@mds/ui-web";
 import { getI18n } from "@/lib/i18n";
+import { stateName } from "@/lib/locale";
 
 export async function TempleCard({
   temple,
@@ -53,7 +53,7 @@ export async function TempleCard({
           </Link>
         </Heading>
         <p className="text-sm text-text-muted">
-          {temple.city}, {INDIAN_STATES[temple.stateCode]}
+          {temple.city}, {stateName(temple.stateCode, locale)}
         </p>
         <p className="line-clamp-3 text-sm" lang={contentLang}>
           {temple.shortDescription}

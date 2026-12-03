@@ -49,6 +49,8 @@ DPDP Rules were notified on 13–14 Nov 2025 with phased commencement; most data
 - **Explicitly out of scope:** Aadhaar or other government-ID verification, biometrics, face recognition, camera analytics — each would require legal review and a separate ADR.
 - Legal review by a qualified professional before production launch (we are engineers, not lawyers).
 
+**M8:** OWASP ASVS L2 self-review and fixes recorded in `SECURITY_REVIEW.md`; privacy notice, terms and about pages published on the website (EN/HI) with a contact address.
+
 ## 6. Crowd-safety considerations
 - Emergency pause is fast (one action + confirmation) and never blocked by non-critical dependencies.
 - Public crowd panels show staleness; when data is stale or the system is degraded, the UI says so instead of showing the last value as current.

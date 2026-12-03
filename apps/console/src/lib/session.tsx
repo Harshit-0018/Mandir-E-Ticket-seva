@@ -3,7 +3,7 @@
 import type { MeResponse } from "@mds/contracts";
 import { useRouter } from "next/navigation";
 import { createContext, type ReactNode, useCallback, useContext, useEffect, useState } from "react";
-import { api } from "./api";
+import { API_URL, api } from "./api";
 
 type SessionState =
   { status: "loading" } | { status: "signedOut" } | { status: "error" } | { status: "ready"; me: MeResponse };
@@ -20,6 +20,9 @@ export function SessionProvider({ children }: { children: ReactNode }) {
 
   const refresh = useCallback(async () => {
     try {
+      // Ask for the session first: it answers 200 (null) when signed out, so no 401 noise in the browser console.
+      const session = await fetch(`${API_URL}/v1/auth/get-session`, { credentials: "include" });
+      if (session.ok && (await session.json()) === null) return setState({ status: "signedOut" });
       const { data, response } = await api.GET("/v1/me");
       if (response.status === 401) return setState({ status: "signedOut" });
       setState(data ? { status: "ready", me: data } : { status: "error" });

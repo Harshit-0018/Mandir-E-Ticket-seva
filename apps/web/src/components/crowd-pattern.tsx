@@ -68,7 +68,7 @@ export function CrowdPattern({ slug, standalone = false }: { slug: string; stand
       </p>
       {/* Keyboard users can scroll the wide table too (WCAG 2.1.1). */}
       <div
-        className="mt-3 max-w-full overflow-x-auto rounded focus-visible:outline-2 focus-visible:outline-primary"
+        className="relative mt-3 max-w-full overflow-x-auto rounded focus-visible:outline-2 focus-visible:outline-primary"
         tabIndex={0}
         role="group"
         aria-labelledby="pattern-heading"
