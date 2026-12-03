@@ -8,6 +8,7 @@ import { temples } from "../modules/tenancy/infra/schema.js";
 import { CreateTemplatesBody, DarshanTypeInput, ScheduleExceptionInput } from "@mds/contracts";
 import { and } from "drizzle-orm";
 import { Clock } from "../common/clock.js";
+import { CrowdSettingsService, SimulatorService } from "../modules/crowd/index.js";
 import { ScheduleService } from "../modules/scheduling/index.js";
 import { darshanTypes } from "../modules/scheduling/infra/schema.js";
 import { addDays, istToday } from "../modules/scheduling/domain/materialiser.js";
@@ -75,4 +76,34 @@ export async function seedDemoSchedules(app: INestApplicationContext, actor: Pri
     }
   }
   return created;
+}
+
+/**
+ * Demo crowd data (M6): level thresholds and eight weeks of SIMULATED history for every demo temple, through
+ * the real simulator (DEMO temples only; labelled SIMULATED end to end). The worker keeps it live afterwards.
+ * Idempotent: existing simulated ticks are skipped and settings are only set when missing.
+ */
+export async function seedDemoCrowd(app: INestApplicationContext, actor: Principal): Promise<string[]> {
+  const db = app.get<Database>(DRIZZLE);
+  const settings = app.get(CrowdSettingsService);
+  const simulator = app.get(SimulatorService);
+  const done: string[] = [];
+  for (const demo of DEMO_TEMPLES) {
+    const [temple] = await db
+      .select({ id: temples.id, mode: temples.bookingMode })
+      .from(temples)
+      .where(eq(temples.slug, demo.slug));
+    if (temple?.mode !== "DEMO") continue;
+    const current = await settings.get(temple.id);
+    if (!current.levelThresholds) {
+      await settings.update(temple.id, actor, {
+        nominalThroughputPerMinute: 20,
+        freshnessMinutes: 30,
+        levelThresholds: { moderate: 150, high: 350, veryHigh: 600 },
+      });
+    }
+    const r = await simulator.backfill(temple.id, actor, 56);
+    done.push(`${demo.slug} (+${r.observations} simulated observations)`);
+  }
+  return done;
 }

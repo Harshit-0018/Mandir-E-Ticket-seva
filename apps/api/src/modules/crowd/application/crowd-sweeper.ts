@@ -1,0 +1,76 @@
+import { Inject, Injectable, Logger } from "@nestjs/common";
+import { PATTERN_WEEKS } from "@mds/contracts";
+import { gte, sql } from "drizzle-orm";
+import { Clock } from "../../../common/clock.js";
+import { DRIZZLE, type Database } from "../../../infra/database/database.module.js";
+import { crowdSnapshots } from "../infra/schema.js";
+import { InsightsService } from "./insights.service.js";
+import { SimulatorService } from "./simulator.service.js";
+
+const HOUR = 3_600_000;
+
+/**
+ * Crowd jobs in the worker: live demo simulation (every run), and hourly the monthly partitions ahead and the
+ * weekday × hour patterns of every temple with recent snapshots.
+ */
+@Injectable()
+export class CrowdSweeper {
+  private readonly log = new Logger(CrowdSweeper.name);
+  private timer: NodeJS.Timeout | null = null;
+  private running: Promise<unknown> | null = null;
+  private lastHourly = 0;
+
+  constructor(
+    @Inject(DRIZZLE) private readonly db: Database,
+    @Inject(Clock) private readonly clock: Clock,
+    @Inject(SimulatorService) private readonly simulator: SimulatorService,
+    @Inject(InsightsService) private readonly insights: InsightsService,
+  ) {}
+
+  start(intervalMs = 60_000): void {
+    if (this.timer) return;
+    const tick = () => {
+      if (this.running) return;
+      this.running = this.runOnce()
+        .catch((err: unknown) => this.log.error({ err }, "Crowd sweep failed"))
+        .finally(() => (this.running = null));
+    };
+    tick();
+    this.timer = setInterval(tick, intervalMs);
+    this.timer.unref();
+  }
+
+  async runOnce(): Promise<void> {
+    await this.simulator.tick();
+    const now = this.clock.now();
+    if (now.getTime() - this.lastHourly < HOUR) return;
+    this.lastHourly = now.getTime();
+    await this.ensurePartitions(now);
+    await this.rebuildPatterns(now);
+  }
+
+  /** Current month and the next two. */
+  async ensurePartitions(now: Date): Promise<void> {
+    for (let i = 0; i < 3; i++) {
+      const d = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + i, 1));
+      await this.db.execute(
+        sql`select crowd_observations_ensure_partition(${d.toISOString().slice(0, 10)}::date)`,
+      );
+    }
+  }
+
+  async rebuildPatterns(now: Date): Promise<number> {
+    const rows = await this.db
+      .selectDistinct({ templeId: crowdSnapshots.templeId })
+      .from(crowdSnapshots)
+      .where(gte(crowdSnapshots.asOf, new Date(now.getTime() - PATTERN_WEEKS * 7 * 24 * HOUR)));
+    for (const r of rows) await this.insights.rebuild(r.templeId);
+    return rows.length;
+  }
+
+  async stop(): Promise<void> {
+    if (this.timer) clearInterval(this.timer);
+    this.timer = null;
+    await this.running;
+  }
+}

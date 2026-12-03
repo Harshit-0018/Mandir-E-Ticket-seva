@@ -70,6 +70,8 @@ export const EnvSchema = z
     /** How often the worker releases expired holds; public availability lags by at most this long (capacity checks expire holds immediately). */
     HOLD_SWEEP_MS: z.coerce.number().int().min(1000).max(600_000).default(15_000),
     SCHEDULE_SWEEP_MS: z.coerce.number().int().min(10_000).max(86_400_000).default(300_000),
+    /** How often the worker runs crowd jobs (live demo simulation; partitions and patterns hourly). */
+    CROWD_SWEEP_MS: z.coerce.number().int().min(5_000).max(3_600_000).default(60_000),
   })
   .superRefine((env, ctx) => {
     if (env.EMAIL_TRANSPORT === "smtp" && !env.SMTP_URL) {

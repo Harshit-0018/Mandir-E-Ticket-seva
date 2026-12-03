@@ -7,6 +7,9 @@ import { CacheModule } from "./infra/cache/cache.module.js";
 import { DatabaseModule } from "./infra/database/database.module.js";
 import { AuditModule } from "./modules/audit/index.js";
 import { CatalogModule } from "./modules/catalog/index.js";
+import { CrowdModule } from "./modules/crowd/index.js";
+import { OperationsModule } from "./modules/operations/index.js";
+import { LiveModule } from "./infra/live/live.module.js";
 import { SchedulingModule } from "./modules/scheduling/index.js";
 import { BookingModule } from "./modules/booking/index.js";
 import { PassesModule } from "./modules/passes/index.js";
@@ -49,6 +52,7 @@ import { TenancyModule } from "./modules/tenancy/index.js";
     }),
     DatabaseModule,
     CacheModule,
+    LiveModule,
     NotificationsModule,
     OutboxModule,
     AuditModule,
@@ -59,6 +63,8 @@ import { TenancyModule } from "./modules/tenancy/index.js";
     BookingModule,
     PassesModule,
     TicketingModule,
+    OperationsModule,
+    CrowdModule,
     HealthModule,
   ],
 })

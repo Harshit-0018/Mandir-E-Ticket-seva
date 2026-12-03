@@ -655,6 +655,77 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/temples/{templeId}/pauses": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Current, upcoming and recent booking pauses */
+        get: operations["OperationsController_listPauses"];
+        put?: never;
+        /** Pause new bookings for a darshan type or the whole temple */
+        post: operations["OperationsController_pause"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/temples/{templeId}/pauses/{pauseId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Lift a pause (bookings resume) */
+        delete: operations["OperationsController_resume"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/temples/{templeId}/announcements": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Announcements (drafts, published and recently ended) */
+        get: operations["OperationsController_listAnnouncements"];
+        put?: never;
+        /** Create an announcement (draft, or published at once) */
+        post: operations["OperationsController_createAnnouncement"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/temples/{templeId}/announcements/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Edit an announcement; publish: true publishes a draft */
+        put: operations["OperationsController_updateAnnouncement"];
+        post?: never;
+        /** Withdraw an announcement (kept for the record) */
+        delete: operations["OperationsController_withdraw"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/holds": {
         parameters: {
             query?: never;
@@ -837,6 +908,212 @@ export interface paths {
         put?: never;
         /** Admit people on a pass; refused scans return a non-VALID result */
         post: operations["CheckInController_admit"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/temples/{templeId}/dashboard": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Today: bookings, admissions, crowd, pauses and announcements */
+        get: operations["CrowdController_today"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/temples/{templeId}/crowd/current": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Latest crowd snapshot per zone, with provenance */
+        get: operations["CrowdController_current"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/temples/{templeId}/crowd/observations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Observations in a time range (default: the last 24 hours, newest first, max 200) */
+        get: operations["CrowdController_list"];
+        put?: never;
+        /** Record what staff see now: queue length, waiting minutes or density level (1–4) */
+        post: operations["CrowdController_record"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/temples/{templeId}/crowd/pattern": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Weekday × hour waiting-time pattern */
+        get: operations["CrowdController_pattern"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/temples/{templeId}/crowd/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Crowd settings: nominal throughput, freshness, level thresholds */
+        get: operations["CrowdController_getSettings"];
+        /** Update crowd settings */
+        put: operations["CrowdController_putSettings"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/temples/{templeId}/crowd/sources": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Crowd data sources of the temple */
+        get: operations["CrowdController_sources"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/temples/{templeId}/crowd/simulate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** DEMO temples only: generate simulated history and keep it running */
+        post: operations["CrowdController_simulate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/catalog/temples/{slug}/crowd": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Current crowd per zone, each value with its data class, time and confidence */
+        get: operations["PublicCrowdController_current"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/catalog/temples/{slug}/crowd/pattern": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Typical waiting time by weekday and hour (historical or simulated) */
+        get: operations["PublicCrowdController_pattern"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/catalog/temples/{slug}/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Announcements in effect and booking pauses */
+        get: operations["PublicCrowdController_status"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/catalog/temples/{slug}/darshan-types/{typeId}/recommendations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Up to three suggested slots on a date, with reasons and the class of data behind them */
+        get: operations["PublicCrowdController_recommendations"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/catalog/temples/{slug}/live": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Server-sent events: `crowd` (CurrentCrowd) and `status` (TempleStatusNow), full state on connect and on change */
+        get: operations["PublicCrowdController_stream"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -3731,6 +4008,11 @@ export interface operations {
                         /** Format: date */
                         date: string;
                         note: string | null;
+                        pause: {
+                            reason: string;
+                            /** Format: date-time */
+                            until: string | null;
+                        } | null;
                         slots: {
                             /** Format: uuid */
                             slotId: string;
@@ -3797,6 +4079,382 @@ export interface operations {
                         };
                     };
                 };
+            };
+        };
+    };
+    OperationsController_listPauses: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                templeId: unknown;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            /** Format: uuid */
+                            id: string;
+                            /** Format: uuid */
+                            darshanTypeId: string | null;
+                            darshanTypeName: string | null;
+                            /** Format: date-time */
+                            startsAt: string;
+                            /** Format: date-time */
+                            endsAt: string | null;
+                            reason: string;
+                            /** Format: date-time */
+                            createdAt: string;
+                            /** Format: date-time */
+                            liftedAt: string | null;
+                        }[];
+                    };
+                };
+            };
+            /** @description Requires temple permission bookings.read */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    OperationsController_pause: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                templeId: unknown;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /**
+                     * Format: uuid
+                     * @default null
+                     */
+                    darshanTypeId?: string | null;
+                    /** Format: date-time */
+                    startsAt?: string;
+                    /**
+                     * Format: date-time
+                     * @default null
+                     */
+                    endsAt?: string | null;
+                    reason: string;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        /** Format: uuid */
+                        darshanTypeId: string | null;
+                        darshanTypeName: string | null;
+                        /** Format: date-time */
+                        startsAt: string;
+                        /** Format: date-time */
+                        endsAt: string | null;
+                        reason: string;
+                        /** Format: date-time */
+                        createdAt: string;
+                        /** Format: date-time */
+                        liftedAt: string | null;
+                    };
+                };
+            };
+            /** @description Requires temple permission bookings.pause */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    OperationsController_resume: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                pauseId: string;
+                templeId: unknown;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        /** Format: uuid */
+                        darshanTypeId: string | null;
+                        darshanTypeName: string | null;
+                        /** Format: date-time */
+                        startsAt: string;
+                        /** Format: date-time */
+                        endsAt: string | null;
+                        reason: string;
+                        /** Format: date-time */
+                        createdAt: string;
+                        /** Format: date-time */
+                        liftedAt: string | null;
+                    };
+                };
+            };
+            /** @description Requires temple permission bookings.pause */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    OperationsController_listAnnouncements: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                templeId: unknown;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            /** Format: uuid */
+                            id: string;
+                            title: string;
+                            body: string;
+                            /** @enum {string} */
+                            severity: "INFO" | "ADVISORY" | "URGENT";
+                            /** @enum {string} */
+                            status: "DRAFT" | "PUBLISHED" | "WITHDRAWN";
+                            /** Format: date-time */
+                            startsAt: string;
+                            /** Format: date-time */
+                            endsAt: string | null;
+                            /** Format: date-time */
+                            publishedAt: string | null;
+                            /** Format: date-time */
+                            createdAt: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description Requires temple permission temple.read */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    OperationsController_createAnnouncement: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                templeId: unknown;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    title: string;
+                    body: string;
+                    /**
+                     * @default INFO
+                     * @enum {string}
+                     */
+                    severity?: "INFO" | "ADVISORY" | "URGENT";
+                    /** Format: date-time */
+                    startsAt?: string;
+                    /**
+                     * Format: date-time
+                     * @default null
+                     */
+                    endsAt?: string | null;
+                    /** @default false */
+                    publish?: boolean;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        title: string;
+                        body: string;
+                        /** @enum {string} */
+                        severity: "INFO" | "ADVISORY" | "URGENT";
+                        /** @enum {string} */
+                        status: "DRAFT" | "PUBLISHED" | "WITHDRAWN";
+                        /** Format: date-time */
+                        startsAt: string;
+                        /** Format: date-time */
+                        endsAt: string | null;
+                        /** Format: date-time */
+                        publishedAt: string | null;
+                        /** Format: date-time */
+                        createdAt: string;
+                    };
+                };
+            };
+            /** @description Requires temple permission announcements.manage */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    OperationsController_updateAnnouncement: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                templeId: unknown;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    title: string;
+                    body: string;
+                    /**
+                     * @default INFO
+                     * @enum {string}
+                     */
+                    severity?: "INFO" | "ADVISORY" | "URGENT";
+                    /** Format: date-time */
+                    startsAt?: string;
+                    /**
+                     * Format: date-time
+                     * @default null
+                     */
+                    endsAt?: string | null;
+                    /** @default false */
+                    publish?: boolean;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        title: string;
+                        body: string;
+                        /** @enum {string} */
+                        severity: "INFO" | "ADVISORY" | "URGENT";
+                        /** @enum {string} */
+                        status: "DRAFT" | "PUBLISHED" | "WITHDRAWN";
+                        /** Format: date-time */
+                        startsAt: string;
+                        /** Format: date-time */
+                        endsAt: string | null;
+                        /** Format: date-time */
+                        publishedAt: string | null;
+                        /** Format: date-time */
+                        createdAt: string;
+                    };
+                };
+            };
+            /** @description Requires temple permission announcements.manage */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    OperationsController_withdraw: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                templeId: unknown;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        title: string;
+                        body: string;
+                        /** @enum {string} */
+                        severity: "INFO" | "ADVISORY" | "URGENT";
+                        /** @enum {string} */
+                        status: "DRAFT" | "PUBLISHED" | "WITHDRAWN";
+                        /** Format: date-time */
+                        startsAt: string;
+                        /** Format: date-time */
+                        endsAt: string | null;
+                        /** Format: date-time */
+                        publishedAt: string | null;
+                        /** Format: date-time */
+                        createdAt: string;
+                    };
+                };
+            };
+            /** @description Requires temple permission announcements.manage */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
@@ -4485,6 +5143,724 @@ export interface operations {
             };
             /** @description Requires temple permission checkin.perform */
             403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    CrowdController_today: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                templeId: unknown;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: date */
+                        date: string;
+                        bookings: {
+                            confirmed: number;
+                            people: number;
+                            admitted: number;
+                            noShow: number;
+                            cancelled: number;
+                        };
+                        admittedLastHour: number;
+                        crowd: {
+                            freshnessMinutes: number;
+                            zones: {
+                                /** Format: uuid */
+                                gateId: string | null;
+                                name: string | null;
+                                level: {
+                                    /** @enum {string} */
+                                    value: "LOW" | "MODERATE" | "HIGH" | "VERY_HIGH";
+                                    /** @enum {string} */
+                                    dataClass: "OBSERVED" | "ESTIMATED" | "HISTORICAL" | "FORECAST" | "SIMULATED";
+                                    /** Format: date-time */
+                                    asOf: string;
+                                    sourceIds: string[];
+                                    confidence?: number;
+                                    sampleSize?: number;
+                                    method?: string;
+                                    stale: boolean;
+                                } | null;
+                                wait: {
+                                    value: {
+                                        min: number;
+                                        max: number;
+                                    };
+                                    /** @enum {string} */
+                                    dataClass: "OBSERVED" | "ESTIMATED" | "HISTORICAL" | "FORECAST" | "SIMULATED";
+                                    /** Format: date-time */
+                                    asOf: string;
+                                    sourceIds: string[];
+                                    confidence?: number;
+                                    sampleSize?: number;
+                                    method?: string;
+                                    stale: boolean;
+                                } | null;
+                            }[];
+                            /** Format: date-time */
+                            generatedAt: string;
+                        };
+                        pauses: {
+                            /** Format: uuid */
+                            id: string;
+                            /** Format: uuid */
+                            darshanTypeId: string | null;
+                            darshanTypeName: string | null;
+                            /** Format: date-time */
+                            startsAt: string;
+                            /** Format: date-time */
+                            endsAt: string | null;
+                            reason: string;
+                            /** Format: date-time */
+                            createdAt: string;
+                            /** Format: date-time */
+                            liftedAt: string | null;
+                        }[];
+                        announcements: {
+                            /** Format: uuid */
+                            id: string;
+                            title: string;
+                            body: string;
+                            /** @enum {string} */
+                            severity: "INFO" | "ADVISORY" | "URGENT";
+                            /** @enum {string} */
+                            status: "DRAFT" | "PUBLISHED" | "WITHDRAWN";
+                            /** Format: date-time */
+                            startsAt: string;
+                            /** Format: date-time */
+                            endsAt: string | null;
+                            /** Format: date-time */
+                            publishedAt: string | null;
+                            /** Format: date-time */
+                            createdAt: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description Requires temple permission crowd.read */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    CrowdController_current: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                templeId: unknown;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        freshnessMinutes: number;
+                        zones: {
+                            /** Format: uuid */
+                            gateId: string | null;
+                            name: string | null;
+                            level: {
+                                /** @enum {string} */
+                                value: "LOW" | "MODERATE" | "HIGH" | "VERY_HIGH";
+                                /** @enum {string} */
+                                dataClass: "OBSERVED" | "ESTIMATED" | "HISTORICAL" | "FORECAST" | "SIMULATED";
+                                /** Format: date-time */
+                                asOf: string;
+                                sourceIds: string[];
+                                confidence?: number;
+                                sampleSize?: number;
+                                method?: string;
+                                stale: boolean;
+                            } | null;
+                            wait: {
+                                value: {
+                                    min: number;
+                                    max: number;
+                                };
+                                /** @enum {string} */
+                                dataClass: "OBSERVED" | "ESTIMATED" | "HISTORICAL" | "FORECAST" | "SIMULATED";
+                                /** Format: date-time */
+                                asOf: string;
+                                sourceIds: string[];
+                                confidence?: number;
+                                sampleSize?: number;
+                                method?: string;
+                                stale: boolean;
+                            } | null;
+                        }[];
+                        /** Format: date-time */
+                        generatedAt: string;
+                    };
+                };
+            };
+            /** @description Requires temple permission crowd.read */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    CrowdController_list: {
+        parameters: {
+            query?: {
+                from?: string;
+                to?: string;
+            };
+            header?: never;
+            path: {
+                templeId: unknown;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            /** Format: uuid */
+                            id: string;
+                            /** Format: uuid */
+                            gateId: string | null;
+                            gateName: string | null;
+                            /** @enum {string} */
+                            metric: "QUEUE_LENGTH" | "WAIT_MINUTES" | "DENSITY_LEVEL";
+                            value: number;
+                            /** @enum {string} */
+                            dataClass: "OBSERVED" | "ESTIMATED" | "HISTORICAL" | "FORECAST" | "SIMULATED";
+                            /** Format: uuid */
+                            sourceId: string;
+                            /** @enum {string} */
+                            sourceType: "STAFF_MANUAL" | "CHECKIN_SYSTEM" | "SIMULATOR" | "COUNTER_DEVICE" | "PARTNER_FEED";
+                            /** Format: date-time */
+                            observedAt: string;
+                            recordedBy: string | null;
+                            note: string | null;
+                        }[];
+                    };
+                };
+            };
+            /** @description Requires temple permission crowd.read */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    CrowdController_record: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                templeId: unknown;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /**
+                     * Format: uuid
+                     * @default null
+                     */
+                    gateId?: string | null;
+                    /** @enum {string} */
+                    metric: "QUEUE_LENGTH" | "WAIT_MINUTES" | "DENSITY_LEVEL";
+                    value: number;
+                    /** Format: date-time */
+                    observedAt?: string;
+                    note?: string;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        /** Format: uuid */
+                        gateId: string | null;
+                        gateName: string | null;
+                        /** @enum {string} */
+                        metric: "QUEUE_LENGTH" | "WAIT_MINUTES" | "DENSITY_LEVEL";
+                        value: number;
+                        /** @enum {string} */
+                        dataClass: "OBSERVED" | "ESTIMATED" | "HISTORICAL" | "FORECAST" | "SIMULATED";
+                        /** Format: uuid */
+                        sourceId: string;
+                        /** @enum {string} */
+                        sourceType: "STAFF_MANUAL" | "CHECKIN_SYSTEM" | "SIMULATOR" | "COUNTER_DEVICE" | "PARTNER_FEED";
+                        /** Format: date-time */
+                        observedAt: string;
+                        recordedBy: string | null;
+                        note: string | null;
+                    };
+                };
+            };
+            /** @description Requires temple permission crowd.record */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    CrowdController_pattern: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                templeId: unknown;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        pattern: {
+                            value: {
+                                /** @enum {string} */
+                                unit: "WAIT_MINUTES";
+                                weeks: number;
+                                cells: {
+                                    weekday: number;
+                                    hour: number;
+                                    p50: number;
+                                    p90: number;
+                                    n: number;
+                                }[];
+                            };
+                            /** @enum {string} */
+                            dataClass: "OBSERVED" | "ESTIMATED" | "HISTORICAL" | "FORECAST" | "SIMULATED";
+                            /** Format: date-time */
+                            asOf: string;
+                            sourceIds: string[];
+                            confidence?: number;
+                            sampleSize?: number;
+                            method?: string;
+                            stale: boolean;
+                        } | null;
+                    };
+                };
+            };
+            /** @description Requires temple permission crowd.read */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    CrowdController_getSettings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                templeId: unknown;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        nominalThroughputPerMinute: number;
+                        freshnessMinutes: number;
+                        levelThresholds: {
+                            moderate: number;
+                            high: number;
+                            veryHigh: number;
+                        } | null;
+                    };
+                };
+            };
+            /** @description Requires temple permission crowd.read */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    CrowdController_putSettings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                templeId: unknown;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    nominalThroughputPerMinute: number;
+                    freshnessMinutes: number;
+                    levelThresholds: {
+                        moderate: number;
+                        high: number;
+                        veryHigh: number;
+                    } | null;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        nominalThroughputPerMinute: number;
+                        freshnessMinutes: number;
+                        levelThresholds: {
+                            moderate: number;
+                            high: number;
+                            veryHigh: number;
+                        } | null;
+                    };
+                };
+            };
+            /** @description Requires temple permission temple.settings.manage */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    CrowdController_sources: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                templeId: unknown;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            /** Format: uuid */
+                            id: string;
+                            /** @enum {string} */
+                            type: "STAFF_MANUAL" | "CHECKIN_SYSTEM" | "SIMULATOR" | "COUNTER_DEVICE" | "PARTNER_FEED";
+                            name: string;
+                            isSimulated: boolean;
+                            /** @enum {string} */
+                            status: "ACTIVE" | "DISABLED";
+                            /** Format: date-time */
+                            createdAt: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description Requires temple permission crowd.read */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    CrowdController_simulate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                templeId: unknown;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @default 56 */
+                    days?: number;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        observations: number;
+                        snapshots: number;
+                    };
+                };
+            };
+            /** @description Requires temple permission temple.settings.manage */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    PublicCrowdController_current: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        freshnessMinutes: number;
+                        zones: {
+                            /** Format: uuid */
+                            gateId: string | null;
+                            name: string | null;
+                            level: {
+                                /** @enum {string} */
+                                value: "LOW" | "MODERATE" | "HIGH" | "VERY_HIGH";
+                                /** @enum {string} */
+                                dataClass: "OBSERVED" | "ESTIMATED" | "HISTORICAL" | "FORECAST" | "SIMULATED";
+                                /** Format: date-time */
+                                asOf: string;
+                                sourceIds: string[];
+                                confidence?: number;
+                                sampleSize?: number;
+                                method?: string;
+                                stale: boolean;
+                            } | null;
+                            wait: {
+                                value: {
+                                    min: number;
+                                    max: number;
+                                };
+                                /** @enum {string} */
+                                dataClass: "OBSERVED" | "ESTIMATED" | "HISTORICAL" | "FORECAST" | "SIMULATED";
+                                /** Format: date-time */
+                                asOf: string;
+                                sourceIds: string[];
+                                confidence?: number;
+                                sampleSize?: number;
+                                method?: string;
+                                stale: boolean;
+                            } | null;
+                        }[];
+                        /** Format: date-time */
+                        generatedAt: string;
+                    };
+                };
+            };
+        };
+    };
+    PublicCrowdController_pattern: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        pattern: {
+                            value: {
+                                /** @enum {string} */
+                                unit: "WAIT_MINUTES";
+                                weeks: number;
+                                cells: {
+                                    weekday: number;
+                                    hour: number;
+                                    p50: number;
+                                    p90: number;
+                                    n: number;
+                                }[];
+                            };
+                            /** @enum {string} */
+                            dataClass: "OBSERVED" | "ESTIMATED" | "HISTORICAL" | "FORECAST" | "SIMULATED";
+                            /** Format: date-time */
+                            asOf: string;
+                            sourceIds: string[];
+                            confidence?: number;
+                            sampleSize?: number;
+                            method?: string;
+                            stale: boolean;
+                        } | null;
+                    };
+                };
+            };
+        };
+    };
+    PublicCrowdController_status: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        announcements: {
+                            /** Format: uuid */
+                            id: string;
+                            title: string;
+                            body: string;
+                            /** @enum {string} */
+                            severity: "INFO" | "ADVISORY" | "URGENT";
+                            /** Format: date-time */
+                            startsAt: string;
+                            /** Format: date-time */
+                            endsAt: string | null;
+                        }[];
+                        pause: {
+                            reason: string;
+                            /** Format: date-time */
+                            until: string | null;
+                        } | null;
+                        typePauses: {
+                            [key: string]: {
+                                reason: string;
+                                /** Format: date-time */
+                                until: string | null;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+    };
+    PublicCrowdController_recommendations: {
+        parameters: {
+            query: {
+                date: string;
+            };
+            header?: never;
+            path: {
+                slug: string;
+                typeId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: date */
+                        date: string;
+                        /** Format: uuid */
+                        darshanTypeId: string;
+                        method: string;
+                        /** @enum {string|null} */
+                        basis: "HISTORICAL_PATTERN" | "BOOKING_LOAD" | null;
+                        /** @enum {string|null} */
+                        basisDataClass: "OBSERVED" | "ESTIMATED" | "HISTORICAL" | "FORECAST" | "SIMULATED" | null;
+                        items: {
+                            /** Format: uuid */
+                            slotId: string;
+                            /** Format: date-time */
+                            startsAt: string;
+                            localStart: string;
+                            localEnd: string;
+                            score: number;
+                            reasons: string[];
+                        }[];
+                    };
+                };
+            };
+        };
+    };
+    PublicCrowdController_stream: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };

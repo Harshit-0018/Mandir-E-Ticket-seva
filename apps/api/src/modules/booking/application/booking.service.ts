@@ -24,6 +24,7 @@ import { DRIZZLE, type Database } from "../../../infra/database/database.module.
 import type { Tx } from "../../../infra/database/transaction.js";
 import { AuditService } from "../../audit/index.js";
 import { OutboxWriter } from "../../outbox/index.js";
+import { PauseService } from "../../operations/index.js";
 import { PassTokenService } from "../../passes/index.js";
 import { darshanTypes, slotInventory, slots } from "../../scheduling/infra/schema.js";
 import { addDays, istToday, utcToIstMinute } from "../../scheduling/index.js";
@@ -77,6 +78,7 @@ export class BookingService {
     @Inject(Clock) private readonly clock: Clock,
     @Inject(ENV) private readonly env: Env,
     @Inject(PassTokenService) private readonly passes: PassTokenService,
+    @Inject(PauseService) private readonly pauses: PauseService,
   ) {}
 
   // ---------- holds ----------
@@ -104,6 +106,7 @@ export class BookingService {
     });
     if (violation)
       throw new AppException(violation.code, violation.status, violation.title, violation.detail);
+    await this.pauses.assertBookable(tx, ctx.temple.id, ctx.type.id, now);
     // Early feedback only; the limit is enforced exactly (under a lock) when the booking is confirmed.
     await this.assertUnderDailyLimit(tx, user.userId, ctx.temple.id, ctx.slot.localDate, false);
 
@@ -226,6 +229,7 @@ export class BookingService {
         "The places were released because the booking was not completed in time. Please choose the slot again.",
       );
     }
+    await this.pauses.assertBookable(tx, hold.templeId, hold.darshanTypeId, now);
     if (body.attendees.length !== hold.pax) {
       throw new AppException(
         "VALIDATION_FAILED",
@@ -547,6 +551,24 @@ export class BookingService {
         createdAt: r.b.createdAt.toISOString(),
       })),
     };
+  }
+
+  /** Day totals for the operations dashboard (counts only, no personal data). */
+  async dayStats(
+    templeId: string,
+    date: string,
+  ): Promise<{ confirmed: number; people: number; admitted: number; noShow: number; cancelled: number }> {
+    const [r] = await this.db
+      .select({
+        confirmed: sql<number>`count(*) filter (where ${bookings.status} = 'CONFIRMED')::int`,
+        people: sql<number>`coalesce(sum(${bookings.pax}) filter (where ${bookings.status} in ('CONFIRMED','NO_SHOW')), 0)::int`,
+        admitted: sql<number>`coalesce(sum(${bookings.admitted}), 0)::int`,
+        noShow: sql<number>`count(*) filter (where ${bookings.status} = 'NO_SHOW')::int`,
+        cancelled: sql<number>`count(*) filter (where ${bookings.status} like 'CANCELLED%')::int`,
+      })
+      .from(bookings)
+      .where(and(eq(bookings.templeId, templeId), eq(bookings.localDate, date)));
+    return r ?? { confirmed: 0, people: 0, admitted: 0, noShow: 0, cancelled: 0 };
   }
 
   // ---------- expiry ----------

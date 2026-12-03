@@ -112,7 +112,11 @@ describe("scheduling", () => {
     const service = h.app.get(ScheduleService);
     const again = await service.rematerialise(typeId);
     expect(again).toMatchObject({ created: 0, updated: 0, removed: 0, flagged: 0 });
-    expect(await service.sweep()).toBe(0);
+    // (The sweeper is global: types left by other suites may be extended, but never this one.)
+    await service.sweep();
+    const [through] =
+      await sql`select materialised_through::text as d from darshan_types where id = ${typeId}`;
+    expect(through!.d).toBe("2026-12-12");
     expect(await slotCount(typeId)).toBe(24);
 
     // Slots are in IST: first slot on 7 Dec starts 06:00 IST = 00:30 UTC.
