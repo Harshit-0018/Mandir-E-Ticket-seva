@@ -5,7 +5,10 @@ import { notFound } from "next/navigation";
 import { INDIAN_STATES, type PublicTempleProfile, type TimingRow } from "@mds/contracts";
 import type { MessageKey } from "@mds/i18n";
 import { Alert, Badge } from "@mds/ui-web";
+import { AnnouncementsBanner } from "@/components/announcements-banner";
+import { CrowdPanel } from "@/components/crowd-panel";
 import { DarshanAvailability } from "@/components/darshan-availability";
+import { TempleLiveProvider } from "@/components/temple-live";
 import { ProvenanceNote } from "@/components/provenance-note";
 import { TempleCard } from "@/components/temple-card";
 import { getNearby, getTemple } from "@/lib/catalog";
@@ -116,301 +119,307 @@ export default async function TemplePage({ params }: Props) {
   const image = primaryImage(temple);
   const { lat, lng } = d.location;
   const isDemo = temple.bookingMode === "DEMO";
+  const bookable = temple.bookingMode === "DEMO" || temple.bookingMode === "NATIVE";
 
   return (
-    <article className="mx-auto flex max-w-6xl flex-col gap-8 px-4 py-8 sm:px-6 sm:py-10">
-      {!isDemo && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(temple) }} />}
-
-      {isDemo && <Alert tone="info">{t("temple.demoBanner")}</Alert>}
-
-      <header className="grid gap-6 lg:grid-cols-[3fr_2fr] lg:items-center">
-        <div className="flex flex-col gap-3">
-          <p className="text-sm text-text-muted">
-            <Link href="/temples" className="underline-offset-4 hover:underline">
-              {t("web.navTemples")}
-            </Link>{" "}
-            ›{" "}
-            <Link
-              href={`/temples?state=${d.location.stateCode}`}
-              className="underline-offset-4 hover:underline"
-            >
-              {INDIAN_STATES[d.location.stateCode]}
-            </Link>
-          </p>
-          <h1 className="font-serif text-3xl leading-tight sm:text-4xl">{texts.name}</h1>
-          <p className="text-lg text-text-muted">{texts.shortDescription}</p>
-          <p>
-            {[
-              d.location.city,
-              d.location.district === d.location.city ? null : d.location.district,
-              INDIAN_STATES[d.location.stateCode],
-            ]
-              .filter(Boolean)
-              .join(", ")}
-          </p>
-          {d.deities.length > 0 && (
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="sr-only">{t("temple.deities")}:</span>
-              {d.deities.map((deity) => (
-                <Badge key={deity}>{deity}</Badge>
-              ))}
-            </div>
-          )}
-
-          {temple.bookingMode === "EXTERNAL_OFFICIAL" && d.links.officialBookingUrl && (
-            <div className="mt-2 flex flex-col gap-2 rounded-lg border border-border bg-surface-muted p-4">
-              <a
-                href={d.links.officialBookingUrl}
-                target="_blank"
-                rel="noopener noreferrer external"
-                className="inline-flex min-h-12 w-fit items-center gap-2 rounded-md bg-primary px-5 font-medium text-on-primary hover:brightness-95"
-              >
-                {t("temple.bookOfficial")}
-                <span aria-hidden="true">↗</span>
-                <span className="sr-only"> (opens in a new tab)</span>
-              </a>
-              <p className="text-sm text-text-muted">{t("temple.bookOfficialNote")}</p>
-            </div>
-          )}
-          {temple.bookingMode === "INFO_ONLY" && (
-            <p className="mt-2 rounded-lg border border-border bg-surface-muted p-4 text-sm">
-              {t("temple.infoOnlyNote")}
-            </p>
-          )}
-        </div>
-
-        {image && (
-          <figure className="flex flex-col gap-2">
-            <div className="relative aspect-[4/3] overflow-hidden rounded-lg bg-surface-muted">
-              <Image
-                src={image.url}
-                alt={image.alt}
-                fill
-                priority
-                sizes="(min-width: 1024px) 40vw, 100vw"
-                className="object-cover"
-              />
-            </div>
-            <figcaption className="text-xs text-text-muted">
-              <a
-                href={image.sourcePageUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="underline-offset-2 hover:underline"
-              >
-                {t("temple.photoCredit", { credit: image.credit, licence: image.licence })}
-              </a>
-            </figcaption>
-          </figure>
+    <TempleLiveProvider slug={temple.slug}>
+      <article className="mx-auto flex max-w-6xl flex-col gap-8 px-4 py-8 sm:px-6 sm:py-10">
+        {!isDemo && (
+          <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(temple) }} />
         )}
-      </header>
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-        <div className="flex min-w-0 flex-col gap-6">
-          <Section id="about" title={t("temple.about")}>
-            <Paragraphs text={texts.about} />
-            <ProvenanceNote doc={d} section="about" />
-          </Section>
+        {isDemo && <Alert tone="info">{t("temple.demoBanner")}</Alert>}
+        <AnnouncementsBanner />
 
-          {(temple.bookingMode === "DEMO" || temple.bookingMode === "NATIVE") && (
-            <DarshanAvailability slug={temple.slug} isDemo={isDemo} />
-          )}
-
-          {d.timings.length > 0 && (
-            <Section id="timings" title={t("temple.timings")}>
-              <table className="w-full text-left">
-                <caption className="sr-only">{t("temple.timings")}</caption>
-                <tbody>
-                  {d.timings.map((row: TimingRow, i) => (
-                    <tr key={i} className="border-b border-border last:border-0">
-                      <th scope="row" className="py-2 pr-4 font-medium">
-                        {row.label}
-                        <span className="block text-sm font-normal text-text-muted">
-                          {dayLabel(row.days)}
-                        </span>
-                      </th>
-                      <td className="py-2 text-right tabular-nums">
-                        {formatTime(row.opens)} – {formatTime(row.closes)}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-              <p className="mt-3 text-sm text-text-muted">{d.timingsNote ?? t("temple.timingsHint")}</p>
-              <ProvenanceNote doc={d} section="timings" />
-            </Section>
-          )}
-
-          {(texts.rules || texts.dressCode) && (
-            <Section id="rules" title={t("temple.rules")}>
-              <div className="flex flex-col gap-4">
-                {texts.rules && (
-                  <div>
-                    <h3 className="mb-1 font-semibold">{t("temple.rulesLabel")}</h3>
-                    <Paragraphs text={texts.rules} />
-                  </div>
-                )}
-                {texts.dressCode && (
-                  <div>
-                    <h3 className="mb-1 font-semibold">{t("temple.dressCode")}</h3>
-                    <Paragraphs text={texts.dressCode} />
-                  </div>
-                )}
+        <header className="grid gap-6 lg:grid-cols-[3fr_2fr] lg:items-center">
+          <div className="flex flex-col gap-3">
+            <p className="text-sm text-text-muted">
+              <Link href="/temples" className="underline-offset-4 hover:underline">
+                {t("web.navTemples")}
+              </Link>{" "}
+              ›{" "}
+              <Link
+                href={`/temples?state=${d.location.stateCode}`}
+                className="underline-offset-4 hover:underline"
+              >
+                {INDIAN_STATES[d.location.stateCode]}
+              </Link>
+            </p>
+            <h1 className="font-serif text-3xl leading-tight sm:text-4xl">{texts.name}</h1>
+            <p className="text-lg text-text-muted">{texts.shortDescription}</p>
+            <p>
+              {[
+                d.location.city,
+                d.location.district === d.location.city ? null : d.location.district,
+                INDIAN_STATES[d.location.stateCode],
+              ]
+                .filter(Boolean)
+                .join(", ")}
+            </p>
+            {d.deities.length > 0 && (
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="sr-only">{t("temple.deities")}:</span>
+                {d.deities.map((deity) => (
+                  <Badge key={deity}>{deity}</Badge>
+                ))}
               </div>
-              <ProvenanceNote doc={d} section="rules" />
-            </Section>
-          )}
+            )}
 
-          {texts.visitingTips && (
-            <Section id="tips" title={t("temple.visitingTips")}>
-              <Paragraphs text={texts.visitingTips} />
-            </Section>
-          )}
+            {temple.bookingMode === "EXTERNAL_OFFICIAL" && d.links.officialBookingUrl && (
+              <div className="mt-2 flex flex-col gap-2 rounded-lg border border-border bg-surface-muted p-4">
+                <a
+                  href={d.links.officialBookingUrl}
+                  target="_blank"
+                  rel="noopener noreferrer external"
+                  className="inline-flex min-h-12 w-fit items-center gap-2 rounded-md bg-primary px-5 font-medium text-on-primary hover:brightness-95"
+                >
+                  {t("temple.bookOfficial")}
+                  <span aria-hidden="true">↗</span>
+                  <span className="sr-only"> (opens in a new tab)</span>
+                </a>
+                <p className="text-sm text-text-muted">{t("temple.bookOfficialNote")}</p>
+              </div>
+            )}
+            {temple.bookingMode === "INFO_ONLY" && (
+              <p className="mt-2 rounded-lg border border-border bg-surface-muted p-4 text-sm">
+                {t("temple.infoOnlyNote")}
+              </p>
+            )}
+          </div>
 
-          {d.gates.length > 0 && (
-            <Section id="gates" title={t("temple.gates")}>
-              <ul className="flex flex-col gap-3">
-                {d.gates.map((g) => (
-                  <li
-                    key={g.key}
-                    className="flex flex-col gap-1 border-b border-border pb-3 last:border-0 last:pb-0"
-                  >
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="font-medium">{g.name}</span>
-                      <Badge tone={g.accessible ? "success" : "neutral"}>
-                        {g.accessible ? t("temple.stepFree") : t("temple.hasSteps")}
-                      </Badge>
+          {image && (
+            <figure className="flex flex-col gap-2">
+              <div className="relative aspect-[4/3] overflow-hidden rounded-lg bg-surface-muted">
+                <Image
+                  src={image.url}
+                  alt={image.alt}
+                  fill
+                  priority
+                  sizes="(min-width: 1024px) 40vw, 100vw"
+                  className="object-cover"
+                />
+              </div>
+              <figcaption className="text-xs text-text-muted">
+                <a
+                  href={image.sourcePageUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="underline-offset-2 hover:underline"
+                >
+                  {t("temple.photoCredit", { credit: image.credit, licence: image.licence })}
+                </a>
+              </figcaption>
+            </figure>
+          )}
+        </header>
+
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+          <div className="flex min-w-0 flex-col gap-6">
+            <Section id="about" title={t("temple.about")}>
+              <Paragraphs text={texts.about} />
+              <ProvenanceNote doc={d} section="about" />
+            </Section>
+
+            <CrowdPanel slug={temple.slug} bookable={bookable} />
+
+            {bookable && <DarshanAvailability slug={temple.slug} isDemo={isDemo} />}
+
+            {d.timings.length > 0 && (
+              <Section id="timings" title={t("temple.timings")}>
+                <table className="w-full text-left">
+                  <caption className="sr-only">{t("temple.timings")}</caption>
+                  <tbody>
+                    {d.timings.map((row: TimingRow, i) => (
+                      <tr key={i} className="border-b border-border last:border-0">
+                        <th scope="row" className="py-2 pr-4 font-medium">
+                          {row.label}
+                          <span className="block text-sm font-normal text-text-muted">
+                            {dayLabel(row.days)}
+                          </span>
+                        </th>
+                        <td className="py-2 text-right tabular-nums">
+                          {formatTime(row.opens)} – {formatTime(row.closes)}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+                <p className="mt-3 text-sm text-text-muted">{d.timingsNote ?? t("temple.timingsHint")}</p>
+                <ProvenanceNote doc={d} section="timings" />
+              </Section>
+            )}
+
+            {(texts.rules || texts.dressCode) && (
+              <Section id="rules" title={t("temple.rules")}>
+                <div className="flex flex-col gap-4">
+                  {texts.rules && (
+                    <div>
+                      <h3 className="mb-1 font-semibold">{t("temple.rulesLabel")}</h3>
+                      <Paragraphs text={texts.rules} />
                     </div>
-                    {g.note && <p className="text-sm text-text-muted">{g.note}</p>}
+                  )}
+                  {texts.dressCode && (
+                    <div>
+                      <h3 className="mb-1 font-semibold">{t("temple.dressCode")}</h3>
+                      <Paragraphs text={texts.dressCode} />
+                    </div>
+                  )}
+                </div>
+                <ProvenanceNote doc={d} section="rules" />
+              </Section>
+            )}
+
+            {texts.visitingTips && (
+              <Section id="tips" title={t("temple.visitingTips")}>
+                <Paragraphs text={texts.visitingTips} />
+              </Section>
+            )}
+
+            {d.gates.length > 0 && (
+              <Section id="gates" title={t("temple.gates")}>
+                <ul className="flex flex-col gap-3">
+                  {d.gates.map((g) => (
+                    <li
+                      key={g.key}
+                      className="flex flex-col gap-1 border-b border-border pb-3 last:border-0 last:pb-0"
+                    >
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="font-medium">{g.name}</span>
+                        <Badge tone={g.accessible ? "success" : "neutral"}>
+                          {g.accessible ? t("temple.stepFree") : t("temple.hasSteps")}
+                        </Badge>
+                      </div>
+                      {g.note && <p className="text-sm text-text-muted">{g.note}</p>}
+                    </li>
+                  ))}
+                </ul>
+                <ProvenanceNote doc={d} section="gates" />
+              </Section>
+            )}
+          </div>
+
+          <aside className="flex flex-col gap-6">
+            <Section id="getting-there" title={t("temple.gettingThere")}>
+              <address className="not-italic">
+                {d.location.addressLine}
+                <br />
+                {d.location.city} {d.location.pincode}
+              </address>
+              <ul className="mt-4 flex flex-col gap-2">
+                <li>
+                  <a
+                    href={`https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex min-h-11 items-center font-medium text-primary underline-offset-4 hover:underline"
+                  >
+                    {t("temple.openGoogleMaps")} <span aria-hidden="true">&nbsp;↗</span>
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href={`https://maps.apple.com/?daddr=${lat},${lng}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex min-h-11 items-center font-medium text-primary underline-offset-4 hover:underline"
+                  >
+                    {t("temple.openAppleMaps")} <span aria-hidden="true">&nbsp;↗</span>
+                  </a>
+                </li>
+              </ul>
+              <ProvenanceNote doc={d} section="location" />
+            </Section>
+
+            {d.facilities.length > 0 && (
+              <Section id="facilities" title={t("temple.facilities")}>
+                <ul className="flex flex-col gap-2">
+                  {d.facilities.map((f) => (
+                    <li key={f.type} className="flex items-start gap-2">
+                      <span aria-hidden="true" className={f.available ? "text-success" : "text-text-muted"}>
+                        {f.available ? "✓" : "✕"}
+                      </span>
+                      <span>
+                        {t(`facility.${f.type}` as MessageKey)}
+                        <span className="sr-only">
+                          : {f.available ? t("temple.available") : t("temple.notAvailable")}
+                        </span>
+                        {!f.available && (
+                          <span className="text-sm text-text-muted"> ({t("temple.notAvailable")})</span>
+                        )}
+                        {f.note && <span className="block text-sm text-text-muted">{f.note}</span>}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+                <ProvenanceNote doc={d} section="facilities" />
+              </Section>
+            )}
+
+            {texts.accessibility && (
+              <Section id="accessibility" title={t("temple.accessibility")}>
+                <Paragraphs text={texts.accessibility} />
+                <ProvenanceNote doc={d} section="accessibility" />
+              </Section>
+            )}
+
+            {d.links.officialWebsite && (
+              <Section id="links" title={t("temple.officialLinks")}>
+                <a
+                  href={d.links.officialWebsite}
+                  target="_blank"
+                  rel="noopener noreferrer external"
+                  className="inline-flex min-h-11 items-center font-medium text-primary underline-offset-4 hover:underline"
+                >
+                  {t("temple.officialWebsite")} <span aria-hidden="true">&nbsp;↗</span>
+                </a>
+                <ProvenanceNote doc={d} section="links" />
+              </Section>
+            )}
+
+            <Section id="sources" title={t("temple.sources")}>
+              <ul className="flex flex-col gap-2 text-sm">
+                {d.sources.map((s) => (
+                  <li key={s.key}>
+                    {s.url ? (
+                      <a
+                        href={s.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="underline-offset-2 hover:underline"
+                      >
+                        {s.title}
+                      </a>
+                    ) : (
+                      s.title
+                    )}
+                    <span className="block text-text-muted">
+                      {t(`sourceType.${s.type}` as MessageKey)} · {formatDate(s.capturedAt)}
+                    </span>
                   </li>
                 ))}
               </ul>
-              <ProvenanceNote doc={d} section="gates" />
+              <p className="mt-4 border-t border-border pt-3 text-xs text-text-muted">
+                {t("temple.lastPublished", { date: formatDate(temple.publishedAt) })}
+              </p>
             </Section>
-          )}
+          </aside>
         </div>
 
-        <aside className="flex flex-col gap-6">
-          <Section id="getting-there" title={t("temple.gettingThere")}>
-            <address className="not-italic">
-              {d.location.addressLine}
-              <br />
-              {d.location.city} {d.location.pincode}
-            </address>
-            <ul className="mt-4 flex flex-col gap-2">
-              <li>
-                <a
-                  href={`https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex min-h-11 items-center font-medium text-primary underline-offset-4 hover:underline"
-                >
-                  {t("temple.openGoogleMaps")} <span aria-hidden="true">&nbsp;↗</span>
-                </a>
-              </li>
-              <li>
-                <a
-                  href={`https://maps.apple.com/?daddr=${lat},${lng}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex min-h-11 items-center font-medium text-primary underline-offset-4 hover:underline"
-                >
-                  {t("temple.openAppleMaps")} <span aria-hidden="true">&nbsp;↗</span>
-                </a>
-              </li>
-            </ul>
-            <ProvenanceNote doc={d} section="location" />
-          </Section>
-
-          {d.facilities.length > 0 && (
-            <Section id="facilities" title={t("temple.facilities")}>
-              <ul className="flex flex-col gap-2">
-                {d.facilities.map((f) => (
-                  <li key={f.type} className="flex items-start gap-2">
-                    <span aria-hidden="true" className={f.available ? "text-success" : "text-text-muted"}>
-                      {f.available ? "✓" : "✕"}
-                    </span>
-                    <span>
-                      {t(`facility.${f.type}` as MessageKey)}
-                      <span className="sr-only">
-                        : {f.available ? t("temple.available") : t("temple.notAvailable")}
-                      </span>
-                      {!f.available && (
-                        <span className="text-sm text-text-muted"> ({t("temple.notAvailable")})</span>
-                      )}
-                      {f.note && <span className="block text-sm text-text-muted">{f.note}</span>}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-              <ProvenanceNote doc={d} section="facilities" />
-            </Section>
-          )}
-
-          {texts.accessibility && (
-            <Section id="accessibility" title={t("temple.accessibility")}>
-              <Paragraphs text={texts.accessibility} />
-              <ProvenanceNote doc={d} section="accessibility" />
-            </Section>
-          )}
-
-          {d.links.officialWebsite && (
-            <Section id="links" title={t("temple.officialLinks")}>
-              <a
-                href={d.links.officialWebsite}
-                target="_blank"
-                rel="noopener noreferrer external"
-                className="inline-flex min-h-11 items-center font-medium text-primary underline-offset-4 hover:underline"
-              >
-                {t("temple.officialWebsite")} <span aria-hidden="true">&nbsp;↗</span>
-              </a>
-              <ProvenanceNote doc={d} section="links" />
-            </Section>
-          )}
-
-          <Section id="sources" title={t("temple.sources")}>
-            <ul className="flex flex-col gap-2 text-sm">
-              {d.sources.map((s) => (
-                <li key={s.key}>
-                  {s.url ? (
-                    <a
-                      href={s.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="underline-offset-2 hover:underline"
-                    >
-                      {s.title}
-                    </a>
-                  ) : (
-                    s.title
-                  )}
-                  <span className="block text-text-muted">
-                    {t(`sourceType.${s.type}` as MessageKey)} · {formatDate(s.capturedAt)}
-                  </span>
+        {nearby.length > 0 && (
+          <section aria-labelledby="nearby-heading" className="flex flex-col gap-4">
+            <h2 id="nearby-heading" className="text-2xl font-semibold">
+              {t("temple.nearby")}
+            </h2>
+            <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {nearby.map((n) => (
+                <li key={n.id}>
+                  <TempleCard temple={n} />
                 </li>
               ))}
             </ul>
-            <p className="mt-4 border-t border-border pt-3 text-xs text-text-muted">
-              {t("temple.lastPublished", { date: formatDate(temple.publishedAt) })}
-            </p>
-          </Section>
-        </aside>
-      </div>
-
-      {nearby.length > 0 && (
-        <section aria-labelledby="nearby-heading" className="flex flex-col gap-4">
-          <h2 id="nearby-heading" className="text-2xl font-semibold">
-            {t("temple.nearby")}
-          </h2>
-          <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {nearby.map((n) => (
-              <li key={n.id}>
-                <TempleCard temple={n} />
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
-    </article>
+          </section>
+        )}
+      </article>
+    </TempleLiveProvider>
   );
 }
