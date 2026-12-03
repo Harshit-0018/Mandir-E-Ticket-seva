@@ -31,7 +31,7 @@ async function getJson<T>(path: string, signal: AbortSignal): Promise<T> {
 }
 
 /**
- * One live connection per temple page (ADR-007): the stream sends the full current crowd and status on connect
+ * One live connection per temple page (ADR-010): the stream sends the full current crowd and status on connect
  * and on every change, so a reconnect is always complete. Shared by the announcements, crowd and booking panels.
  */
 export function TempleLiveProvider({ slug, children }: { slug: string; children: ReactNode }) {

@@ -21,7 +21,7 @@ export interface LiveSignal {
 }
 
 /**
- * "Something changed at this temple" signals for SSE streams (ADR-007). Signals carry no data: subscribers
+ * "Something changed at this temple" signals for SSE streams (ADR-010). Signals carry no data: subscribers
  * re-read the current state from Postgres, so a lost signal only delays an update until the next one or the
  * client's reconnect. Signals cross API instances and the worker through Valkey pub/sub; if Valkey is down,
  * they still reach subscribers in this process.

@@ -32,7 +32,7 @@ const RETRY_MS = 5_000;
 
 /**
  * Public crowd, status and recommendations for published temples (any booking mode), plus the live stream
- * (ADR-007). Every crowd value carries its data class; the stream sends full current state, never deltas, so a
+ * (ADR-010). Every crowd value carries its data class; the stream sends full current state, never deltas, so a
  * reconnecting client is complete after its first two events.
  */
 @ApiTags("crowd")

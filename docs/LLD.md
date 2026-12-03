@@ -121,7 +121,7 @@ booking window open/close; `pax ≤ max_group_size`; per-user limits (active hol
 - `check_ins(id, booking_id, temple_id, admitted, staff_user_id, device_id, scanned_at, result)`; failures also recorded (for fraud/ops analysis). Constraint: `bookings.admitted ≤ bookings.pax`.
 - Rate limit per device; replay of the same token after full admission → `ALREADY_USED` with time of first use.
 
-## 6. Crowd intelligence (✅ R1 algorithms)
+## 6. Crowd intelligence (✅ R1 algorithms; ✅ implemented in M6 — see ADR-032)
 
 ### 6.1 Provenance types
 ```ts
@@ -152,6 +152,13 @@ For a requested date and darshan type, score each OPEN slot:
 
 ### 6.6 Simulator (R1)
 Generates `SIMULATED` observations per demo temple from parameterised profiles (weekday curve, hour curve, festival multipliers seeded from footfall sheets' "peak days" text, noise). Writes through the same ingestion path with `source_type = SIMULATOR` so the provenance pipeline is exercised end-to-end.
+
+### 6.7 As implemented (M6)
+- Code: `apps/api/src/modules/crowd` — `domain/estimator.ts` (§6.2–6.3), `domain/patterns.ts` (§6.4–6.5), `domain/simulator.ts` (§6.6), application services for observations/snapshots, insights, simulator, dashboard and the worker sweeper; `modules/operations` for pauses and announcements; `infra/live` for change signals.
+- Throughput μ: admissions at the gate (or all gates) in the last 15 minutes when at least 5, else the temple's nominal rate (default 20/min). Level confidence `max(0.4, 0.9 − 0.3·age/threshold)`.
+- Freshness default 30 minutes (per temple, 5–240); values older than 6 hours are not shown.
+- Hourly patterns use the snapshot wait mid-point, IST weekday × hour, trailing 8 weeks; cells need ≥ 3 readings to be shown; pattern confidence `min(0.95, 1 − 1/√(median n + 1))`.
+- Festival-separated statistics and user preferences in recommendations are deferred (R2: festival calendar; R2: devotee preferences).
 
 ## 7. Background jobs (✅ list)
 | Queue | Job | Schedule/trigger |

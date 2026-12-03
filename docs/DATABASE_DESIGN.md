@@ -139,6 +139,9 @@ Translations, facilities, sources and media live inside the revision document fo
 | `bookings` (changed) | `status` gains `NO_SHOW` | cancelled statuses ⇔ `cancelled_at`; **trigger: `admitted` never decreases** |
 
 ### 3.5 Crowd
+> **M6 implemented (migration 0007):** `data_sources`, `crowd_observations` (monthly partitions + default), `crowd_snapshots` (per gate, `gate_id` null = whole temple; separate level/wait classes and confidences), `crowd_hourly_stats` (PK temple × weekday × hour), `crowd_settings` (JSON per temple), `booking_pauses`, `announcements`. Triggers: `data_sources_guard` (simulated only on DEMO temples; kind and temple immutable), `crowd_observations_guard` (source of the same temple and active; class follows source; append-only; gate of the same temple), `crowd_snapshots_guard` / `crowd_hourly_stats_guard` (taint propagation via `crowd_sources_simulated()`), `booking_pauses_guard`. Function `crowd_observations_ensure_partition(month)`. Zones are `temple_gates`; `temple_zones` and `temple_settings` are not created (see ADR-032).
+
+
 | Table | Key columns | Constraints |
 |---|---|---|
 | `data_sources` | `id, temple_id, type (STAFF_MANUAL, BOOKING_SYSTEM, CHECKIN_SYSTEM, SIMULATOR, COUNTER_DEVICE, PARTNER_FEED), authorisation_id, is_simulated, status` | `CHECK (type <> 'SIMULATOR' OR is_simulated)` |

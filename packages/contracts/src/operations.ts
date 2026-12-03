@@ -118,6 +118,6 @@ export const OpsDashboard = z.object({
 });
 export type OpsDashboard = z.infer<typeof OpsDashboard>;
 
-/** Server-sent events on `/catalog/temples/{slug}/live` (ADR-007). Data is the full current state. */
+/** Server-sent events on `/catalog/temples/{slug}/live` (ADR-010). Data is the full current state. */
 export const LiveEventType = z.enum(["crowd", "status"]);
 export type LiveEventType = z.infer<typeof LiveEventType>;
