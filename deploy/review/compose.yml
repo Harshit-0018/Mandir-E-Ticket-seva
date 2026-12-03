@@ -1,0 +1,132 @@
+# Private review deployment on one small server. Run by deploy/review/deploy.sh; do not run by hand
+# without the generated .env next to this file.
+name: mds-review
+
+# Built once (by the api service) and reused by web and console.
+x-app: &app
+  image: mds-review-app:latest
+  pull_policy: never
+  restart: unless-stopped
+  logging:
+    driver: json-file
+    options: { max-size: "10m", max-file: "3" }
+
+services:
+  postgres:
+    build: { context: ., dockerfile: postgres.Dockerfile }
+    image: mds-review-postgres:17
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: mds
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
+      POSTGRES_DB: mds
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U mds -d mds"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+
+  valkey:
+    image: valkey/valkey:8-alpine
+    restart: unless-stopped
+    command: ["valkey-server", "--save", "", "--appendonly", "no"]
+    healthcheck:
+      test: ["CMD", "valkey-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+
+  api:
+    <<: *app
+    build:
+      context: ../..
+      dockerfile: deploy/review/app.Dockerfile
+      args:
+        NEXT_PUBLIC_API_URL: https://api.${SITE_DOMAIN}
+        NEXT_PUBLIC_SITE_URL: https://${SITE_DOMAIN}
+        NEXT_PUBLIC_WEB_URL: https://${SITE_DOMAIN}
+    command: ["node", "apps/api/dist/main.js"]
+    depends_on:
+      postgres: { condition: service_healthy }
+      valkey: { condition: service_healthy }
+    environment:
+      NODE_ENV: production
+      PORT: "4000"
+      DATABASE_URL: postgres://mds:${POSTGRES_PASSWORD}@postgres:5432/mds
+      REDIS_URL: redis://valkey:6379
+      CORS_ORIGINS: https://${SITE_DOMAIN},https://console.${SITE_DOMAIN}
+      AUTH_BASE_URL: https://api.${SITE_DOMAIN}
+      AUTH_SECRET: ${AUTH_SECRET:?}
+      AUTH_RATE_LIMIT: "true"
+      EMAIL_TRANSPORT: smtp
+      SMTP_URL: ${SMTP_URL:?}
+      EMAIL_FROM: ${EMAIL_FROM:?}
+      WEB_URL: https://${SITE_DOMAIN}
+      WEB_INTERNAL_URL: http://web:3000
+      CONSOLE_URL: https://console.${SITE_DOMAIN}
+      WEB_REVALIDATE_SECRET: ${WEB_REVALIDATE_SECRET:?}
+      TICKET_SIGNING_KEY: ${TICKET_SIGNING_KEY:?}
+      TICKET_KEY_ID: ${TICKET_KEY_ID:?}
+      RUN_OUTBOX_WORKER: "true"
+      OPENAPI_UI: "false"
+      DB_POOL_MAX: "10"
+
+  web:
+    <<: *app
+    command: ["node_modules/.bin/next", "start", "--port", "3000"]
+    working_dir: /app/apps/web
+    depends_on: [api]
+    environment:
+      NODE_ENV: production
+      API_INTERNAL_URL: http://api:4000
+      REVALIDATE_SECRET: ${WEB_REVALIDATE_SECRET:?}
+
+  console:
+    <<: *app
+    command: ["node_modules/.bin/next", "start", "--port", "3001"]
+    working_dir: /app/apps/console
+    depends_on: [api]
+    environment:
+      NODE_ENV: production
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    ports: ["80:80", "443:443", "443:443/udp"]
+    depends_on: [web, console, api]
+    environment:
+      SITE_DOMAIN: ${SITE_DOMAIN:?}
+      ACME_EMAIL: ${ADMIN_EMAIL:?}
+      REVIEW_USERNAME: ${REVIEW_USERNAME:?}
+      REVIEW_PASSWORD_HASH: ${REVIEW_PASSWORD_HASH:?}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+
+  backup:
+    image: mds-review-postgres:17
+    pull_policy: never
+    restart: unless-stopped
+    depends_on:
+      postgres: { condition: service_healthy }
+    environment:
+      PGPASSWORD: ${POSTGRES_PASSWORD:?}
+    volumes:
+      - /opt/mds-data/backups:/backups
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        while true; do
+          f=/backups/mds-$$(date +%F).sql.gz
+          pg_dump -h postgres -U mds -d mds | gzip > "$$f.tmp" && mv "$$f.tmp" "$$f" && echo "backup ok: $$f"
+          find /backups -name 'mds-*.sql.gz' -mtime +14 -delete
+          sleep 86400
+        done
+
+volumes:
+  pgdata:
+  caddy_data:
+  caddy_config:

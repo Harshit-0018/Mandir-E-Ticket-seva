@@ -3,12 +3,19 @@
 **Last updated:** 2026-12-03
 
 ## Current state
-- **Implementation:** M0–M6 complete (foundation; identity, tenancy & audit; catalog & content; scheduling; booking; ticketing & check-in; crowd intelligence & operations). Nothing is deployed.
+- **Implementation:** M0–M6 complete (foundation; identity, tenancy & audit; catalog & content; scheduling; booking; ticketing & check-in; crowd intelligence & operations). Private review deployment built (`docs/DEPLOY_REVIEW.md`); not yet deployed — waiting for the founder's server setup.
 - **Documentation:** foundation set approved 2026-11-28 (ADRs ACCEPTED, plus ADR-026 amendments); M6 decisions in ADR-032.
 - **Repository:** https://github.com/Harshit-0018/Mandir-E-Ticket-seva (public).
-- **Next:** M7 — quality pass (Hindi UI, accessibility audit, performance budgets, reports, empty/error/offline states, account deletion). Founder: choose free Wikimedia photos for the 15 real temples (optional); decide on free online demo hosting.
+- **Next:** M7 — quality pass (Hindi UI, accessibility audit, performance budgets, reports, empty/error/offline states, account deletion). Founder: complete the review-site setup steps (Oracle VM, DuckDNS, Gmail app password, GitHub secrets); optionally choose free Wikimedia photos for the 15 real temples.
 
 ## Log
+### 2026-12-03 — Private review site (infrastructure)
+- Founder approved a private, password-protected review deployment on Oracle Cloud Always Free (₹0). Built `deploy/review/`: one app image for api/web/console, PostgreSQL 17 + PostGIS built for Arm, Valkey, Caddy (HTTPS, basic auth on website + console, `noindex` + `robots.txt` disallow everywhere), nightly `pg_dump` backups kept 14 days.
+- `deploy.sh` is idempotent: installs Docker, opens ports, adds swap, generates server-only secrets once, builds, migrates, grants platform admin, loads real + demo temples, health-checks. `.github/workflows/deploy-review.yml` runs it after CI passes on `main` or by hand; skips until `DEPLOY_HOST` is set.
+- API: new optional `WEB_INTERNAL_URL` so publish-time page refresh goes over the private network instead of through the review password.
+- Email via the founder's Gmail app password (Resend Free can't verify a DuckDNS domain).
+- Verified here: API started with production settings (Gmail-style SMTP URL, signing key, origins) and reported ready; seed CLIs ran under production settings; foreign-origin POST rejected (403); Swagger off; env unit tests (7) pass; `shellcheck` and `actionlint` clean. **Not verified here:** Docker image builds and HTTPS — this workspace has no Docker daemon, so the first real deploy is the test.
+
 ### 2026-12-03 — First real temples (15, founder-verified)
 - Researched 15 major temples, checked each against its official website where it loaded (7 fully, 7 partly; Guruvayur's site did not load), and the founder verified the sheet the same day.
 - Published through the normal content workflow by a new idempotent CLI, `pnpm --filter @mds/api db:seed:temples` (`apps/api/src/cli/real-temples.ts`): 10 `EXTERNAL_OFFICIAL` (link to the official booking site only) and 5 `INFO_ONLY` (Siddhivinayak, Jagannath Puri, Somnath, Dwarkadhish, Banke Bihari). Every section names its real source: the official page, or "checked by the team against public sources and verified by the founder". No photos yet (Wikimedia photos to be chosen).
