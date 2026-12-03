@@ -56,6 +56,7 @@
     "worker": "node --env-file-if-exists=.env dist/worker.js",
     "admin:bootstrap": "node --env-file-if-exists=.env dist/cli/bootstrap-admin.main.js",
     "db:seed:demo": "node --env-file-if-exists=.env dist/cli/seed-demo.main.js",
+    "db:seed:temples": "node --env-file-if-exists=.env dist/cli/seed-temples.main.js",
     "ticket:keygen": "node dist/cli/ticket-keygen.main.js"
   }
 }

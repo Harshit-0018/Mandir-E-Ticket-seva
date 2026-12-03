@@ -6,9 +6,15 @@
 - **Implementation:** M0–M6 complete (foundation; identity, tenancy & audit; catalog & content; scheduling; booking; ticketing & check-in; crowd intelligence & operations). Nothing is deployed.
 - **Documentation:** foundation set approved 2026-11-28 (ADRs ACCEPTED, plus ADR-026 amendments); M6 decisions in ADR-032.
 - **Repository:** https://github.com/Harshit-0018/Mandir-E-Ticket-seva (public).
-- **Next:** M7 — quality pass (Hindi UI, accessibility audit, performance budgets, reports, empty/error/offline states, account deletion). Founder: verify the researched 15-temple sheet (shared as a claude.ai sheet); decide on free online demo hosting.
+- **Next:** M7 — quality pass (Hindi UI, accessibility audit, performance budgets, reports, empty/error/offline states, account deletion). Founder: choose free Wikimedia photos for the 15 real temples (optional); decide on free online demo hosting.
 
 ## Log
+### 2026-12-03 — First real temples (15, founder-verified)
+- Researched 15 major temples, checked each against its official website where it loaded (7 fully, 7 partly; Guruvayur's site did not load), and the founder verified the sheet the same day.
+- Published through the normal content workflow by a new idempotent CLI, `pnpm --filter @mds/api db:seed:temples` (`apps/api/src/cli/real-temples.ts`): 10 `EXTERNAL_OFFICIAL` (link to the official booking site only) and 5 `INFO_ONLY` (Siddhivinayak, Jagannath Puri, Somnath, Dwarkadhish, Banke Bihari). Every section names its real source: the official page, or "checked by the team against public sources and verified by the founder". No photos yet (Wikimedia photos to be chosen).
+- Open items: Vaishno Devi registration time limit (official page vs Dec 2025 news) is described without numbers until confirmed; Mahakaleshwar PIN 456006 and Sabarimala PIN 689713 to be confirmed on a field visit or by phone.
+- Tests: new integration test publishes all 15, checks booking-mode link rules, official sources, no schedules, sitemap and search — **68 integration tests passing**; page rendering checked on the website.
+
 ### 2026-12-03 — M6 Crowd intelligence & operations
 **Built**
 - **Provenance in the database (migration 0007):** data sources (staff, check-ins, simulator); a simulator can exist only on a DEMO temple; every observation's class follows its source; snapshots and hourly statistics that touch a simulated source must be SIMULATED, and real-only ones can never claim to be (triggers); observations append-only and partitioned by month.
