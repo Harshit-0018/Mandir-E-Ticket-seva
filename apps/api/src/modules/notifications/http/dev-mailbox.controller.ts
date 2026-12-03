@@ -23,6 +23,16 @@ export class DevMailboxController {
       throw new AppException("NOT_FOUND", 404, "Resource not found");
     const message = this.sender.latestTo(q.to);
     if (!message) throw new AppException("NOT_FOUND", 404, "No email for this address");
-    return message;
+    // Attachments are summarised, not returned.
+    const { attachments, ...rest } = message;
+    return {
+      ...rest,
+      attachments: (attachments ?? []).map((a) => ({
+        filename: a.filename,
+        contentType: a.contentType,
+        cid: a.cid,
+        bytes: a.content.length,
+      })),
+    };
   }
 }

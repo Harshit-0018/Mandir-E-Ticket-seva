@@ -1,7 +1,7 @@
 # Architecture Decision Records (ADRs)
 
 **Status of all ADRs below:** `ACCEPTED` — approved by the founder on 2026-11-28 (Drizzle ORM and the separate console app included). ADR-021 hosting follows the zero-cost plan in `COST_PLAN.md`. Changes require a new ADR that supersedes the old one (never silent edits). ADR-026 records amendments found while implementing M0.
-**Last updated:** 2026-11-30
+**Last updated:** 2026-12-03
 **Version facts** were checked against official sources on 2026-11-28 (see Sources). Exact versions are re-verified and pinned at repository setup (Stage 8).
 
 Legend for deviations from the founder's preferred stack: **⚠ Deviation** = recommendation differs from the stated preference; requires explicit approval.
@@ -214,6 +214,19 @@ Findings from building M0. None of them changes the product architecture.
 8. **Holds are not audited** (high volume, transient; `booking_holds` itself is their history). Confirmations and cancellations are audited.
 9. **Demo honesty:** every DEMO booking page and email says it is fictional and admits no one. NATIVE temples can take bookings technically; recording temple authorisation evidence before a temple is switched to NATIVE remains a platform rule (ADR-012 / OD).
 10. **Load test:** `apps/api/scripts/load-booking.mjs` (Node, no extra tools) — 200 signed-in devotees, steady hold traffic on one 120-place slot, then mass confirmation, while sampling the inventory. In the 2-vCPU development sandbox (load generator, API and Postgres sharing the same two cores) it sustained **~170 holds/s with zero overbooking, exact counts and no server errors**; profiling showed the shared CPU as the limit (not the inventory row lock or commit flushes). The 200 req/s target is re-verified on the staging host at M8. k6 was not used because installing an external binary was not permitted in the sandbox.
+
+## ADR-031 — M5 ticketing & check-in decisions (ACCEPTED, engineering-owned)
+1. **Pass format: PASETO v4.public (Ed25519)** implemented on Node's built-in crypto (about 60 lines, no third-party crypto). It is verified byte-for-byte against the official PASETO test vectors. Claims are only `{bid (booking ref), pax, iat, exp}`; the footer carries the key id; an implicit assertion (`mds-pass-v1`) binds tokens to this application. Tokens are about 220 characters, so the QR codes stay small. No names, user ids or temple ids are in the QR.
+2. **Deterministic passes:** a pass is derived on demand from the booking (`iat` = booking time, `exp` = gate close), so the pass page and the email QR are identical and nothing secret is stored per booking.
+3. **Keys:** the private key comes from `TICKET_SIGNING_KEY` (base64url Ed25519 seed) and `TICKET_KEY_ID`, both required in production (env validation). Development and tests use a temporary key. Every public key is registered in `signing_keys` (`ACTIVE`, `RETIRED` = still verifies issued passes, `REVOKED` = rejected), and verification caches keys for 60 s, so rotation and revocation need no restart. `pnpm --filter @mds/api ticket:keygen` prints a new key.
+4. **The server is authoritative:** a valid signature is necessary, never sufficient. Each scan checks the signature and key, the temple, the booking status (cancelled or no-show refused), the gate window (opens 30 min before the slot, closes 60 min after it ends) and the remaining count. A pass for another temple answers `WRONG_TEMPLE` without revealing anything about it.
+5. **Two steps at the gate:** `verify` changes nothing (refusals are logged); `admit` re-evaluates under a row lock on the booking and requires an `Idempotency-Key` (the scanner keeps the key across network retries). Partial admission is supported (admit 1 of 3 now, 2 later), by QR or by typed reference.
+6. **Double admission is impossible:** row lock plus conditional update (`admitted + n ≤ pax`), backed by the existing CHECK (`admitted ≤ pax`) and a new trigger that makes `admitted` monotonic. Tested with 20 simultaneous admissions from two staff members: exactly one succeeds.
+7. **Every scan is recorded** in `check_ins` (result, method QR or MANUAL, gate, staff, device id); admissions are also audited. Bookings with anyone admitted can no longer be cancelled online.
+8. **No-shows:** the worker marks confirmed bookings with nobody admitted as `NO_SHOW` once the gate window closes. Places are not returned because the slot is over.
+9. **Scanner:** a console page (installable via a web manifest) using the camera through the Barcode Detection API where available, with a jsQR fallback for Safari and Firefox, plus manual entry. Offline scanning is R2. Permission `checkin.perform`: gate staff, ops officers, managers, admins.
+10. **Email:** confirmation emails carry the pass as an inline PNG (`cid:pass-qr`) with the reference as a fallback.
+11. **Measured:** scan validation p50 8.5 ms, p95 13 ms (integration test, local), against the < 400 ms target. The E2E test scans a real QR image through Chrome's fake camera.
 
 ## Sources (checked 2026-11-28)
 - Next.js blog & releases — https://nextjs.org/blog

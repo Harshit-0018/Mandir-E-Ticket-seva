@@ -50,6 +50,19 @@ export const EnvSchema = z
     /** Run background jobs (outbox delivery + slot-window sweeper) inside the API process (single-server deployments, local dev, E2E). */
     RUN_OUTBOX_WORKER: bool("false"),
     /** How often the worker extends slot windows; it catches up on start and after downtime. */
+    /**
+     * Pass-signing key (ADR-016): base64url of a 32-byte Ed25519 seed, from a secrets manager. Generate with
+     * `pnpm --filter @mds/api ticket:keygen`. Required in production; development and tests use a temporary key.
+     */
+    TICKET_SIGNING_KEY: z
+      .string()
+      .regex(/^[A-Za-z0-9_-]{43}$/, "base64url of exactly 32 bytes")
+      .optional(),
+    /** Key id published in each pass footer; change it whenever the key changes. */
+    TICKET_KEY_ID: z
+      .string()
+      .regex(/^[A-Za-z0-9_-]{4,40}$/)
+      .optional(),
     /** PostgreSQL connections per process. */
     DB_POOL_MAX: z.coerce.number().int().min(2).max(100).default(10),
     /** How long a booking hold reserves places before they return to availability. */
@@ -71,6 +84,20 @@ export const EnvSchema = z
         code: "custom",
         path: ["EMAIL_TRANSPORT"],
         message: "Production must send real email (EMAIL_TRANSPORT=smtp); log/capture would expose OTPs",
+      });
+    }
+    if (env.NODE_ENV === "production" && (!env.TICKET_SIGNING_KEY || !env.TICKET_KEY_ID)) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["TICKET_SIGNING_KEY"],
+        message: "Production needs a persistent pass-signing key (TICKET_SIGNING_KEY and TICKET_KEY_ID)",
+      });
+    }
+    if (env.TICKET_SIGNING_KEY && !env.TICKET_KEY_ID) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["TICKET_KEY_ID"],
+        message: "Set a key id for TICKET_SIGNING_KEY",
       });
     }
     if (env.NODE_ENV === "production" && !env.AUTH_RATE_LIMIT) {

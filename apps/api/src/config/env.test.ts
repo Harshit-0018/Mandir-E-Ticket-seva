@@ -25,10 +25,18 @@ describe("parseEnv", () => {
     expect(() => parseEnv({ ...valid, AUTH_SECRET: "short" })).toThrow(/AUTH_SECRET/);
   });
 
-  it("refuses non-SMTP email or disabled rate limits in production", () => {
+  it("refuses non-SMTP email, disabled rate limits or a missing pass-signing key in production", () => {
     expect(() => parseEnv({ ...valid, NODE_ENV: "production" })).toThrow(/EMAIL_TRANSPORT/);
-    const prod = { ...valid, NODE_ENV: "production", EMAIL_TRANSPORT: "smtp", SMTP_URL: "smtp://mail:25" };
+    const prod = {
+      ...valid,
+      NODE_ENV: "production",
+      EMAIL_TRANSPORT: "smtp",
+      SMTP_URL: "smtp://mail:25",
+      TICKET_SIGNING_KEY: "A".repeat(43),
+      TICKET_KEY_ID: "k2026-test",
+    };
     expect(parseEnv(prod).EMAIL_TRANSPORT).toBe("smtp");
+    expect(() => parseEnv({ ...prod, TICKET_SIGNING_KEY: undefined })).toThrow(/TICKET_SIGNING_KEY/);
     expect(() => parseEnv({ ...prod, AUTH_RATE_LIMIT: "false" })).toThrow(/AUTH_RATE_LIMIT/);
   });
 

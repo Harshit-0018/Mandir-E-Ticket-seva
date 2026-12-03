@@ -3,13 +3,14 @@ import { Clock } from "../../../common/clock.js";
 import { BookingService } from "./booking.service.js";
 import { IdempotencyService } from "./idempotency.service.js";
 
-/** Releases expired holds and purges old idempotency keys. Runs in the worker process. */
+/** Releases expired holds, marks no-shows and purges old idempotency keys. Runs in the worker process. */
 @Injectable()
 export class HoldSweeper {
   private readonly log = new Logger(HoldSweeper.name);
   private timer: NodeJS.Timeout | null = null;
   private running: Promise<unknown> | null = null;
   private lastPurge = 0;
+  private lastNoShow = 0;
 
   constructor(
     @Inject(BookingService) private readonly booking: BookingService,
@@ -33,6 +34,10 @@ export class HoldSweeper {
   async runOnce(): Promise<void> {
     await this.booking.sweepExpiredHolds();
     const now = this.clock.now().getTime();
+    if (now - this.lastNoShow > 300_000) {
+      this.lastNoShow = now;
+      await this.booking.markNoShows();
+    }
     if (now - this.lastPurge > 3_600_000) {
       this.lastPurge = now;
       await this.idempotency.purge(this.clock.now());

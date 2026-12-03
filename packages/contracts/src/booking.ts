@@ -27,7 +27,8 @@ export type Attendee = z.infer<typeof Attendee>;
 export const HoldStatus = z.enum(["ACTIVE", "CONSUMED", "RELEASED", "EXPIRED"]);
 export type HoldStatus = z.infer<typeof HoldStatus>;
 
-export const BookingStatus = z.enum(["CONFIRMED", "CANCELLED_BY_USER", "CANCELLED_BY_TEMPLE"]);
+/** NO_SHOW: confirmed but nobody was admitted by the time the gates closed (M5). */
+export const BookingStatus = z.enum(["CONFIRMED", "CANCELLED_BY_USER", "CANCELLED_BY_TEMPLE", "NO_SHOW"]);
 export type BookingStatus = z.infer<typeof BookingStatus>;
 
 const HHMM = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$|^24:00$/);
@@ -77,6 +78,8 @@ export const Booking = z.object({
   ref: z.string(),
   status: BookingStatus,
   pax: z.number().int(),
+  /** People admitted at the gate so far (M5). */
+  admitted: z.number().int(),
   attendees: z.array(Attendee),
   slot: SlotSummary,
   createdAt: z.iso.datetime({ offset: true }),
@@ -102,6 +105,7 @@ export const TempleBooking = z.object({
   ref: z.string(),
   status: BookingStatus,
   pax: z.number().int(),
+  admitted: z.number().int(),
   attendees: z.array(Attendee),
   darshanTypeName: z.string(),
   localStart: HHMM,
@@ -118,7 +122,11 @@ export const TempleBookingsQuery = z.object({
 });
 export const TempleBookingList = z.object({
   date: z.iso.date(),
-  totals: z.object({ bookings: z.number().int(), confirmedPax: z.number().int() }),
+  totals: z.object({
+    bookings: z.number().int(),
+    confirmedPax: z.number().int(),
+    admitted: z.number().int(),
+  }),
   items: z.array(TempleBooking),
 });
 export type TempleBookingList = z.infer<typeof TempleBookingList>;

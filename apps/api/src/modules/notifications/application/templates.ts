@@ -54,11 +54,14 @@ const en = {
         demo,
         `Your booking ${p.ref} is confirmed.`,
         `${p.darshanName} at ${p.templeName}\n${when}\n${people}`,
+        p.hasPass
+          ? `Show the attached QR pass at the gate (or your booking reference ${p.ref}). Gates open 30 minutes before your slot.`
+          : null,
         `View or cancel your booking: ${p.link}`,
       ]
         .filter(Boolean)
         .join("\n\n"),
-      html: `${demo ? `<p><strong>${escapeHtml(demo)}</strong></p>` : ""}<p>Your booking <strong>${escapeHtml(p.ref)}</strong> is confirmed.</p><p>${escapeHtml(p.darshanName)} at ${escapeHtml(p.templeName)}<br>${escapeHtml(when)}<br>${people}</p><p><a href="${escapeHtml(p.link)}">View or cancel your booking</a></p>`,
+      html: `${demo ? `<p><strong>${escapeHtml(demo)}</strong></p>` : ""}<p>Your booking <strong>${escapeHtml(p.ref)}</strong> is confirmed.</p><p>${escapeHtml(p.darshanName)} at ${escapeHtml(p.templeName)}<br>${escapeHtml(when)}<br>${people}</p>${p.hasPass ? `<p>Show this pass at the gate:</p><p><img src="cid:pass-qr" alt="Entry pass QR code for booking ${escapeHtml(p.ref)}" width="240" height="240"></p>` : ""}<p><a href="${escapeHtml(p.link)}">View or cancel your booking</a></p>`,
     };
   },
   bookingCancelled: (p: BookingEmail) => ({
@@ -81,6 +84,8 @@ export interface BookingEmail {
   pax: number;
   demo: boolean;
   link: string;
+  /** Confirmation emails carry the QR pass as an inline image (cid:pass-qr). */
+  hasPass?: boolean;
 }
 
 const dateFmt = new Intl.DateTimeFormat("en-IN", {

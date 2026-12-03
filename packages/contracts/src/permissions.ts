@@ -16,6 +16,7 @@ export const TemplePermission = z.enum([
   "schedule.read",
   "schedule.manage",
   "bookings.read",
+  "checkin.perform",
 ]);
 export type TemplePermission = z.infer<typeof TemplePermission>;
 
@@ -41,9 +42,10 @@ export const TEMPLE_ROLE_PERMISSIONS: Readonly<Record<TempleRole, readonly Templ
     "schedule.read",
     "schedule.manage",
     "bookings.read",
+    "checkin.perform",
   ],
-  ops_officer: ["temple.read", "schedule.read", "bookings.read"],
-  gate_staff: ["temple.read", "schedule.read", "bookings.read"],
+  ops_officer: ["temple.read", "schedule.read", "bookings.read", "checkin.perform"],
+  gate_staff: ["temple.read", "schedule.read", "bookings.read", "checkin.perform"],
   content_editor: ["temple.read", "content.edit"],
   viewer: ["temple.read", "schedule.read"],
 };

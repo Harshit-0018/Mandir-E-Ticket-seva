@@ -741,6 +741,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/bookings/{ref}/pass": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Entry pass (signed QR token) of one of my confirmed bookings */
+        get: operations["BookingController_pass"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/bookings/{ref}/cancel": {
         parameters: {
             query?: never;
@@ -769,6 +786,57 @@ export interface paths {
         get: operations["TempleBookingsController_list"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/temples/{templeId}/gates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Active entry gates, for the scanner's gate picker */
+        get: operations["CheckInController_listGates"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/temples/{templeId}/check-ins/verify": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Check a scanned pass or typed reference without admitting anyone */
+        post: operations["CheckInController_verify"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/temples/{templeId}/check-ins": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Admit people on a pass; refused scans return a non-VALID result */
+        post: operations["CheckInController_admit"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3904,8 +3972,9 @@ export interface operations {
                     "application/json": {
                         ref: string;
                         /** @enum {string} */
-                        status: "CONFIRMED" | "CANCELLED_BY_USER" | "CANCELLED_BY_TEMPLE";
+                        status: "CONFIRMED" | "CANCELLED_BY_USER" | "CANCELLED_BY_TEMPLE" | "NO_SHOW";
                         pax: number;
+                        admitted: number;
                         attendees: {
                             displayName: string;
                             /** @enum {string} */
@@ -3970,8 +4039,9 @@ export interface operations {
                         items: {
                             ref: string;
                             /** @enum {string} */
-                            status: "CONFIRMED" | "CANCELLED_BY_USER" | "CANCELLED_BY_TEMPLE";
+                            status: "CONFIRMED" | "CANCELLED_BY_USER" | "CANCELLED_BY_TEMPLE" | "NO_SHOW";
                             pax: number;
+                            admitted: number;
                             attendees: {
                                 displayName: string;
                                 /** @enum {string} */
@@ -4036,8 +4106,9 @@ export interface operations {
                     "application/json": {
                         ref: string;
                         /** @enum {string} */
-                        status: "CONFIRMED" | "CANCELLED_BY_USER" | "CANCELLED_BY_TEMPLE";
+                        status: "CONFIRMED" | "CANCELLED_BY_USER" | "CANCELLED_BY_TEMPLE" | "NO_SHOW";
                         pax: number;
+                        admitted: number;
                         attendees: {
                             displayName: string;
                             /** @enum {string} */
@@ -4082,6 +4153,35 @@ export interface operations {
             };
         };
     };
+    BookingController_pass: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                ref: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        ref: string;
+                        token: string;
+                        /** Format: date-time */
+                        validFrom: string;
+                        /** Format: date-time */
+                        validUntil: string;
+                        demo: boolean;
+                    };
+                };
+            };
+        };
+    };
     BookingController_cancel: {
         parameters: {
             query?: never;
@@ -4110,8 +4210,9 @@ export interface operations {
                     "application/json": {
                         ref: string;
                         /** @enum {string} */
-                        status: "CONFIRMED" | "CANCELLED_BY_USER" | "CANCELLED_BY_TEMPLE";
+                        status: "CONFIRMED" | "CANCELLED_BY_USER" | "CANCELLED_BY_TEMPLE" | "NO_SHOW";
                         pax: number;
+                        admitted: number;
                         attendees: {
                             displayName: string;
                             /** @enum {string} */
@@ -4182,12 +4283,14 @@ export interface operations {
                         totals: {
                             bookings: number;
                             confirmedPax: number;
+                            admitted: number;
                         };
                         items: {
                             ref: string;
                             /** @enum {string} */
-                            status: "CONFIRMED" | "CANCELLED_BY_USER" | "CANCELLED_BY_TEMPLE";
+                            status: "CONFIRMED" | "CANCELLED_BY_USER" | "CANCELLED_BY_TEMPLE" | "NO_SHOW";
                             pax: number;
+                            admitted: number;
                             attendees: {
                                 displayName: string;
                                 /** @enum {string} */
@@ -4205,6 +4308,182 @@ export interface operations {
                 };
             };
             /** @description Requires temple permission bookings.read */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    CheckInController_listGates: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                templeId: unknown;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            /** Format: uuid */
+                            id: string;
+                            name: string;
+                            accessible: boolean;
+                        }[];
+                    };
+                };
+            };
+            /** @description Requires temple permission checkin.perform */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    CheckInController_verify: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                templeId: unknown;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    code: string;
+                    /** Format: uuid */
+                    gateId?: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        result: "VALID" | "ALREADY_USED" | "CANCELLED" | "NO_SHOW" | "TOO_EARLY" | "TOO_LATE" | "WRONG_TEMPLE" | "INVALID" | "NOT_FOUND";
+                        message: string;
+                        /** @enum {string} */
+                        method: "QR" | "MANUAL";
+                        booking: {
+                            ref: string;
+                            status: string;
+                            darshanTypeName: string;
+                            /** Format: date */
+                            localDate: string;
+                            localStart: string;
+                            localEnd: string;
+                            pax: number;
+                            admitted: number;
+                            remaining: number;
+                            attendees: {
+                                displayName: string;
+                                ageBand: string;
+                            }[];
+                            demo: boolean;
+                        } | null;
+                        window: {
+                            /** Format: date-time */
+                            opensAt: string;
+                            /** Format: date-time */
+                            closesAt: string;
+                        } | null;
+                        /** Format: date-time */
+                        firstAdmittedAt: string | null;
+                        admittedNow: number | null;
+                    };
+                };
+            };
+            /** @description Requires temple permission checkin.perform */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    CheckInController_admit: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description One per admission attempt; retries replay the result. */
+                "Idempotency-Key": string;
+            };
+            path: {
+                templeId: unknown;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    code: string;
+                    admit: number;
+                    /** Format: uuid */
+                    gateId?: string;
+                    deviceId?: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        result: "VALID" | "ALREADY_USED" | "CANCELLED" | "NO_SHOW" | "TOO_EARLY" | "TOO_LATE" | "WRONG_TEMPLE" | "INVALID" | "NOT_FOUND";
+                        message: string;
+                        /** @enum {string} */
+                        method: "QR" | "MANUAL";
+                        booking: {
+                            ref: string;
+                            status: string;
+                            darshanTypeName: string;
+                            /** Format: date */
+                            localDate: string;
+                            localStart: string;
+                            localEnd: string;
+                            pax: number;
+                            admitted: number;
+                            remaining: number;
+                            attendees: {
+                                displayName: string;
+                                ageBand: string;
+                            }[];
+                            demo: boolean;
+                        } | null;
+                        window: {
+                            /** Format: date-time */
+                            opensAt: string;
+                            /** Format: date-time */
+                            closesAt: string;
+                        } | null;
+                        /** Format: date-time */
+                        firstAdmittedAt: string | null;
+                        admittedNow: number | null;
+                    };
+                };
+            };
+            /** @description Requires temple permission checkin.perform */
             403: {
                 headers: {
                     [name: string]: unknown;

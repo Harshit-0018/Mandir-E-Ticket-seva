@@ -15,6 +15,7 @@ import { ApiHeader, ApiOperation, ApiResponse, ApiTags } from "@nestjs/swagger";
 import {
   Booking,
   BookingList,
+  BookingPass,
   CancelBookingBody,
   ConfirmBookingBody,
   CreateHoldBody,
@@ -137,6 +138,13 @@ export class BookingController {
   @ApiResponse({ status: 200, standardSchema: Booking })
   get(@CurrentPrincipal() p: Principal, @Param("ref", { schema: Ref }) ref: string): Promise<Booking> {
     return this.booking.getBooking(p, ref);
+  }
+
+  @Get("bookings/:ref/pass")
+  @ApiOperation({ summary: "Entry pass (signed QR token) of one of my confirmed bookings" })
+  @ApiResponse({ status: 200, standardSchema: BookingPass })
+  pass(@CurrentPrincipal() p: Principal, @Param("ref", { schema: Ref }) ref: string): Promise<BookingPass> {
+    return this.booking.getPass(p, ref);
   }
 
   @Post("bookings/:ref/cancel")

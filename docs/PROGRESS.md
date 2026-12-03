@@ -1,14 +1,29 @@
 # Progress Log
 
-**Last updated:** 2026-11-30
+**Last updated:** 2026-12-03
 
 ## Current state
-- **Implementation:** M0–M4 complete (foundation; identity, tenancy & audit; catalog & content; scheduling; booking). QR passes & check-in (M5) and crowd intelligence (M6) are next. Nothing is deployed.
+- **Implementation:** M0–M5 complete (foundation; identity, tenancy & audit; catalog & content; scheduling; booking; ticketing & check-in). Crowd intelligence & operations (M6) is next. Nothing is deployed.
 - **Documentation:** foundation set approved 2026-11-28 (ADRs ACCEPTED, plus ADR-026 amendments).
 - **Repository:** https://github.com/Harshit-0018/Mandir-E-Ticket-seva (public).
-- **Next:** M5 — ticketing & check-in (signed QR passes, pass page and email QR, scanner PWA, partial admission, no-show job). Founder: collect verified content for 10–15 real temples (see `CONTENT_GUIDE.md`); decide on free online demo hosting.
+- **Next:** M6 — crowd intelligence v1 & operations (data sources, staff observations, simulator, wait estimates, hourly patterns, slot recommendations, live updates, ops dashboard, pauses, announcements). Founder: collect verified content for 10–15 real temples (see `CONTENT_GUIDE.md`); decide on free online demo hosting.
 
 ## Log
+### 2026-12-03 — M5 Ticketing & check-in
+**Built**
+- **Passes:** PASETO v4.public (Ed25519) tokens on Node's built-in crypto, matching the official test vectors; minimal claims (reference, party size, validity), with no personal data; key registry with rotation and revocation; `ticket:keygen` CLI; production requires a configured key.
+- **API:** pass endpoint for the booking owner; QR pass as an inline image in confirmation emails; gate check-in: verify (no change) and admit (idempotent, row-locked, partial admissions), by QR or typed reference; results VALID / ALREADY_USED / CANCELLED / NO_SHOW / TOO_EARLY / TOO_LATE / WRONG_TEMPLE / INVALID / NOT_FOUND; every scan logged and admissions audited; gate list; no-show marking in the worker; admitted bookings can't be cancelled online.
+- **Database (migration 0006):** `signing_keys`, `check_ins`, `NO_SHOW` status, trigger keeping `admitted` monotonic.
+- **Website:** "Your entry pass" QR on the booking page (demo passes labelled), entry progress.
+- **Console:** Scan passes page (camera via Barcode Detection API with jsQR fallback, manual reference, gate picker, admit N of remaining, session history), installable web manifest, "Entered" column and totals on Bookings.
+
+**Tests run (all passing locally, fresh databases)**
+- Unit: contracts 20, design-tokens 56, api-client 1, i18n 3, api 48 (incl. PASETO vectors), console 5 → **133 passed**.
+- Integration (real PostgreSQL + PostGIS): **57 passed** — new: pass issuance (deterministic, no personal data, owner only) and email QR; partial admissions with idempotent replay; manual reference; already-used; too early/too late; cancelled; wrong temple (nothing revealed); forged, unknown-key, retired-key (accepted) and revoked-key (refused) passes; unknown gate; **20 simultaneous admissions from two staff → exactly one**; DB refuses over-admission and decreasing `admitted`; no-shows; role checks; **scan p95 13 ms** (target < 400 ms).
+- E2E (Playwright + Chrome): **17 passed**, including the M5 journey: the QR pass is **read by the scanner through Chrome's fake camera** → admit 1 of 2 → second person by typed reference → rescan refused as already used; axe WCAG 2.2 AA clean.
+
+**Decisions:** ADR-031 (M5 ticketing decisions).
+
 ### 2026-11-30 — M4 Booking
 **Built**
 - **API (booking module):** holds with a 10-minute timer (one per user per darshan type), confirmation with attendee names and age bands, cancellation up to the cut-off, per-user daily limit, group-size limit, idempotency keys on every unsafe request, lazy expiry plus a worker sweeper, booking confirmation and cancellation emails through the outbox (demo bookings clearly marked), owner-only booking reads, temple bookings list for staff, public single-slot endpoint. Audit events for confirmations and cancellations (no attendee names).
@@ -111,7 +126,7 @@
 | M2 Catalog & content | ✅ Done (PR #3) | 104 unit, 42 integration, 14 E2E — all passing |
 | M3 Scheduling | ✅ Done (PR #4) | 118 unit, 48 integration, 15 E2E — all passing |
 | M4 Booking | ✅ Done (PR #5) | 129 unit, 52 integration, 16 E2E, load test (zero overbooking) |
-| M5 Ticketing | ⬜ | — |
+| M5 Ticketing | ✅ Done (PR #6) | 133 unit, 57 integration, 17 E2E — all passing |
 | M6 Crowd v1 & ops | ⬜ | — |
 | M7 Quality pass | ⬜ | — |
 | M8 Staging release | ⬜ | — |
