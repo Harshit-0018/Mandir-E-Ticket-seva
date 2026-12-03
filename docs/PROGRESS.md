@@ -145,6 +145,6 @@
 | M3 Scheduling | ✅ Done (PR #4) | 118 unit, 48 integration, 15 E2E — all passing |
 | M4 Booking | ✅ Done (PR #5) | 129 unit, 52 integration, 16 E2E, load test (zero overbooking) |
 | M5 Ticketing | ✅ Done (PR #6) | 133 unit, 57 integration, 17 E2E — all passing |
-| M6 Crowd v1 & ops | ⬜ | — |
+| M6 Crowd v1 & ops | ✅ Done (PR #7) | 154 unit, 67 integration, 18 E2E — all passing |
 | M7 Quality pass | ⬜ | — |
 | M8 Staging release | ⬜ | — |
