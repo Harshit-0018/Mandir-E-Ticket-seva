@@ -3,19 +3,13 @@ import { hi } from "./hi";
 
 export type { MessageKey } from "./en";
 
-export const LOCALES = ["en", "hi"] as const;
-export type Locale = (typeof LOCALES)[number];
-export const DEFAULT_LOCALE: Locale = "en";
+import type { Locale } from "./locales";
 
-export function isLocale(value: unknown): value is Locale {
-  return typeof value === "string" && (LOCALES as readonly string[]).includes(value);
-}
-
-/** BCP 47 tag for Intl formatting (Indian region, Latin digits). */
-export const INTL_LOCALE: Record<Locale, string> = { en: "en-IN", hi: "hi-IN" };
+export { DEFAULT_LOCALE, INTL_LOCALE, isLocale, type Locale, LOCALES } from "./locales";
+export { formatClock, formatDate, formatDateTime, formatTime, minutesSince } from "./format";
 
 /**
- * Message-key prefixes shown on the devotee website. Every key under them has a Hindi message
+ * Message-key prefixes shown on the devotee website and mobile app. Every key under them has a Hindi message
  * (checked by tests); console-only keys fall back to English until the console is translated.
  */
 export const WEBSITE_PREFIXES = [
@@ -42,6 +36,7 @@ export const WEBSITE_PREFIXES = [
   "privacy.",
   "terms.",
   "waitlist.",
+  "app.",
 ] as const;
 
 const catalogues: Record<Locale, Partial<Record<MessageKey, string>>> = { en, hi };

@@ -6,9 +6,15 @@
 - **Implementation:** M0–M8 complete (foundation; identity, tenancy & audit; catalog & content; scheduling; booking; ticketing & check-in; crowd intelligence & operations; quality pass with Hindi website, account rights, reports and performance budgets; staging release with monitoring, security review and demo script). Private review deployment built (`docs/DEPLOY_REVIEW.md`); not yet deployed — waiting for the founder's server setup.
 - **Documentation:** foundation set approved 2026-11-28 (ADRs ACCEPTED, plus ADR-026 amendments); M6 decisions in ADR-032; M7 decisions in ADR-033; M8 decisions in ADR-034; `ACCESSIBILITY_AUDIT.md`, `SECURITY_REVIEW.md` (ASVS L2), `DEMO_SCRIPT.md`.
 - **Repository:** https://github.com/Harshit-0018/Mandir-E-Ticket-seva (public).
-- **Next:** Release 1 is feature-complete. Founder: switch on the review site (`DEPLOY_REVIEW.md`), run the demo (`DEMO_SCRIPT.md`) and sign it off; native-speaker review of Hindi. R2 in progress (photos and waitlist done; mobile app next). (mobile app, festival calendar, family profiles, maps) on request.
+- **Next:** Release 1 is feature-complete. Founder: switch on the review site (`DEPLOY_REVIEW.md`), run the demo (`DEMO_SCRIPT.md`) and sign it off; native-speaker review of Hindi. R2 in progress (photos, waitlist and the devotee mobile app done; staff scanner mode, push and a regional language next). (mobile app, festival calendar, family profiles, maps) on request.
 
 ## Log
+### 2026-12-04 — R2: mobile app (devotee)
+- New `apps/mobile` (Expo SDK 58): temple search and pages (photo, crowd with data class/time/confidence, timings, rules, official link-out), booking with hold countdown and attendees, waitlist, My bookings, booking detail with the QR pass saved on the phone for offline use, account (language, sign out, in-app account deletion). English and Hindi. Original app icon. See `docs/MOBILE.md`, ADR-036.
+- API: Better Auth bearer plugin (signed tokens) for the app; `set-auth-token` exposed to browsers. Formatting helpers moved to `@mds/i18n` (shared by web and app).
+- Tests: integration (mobile session: sign in without cookies or Origin, token works for reads and writes, altered/unsigned tokens refused, sign-out revokes); mobile typecheck/lint/unit; Android + iOS Hermes bundles compile; E2E runs the app's web build at phone size: browse → sign in → book → QR → pass opens offline → Hindi.
+- Founder steps (no cost): try it in Expo Go, or build an Android `.apk` with a free Expo account (`docs/MOBILE.md`). Store publishing needs approval (fees).
+
 ### 2026-12-04 — R2: waitlist
 - Devotees can join the waitlist of a full slot (website: *Join waitlist* on full slots, the booking page offers it when a slot fills up, *My bookings* lists entries with position, offers and *Leave waitlist*). Freed places are offered in joining order as a 30-minute hold plus an email link that opens the booking with the places already held (ADR-035).
 - API: `POST /v1/waitlist`, `GET /v1/me/waitlist`, `POST /v1/waitlist/{id}/leave`; worker step after the hold sweep; `waitlist.offered` email via the outbox; export and account deletion cover the waitlist. Migration `0009_waitlist.sql` (hand-reviewed checks and partial unique index). New error codes `SLOT_HAS_PLACES`, `WAITLIST_LIMIT_REACHED`; env `WAITLIST_OFFER_SECONDS` (default 1800).

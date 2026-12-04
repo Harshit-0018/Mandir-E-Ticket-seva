@@ -263,6 +263,15 @@ export const hi: Partial<Record<MessageKey, string>> = {
   "waitlist.status.EXPIRED": "समाप्त",
   "waitlist.status.CANCELLED": "छोड़ दिया",
 
+  "app.name": "मंदिर दर्शन सेवा",
+  "app.booking": "बुकिंग",
+  "app.show": "दिखाएं",
+  "app.openOnWebsite": "यह मंदिर वेबसाइट पर खोलें",
+  "app.openOnWebsiteHint": "स्रोतों और सुविधाओं सहित पूरा मंदिर पेज आपके ब्राउज़र में खुलेगा",
+  "app.offlineBookings": "आप ऑफ़लाइन हैं। इस फ़ोन पर सहेजी गई आगामी बुकिंग दिखाई जा रही हैं।",
+  "app.offlinePass": "आप ऑफ़लाइन हैं। यह पास आपके फ़ोन पर सहेजा गया है और बिना इंटरनेट के गेट पर काम करता है।",
+  "app.dataOnWebsite": "अपने डेटा की प्रति वेबसाइट पर अपने खाते से डाउनलोड करें।",
+
   "bookings.title": "मेरी बुकिंग",
   "bookings.upcoming": "आने वाली",
   "bookings.past": "पिछली",

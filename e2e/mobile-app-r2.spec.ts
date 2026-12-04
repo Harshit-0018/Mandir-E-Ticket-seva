@@ -1,0 +1,138 @@
+import { execFileSync } from "node:child_process";
+import { randomUUID } from "node:crypto";
+import { expect, test } from "@playwright/test";
+import {
+  API,
+  chipLabel,
+  CONSOLE,
+  DATABASE_URL,
+  freshPage,
+  istDate,
+  latestEmail,
+  publishContent,
+  signInViaUi,
+  uniq,
+} from "./helpers";
+
+const APP = "http://localhost:8082";
+
+/**
+ * The Expo app's own screens and code, run through its web build at phone size: browse → temple →
+ * sign in with a code → book → QR pass, which still opens with no network.
+ */
+test("R2 mobile app: browse, sign in, book and open the saved pass offline", async ({ browser }) => {
+  const suffix = randomUUID().slice(0, 6);
+  const templeName = `E2E App Mandir ${suffix}`;
+  const platformEmail = uniq("platform");
+  const adminEmail = uniq("appadmin");
+  execFileSync("node", ["apps/api/dist/cli/bootstrap-admin.main.js", platformEmail], {
+    env: { ...process.env, DATABASE_URL },
+  });
+  const platform = await freshPage(browser);
+  await platform.goto(`${CONSOLE}/admin/temples`);
+  await signInViaUi(platform, platformEmail);
+  await platform.getByLabel("Temple name").fill(templeName);
+  const slug = await platform.getByLabel("URL slug").inputValue();
+  await platform.getByLabel("Booking mode").selectOption("DEMO");
+  await platform.getByLabel("First administrator's email (optional)").fill(adminEmail);
+  await platform.getByRole("button", { name: "Onboard a temple" }).click();
+  await expect(platform.getByText(`${templeName} created.`)).toBeVisible();
+  const temples = await (await platform.request.get(`${API}/v1/admin/temples`)).json();
+  const templeId = (temples.items as { id: string; slug: string }[]).find((x) => x.slug === slug)!.id;
+  await publishContent(platform, templeId, templeName);
+  const invitation = await latestEmail(platform, adminEmail, /#token=/);
+  const admin = await freshPage(browser);
+  await admin.goto(/(http:\/\/localhost:3001\/invitations\/accept#token=[\w-]+)/.exec(invitation)![1]!);
+  await signInViaUi(admin, adminEmail);
+  await admin.getByRole("button", { name: "Go to workspace" }).click();
+  const h = { origin: CONSOLE };
+  const base = `${API}/v1/temples/${templeId}/darshan-types`;
+  const type = await (
+    await admin.request.post(base, {
+      headers: h,
+      data: {
+        code: "general",
+        nameEn: "General Darshan",
+        durationMinutes: 30,
+        maxGroupSize: 4,
+        bookingWindowDays: 7,
+        cancellationCutoffMinutes: 60,
+      },
+    })
+  ).json();
+  await admin.request.post(`${base}/${type.id}/templates`, {
+    headers: h,
+    data: {
+      weekdays: [0, 1, 2, 3, 4, 5, 6],
+      startTime: "06:00",
+      endTime: "08:00",
+      slotMinutes: 30,
+      capacity: 20,
+      validFrom: "2026-01-01",
+    },
+  });
+  await admin.request.post(`${base}/${type.id}/status`, { headers: h, data: { status: "ACTIVE" } });
+
+  // 1. Browse and search in the app.
+  const app = await freshPage(browser);
+  await app.goto(APP);
+  await expect(app.getByRole("heading", { name: "Temples", level: 1 })).toBeVisible();
+  await app.getByLabel("Search temples").fill(templeName);
+  await app.getByRole("link", { name: templeName }).click();
+  await expect(app.getByRole("heading", { name: templeName, level: 1 })).toBeVisible();
+  await expect(app.getByText("Crowd right now")).toBeVisible();
+  await expect(
+    app.getByText("Demonstration schedule: these slots are part of a fictional demo temple."),
+  ).toBeVisible();
+
+  // 2. Pick tomorrow's first slot; booking asks to sign in with an emailed code.
+  const tomorrow = istDate(1);
+  await app.getByRole("radio", { name: new RegExp(chipLabel(tomorrow)) }).click();
+  await app.getByRole("button", { name: "Book 6:00 AM – 6:30 AM" }).click();
+  await expect(app.getByText("Sign in to book. You will come straight back here.")).toBeVisible();
+  await app.getByRole("button", { name: "Sign in", exact: true }).click();
+  const email = uniq("appuser");
+  await app.getByLabel("Email address").fill(email);
+  await app.getByRole("button", { name: "Email me a code" }).click();
+  const otpMail = await latestEmail(app, email, /sign-in code/);
+  await app.getByLabel("6-digit code").fill(/\b(\d{6})\b/.exec(otpMail)![1]!);
+  await app.getByRole("button", { name: "Sign in", exact: true }).click();
+
+  // 3. Back on the booking screen: hold two places, name them, confirm.
+  await expect(app.getByText("Demonstration temple: this booking is fictional")).toBeVisible();
+  await app.getByRole("radio", { name: "2", exact: true }).click();
+  await app.getByRole("button", { name: "Hold places" }).click();
+  await expect(app.getByText(/Places held for (9:\d\d|10:00)/)).toBeVisible();
+  await app.getByLabel("Person 1: Name").fill("Asha Devi");
+  await app.getByLabel("Person 2: Name").fill("Ravi Kumar");
+  await app
+    .getByRole("radiogroup", { name: "Person 2: Age group" })
+    .getByRole("radio", { name: "Senior (60+)" })
+    .click();
+  await app.getByRole("button", { name: "Confirm booking" }).click();
+  await expect(app.getByText("Booking confirmed. We have emailed you the details.")).toBeVisible();
+  const title = await app.getByRole("heading", { name: /^Booking [0-9A-Z]{10}$/ }).textContent();
+  const ref = title!.slice("Booking ".length);
+  await expect(app.getByRole("img", { name: `Entry pass QR code for booking ${ref}` })).toBeVisible();
+  await expect(app.getByText("Ravi Kumar (Senior (60+))")).toBeVisible();
+
+  // 4. The booking is in My bookings; with no network the saved pass still opens.
+  await app.goto(`${APP}/bookings`);
+  await expect(app.getByRole("link", { name: `General Darshan · ${templeName}` })).toBeVisible();
+  await app.context().setOffline(true);
+  await app.getByRole("radio", { name: "Past" }).click();
+  await app.getByRole("radio", { name: "Upcoming" }).click();
+  await expect(
+    app.getByText("You are offline. Showing the upcoming bookings saved on this phone."),
+  ).toBeVisible();
+  await app.getByRole("link", { name: `General Darshan · ${templeName}` }).click();
+  await expect(app.getByText(/You are offline. This pass was saved on your phone/)).toBeVisible();
+  await expect(app.getByRole("img", { name: `Entry pass QR code for booking ${ref}` })).toBeVisible();
+  await app.context().setOffline(false);
+
+  // 5. Language: the app switches to Hindi.
+  await app.goto(`${APP}/account`);
+  await expect(app.getByText(`Signed in as ${email}`)).toBeVisible();
+  await app.getByRole("radio", { name: "हिन्दी" }).click();
+  await expect(app.getByRole("heading", { name: "मेरा खाता", level: 1 })).toBeVisible();
+});

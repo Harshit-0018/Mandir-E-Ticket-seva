@@ -37,7 +37,11 @@ export async function createApp(options: CreateAppOptions = {}): Promise<INestAp
 
   app.setGlobalPrefix(API_PREFIX);
   app.enableShutdownHooks();
-  app.enableCors({ origin: env.CORS_ORIGINS, credentials: true, exposedHeaders: ["Idempotent-Replayed"] });
+  app.enableCors({
+    origin: env.CORS_ORIGINS,
+    credentials: true,
+    exposedHeaders: ["Idempotent-Replayed", "set-auth-token"],
+  });
   const server = app.getHttpAdapter().getInstance() as express.Express;
   server.disable("x-powered-by");
   server.set("trust proxy", 1);
