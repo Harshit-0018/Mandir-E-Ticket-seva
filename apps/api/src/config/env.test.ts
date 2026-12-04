@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseEnv } from "./env.js";
+import { normalizeRedisUrl, parseEnv } from "./env.js";
 
 /** Not a real key (built at runtime so secret scanners do not flag the test). */
 const FAKE_KEY = ["fake", "brevo", "key", "for", "tests"].join("-");
@@ -96,6 +96,18 @@ describe("parseEnv", () => {
     ).toBe("B".repeat(43));
     expect(() => parseEnv({ ...base, BREVO_API_KEY: FAKE_KEY, TICKET_SIGNING_KEY: "short" })).toThrow(
       /TICKET_SIGNING_KEY/,
+    );
+  });
+
+  it("cleans up a pasted cache command into a TLS URL", () => {
+    const pasted = "redis://redis-cli --tls -u redis://default:pw@example-1.upstash.io:6379";
+    expect(normalizeRedisUrl(pasted)).toBe("rediss://default:pw@example-1.upstash.io:6379");
+    expect(normalizeRedisUrl(" redis://localhost:6379 ")).toBe("redis://localhost:6379");
+    expect(normalizeRedisUrl("rediss://default:pw@x.upstash.io:6379")).toBe(
+      "rediss://default:pw@x.upstash.io:6379",
+    );
+    expect(parseEnv({ ...valid, REDIS_URL: pasted }).REDIS_URL).toBe(
+      "rediss://default:pw@example-1.upstash.io:6379",
     );
   });
 });

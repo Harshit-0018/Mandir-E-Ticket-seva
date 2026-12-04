@@ -12,6 +12,18 @@ if (!process.env.AUTH_BASE_URL && process.env.RENDER_EXTERNAL_URL)
 if (!process.env.APP_VERSION && process.env.RENDER_GIT_COMMIT)
   process.env.APP_VERSION = process.env.RENDER_GIT_COMMIT.slice(0, 12);
 
+// Same clean-up as the API's env parsing (normalizeRedisUrl): a pasted `redis-cli --tls -u <url>` works.
+{
+  const raw = process.env.REDIS_URL ?? "";
+  const urls = raw.trim().match(/rediss?:\/\/[^\s'"]+/g);
+  if (urls?.length) {
+    let url = urls[urls.length - 1];
+    if (url.startsWith("redis://") && (/--tls\b/.test(raw) || /\.upstash\.io(:\d+)?(\/|$)/.test(url)))
+      url = `rediss://${url.slice("redis://".length)}`;
+    process.env.REDIS_URL = url;
+  }
+}
+
 const node = process.execPath;
 const run = (args) => spawnSync(node, args, { stdio: "inherit", env: process.env }).status === 0;
 
