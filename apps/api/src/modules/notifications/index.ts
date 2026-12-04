@@ -12,6 +12,8 @@ export {
   type BookingEmail,
   invitationEmail,
   signInOtpEmail,
+  waitlistOfferEmail,
+  type WaitlistOfferEmail,
 } from "./application/templates.js";
 
 @Global()

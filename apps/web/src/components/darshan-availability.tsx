@@ -331,6 +331,17 @@ export function DarshanAvailability({ slug, isDemo }: { slug: string; isDemo: bo
                         {t("avail.book")}
                       </Link>
                     )}
+                    {s.state === "FULL" && !pause && (
+                      <Link
+                        href={lp(`/book?slot=${s.slotId}`)}
+                        aria-label={t("avail.waitSlot", {
+                          time: `${formatTime(s.localStart)} – ${formatTime(s.localEnd === "24:00" ? "00:00" : s.localEnd)}`,
+                        })}
+                        className="mt-2 inline-flex min-h-10 items-center justify-center rounded-md border border-border bg-surface px-3 text-sm font-medium text-text hover:bg-surface-muted"
+                      >
+                        {t("avail.wait")}
+                      </Link>
+                    )}
                   </li>
                 );
               })}

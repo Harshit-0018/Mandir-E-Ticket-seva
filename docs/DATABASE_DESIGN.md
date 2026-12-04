@@ -124,6 +124,7 @@ Translations, facilities, sources and media live inside the revision document fo
 | `bookings` | `id, ref, temple_id, darshan_type_id, slot_id, user_id, hold_id, pax, admitted, status (CONFIRMED, CANCELLED_BY_USER, CANCELLED_BY_TEMPLE), local_date, channel, created_at, cancelled_at, cancel_reason` | unique `ref` (Crockford base32 format check), unique `hold_id`, `admitted ≤ pax`, cancelled ⇔ `cancelled_at` set |
 | `booking_attendees` | `booking_id, position, display_name, age_band (CHILD, ADULT, SENIOR)` | unique `(booking_id, position)`; **deferred constraint trigger: attendee count = pax** |
 | `idempotency_keys` | `user_id, route, key, request_hash, response_status, response_body, created_at` | unique `(user_id, route, key)`; purged after 24 h |
+| `waitlist_entries` (R2) | `temple_id, darshan_type_id, slot_id, user_id, pax, status (WAITING/OFFERED/BOOKED/EXPIRED/CANCELLED), hold_id, created_at, offered_at, closed_at` | partial unique `(user_id, slot_id)` while open; unique `hold_id`; CHECK offers carry hold + `offered_at`, closed rows carry `closed_at`; queue index `(slot_id, created_at)` while waiting (ADR-035) |
 
 ### 3.4 Ticketing
 | Table | Key columns | Notes |

@@ -279,6 +279,9 @@ describe("tenancy", () => {
         "/bookings/:ref",
         "/bookings/:ref/cancel",
         "/bookings/:ref/pass",
+        "/waitlist",
+        "/me/waitlist",
+        "/waitlist/:entryId/leave",
       ]);
       const unguarded: string[] = [];
 

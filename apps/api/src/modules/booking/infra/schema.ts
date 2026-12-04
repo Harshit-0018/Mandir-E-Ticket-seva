@@ -148,3 +148,57 @@ export const idempotencyKeys = pgTable(
     index("idempotency_keys_created_idx").on(t.createdAt),
   ],
 );
+
+/**
+ * Waitlist for full slots (R2, ADR-035). When places free up, the worker offers them in joining order by
+ * creating a hold for the waiting devotee (so capacity stays counted only in slot_inventory) and emailing
+ * them a link to finish the booking before the offer expires. One open entry per user per slot.
+ */
+export const waitlistEntries = pgTable(
+  "waitlist_entries",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    templeId: uuid("temple_id")
+      .notNull()
+      .references(() => temples.id),
+    darshanTypeId: uuid("darshan_type_id")
+      .notNull()
+      .references(() => darshanTypes.id),
+    slotId: uuid("slot_id")
+      .notNull()
+      .references(() => slots.id),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id),
+    pax: smallint("pax").notNull(),
+    status: text("status").notNull().default("WAITING"),
+    /** The hold created for the offer; its expiry is the offer deadline. */
+    holdId: uuid("hold_id").references(() => bookingHolds.id),
+    createdAt: ts("created_at").notNull().defaultNow(),
+    offeredAt: ts("offered_at"),
+    closedAt: ts("closed_at"),
+  },
+  (t) => [
+    check(
+      "waitlist_entries_status_ck",
+      sql`${t.status} in ('WAITING','OFFERED','BOOKED','EXPIRED','CANCELLED')`,
+    ),
+    check("waitlist_entries_pax_ck", sql`${t.pax} between 1 and 20`),
+    check(
+      "waitlist_entries_offer_ck",
+      sql`(${t.status} in ('OFFERED','BOOKED')) <= (${t.holdId} is not null and ${t.offeredAt} is not null)`,
+    ),
+    check(
+      "waitlist_entries_closed_ck",
+      sql`(${t.status} in ('BOOKED','EXPIRED','CANCELLED')) = (${t.closedAt} is not null)`,
+    ),
+    uniqueIndex("waitlist_entries_open_uq")
+      .on(t.userId, t.slotId)
+      .where(sql`${t.status} in ('WAITING','OFFERED')`),
+    uniqueIndex("waitlist_entries_hold_uq").on(t.holdId),
+    index("waitlist_entries_queue_idx")
+      .on(t.slotId, t.createdAt)
+      .where(sql`${t.status} = 'WAITING'`),
+    index("waitlist_entries_user_idx").on(t.userId, t.createdAt),
+  ],
+);

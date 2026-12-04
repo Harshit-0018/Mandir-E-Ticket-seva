@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
 import { bookingWhen, BookingStatusBadge, peopleLabel } from "@/components/booking-card";
+import { WaitlistSection } from "@/components/waitlist-section";
 import { api, useAccount } from "@/lib/client";
 import { useLocale, useLocalePath, useT } from "@/lib/i18n-client";
 
@@ -46,6 +47,7 @@ function MyBookings() {
         {tab("upcoming")}
         {tab("past")}
       </nav>
+      {when === "upcoming" && account.status === "signed-in" && <WaitlistSection />}
       {error && <Alert tone="error">{t("bookings.error")}</Alert>}
       {!items && !error && <p className="text-text-muted">{t("bookings.loading")}</p>}
       {items && items.length === 0 && (
