@@ -53,3 +53,58 @@ export class CaptureEmailSender implements EmailSender {
     return [...this.sent].reverse().find((m) => m.to === email.toLowerCase());
   }
 }
+
+/**
+ * Brevo transactional email over HTTPS (port 443). For hosts that block outbound SMTP ports, such as
+ * free cloud instances (ADR-038). Inline images are sent as attachments, and the HTML says so, because
+ * the API does not support `cid:` references.
+ */
+export class BrevoEmailSender implements EmailSender {
+  private readonly sender: { name?: string; email: string };
+
+  constructor(
+    private readonly apiKey: string,
+    from: string,
+    private readonly fetchImpl: typeof fetch = fetch,
+  ) {
+    const m = /^\s*(?:"?([^"<]*?)"?\s*)?<([^>]+)>\s*$/.exec(from);
+    this.sender = m
+      ? { ...(m[1] ? { name: m[1].trim() } : {}), email: m[2]!.trim() }
+      : { email: from.trim() };
+  }
+
+  async send(m: EmailMessage): Promise<void> {
+    const inline = (m.attachments ?? []).filter((a) => a.cid);
+    let html = m.html;
+    for (const a of inline) {
+      html = html?.replace(
+        new RegExp(`<img[^>]*src="cid:${a.cid}"[^>]*>`, "g"),
+        `<strong>Your QR pass is attached to this email (${a.filename}).</strong>`,
+      );
+    }
+    const res = await this.fetchImpl("https://api.brevo.com/v3/smtp/email", {
+      method: "POST",
+      headers: { "api-key": this.apiKey, "content-type": "application/json", accept: "application/json" },
+      body: JSON.stringify({
+        sender: this.sender,
+        to: [{ email: m.to }],
+        subject: m.subject,
+        textContent: m.text,
+        ...(html ? { htmlContent: html } : {}),
+        ...(m.attachments?.length
+          ? {
+              attachment: m.attachments.map((a) => ({
+                name: a.filename,
+                content: a.content.toString("base64"),
+              })),
+            }
+          : {}),
+      }),
+      signal: AbortSignal.timeout(15_000),
+    });
+    if (!res.ok) {
+      // The body explains the refusal (never contains the API key); the outbox retries with backoff.
+      throw new Error(`Brevo refused the email: ${res.status} ${(await res.text()).slice(0, 300)}`);
+    }
+  }
+}

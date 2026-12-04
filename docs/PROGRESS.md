@@ -3,12 +3,18 @@
 **Last updated:** 2026-12-04
 
 ## Current state
-- **Implementation:** M0–M8 complete (foundation; identity, tenancy & audit; catalog & content; scheduling; booking; ticketing & check-in; crowd intelligence & operations; quality pass with Hindi website, account rights, reports and performance budgets; staging release with monitoring, security review and demo script). R2 so far: temple photos, waitlist, the Expo mobile app (devotee flows, offline passes, offline-tolerant staff scanning). Private review deployment built (`docs/DEPLOY_REVIEW.md`); not yet deployed — waiting for the founder's server setup.
+- **Implementation:** M0–M8 complete (foundation; identity, tenancy & audit; catalog & content; scheduling; booking; ticketing & check-in; crowd intelligence & operations; quality pass with Hindi website, account rights, reports and performance budgets; staging release with monitoring, security review and demo script). R2 so far: temple photos, waitlist, the Expo mobile app (devotee flows, offline passes, offline-tolerant staff scanning). Free no-card hosting prepared (`docs/DEPLOY_FREE.md`); not yet deployed — waiting for the founder's account steps.
 - **Documentation:** foundation set approved 2026-11-28 (ADRs ACCEPTED, plus ADR-026 amendments); M6 decisions in ADR-032; M7 decisions in ADR-033; M8 decisions in ADR-034; R2 decisions in ADR-035–037 (`MOBILE.md`); `ACCESSIBILITY_AUDIT.md`, `SECURITY_REVIEW.md` (ASVS L2), `DEMO_SCRIPT.md`.
 - **Repository:** https://github.com/Harshit-0018/Mandir-E-Ticket-seva (public).
 - **Next:** Release 1 is feature-complete. Founder: switch on the review site (`DEPLOY_REVIEW.md`), run the demo (`DEMO_SCRIPT.md`) and sign it off; native-speaker review of Hindi. R2 in progress (photos, waitlist, devotee mobile app and offline-tolerant staff scanning done; push notifications and a regional language next). Later: festival calendar, family profiles, maps (on request).
 
 ## Log
+### 2026-12-04 — Free hosting without a card
+- Founder has no card for Oracle Cloud → new free, no-card setup: Neon + Upstash + Render (API) + Vercel (website, console) + Brevo (email). `render.yaml`, `apps/*/vercel.json`, `docs/DEPLOY_FREE.md` (step by step), ADR-038.
+- Code: Brevo email over HTTPS; `/backend` pass-through so cookies stay first-party; optional site password; heartbeat spacing; start script that migrates and loads content once per commit; any long signing secret accepted (hashed to a seed).
+- Tests: API unit 73 (new: Brevo sender, free-hosting env), the whole desktop E2E suite (23) run with the website and console calling the API through `/backend`; start script run against a fresh database (migrations, admin, 18 temples with 15 photos, ready); site password checked (401 without, 200 with).
+- Founder: follow `DEPLOY_FREE.md` (about 30 minutes).
+
 ### 2026-12-04 — R2: staff scanner in the app (offline-tolerant)
 - App: *Scan passes at the gate* for gate roles: camera QR or typed reference; online the server decides; offline the app verifies the pass signature with downloaded keys and checks the downloaded list (no names), admits locally, queues admissions with idempotency keys and sends them when the network returns; refusals are listed (ADR-037).
 - API: `GET /v1/temples/{id}/check-ins/offline-pack` (today/tomorrow, audited); `PASS_IMPLICIT_ASSERTION` shared in contracts.

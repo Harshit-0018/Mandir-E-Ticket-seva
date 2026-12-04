@@ -1,0 +1,57 @@
+# Free hosting for the API (ADR-038, docs/DEPLOY_FREE.md): Render free web service in Singapore.
+# The database (Neon) and cache (Upstash) are separate free services; their addresses and the email key
+# are entered in the Render dashboard (sync: false), never committed.
+services:
+  - type: web
+    name: mandir-darshan-seva-api
+    runtime: node
+    plan: free
+    region: singapore
+    branch: main
+    buildCommand: >-
+      npm install -g pnpm@10.28.0 &&
+      pnpm install --frozen-lockfile --filter "@mds/api..." --filter "mandir-darshan-seva" &&
+      pnpm turbo run build --filter=@mds/api
+    startCommand: cd apps/api && node scripts/free-host-start.mjs
+    healthCheckPath: /v1/health/live
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        sync: false
+      - key: REDIS_URL
+        sync: false
+      - key: BREVO_API_KEY
+        sync: false
+      - key: EMAIL_FROM
+        sync: false
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: WEB_URL
+        sync: false
+      - key: CONSOLE_URL
+        sync: false
+      - key: CORS_ORIGINS
+        sync: false
+      - key: EMAIL_TRANSPORT
+        value: brevo
+      - key: AUTH_SECRET
+        generateValue: true
+      - key: TICKET_SIGNING_KEY
+        generateValue: true
+      - key: TICKET_KEY_ID
+        value: render-1
+      - key: WEB_REVALIDATE_SECRET
+        generateValue: true
+      - key: RUN_OUTBOX_WORKER
+        value: "true"
+      - key: API_RATE_LIMIT
+        value: "true"
+      - key: OUTBOX_POLL_MS
+        value: "5000"
+      - key: HEARTBEAT_MIN_MS
+        value: "60000"
+      - key: DB_POOL_MAX
+        value: "5"

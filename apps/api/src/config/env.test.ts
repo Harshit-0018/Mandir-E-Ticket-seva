@@ -66,4 +66,35 @@ describe("parseEnv", () => {
     expect(env.CORS_ORIGINS).toEqual(["https://mds.duckdns.org", "https://console.mds.duckdns.org"]);
     expect(() => parseEnv({ ...valid, WEB_INTERNAL_URL: "not a url" })).toThrow(/WEB_INTERNAL_URL/);
   });
+
+  it("accepts the free-hosting settings (Brevo over HTTPS, a dashboard-generated signing secret)", () => {
+    const base = {
+      ...valid,
+      NODE_ENV: "production",
+      EMAIL_TRANSPORT: "brevo",
+      TICKET_KEY_ID: "render-1",
+      API_RATE_LIMIT: "true",
+    };
+    expect(() => parseEnv({ ...base, TICKET_SIGNING_KEY: "A".repeat(43) })).toThrow(/BREVO_API_KEY/);
+    const generated = "q0WlT9ZbW8f3v2Yc5n1Rk7uJ4hD6sA8xE0pL3mN9tC2=";
+    const env = parseEnv({
+      ...base,
+      BREVO_API_KEY: "xkeysib-0123456789abcdef",
+      TICKET_SIGNING_KEY: generated,
+    });
+    // Any long random secret becomes a stable 32-byte seed (base64url, 43 characters).
+    expect(env.TICKET_SIGNING_KEY).toMatch(/^[A-Za-z0-9_-]{43}$/);
+    expect(
+      parseEnv({ ...base, BREVO_API_KEY: "xkeysib-0123456789abcdef", TICKET_SIGNING_KEY: generated })
+        .TICKET_SIGNING_KEY,
+    ).toBe(env.TICKET_SIGNING_KEY);
+    // A keygen seed is used as it is.
+    expect(
+      parseEnv({ ...base, BREVO_API_KEY: "xkeysib-0123456789abcdef", TICKET_SIGNING_KEY: "B".repeat(43) })
+        .TICKET_SIGNING_KEY,
+    ).toBe("B".repeat(43));
+    expect(() =>
+      parseEnv({ ...base, BREVO_API_KEY: "xkeysib-0123456789abcdef", TICKET_SIGNING_KEY: "short" }),
+    ).toThrow(/TICKET_SIGNING_KEY/);
+  });
 });
