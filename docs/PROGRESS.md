@@ -3,10 +3,10 @@
 **Last updated:** 2026-12-04
 
 ## Current state
-- **Implementation:** M0–M8 complete (foundation; identity, tenancy & audit; catalog & content; scheduling; booking; ticketing & check-in; crowd intelligence & operations; quality pass with Hindi website, account rights, reports and performance budgets; staging release with monitoring, security review and demo script). Private review deployment built (`docs/DEPLOY_REVIEW.md`); not yet deployed — waiting for the founder's server setup.
-- **Documentation:** foundation set approved 2026-11-28 (ADRs ACCEPTED, plus ADR-026 amendments); M6 decisions in ADR-032; M7 decisions in ADR-033; M8 decisions in ADR-034; `ACCESSIBILITY_AUDIT.md`, `SECURITY_REVIEW.md` (ASVS L2), `DEMO_SCRIPT.md`.
+- **Implementation:** M0–M8 complete (foundation; identity, tenancy & audit; catalog & content; scheduling; booking; ticketing & check-in; crowd intelligence & operations; quality pass with Hindi website, account rights, reports and performance budgets; staging release with monitoring, security review and demo script). R2 so far: temple photos, waitlist, the Expo mobile app (devotee flows, offline passes, offline-tolerant staff scanning). Private review deployment built (`docs/DEPLOY_REVIEW.md`); not yet deployed — waiting for the founder's server setup.
+- **Documentation:** foundation set approved 2026-11-28 (ADRs ACCEPTED, plus ADR-026 amendments); M6 decisions in ADR-032; M7 decisions in ADR-033; M8 decisions in ADR-034; R2 decisions in ADR-035–037 (`MOBILE.md`); `ACCESSIBILITY_AUDIT.md`, `SECURITY_REVIEW.md` (ASVS L2), `DEMO_SCRIPT.md`.
 - **Repository:** https://github.com/Harshit-0018/Mandir-E-Ticket-seva (public).
-- **Next:** Release 1 is feature-complete. Founder: switch on the review site (`DEPLOY_REVIEW.md`), run the demo (`DEMO_SCRIPT.md`) and sign it off; native-speaker review of Hindi. R2 in progress (photos, waitlist, devotee mobile app and offline-tolerant staff scanning done; push notifications and a regional language next). (mobile app, festival calendar, family profiles, maps) on request.
+- **Next:** Release 1 is feature-complete. Founder: switch on the review site (`DEPLOY_REVIEW.md`), run the demo (`DEMO_SCRIPT.md`) and sign it off; native-speaker review of Hindi. R2 in progress (photos, waitlist, devotee mobile app and offline-tolerant staff scanning done; push notifications and a regional language next). Later: festival calendar, family profiles, maps (on request).
 
 ## Log
 ### 2026-12-04 — R2: staff scanner in the app (offline-tolerant)
@@ -225,3 +225,9 @@
 | M6 Crowd v1 & ops | ✅ Done (PR #7) | 154 unit, 67 integration, 18 E2E — all passing |
 | M7 Quality pass | ✅ Done (PR #11) | 163 unit, 73 integration, 35 E2E (incl. budgets) — all passing |
 | M8 Staging release | ✅ Done (PR #12) — founder demo sign-off pending | 164 unit, 80 integration, 36 E2E — all passing |
+| R2 Temple photos | ✅ Done (PR #13) | integration 81, E2E 36 — all passing |
+| R2 Waitlist | ✅ Done (PR #14) | integration 85, E2E 38 — all passing |
+| R2 Mobile app (devotee) | ✅ Done (PR #15) — device check + store publishing pending (founder) | integration 86, app unit, native bundles, E2E 39 — all passing |
+| R2 Staff scanner, offline-tolerant | ✅ Done (PR #16) | integration 87, app unit 7, E2E 40 — all passing |
+| R2 Push notifications | ⏳ Next — needs a free Expo account project id from the founder | — |
+| R2 Regional language (+1) | ⏳ Next | — |
