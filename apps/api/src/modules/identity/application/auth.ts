@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
-import { emailOTP } from "better-auth/plugins";
+import { bearer, emailOTP } from "better-auth/plugins";
 import type { Env } from "../../../config/env.js";
 import type { Database } from "../../../infra/database/database.module.js";
 import type { EmailSender } from "../../notifications/index.js";
@@ -23,7 +23,7 @@ export interface AuthDeps {
 
 /**
  * Better Auth configuration (ADR-011): passwordless email OTP only, sessions in Postgres,
- * DB-backed rate limiting. Phone OTP is added once DLT registration exists (OD-06).
+ * DB-backed rate limiting; browsers use cookies, the mobile app a signed bearer token. Phone OTP is added once DLT registration exists (OD-06).
  */
 export function createAuth({ env, db, email, onUserCreated }: AuthDeps) {
   return betterAuth({
@@ -89,6 +89,9 @@ export function createAuth({ env, db, email, onUserCreated }: AuthDeps) {
           await email.send(signInOtpEmail(to, otp, OTP_EXPIRES_SECONDS / 60));
         },
       }),
+      // Mobile app (R2, ADR-036): the session token travels as `Authorization: Bearer` (signed), returned
+      // in `set-auth-token` at sign-in. No cookie means no ambient credential, so no CSRF exposure.
+      bearer({ requireSignature: true }),
     ],
   });
 }

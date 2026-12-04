@@ -534,6 +534,16 @@ export const en = {
   "waitlist.status.EXPIRED": "Ended",
   "waitlist.status.CANCELLED": "Left",
 
+  "app.name": "Mandir Darshan Seva",
+  "app.booking": "Booking",
+  "app.show": "Show",
+  "app.openOnWebsite": "Open this temple on the website",
+  "app.openOnWebsiteHint": "Opens the full temple page, with sources and facilities, in your browser",
+  "app.offlineBookings": "You are offline. Showing the upcoming bookings saved on this phone.",
+  "app.offlinePass":
+    "You are offline. This pass was saved on your phone and works at the gate without internet.",
+  "app.dataOnWebsite": "Download a copy of your data from your account on the website.",
+
   "bookings.title": "My bookings",
   "bookings.upcoming": "Upcoming",
   "bookings.past": "Past",

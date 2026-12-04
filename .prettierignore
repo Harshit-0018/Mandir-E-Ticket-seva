@@ -6,3 +6,6 @@ services/**/.venv
 docs/**
 *.md
 apps/api/openapi.json
+**/dist-web
+**/dist-native
+apps/mobile/.expo

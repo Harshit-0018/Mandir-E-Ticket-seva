@@ -1,0 +1,38 @@
+import { Tabs } from "expo-router";
+import { PersonIcon, TempleIcon, TicketIcon } from "@/components/icons";
+import { useI18n } from "@/lib/i18n";
+import { useColors } from "@/lib/theme";
+
+export default function TabsLayout() {
+  const c = useColors();
+  const { t } = useI18n();
+  return (
+    <Tabs
+      screenOptions={{
+        headerStyle: { backgroundColor: c.surface },
+        headerTintColor: c.text,
+        tabBarActiveTintColor: c.primary,
+        tabBarInactiveTintColor: c.textMuted,
+        tabBarStyle: { backgroundColor: c.surface, borderTopColor: c.border },
+        tabBarLabelStyle: { fontSize: 13 },
+      }}
+    >
+      <Tabs.Screen
+        name="index"
+        options={{ title: t("web.navTemples"), tabBarIcon: ({ color }) => <TempleIcon color={color} /> }}
+      />
+      <Tabs.Screen
+        name="bookings"
+        options={{ title: t("bookings.title"), tabBarIcon: ({ color }) => <TicketIcon color={color} /> }}
+      />
+      <Tabs.Screen
+        name="account"
+        options={{
+          title: t("account.title"),
+          tabBarLabel: t("account.link"),
+          tabBarIcon: ({ color }) => <PersonIcon color={color} />,
+        }}
+      />
+    </Tabs>
+  );
+}

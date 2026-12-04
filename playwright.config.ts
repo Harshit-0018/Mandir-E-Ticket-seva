@@ -22,7 +22,8 @@ export default defineConfig({
   },
   timeout: 60_000,
   projects: [
-    { name: "desktop", use: { ...devices["Desktop Chrome"] } },
+    // The mobile app's web build is tested at phone size only.
+    { name: "desktop", use: { ...devices["Desktop Chrome"] }, testIgnore: /mobile-app-r2/ },
     {
       name: "mobile",
       use: { ...devices["Pixel 7"] },
@@ -49,6 +50,8 @@ export default defineConfig({
         HOLD_SWEEP_MS: "2000",
         CONSOLE_URL: "http://localhost:3001",
         WEB_URL: "http://localhost:3000",
+        // The mobile app's web build (R2) calls the API from its own origin.
+        CORS_ORIGINS: "http://localhost:3000,http://localhost:3001,http://localhost:8082",
         WEB_REVALIDATE_SECRET: REVALIDATE_SECRET,
       },
       reuseExistingServer: !process.env.CI,
@@ -62,6 +65,12 @@ export default defineConfig({
     {
       command: "pnpm --filter @mds/console start",
       url: "http://localhost:3001",
+      reuseExistingServer: !process.env.CI,
+    },
+    {
+      // Mobile app (Expo) web export, built by `pnpm build`: the same screens and code as on phones.
+      command: "node e2e/serve-static.mjs apps/mobile/dist-web 8082",
+      url: "http://localhost:8082",
       reuseExistingServer: !process.env.CI,
     },
   ],
