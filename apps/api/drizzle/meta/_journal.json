@@ -64,6 +64,13 @@
       "when": 1796291629305,
       "tag": "0008_account_deletion",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1796364388314,
+      "tag": "0009_waitlist",
+      "breakpoints": true
     }
   ]
 }

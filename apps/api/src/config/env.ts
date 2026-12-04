@@ -73,6 +73,8 @@ export const EnvSchema = z
     DB_POOL_MAX: z.coerce.number().int().min(2).max(100).default(10),
     /** How long a booking hold reserves places before they return to availability. */
     HOLD_TTL_SECONDS: z.coerce.number().int().min(60).max(3600).default(600),
+    /** How long places offered from the waitlist stay held for the devotee (R2). */
+    WAITLIST_OFFER_SECONDS: z.coerce.number().int().min(300).max(7200).default(1800),
     /** How often the worker releases expired holds; public availability lags by at most this long (capacity checks expire holds immediately). */
     HOLD_SWEEP_MS: z.coerce.number().int().min(1000).max(600_000).default(15_000),
     SCHEDULE_SWEEP_MS: z.coerce.number().int().min(10_000).max(86_400_000).default(300_000),

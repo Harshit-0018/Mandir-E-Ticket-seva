@@ -6,9 +6,14 @@
 - **Implementation:** M0–M8 complete (foundation; identity, tenancy & audit; catalog & content; scheduling; booking; ticketing & check-in; crowd intelligence & operations; quality pass with Hindi website, account rights, reports and performance budgets; staging release with monitoring, security review and demo script). Private review deployment built (`docs/DEPLOY_REVIEW.md`); not yet deployed — waiting for the founder's server setup.
 - **Documentation:** foundation set approved 2026-11-28 (ADRs ACCEPTED, plus ADR-026 amendments); M6 decisions in ADR-032; M7 decisions in ADR-033; M8 decisions in ADR-034; `ACCESSIBILITY_AUDIT.md`, `SECURITY_REVIEW.md` (ASVS L2), `DEMO_SCRIPT.md`.
 - **Repository:** https://github.com/Harshit-0018/Mandir-E-Ticket-seva (public).
-- **Next:** Release 1 is feature-complete. Founder: switch on the review site (`DEPLOY_REVIEW.md`), run the demo (`DEMO_SCRIPT.md`) and sign it off; native-speaker review of Hindi. R2 in progress (photos done; mobile app next). (mobile app, festival calendar, family profiles, maps) on request.
+- **Next:** Release 1 is feature-complete. Founder: switch on the review site (`DEPLOY_REVIEW.md`), run the demo (`DEMO_SCRIPT.md`) and sign it off; native-speaker review of Hindi. R2 in progress (photos and waitlist done; mobile app next). (mobile app, festival calendar, family profiles, maps) on request.
 
 ## Log
+### 2026-12-04 — R2: waitlist
+- Devotees can join the waitlist of a full slot (website: *Join waitlist* on full slots, the booking page offers it when a slot fills up, *My bookings* lists entries with position, offers and *Leave waitlist*). Freed places are offered in joining order as a 30-minute hold plus an email link that opens the booking with the places already held (ADR-035).
+- API: `POST /v1/waitlist`, `GET /v1/me/waitlist`, `POST /v1/waitlist/{id}/leave`; worker step after the hold sweep; `waitlist.offered` email via the outbox; export and account deletion cover the waitlist. Migration `0009_waitlist.sql` (hand-reviewed checks and partial unique index). New error codes `SLOT_HAS_PLACES`, `WAITLIST_LIMIT_REACHED`; env `WAITLIST_OFFER_SECONDS` (default 1800).
+- Tests: integration (waitlist: order and offer by hold + email, booking through the offer, expiry and passing on, smaller group using what a larger cannot, leaving releases places, limits, offer cut-off, deletion and export, database checks); E2E desktop + mobile journey (join from a full slot → cancellation elsewhere → email → book with the held place), with accessibility checks.
+
 ### 2026-12-04 — R2: temple photos
 - One freely licensed Wikimedia Commons photo for each of the 15 real temples (`apps/api/src/cli/real-temple-photos.ts`): author, licence and size read from the Commons API; each checked by eye (temple building; no deity close-ups or public figures). Credit and licence show under the photo and link to the Commons file page.
 - `seed-temples` now adds photos: new temples are published with theirs; an already published temple with no photo gets one reviewed revision adding it (so the review server picks them up on the next deploy). Editors' drafts are never overwritten.

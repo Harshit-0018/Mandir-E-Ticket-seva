@@ -46,6 +46,7 @@ export default defineConfig({
         AUTH_SIGNINS_PER_MINUTE: "100",
         RUN_OUTBOX_WORKER: "true",
         OUTBOX_POLL_MS: "200",
+        HOLD_SWEEP_MS: "2000",
         CONSOLE_URL: "http://localhost:3001",
         WEB_URL: "http://localhost:3000",
         WEB_REVALIDATE_SECRET: REVALIDATE_SECRET,

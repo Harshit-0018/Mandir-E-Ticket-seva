@@ -56,6 +56,20 @@ export const ExportedBooking = z.object({
 });
 export type ExportedBooking = z.infer<typeof ExportedBooking>;
 
+/** Waitlist entry as included in a personal data export (R2). */
+export const ExportedWaitlistEntry = z.object({
+  status: z.string(),
+  temple: z.string(),
+  darshanType: z.string(),
+  date: z.string(),
+  start: z.string(),
+  pax: z.number().int(),
+  createdAt: z.iso.datetime(),
+  offeredAt: z.iso.datetime().nullable(),
+  closedAt: z.iso.datetime().nullable(),
+});
+export type ExportedWaitlistEntry = z.infer<typeof ExportedWaitlistEntry>;
+
 /** Everything Mandir Darshan Seva holds about the signed-in person (DPDP right to access). */
 export const AccountExport = z.object({
   exportedAt: z.iso.datetime(),
@@ -69,5 +83,6 @@ export const AccountExport = z.object({
   memberships: z.array(MembershipSummary),
   platformRoles: z.array(PlatformRole),
   bookings: z.array(ExportedBooking),
+  waitlist: z.array(ExportedWaitlistEntry),
 });
 export type AccountExport = z.infer<typeof AccountExport>;

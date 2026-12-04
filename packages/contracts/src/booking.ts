@@ -130,3 +130,38 @@ export const TempleBookingList = z.object({
   items: z.array(TempleBooking),
 });
 export type TempleBookingList = z.infer<typeof TempleBookingList>;
+
+// ---------- waitlist (R2, ADR-035) ----------
+
+/** How long a devotee has to finish booking places offered from the waitlist. */
+export const WAITLIST_OFFER_SECONDS_DEFAULT = 1800;
+/** Open waitlist entries one person may have at a time. */
+export const MAX_OPEN_WAITLIST_ENTRIES = 3;
+
+export const WaitlistStatus = z.enum(["WAITING", "OFFERED", "BOOKED", "EXPIRED", "CANCELLED"]);
+export type WaitlistStatus = z.infer<typeof WaitlistStatus>;
+
+export const JoinWaitlistBody = CreateHoldBody;
+export type JoinWaitlistBody = z.infer<typeof JoinWaitlistBody>;
+
+export const WaitlistEntry = z.object({
+  id: z.uuid(),
+  status: WaitlistStatus,
+  pax: z.number().int(),
+  /** 1 = next in line. Only while WAITING. */
+  position: z.number().int().nullable(),
+  /** Present while OFFERED: finish booking with this hold before it expires. */
+  offer: z
+    .object({
+      holdId: z.uuid(),
+      expiresAt: z.iso.datetime({ offset: true }),
+      expiresInSeconds: z.number().int(),
+    })
+    .nullable(),
+  slot: SlotSummary,
+  createdAt: z.iso.datetime({ offset: true }),
+});
+export type WaitlistEntry = z.infer<typeof WaitlistEntry>;
+
+export const WaitlistList = z.object({ items: z.array(WaitlistEntry) });
+export type WaitlistList = z.infer<typeof WaitlistList>;

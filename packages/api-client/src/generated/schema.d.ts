@@ -867,6 +867,60 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/waitlist": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Join the waitlist of a full slot (joining again returns the open entry)
+         * @description When places free up they are offered in joining order: the places are held for you and you get an email with a link to finish the booking before the offer expires.
+         */
+        post: operations["WaitlistController_join"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/me/waitlist": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** My waitlist entries (open ones, and closed ones for slots still ahead) */
+        get: operations["WaitlistController_mine"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/waitlist/{entryId}/leave": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Leave the waitlist (releases offered places for the next person) */
+        post: operations["WaitlistController_leave"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/temples/{templeId}/gates": {
         parameters: {
             query?: never;
@@ -1414,7 +1468,7 @@ export interface operations {
                         title: string;
                         status: number;
                         /** @enum {string} */
-                        code: "VALIDATION_FAILED" | "UNAUTHENTICATED" | "FORBIDDEN" | "NOT_FOUND" | "CONFLICT" | "RATE_LIMITED" | "INTERNAL_ERROR" | "SERVICE_UNAVAILABLE" | "SLOT_FULL" | "SLOT_NOT_OPEN" | "BOOKING_WINDOW_CLOSED" | "GROUP_TOO_LARGE" | "HOLD_EXPIRED" | "HOLD_LIMIT_REACHED" | "BOOKING_LIMIT_REACHED" | "CANCELLATION_CUTOFF_PASSED" | "TEMPLE_PAUSED" | "BOOKING_MODE_NOT_SUPPORTED" | "IDEMPOTENCY_KEY_REUSED" | "TICKET_INVALID_SIGNATURE" | "TICKET_ALREADY_USED" | "TICKET_WRONG_TEMPLE" | "TICKET_OUTSIDE_WINDOW" | "TICKET_CANCELLED" | "ACCOUNT_HAS_STAFF_ACCESS" | "REPORT_RANGE_TOO_LONG";
+                        code: "VALIDATION_FAILED" | "UNAUTHENTICATED" | "FORBIDDEN" | "NOT_FOUND" | "CONFLICT" | "RATE_LIMITED" | "INTERNAL_ERROR" | "SERVICE_UNAVAILABLE" | "SLOT_FULL" | "SLOT_NOT_OPEN" | "BOOKING_WINDOW_CLOSED" | "GROUP_TOO_LARGE" | "HOLD_EXPIRED" | "HOLD_LIMIT_REACHED" | "BOOKING_LIMIT_REACHED" | "CANCELLATION_CUTOFF_PASSED" | "TEMPLE_PAUSED" | "BOOKING_MODE_NOT_SUPPORTED" | "IDEMPOTENCY_KEY_REUSED" | "TICKET_INVALID_SIGNATURE" | "TICKET_ALREADY_USED" | "TICKET_WRONG_TEMPLE" | "TICKET_OUTSIDE_WINDOW" | "TICKET_CANCELLED" | "ACCOUNT_HAS_STAFF_ACCESS" | "REPORT_RANGE_TOO_LONG" | "SLOT_HAS_PLACES" | "WAITLIST_LIMIT_REACHED";
                         detail?: string;
                         instance?: string;
                         traceId?: string;
@@ -5083,6 +5137,201 @@ export interface operations {
             };
         };
     };
+    WaitlistController_join: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    slotId: string;
+                    pax: number;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        /** @enum {string} */
+                        status: "WAITING" | "OFFERED" | "BOOKED" | "EXPIRED" | "CANCELLED";
+                        pax: number;
+                        position: number | null;
+                        offer: {
+                            /** Format: uuid */
+                            holdId: string;
+                            /** Format: date-time */
+                            expiresAt: string;
+                            expiresInSeconds: number;
+                        } | null;
+                        slot: {
+                            /** Format: uuid */
+                            slotId: string;
+                            /** Format: date-time */
+                            startsAt: string;
+                            /** Format: date-time */
+                            endsAt: string;
+                            /** Format: date */
+                            localDate: string;
+                            localStart: string;
+                            localEnd: string;
+                            temple: {
+                                /** Format: uuid */
+                                id: string;
+                                slug: string;
+                                name: string;
+                                /** @enum {string} */
+                                bookingMode: "NATIVE" | "DEMO";
+                            };
+                            darshanType: {
+                                /** Format: uuid */
+                                id: string;
+                                name: string;
+                                maxGroupSize: number;
+                            };
+                        };
+                        /** Format: date-time */
+                        createdAt: string;
+                    };
+                };
+            };
+        };
+    };
+    WaitlistController_mine: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            /** Format: uuid */
+                            id: string;
+                            /** @enum {string} */
+                            status: "WAITING" | "OFFERED" | "BOOKED" | "EXPIRED" | "CANCELLED";
+                            pax: number;
+                            position: number | null;
+                            offer: {
+                                /** Format: uuid */
+                                holdId: string;
+                                /** Format: date-time */
+                                expiresAt: string;
+                                expiresInSeconds: number;
+                            } | null;
+                            slot: {
+                                /** Format: uuid */
+                                slotId: string;
+                                /** Format: date-time */
+                                startsAt: string;
+                                /** Format: date-time */
+                                endsAt: string;
+                                /** Format: date */
+                                localDate: string;
+                                localStart: string;
+                                localEnd: string;
+                                temple: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    slug: string;
+                                    name: string;
+                                    /** @enum {string} */
+                                    bookingMode: "NATIVE" | "DEMO";
+                                };
+                                darshanType: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    name: string;
+                                    maxGroupSize: number;
+                                };
+                            };
+                            /** Format: date-time */
+                            createdAt: string;
+                        }[];
+                    };
+                };
+            };
+        };
+    };
+    WaitlistController_leave: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                entryId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        /** @enum {string} */
+                        status: "WAITING" | "OFFERED" | "BOOKED" | "EXPIRED" | "CANCELLED";
+                        pax: number;
+                        position: number | null;
+                        offer: {
+                            /** Format: uuid */
+                            holdId: string;
+                            /** Format: date-time */
+                            expiresAt: string;
+                            expiresInSeconds: number;
+                        } | null;
+                        slot: {
+                            /** Format: uuid */
+                            slotId: string;
+                            /** Format: date-time */
+                            startsAt: string;
+                            /** Format: date-time */
+                            endsAt: string;
+                            /** Format: date */
+                            localDate: string;
+                            localStart: string;
+                            localEnd: string;
+                            temple: {
+                                /** Format: uuid */
+                                id: string;
+                                slug: string;
+                                name: string;
+                                /** @enum {string} */
+                                bookingMode: "NATIVE" | "DEMO";
+                            };
+                            darshanType: {
+                                /** Format: uuid */
+                                id: string;
+                                name: string;
+                                maxGroupSize: number;
+                            };
+                        };
+                        /** Format: date-time */
+                        createdAt: string;
+                    };
+                };
+            };
+        };
+    };
     CheckInController_listGates: {
         parameters: {
             query?: never;
@@ -6036,6 +6285,20 @@ export interface operations {
                             /** Format: date-time */
                             cancelledAt: string | null;
                         }[];
+                        waitlist: {
+                            status: string;
+                            temple: string;
+                            darshanType: string;
+                            date: string;
+                            start: string;
+                            pax: number;
+                            /** Format: date-time */
+                            createdAt: string;
+                            /** Format: date-time */
+                            offeredAt: string | null;
+                            /** Format: date-time */
+                            closedAt: string | null;
+                        }[];
                     };
                 };
             };
@@ -6157,7 +6420,7 @@ export interface operations {
                         title: string;
                         status: number;
                         /** @enum {string} */
-                        code: "VALIDATION_FAILED" | "UNAUTHENTICATED" | "FORBIDDEN" | "NOT_FOUND" | "CONFLICT" | "RATE_LIMITED" | "INTERNAL_ERROR" | "SERVICE_UNAVAILABLE" | "SLOT_FULL" | "SLOT_NOT_OPEN" | "BOOKING_WINDOW_CLOSED" | "GROUP_TOO_LARGE" | "HOLD_EXPIRED" | "HOLD_LIMIT_REACHED" | "BOOKING_LIMIT_REACHED" | "CANCELLATION_CUTOFF_PASSED" | "TEMPLE_PAUSED" | "BOOKING_MODE_NOT_SUPPORTED" | "IDEMPOTENCY_KEY_REUSED" | "TICKET_INVALID_SIGNATURE" | "TICKET_ALREADY_USED" | "TICKET_WRONG_TEMPLE" | "TICKET_OUTSIDE_WINDOW" | "TICKET_CANCELLED" | "ACCOUNT_HAS_STAFF_ACCESS" | "REPORT_RANGE_TOO_LONG";
+                        code: "VALIDATION_FAILED" | "UNAUTHENTICATED" | "FORBIDDEN" | "NOT_FOUND" | "CONFLICT" | "RATE_LIMITED" | "INTERNAL_ERROR" | "SERVICE_UNAVAILABLE" | "SLOT_FULL" | "SLOT_NOT_OPEN" | "BOOKING_WINDOW_CLOSED" | "GROUP_TOO_LARGE" | "HOLD_EXPIRED" | "HOLD_LIMIT_REACHED" | "BOOKING_LIMIT_REACHED" | "CANCELLATION_CUTOFF_PASSED" | "TEMPLE_PAUSED" | "BOOKING_MODE_NOT_SUPPORTED" | "IDEMPOTENCY_KEY_REUSED" | "TICKET_INVALID_SIGNATURE" | "TICKET_ALREADY_USED" | "TICKET_WRONG_TEMPLE" | "TICKET_OUTSIDE_WINDOW" | "TICKET_CANCELLED" | "ACCOUNT_HAS_STAFF_ACCESS" | "REPORT_RANGE_TOO_LONG" | "SLOT_HAS_PLACES" | "WAITLIST_LIMIT_REACHED";
                         detail?: string;
                         instance?: string;
                         traceId?: string;
@@ -6171,7 +6434,7 @@ export interface operations {
                         title: string;
                         status: number;
                         /** @enum {string} */
-                        code: "VALIDATION_FAILED" | "UNAUTHENTICATED" | "FORBIDDEN" | "NOT_FOUND" | "CONFLICT" | "RATE_LIMITED" | "INTERNAL_ERROR" | "SERVICE_UNAVAILABLE" | "SLOT_FULL" | "SLOT_NOT_OPEN" | "BOOKING_WINDOW_CLOSED" | "GROUP_TOO_LARGE" | "HOLD_EXPIRED" | "HOLD_LIMIT_REACHED" | "BOOKING_LIMIT_REACHED" | "CANCELLATION_CUTOFF_PASSED" | "TEMPLE_PAUSED" | "BOOKING_MODE_NOT_SUPPORTED" | "IDEMPOTENCY_KEY_REUSED" | "TICKET_INVALID_SIGNATURE" | "TICKET_ALREADY_USED" | "TICKET_WRONG_TEMPLE" | "TICKET_OUTSIDE_WINDOW" | "TICKET_CANCELLED" | "ACCOUNT_HAS_STAFF_ACCESS" | "REPORT_RANGE_TOO_LONG";
+                        code: "VALIDATION_FAILED" | "UNAUTHENTICATED" | "FORBIDDEN" | "NOT_FOUND" | "CONFLICT" | "RATE_LIMITED" | "INTERNAL_ERROR" | "SERVICE_UNAVAILABLE" | "SLOT_FULL" | "SLOT_NOT_OPEN" | "BOOKING_WINDOW_CLOSED" | "GROUP_TOO_LARGE" | "HOLD_EXPIRED" | "HOLD_LIMIT_REACHED" | "BOOKING_LIMIT_REACHED" | "CANCELLATION_CUTOFF_PASSED" | "TEMPLE_PAUSED" | "BOOKING_MODE_NOT_SUPPORTED" | "IDEMPOTENCY_KEY_REUSED" | "TICKET_INVALID_SIGNATURE" | "TICKET_ALREADY_USED" | "TICKET_WRONG_TEMPLE" | "TICKET_OUTSIDE_WINDOW" | "TICKET_CANCELLED" | "ACCOUNT_HAS_STAFF_ACCESS" | "REPORT_RANGE_TOO_LONG" | "SLOT_HAS_PLACES" | "WAITLIST_LIMIT_REACHED";
                         detail?: string;
                         instance?: string;
                         traceId?: string;

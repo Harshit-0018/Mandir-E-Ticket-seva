@@ -72,7 +72,40 @@ const en = {
       `Details: ${p.link}`,
     ].join("\n\n"),
   }),
+  waitlistOffer: (p: WaitlistOfferEmail) => {
+    const when = `${formatDate(p.localDate)}, ${p.localStart}–${p.localEnd} IST`;
+    const people = `${p.pax} ${p.pax === 1 ? "person" : "people"}`;
+    const demo = p.demo
+      ? "This is a DEMONSTRATION temple. A booking here is fictional and does not admit anyone anywhere."
+      : null;
+    return {
+      subject: `${p.demo ? "[Demo] " : ""}Places are held for you: ${p.darshanName}, ${p.templeName}`,
+      text: [
+        demo,
+        `Places opened up for the slot you were waiting for, and we are holding them for you until ${p.deadline}.`,
+        `${p.darshanName} at ${p.templeName}\n${when}\n${people}`,
+        `Finish your booking: ${p.link}`,
+        "If you no longer need them, do nothing: the places go to the next person when the hold ends.",
+      ]
+        .filter(Boolean)
+        .join("\n\n"),
+      html: `${demo ? `<p><strong>${escapeHtml(demo)}</strong></p>` : ""}<p>Places opened up for the slot you were waiting for, and we are holding them for you until <strong>${escapeHtml(p.deadline)}</strong>.</p><p>${escapeHtml(p.darshanName)} at ${escapeHtml(p.templeName)}<br>${escapeHtml(when)}<br>${people}</p><p><a href="${escapeHtml(p.link)}">Finish your booking</a></p><p>If you no longer need them, do nothing: the places go to the next person when the hold ends.</p>`,
+    };
+  },
 };
+
+export interface WaitlistOfferEmail {
+  templeName: string;
+  darshanName: string;
+  localDate: string;
+  localStart: string;
+  localEnd: string;
+  pax: number;
+  demo: boolean;
+  link: string;
+  /** When the hold ends, already formatted in IST (e.g. "4:35 pm IST"). */
+  deadline: string;
+}
 
 export interface BookingEmail {
   ref: string;
@@ -130,4 +163,12 @@ export function bookingCancelledEmail(
   locale: SupportedLocale = "en",
 ): EmailMessage {
   return { to, ...catalogue[locale].bookingCancelled(p) };
+}
+
+export function waitlistOfferEmail(
+  to: string,
+  p: WaitlistOfferEmail,
+  locale: SupportedLocale = "en",
+): EmailMessage {
+  return { to, ...catalogue[locale].waitlistOffer(p) };
 }

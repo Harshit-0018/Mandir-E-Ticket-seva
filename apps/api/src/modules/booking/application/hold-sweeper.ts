@@ -3,8 +3,12 @@ import { Clock } from "../../../common/clock.js";
 import { Monitoring } from "../../../infra/monitoring/monitoring.module.js";
 import { BookingService } from "./booking.service.js";
 import { IdempotencyService } from "./idempotency.service.js";
+import { WaitlistService } from "./waitlist.service.js";
 
-/** Releases expired holds, marks no-shows and purges old idempotency keys. Runs in the worker process. */
+/**
+ * Releases expired holds, offers freed places to the waitlist, marks no-shows and purges old idempotency
+ * keys. Runs in the worker process.
+ */
 @Injectable()
 export class HoldSweeper {
   private readonly log = new Logger(HoldSweeper.name);
@@ -18,6 +22,7 @@ export class HoldSweeper {
     @Inject(IdempotencyService) private readonly idempotency: IdempotencyService,
     @Inject(Clock) private readonly clock: Clock,
     @Inject(Monitoring) private readonly monitoring: Monitoring,
+    @Inject(WaitlistService) private readonly waitlist: WaitlistService,
   ) {}
 
   start(intervalMs = 15_000): void {
@@ -35,6 +40,7 @@ export class HoldSweeper {
 
   async runOnce(): Promise<void> {
     await this.booking.sweepExpiredHolds();
+    await this.waitlist.processOnce();
     const now = this.clock.now().getTime();
     if (now - this.lastNoShow > 300_000) {
       this.lastNoShow = now;

@@ -28,6 +28,8 @@ export const ErrorCode = z.enum([
   "TICKET_CANCELLED",
   "ACCOUNT_HAS_STAFF_ACCESS",
   "REPORT_RANGE_TOO_LONG",
+  "SLOT_HAS_PLACES",
+  "WAITLIST_LIMIT_REACHED",
 ]);
 export type ErrorCode = z.infer<typeof ErrorCode>;
 

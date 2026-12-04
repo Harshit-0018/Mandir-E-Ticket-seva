@@ -64,7 +64,7 @@ export function passWindow(slot: { startsAt: Date; endsAt: Date }) {
 export const BOOKING_CANCELLED = "booking.cancelled";
 
 type Actor = Pick<Principal, "userId" | "email" | "name">;
-type SlotRow = {
+export type SlotRow = {
   slot: typeof slots.$inferSelect;
   type: typeof darshanTypes.$inferSelect;
   temple: typeof temples.$inferSelect;
@@ -703,7 +703,7 @@ export class BookingService {
 
   // ---------- helpers ----------
 
-  private async returnHeld(tx: Tx, slotId: string, pax: number) {
+  async returnHeld(tx: Tx, slotId: string, pax: number) {
     await tx
       .update(slotInventory)
       .set({ held: sql`${slotInventory.held} - ${pax}`, version: sql`${slotInventory.version} + 1` })
@@ -714,13 +714,7 @@ export class BookingService {
    * At most MAX_BOOKINGS_PER_USER_PER_TEMPLE_DAY confirmed bookings per user, temple and date. An advisory
    * lock serialises a user's concurrent requests for the same temple and date so the count stays exact.
    */
-  private async assertUnderDailyLimit(
-    tx: Tx,
-    userId: string,
-    templeId: string,
-    localDate: string,
-    exact = true,
-  ) {
+  async assertUnderDailyLimit(tx: Tx, userId: string, templeId: string, localDate: string, exact = true) {
     if (exact) {
       await tx.execute(
         sql`select pg_advisory_xact_lock(hashtextextended(${`limit|${userId}|${templeId}|${localDate}`}, 0))`,
@@ -747,7 +741,7 @@ export class BookingService {
     }
   }
 
-  private async loadSlot(db: Database | Tx, slotId: string): Promise<SlotRow | undefined> {
+  async loadSlot(db: Database | Tx, slotId: string): Promise<SlotRow | undefined> {
     const [row] = await db
       .select({ slot: slots, type: darshanTypes, temple: temples })
       .from(slots)
@@ -799,7 +793,7 @@ export class BookingService {
 
 // ---------- mapping ----------
 
-function slotSummary(ctx: SlotRow): SlotSummary {
+export function slotSummary(ctx: SlotRow): SlotSummary {
   const { slot, type, temple } = ctx;
   return {
     slotId: slot.id,

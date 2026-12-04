@@ -1,6 +1,6 @@
 "use client";
 
-import type { AgeBand, Hold, PublicSlot } from "@mds/contracts";
+import type { AgeBand, Hold, PublicSlot, WaitlistEntry } from "@mds/contracts";
 import type { MessageKey } from "@mds/i18n";
 import { Alert } from "@mds/ui-web";
 import Link from "next/link";
@@ -52,6 +52,8 @@ function Book() {
   const params = useSearchParams();
   const router = useRouter();
   const slotId = params.get("slot");
+  /** Set when arriving from a waitlist offer email: the hold created for this devotee. */
+  const offeredHoldId = params.get("hold");
   const account = useAccount();
 
   const [slot, setSlot] = useState<PublicSlot | null>(null);
@@ -63,6 +65,9 @@ function Book() {
   const [people, setPeople] = useState<{ displayName: string; ageBand: AgeBand }[]>([]);
   const [busy, setBusy] = useState<"hold" | "confirm" | "release" | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [full, setFull] = useState(false);
+  const [waiting, setWaiting] = useState<WaitlistEntry | null>(null);
+  const [offerGone, setOfferGone] = useState(false);
   const holdKey = useActionKey();
   const confirmKey = useActionKey();
 
@@ -81,20 +86,49 @@ function Book() {
     if (!slotId) return;
     api
       .GET("/v1/catalog/slots/{slotId}", { params: { path: { slotId }, query: { locale } } })
-      .then(({ data }) => (data ? setSlot(data) : setSlotError(true)))
+      .then(({ data }) => {
+        if (!data) return setSlotError(true);
+        setSlot(data);
+        setFull(data.state === "FULL");
+      })
       .catch(() => setSlotError(true));
   }, [slotId, locale]);
 
   // Send signed-out visitors to sign in, then straight back here.
   useEffect(() => {
     if (account.status === "signed-out" && slotId) {
-      router.replace(lp(`/sign-in?returnTo=${encodeURIComponent(`/book?slot=${slotId}`)}`));
+      const back = `/book?slot=${slotId}${offeredHoldId ? `&hold=${offeredHoldId}` : ""}`;
+      router.replace(lp(`/sign-in?returnTo=${encodeURIComponent(back)}`));
     }
-  }, [account.status, slotId, router]);
+  }, [account.status, slotId, offeredHoldId, router]);
+
+  // Arriving from a waitlist offer: take over the hold created for you.
+  useEffect(() => {
+    if (account.status !== "signed-in" || !slotId || !offeredHoldId) return;
+    void api
+      .GET("/v1/holds/{holdId}", { params: { path: { holdId: offeredHoldId } } })
+      .then(({ data }) => {
+        if (data?.status === "ACTIVE" && data.expiresInSeconds > 0 && data.slot.slotId === slotId)
+          adoptHold(data);
+        else setOfferGone(true);
+      })
+      .catch(() => setOfferGone(true));
+  }, [account.status, slotId, offeredHoldId, adoptHold]);
+
+  // Full slot: show the devotee's open waitlist entry for it, if any.
+  useEffect(() => {
+    if (account.status !== "signed-in" || !slotId || !full) return;
+    void api.GET("/v1/me/waitlist").then(({ data }) => {
+      const open = data?.items.find(
+        (e) => e.slot.slotId === slotId && (e.status === "WAITING" || e.status === "OFFERED"),
+      );
+      if (open) setWaiting(open);
+    });
+  }, [account.status, slotId, full]);
 
   // Resume an active hold for this slot after a reload.
   useEffect(() => {
-    if (account.status !== "signed-in" || !slotId) return;
+    if (account.status !== "signed-in" || !slotId || offeredHoldId) return;
     const saved = storage()?.getItem(HOLD_KEY);
     if (!saved) return;
     const { id, slotId: savedSlot } = JSON.parse(saved) as { id: string; slotId: string };
@@ -103,7 +137,7 @@ function Book() {
       if (data?.status === "ACTIVE" && data.expiresInSeconds > 0) adoptHold(data);
       else storage()?.removeItem(HOLD_KEY);
     });
-  }, [account.status, slotId, adoptHold]);
+  }, [account.status, slotId, offeredHoldId, adoptHold]);
 
   // Countdown.
   useEffect(() => {
@@ -132,8 +166,26 @@ function Book() {
         adoptHold(data);
       } else {
         holdKey.reset();
-        setError(problemText(err, t("web.apiUnavailable")));
+        if ((err as { code?: string } | undefined)?.code === "SLOT_FULL") setFull(true);
+        else setError(problemText(err, t("web.apiUnavailable")));
       }
+    } catch {
+      setError(t("web.apiUnavailable"));
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  async function joinWaitlist(e: FormEvent) {
+    e.preventDefault();
+    if (!slot) return;
+    setBusy("hold");
+    setError(null);
+    try {
+      const { data, error: err } = await api.POST("/v1/waitlist", { body: { slotId: slot.slotId, pax } });
+      if (data) setWaiting(data);
+      else if ((err as { code?: string } | undefined)?.code === "SLOT_HAS_PLACES") setFull(false);
+      else setError(problemText(err, t("web.apiUnavailable")));
     } catch {
       setError(t("web.apiUnavailable"));
     } finally {
@@ -225,7 +277,61 @@ function Book() {
         </Alert>
       )}
 
-      {!hold ? (
+      {offerGone && !hold && <Alert tone="info">{t("waitlist.offerGone")}</Alert>}
+
+      {!hold && waiting ? (
+        <section
+          aria-labelledby="waiting-heading"
+          className="flex flex-col gap-3 rounded-lg border border-border bg-surface p-5 sm:p-6"
+        >
+          <h2 id="waiting-heading" className="text-lg font-semibold">
+            {t("waitlist.joinedTitle")}
+          </h2>
+          <p>
+            {waiting.position !== null
+              ? t("waitlist.position", { n: waiting.position })
+              : t("waitlist.offeredCheckBookings")}
+          </p>
+          <p className="text-sm text-text-muted">{t("waitlist.howItWorks")}</p>
+          <Link
+            href={lp("/bookings")}
+            className="self-start font-medium text-primary underline-offset-4 hover:underline"
+          >
+            {t("waitlist.seeMine")}
+          </Link>
+        </section>
+      ) : !hold && full ? (
+        <form
+          onSubmit={joinWaitlist}
+          aria-labelledby="full-heading"
+          className="flex flex-col gap-4 rounded-lg border border-border bg-surface p-5 sm:p-6"
+        >
+          <h2 id="full-heading" className="text-lg font-semibold">
+            {t("waitlist.fullTitle")}
+          </h2>
+          <p className="text-sm">{t("waitlist.howItWorks")}</p>
+          <div className="flex max-w-xs flex-col gap-1">
+            <label htmlFor="wait-pax" className="font-medium">
+              {t("book.people")}
+            </label>
+            <select
+              id="wait-pax"
+              value={pax}
+              onChange={(e) => setPax(Number(e.target.value))}
+              className={field}
+            >
+              {Array.from({ length: slot.darshanType.maxGroupSize }, (_, i) => i + 1).map((n) => (
+                <option key={n} value={n}>
+                  {n}
+                </option>
+              ))}
+            </select>
+          </div>
+          <button type="submit" disabled={busy !== null} className={`${primary} self-start`}>
+            {busy === "hold" ? t("waitlist.joining") : t("waitlist.join")}
+          </button>
+        </form>
+      ) : !hold ? (
         <form
           onSubmit={takeHold}
           className="flex flex-col gap-4 rounded-lg border border-border bg-surface p-5 sm:p-6"

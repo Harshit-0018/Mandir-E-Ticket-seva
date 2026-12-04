@@ -22,7 +22,7 @@ function dateFmt(locale: Locale): Intl.DateTimeFormat {
   return f;
 }
 
-export function bookingWhen(t: Translator, locale: Locale, b: Booking): string {
+export function bookingWhen(t: Translator, locale: Locale, b: Pick<Booking, "slot">): string {
   return t("book.when", {
     date: dateFmt(locale).format(new Date(`${b.slot.localDate}T00:00:00Z`)),
     start: formatTime(b.slot.localStart),
