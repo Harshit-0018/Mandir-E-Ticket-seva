@@ -1,4 +1,5 @@
 import { type NextRequest, NextResponse } from "next/server";
+import { sitePasswordGate } from "./lib/site-password";
 
 /**
  * Website language routing (ADR-033). English lives at plain paths ("/temples") and Hindi under
@@ -6,6 +7,8 @@ import { type NextRequest, NextResponse } from "next/server";
  * to "/en/…"; an explicit "/en/…" address redirects to its plain form so each page has one URL.
  */
 export function proxy(req: NextRequest) {
+  const locked = sitePasswordGate(req.headers.get("authorization"));
+  if (locked) return locked;
   const { pathname, search } = req.nextUrl;
   if (pathname === "/hi" || pathname.startsWith("/hi/")) return NextResponse.next();
   if (pathname === "/en" || pathname.startsWith("/en/")) {
@@ -20,6 +23,7 @@ export function proxy(req: NextRequest) {
 }
 
 export const config = {
-  // Everything except Next internals, the revalidation API and root-level files (icon, robots, sitemap).
-  matcher: ["/((?!_next/|api/|icon\\.svg|robots\\.txt|sitemap\\.xml|favicon\\.ico).*)"],
+  // Everything except Next internals, the revalidation API, the API pass-through (/backend, which has its
+  // own sign-in) and root-level files (icon, robots, sitemap).
+  matcher: ["/((?!_next/|api/|backend/|icon\\.svg|robots\\.txt|sitemap\\.xml|favicon\\.ico).*)"],
 };

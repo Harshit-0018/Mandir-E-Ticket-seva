@@ -1,0 +1,91 @@
+# Going live for free — no credit card (ADR-038)
+
+Replaces the Oracle plan for now (`DEPLOY_REVIEW.md` stays for later). Every service below has a free plan
+that does not ask for a card, and you sign in to each with your GitHub account.
+
+| Part | Service (free plan) | What it runs |
+|---|---|---|
+| Database | **Neon** — Postgres with PostGIS, 1 GB, no expiry | all data |
+| Cache | **Upstash Redis** — 256 MB, 500,000 commands/month | rate limits, live updates, job status |
+| API + background jobs | **Render** free web service (Singapore) | `apps/api` via `render.yaml` |
+| Website and console | **Vercel** Hobby | `apps/web`, `apps/console` |
+| Email | **Brevo** — 300 emails/day over HTTPS | sign-in codes, booking emails |
+
+**What "free" costs you (honest limits)**
+- The API sleeps after 15 minutes without visitors; the next visit waits about **1 minute** while it wakes.
+  Background jobs (emails, waitlist offers, expiry) run only while it is awake.
+- Email is sent "from" your Gmail through Brevo, so the first emails may land in **Spam** — mark them "Not spam".
+- Vercel's free plan is for **non-commercial** use: fine for now; a paid plan or our own server is needed
+  before charging money or running ads.
+- The website calls the API through itself (`/backend`), so every visitor appears to come from a few Vercel
+  addresses; rate limits are shared. Fine for review; revisit with a custom domain before public launch.
+- If Render ever asks you for a card, stop and tell me — I'll move the API to another no-card host.
+
+---
+
+## Steps (about 30 minutes; keep a notepad open)
+
+**1. Neon (database)**
+1. Go to neon.com → **Sign up** → *Continue with GitHub*.
+2. Create project: name `mandir-darshan-seva`, region **AWS Asia Pacific (Singapore)**.
+3. On the dashboard click **Connect**, turn **Connection pooling off**, copy the connection string
+   (starts with `postgresql://…`). → notepad as **DATABASE_URL**.
+
+**2. Upstash (cache)**
+1. Go to console.upstash.com → sign in with GitHub → **Create database** → name `mandir`, region
+   **ap-southeast-1 (Singapore)**, plan **Free**.
+2. In the database page, under **Connect**, choose **TCP** and copy the URL that starts with `rediss://`.
+   → notepad as **REDIS_URL**.
+
+**3. Brevo (email)**
+1. Go to brevo.com → sign up with the Gmail you want emails to come from.
+2. **Senders, domains & IPs → Senders → Add a sender**: your name + that Gmail; click the link Brevo emails you.
+3. **SMTP & API → API keys → Generate a new API key** → copy it. → notepad as **BREVO_API_KEY**.
+
+**4. Render (API)**
+1. Go to render.com → sign up with GitHub (choose the free plan; it should not ask for a card).
+2. **New → Blueprint** → pick `Harshit-0018/Mandir-E-Ticket-seva` → Render reads `render.yaml`.
+3. Fill in the boxes it asks for:
+   - `DATABASE_URL`, `REDIS_URL`, `BREVO_API_KEY` — from your notepad;
+   - `EMAIL_FROM` — `Mandir Darshan Seva <your.gmail@gmail.com>` (the sender you verified);
+   - `ADMIN_EMAIL` — the email you will use to sign in to the console;
+   - `WEB_URL` — `https://mandir-darshan-seva.vercel.app`;
+   - `CONSOLE_URL` — `https://mandir-darshan-seva-console.vercel.app`;
+   - `CORS_ORIGINS` — both of those, separated by a comma, no spaces.
+4. Click **Apply**. The first build takes ~10 minutes. When it shows **Live**, copy the service address
+   (like `https://mandir-darshan-seva-api.onrender.com`). → notepad as **API**.
+5. In the service → **Environment**, copy the value of `WEB_REVALIDATE_SECRET`. → notepad.
+6. Check: open `API/v1/health/ready` in your browser — it should say `"status":"ready"`.
+
+**5. Vercel (website)**
+1. Go to vercel.com → sign up with GitHub → plan **Hobby**.
+2. **Add New → Project** → import `Mandir-E-Ticket-seva`.
+3. Project name `mandir-darshan-seva`, **Root Directory** `apps/web`.
+4. **Environment Variables** — add:
+   - `NEXT_PUBLIC_API_URL` = `/backend`
+   - `API_PROXY_TARGET` = your **API** address
+   - `API_INTERNAL_URL` = your **API** address
+   - `NEXT_PUBLIC_SITE_URL` = `https://mandir-darshan-seva.vercel.app`
+   - `NEXT_PUBLIC_CONTACT_EMAIL` = the email visitors may write to
+   - `REVALIDATE_SECRET` = the `WEB_REVALIDATE_SECRET` from Render
+   - *(to keep it private while you review)* `SITE_USERNAME` and `SITE_PASSWORD` = any name and a strong password
+5. **Deploy.** If Vercel gives a different address (name taken), note it and use it in step 7.
+
+**6. Vercel (console)** — **Add New → Project** again, same repository:
+- Project name `mandir-darshan-seva-console`, **Root Directory** `apps/console`;
+- variables: `NEXT_PUBLIC_API_URL` = `/backend`, `API_PROXY_TARGET` = your **API** address,
+  `NEXT_PUBLIC_WEB_URL` = the website address, and the same `SITE_USERNAME` / `SITE_PASSWORD` if you use them.
+- **Deploy.**
+
+**7. Finish**
+- If either Vercel address differs from step 4, update `WEB_URL`, `CONSOLE_URL` and `CORS_ORIGINS` in
+  Render → **Environment** → **Save** (it redeploys).
+- Open the website — you should see the 15 temples with photos (the first visit may take a minute).
+- Open the console, sign in with `ADMIN_EMAIL` and the emailed code (check Spam the first time).
+
+From now on, every change I merge to `main` redeploys Render and Vercel automatically.
+
+**Never paste these values into chat** — they go only into the Render and Vercel dashboards.
+
+## Mobile app against this server
+Use the Render address directly: `EXPO_PUBLIC_API_URL=<API>` and `EXPO_PUBLIC_WEB_URL=<website>` (`MOBILE.md`).

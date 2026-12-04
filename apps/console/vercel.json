@@ -1,0 +1,6 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "nextjs",
+  "installCommand": "npm install -g pnpm@10.28.0 && pnpm install --frozen-lockfile --filter \"@mds/console...\" --filter \"mandir-darshan-seva\"",
+  "buildCommand": "cd ../.. && pnpm turbo run build --filter=@mds/console"
+}
