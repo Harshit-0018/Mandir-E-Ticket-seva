@@ -544,6 +544,34 @@ export const en = {
     "You are offline. This pass was saved on your phone and works at the gate without internet.",
   "app.dataOnWebsite": "Download a copy of your data from your account on the website.",
 
+  "scanner.staffTitle": "Temple staff",
+  "scanner.staffHelp": "Check entry passes at the gate, with or without a network connection.",
+  "scanner.open": "Scan passes at the gate",
+  "scanner.noAccess":
+    "Scanning passes needs a gate role at a temple (gate staff, operations officer, manager or administrator).",
+  "scanner.intro":
+    "Scan the QR code or type the booking reference. With a network the temple's server decides; without one, the list saved on this phone is used.",
+  "scanner.temple": "Temple",
+  "scanner.offlineTitle": "For when the network drops",
+  "scanner.listSaved": "Saved list for {date}: {count} bookings (downloaded at {time}). It has no names.",
+  "scanner.listMissing": "No list saved yet. Download today's list while you have a network.",
+  "scanner.download": "Download today's list",
+  "scanner.downloadFailed": "The list could not be downloaded. Check the network and try again.",
+  "scanner.pending": "{count} offline admissions waiting to be sent",
+  "scanner.syncNow": "Send now",
+  "scanner.synced": "{count} offline admissions sent to the temple's server.",
+  "scanner.problemsTitle": "Offline admissions the server refused",
+  "scanner.dismiss": "Dismiss",
+  "scanner.offlineNoList":
+    "No network and no saved list for this temple, so this pass cannot be checked. Check the reference by phone with the temple office.",
+  "scanner.checkedOffline": "Checked offline",
+  "scanner.offlineHelp":
+    "Checked against the list saved on this phone. Admissions are sent to the server when the network returns.",
+  "scanner.admittedOffline":
+    "Admitted {count} offline. This will be sent to the server when the network returns.",
+  "scanner.cameraDenied":
+    "Camera access was not allowed. Allow it in the phone's settings, or type the booking reference.",
+
   "bookings.title": "My bookings",
   "bookings.upcoming": "Upcoming",
   "bookings.past": "Past",

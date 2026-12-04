@@ -11,6 +11,7 @@ import {
   type ExportedBooking,
   fromMinutes,
   type Hold,
+  type OfflinePack,
   MAX_BOOKINGS_PER_USER_PER_TEMPLE_DAY,
   type SlotSummary,
   type TempleBookingList,
@@ -443,6 +444,33 @@ export class BookingService {
       demo: row.temple.bookingMode === "DEMO",
       attendees: await this.attendeesOf(tx, row.b.id),
     };
+  }
+
+  /** A temple's bookings on one IST date for an offline scanner pack (ADR-037): no names, no user ids. */
+  async offlineRoster(templeId: string, localDate: string): Promise<OfflinePack["bookings"]> {
+    const rows = await this.db
+      .select({ b: bookings, slot: slots, type: darshanTypes, temple: temples })
+      .from(bookings)
+      .innerJoin(slots, eq(slots.id, bookings.slotId))
+      .innerJoin(darshanTypes, eq(darshanTypes.id, bookings.darshanTypeId))
+      .innerJoin(temples, eq(temples.id, bookings.templeId))
+      .where(and(eq(bookings.templeId, templeId), eq(bookings.localDate, localDate)))
+      .orderBy(asc(slots.startsAt), asc(bookings.ref));
+    return rows.map((r) => {
+      const w = passWindow(r.slot);
+      return {
+        ref: r.b.ref,
+        status: r.b.status,
+        pax: r.b.pax,
+        admitted: r.b.admitted,
+        darshanTypeName: r.type.nameEn,
+        localStart: fromMinutes(utcToIstMinute(r.slot.localDate, r.slot.startsAt)),
+        localEnd: fromMinutes(utcToIstMinute(r.slot.localDate, r.slot.endsAt)),
+        opensAt: w.opensAt.toISOString(),
+        closesAt: w.closesAt.toISOString(),
+        demo: r.temple.bookingMode === "DEMO",
+      };
+    });
   }
 
   /** Adds `count` admissions; the database guarantees admitted ≤ pax and never decreases. */

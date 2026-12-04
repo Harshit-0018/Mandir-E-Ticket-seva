@@ -938,6 +938,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/temples/{templeId}/check-ins/offline-pack": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Today's (or tomorrow's) pass keys and bookings without names, for scanning without a network */
+        get: operations["CheckInController_offlinePack"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/temples/{templeId}/check-ins/verify": {
         parameters: {
             query?: never;
@@ -5354,6 +5371,61 @@ export interface operations {
                             id: string;
                             name: string;
                             accessible: boolean;
+                        }[];
+                    };
+                };
+            };
+            /** @description Requires temple permission checkin.perform */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    CheckInController_offlinePack: {
+        parameters: {
+            query?: {
+                date?: string;
+            };
+            header?: never;
+            path: {
+                templeId: unknown;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        templeId: string;
+                        /** Format: date */
+                        date: string;
+                        /** Format: date-time */
+                        generatedAt: string;
+                        keys: {
+                            kid: string;
+                            publicKey: string;
+                        }[];
+                        bookings: {
+                            ref: string;
+                            status: string;
+                            pax: number;
+                            admitted: number;
+                            darshanTypeName: string;
+                            localStart: string;
+                            localEnd: string;
+                            /** Format: date-time */
+                            opensAt: string;
+                            /** Format: date-time */
+                            closesAt: string;
+                            demo: boolean;
                         }[];
                     };
                 };

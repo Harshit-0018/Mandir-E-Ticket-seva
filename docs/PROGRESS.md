@@ -6,9 +6,14 @@
 - **Implementation:** M0–M8 complete (foundation; identity, tenancy & audit; catalog & content; scheduling; booking; ticketing & check-in; crowd intelligence & operations; quality pass with Hindi website, account rights, reports and performance budgets; staging release with monitoring, security review and demo script). Private review deployment built (`docs/DEPLOY_REVIEW.md`); not yet deployed — waiting for the founder's server setup.
 - **Documentation:** foundation set approved 2026-11-28 (ADRs ACCEPTED, plus ADR-026 amendments); M6 decisions in ADR-032; M7 decisions in ADR-033; M8 decisions in ADR-034; `ACCESSIBILITY_AUDIT.md`, `SECURITY_REVIEW.md` (ASVS L2), `DEMO_SCRIPT.md`.
 - **Repository:** https://github.com/Harshit-0018/Mandir-E-Ticket-seva (public).
-- **Next:** Release 1 is feature-complete. Founder: switch on the review site (`DEPLOY_REVIEW.md`), run the demo (`DEMO_SCRIPT.md`) and sign it off; native-speaker review of Hindi. R2 in progress (photos, waitlist and the devotee mobile app done; staff scanner mode, push and a regional language next). (mobile app, festival calendar, family profiles, maps) on request.
+- **Next:** Release 1 is feature-complete. Founder: switch on the review site (`DEPLOY_REVIEW.md`), run the demo (`DEMO_SCRIPT.md`) and sign it off; native-speaker review of Hindi. R2 in progress (photos, waitlist, devotee mobile app and offline-tolerant staff scanning done; push notifications and a regional language next). (mobile app, festival calendar, family profiles, maps) on request.
 
 ## Log
+### 2026-12-04 — R2: staff scanner in the app (offline-tolerant)
+- App: *Scan passes at the gate* for gate roles: camera QR or typed reference; online the server decides; offline the app verifies the pass signature with downloaded keys and checks the downloaded list (no names), admits locally, queues admissions with idempotency keys and sends them when the network returns; refusals are listed (ADR-037).
+- API: `GET /v1/temples/{id}/check-ins/offline-pack` (today/tomorrow, audited); `PASS_IMPLICIT_ASSERTION` shared in contracts.
+- Tests: integration (pack contents, no names, keys verify a real pass, date limits, role checks, audit); app unit tests (PASETO official vector, Node-signed pass, offline rules); E2E (admin admits 1 online, goes offline, verifies the QR on the phone, admits 2, comes back online, sync → server shows 3 admitted).
+
 ### 2026-12-04 — R2: mobile app (devotee)
 - New `apps/mobile` (Expo SDK 58): temple search and pages (photo, crowd with data class/time/confidence, timings, rules, official link-out), booking with hold countdown and attendees, waitlist, My bookings, booking detail with the QR pass saved on the phone for offline use, account (language, sign out, in-app account deletion). English and Hindi. Original app icon. See `docs/MOBILE.md`, ADR-036.
 - API: Better Auth bearer plugin (signed tokens) for the app; `set-auth-token` exposed to browsers. Formatting helpers moved to `@mds/i18n` (shared by web and app).

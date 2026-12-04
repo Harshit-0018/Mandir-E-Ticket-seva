@@ -85,3 +85,38 @@ export type ScanOutcome = z.infer<typeof ScanOutcome>;
 export const GateOption = z.object({ id: z.uuid(), name: z.string(), accessible: z.boolean() });
 export const GateOptions = z.object({ items: z.array(GateOption) });
 export type GateOptions = z.infer<typeof GateOptions>;
+
+// ---------- offline-tolerant scanning (R2, ADR-037) ----------
+
+/** Implicit assertion bound into every pass signature (PASETO v4 `i`). */
+export const PASS_IMPLICIT_ASSERTION = "mds-pass-v1";
+
+export const OfflinePackQuery = z.object({ date: z.iso.date().optional() });
+export type OfflinePackQuery = z.infer<typeof OfflinePackQuery>;
+
+/**
+ * What a scanner downloads to keep checking passes when the network drops: the public keys that verify
+ * passes, and the day's bookings without any names. The server stays authoritative: offline admissions
+ * are sent with their idempotency keys when the scanner is back online.
+ */
+export const OfflinePack = z.object({
+  templeId: z.uuid(),
+  date: z.iso.date(),
+  generatedAt: z.iso.datetime({ offset: true }),
+  keys: z.array(z.object({ kid: z.string(), publicKey: z.string() })),
+  bookings: z.array(
+    z.object({
+      ref: z.string(),
+      status: z.string(),
+      pax: z.number().int(),
+      admitted: z.number().int(),
+      darshanTypeName: z.string(),
+      localStart: HHMM,
+      localEnd: HHMM,
+      opensAt: z.iso.datetime({ offset: true }),
+      closesAt: z.iso.datetime({ offset: true }),
+      demo: z.boolean(),
+    }),
+  ),
+});
+export type OfflinePack = z.infer<typeof OfflinePack>;

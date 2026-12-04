@@ -136,3 +136,147 @@ test("R2 mobile app: browse, sign in, book and open the saved pass offline", asy
   await app.getByRole("radio", { name: "हिन्दी" }).click();
   await expect(app.getByRole("heading", { name: "मेरा खाता", level: 1 })).toBeVisible();
 });
+
+test("R2 mobile app: gate staff admit online, keep admitting offline, and sync when back online", async ({
+  browser,
+}) => {
+  const platformEmail = uniq("platform");
+  const adminEmail = uniq("gateadmin");
+  const templeName = `E2E Gate Mandir ${randomUUID().slice(0, 6)}`;
+  execFileSync("node", ["apps/api/dist/cli/bootstrap-admin.main.js", platformEmail], {
+    env: { ...process.env, DATABASE_URL },
+  });
+  const platform = await freshPage(browser);
+  await platform.goto(`${CONSOLE}/admin/temples`);
+  await signInViaUi(platform, platformEmail);
+  await platform.getByLabel("Temple name").fill(templeName);
+  const slug = await platform.getByLabel("URL slug").inputValue();
+  await platform.getByLabel("Booking mode").selectOption("DEMO");
+  await platform.getByLabel("First administrator's email (optional)").fill(adminEmail);
+  await platform.getByRole("button", { name: "Onboard a temple" }).click();
+  await expect(platform.getByText(`${templeName} created.`)).toBeVisible();
+  const temples = await (await platform.request.get(`${API}/v1/admin/temples`)).json();
+  const templeId = (temples.items as { id: string; slug: string }[]).find((x) => x.slug === slug)!.id;
+  await publishContent(platform, templeId, templeName);
+  const invitation = await latestEmail(platform, adminEmail, /#token=/);
+  const admin = await freshPage(browser);
+  await admin.goto(/(http:\/\/localhost:3001\/invitations\/accept#token=[\w-]+)/.exec(invitation)![1]!);
+  await signInViaUi(admin, adminEmail);
+  await admin.getByRole("button", { name: "Go to workspace" }).click();
+  const h = { origin: CONSOLE };
+  const base = `${API}/v1/temples/${templeId}/darshan-types`;
+  const type = await (
+    await admin.request.post(base, {
+      headers: h,
+      data: {
+        code: "allday",
+        nameEn: "All-day Darshan",
+        durationMinutes: 30,
+        maxGroupSize: 4,
+        bookingWindowDays: 7,
+        cancellationCutoffMinutes: 0,
+      },
+    })
+  ).json();
+  await admin.request.post(`${base}/${type.id}/templates`, {
+    headers: h,
+    data: {
+      weekdays: [0, 1, 2, 3, 4, 5, 6],
+      startTime: "00:00",
+      endTime: "24:00",
+      slotMinutes: 30,
+      capacity: 20,
+      validFrom: "2026-01-01",
+    },
+  });
+  await admin.request.post(`${base}/${type.id}/status`, { headers: h, data: { status: "ACTIVE" } });
+
+  // A devotee books the next slot today (its gate is open: it opens 30 minutes before the slot).
+  const avail = await (
+    await admin.request.get(
+      `${API}/v1/catalog/temples/${slug}/darshan-types/${type.id}/availability?date=${istDate(0)}`,
+    )
+  ).json();
+  const slot = (avail.slots as { slotId: string }[])[0];
+  test.skip(!slot, "No slot left today (the last half hour before midnight IST)");
+  const devotee = await freshPage(browser);
+  await devotee.goto(`${APP}/sign-in`);
+  const devoteeEmail = uniq("pilgrim");
+  await devotee.getByLabel("Email address").fill(devoteeEmail);
+  await devotee.getByRole("button", { name: "Email me a code" }).click();
+  const code1 = await latestEmail(devotee, devoteeEmail, /sign-in code/);
+  await devotee.getByLabel("6-digit code").fill(/\b(\d{6})\b/.exec(code1)![1]!);
+  await devotee.getByRole("button", { name: "Sign in", exact: true }).click();
+  await expect(devotee.getByRole("heading", { name: "Temples" })).toBeVisible();
+  const token = await devotee.evaluate(() => localStorage.getItem("mds.session"));
+  const auth = { authorization: `Bearer ${token}` };
+  const hold = await (
+    await devotee.request.post(`${API}/v1/holds`, {
+      headers: { ...auth, "Idempotency-Key": randomUUID() },
+      data: { slotId: slot!.slotId, pax: 3 },
+    })
+  ).json();
+  const booking = await (
+    await devotee.request.post(`${API}/v1/bookings`, {
+      headers: { ...auth, "Idempotency-Key": randomUUID() },
+      data: {
+        holdId: hold.id,
+        attendees: [1, 2, 3].map((n) => ({ displayName: `Pilgrim ${n}`, ageBand: "ADULT" })),
+      },
+    })
+  ).json();
+  const pass = await (
+    await devotee.request.get(`${API}/v1/bookings/${booking.ref}/pass`, { headers: auth })
+  ).json();
+
+  // The temple administrator opens the scanner in the app and saves today's list.
+  const staff = await freshPage(browser);
+  await staff.goto(`${APP}/sign-in`);
+  // The administrator already received a console sign-in code: wait for the new one.
+  const consoleCode = /\b(\d{6})\b/.exec(await latestEmail(staff, adminEmail, /sign-in code/))![1]!;
+  await staff.getByLabel("Email address").fill(adminEmail);
+  await staff.getByRole("button", { name: "Email me a code" }).click();
+  await expect(staff.getByText(/We sent a code to/)).toBeVisible();
+  let code2 = "";
+  await expect
+    .poll(async () => {
+      code2 = await latestEmail(staff, adminEmail, /sign-in code/);
+      return /\b(\d{6})\b/.exec(code2)![1] !== consoleCode;
+    })
+    .toBe(true);
+  await staff.getByLabel("6-digit code").fill(/\b(\d{6})\b/.exec(code2)![1]!);
+  await staff.getByRole("button", { name: "Sign in", exact: true }).click();
+  await expect(staff.getByRole("heading", { name: "Temples" })).toBeVisible();
+  await staff.goto(`${APP}/account`);
+  await staff.getByRole("button", { name: "Scan passes at the gate" }).click();
+  await staff.getByRole("button", { name: "Download today's list" }).click();
+  await expect(staff.getByText(/Saved list for .*: 1 bookings/)).toBeVisible();
+
+  // Online: the server decides. Admit one person by typed reference.
+  await staff.getByLabel("Booking reference or pass code").fill(booking.ref);
+  await staff.getByRole("button", { name: "Check", exact: true }).click();
+  await expect(staff.getByTestId("scan-result").getByText("Valid pass")).toBeVisible();
+  await expect(staff.getByText("Checked offline")).toHaveCount(0);
+  await staff.getByRole("button", { name: "Admit" }).click();
+  await expect(staff.getByText("Admitted 1")).toBeVisible();
+
+  // Offline: the QR pass is verified on the phone and two more people are admitted locally.
+  await staff.context().setOffline(true);
+  await staff.getByLabel("Booking reference or pass code").fill(pass.token);
+  await staff.getByRole("button", { name: "Check", exact: true }).click();
+  await expect(staff.getByText("Checked offline")).toBeVisible();
+  // The saved list predates the online admission; the server reconciles that when syncing.
+  await staff.getByRole("radio", { name: "2", exact: true }).click();
+  await staff.getByRole("button", { name: "Admit" }).click();
+  await expect(staff.getByText("Admitted 2 offline.", { exact: false })).toBeVisible();
+  await expect(staff.getByText("1 offline admissions waiting to be sent")).toBeVisible();
+
+  // Back online: the queue is sent and the server records everyone.
+  await staff.context().setOffline(false);
+  await staff.getByRole("button", { name: "Send now" }).click();
+  await expect(staff.getByText("1 offline admissions sent to the temple's server.")).toBeVisible();
+  const after = await (
+    await devotee.request.get(`${API}/v1/bookings/${booking.ref}`, { headers: auth })
+  ).json();
+  expect(after.admitted).toBe(3);
+});

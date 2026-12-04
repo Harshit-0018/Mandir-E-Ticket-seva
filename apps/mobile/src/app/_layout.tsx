@@ -21,6 +21,7 @@ function Navigator() {
       <Stack.Screen name="temples/[slug]" options={{ title: "" }} />
       <Stack.Screen name="book" options={{ title: t("book.title") }} />
       <Stack.Screen name="bookings/[ref]" options={{ title: t("app.booking") }} />
+      <Stack.Screen name="scanner" options={{ title: t("scan.title") }} />
       <Stack.Screen name="sign-in" options={{ title: t("signin.title"), presentation: "modal" }} />
     </Stack>
   );

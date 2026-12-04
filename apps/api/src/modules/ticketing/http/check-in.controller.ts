@@ -1,6 +1,14 @@
-import { Body, Controller, Get, Headers, HttpCode, Inject, Post, Res } from "@nestjs/common";
+import { Body, Controller, Get, Headers, HttpCode, Inject, Post, Query, Res } from "@nestjs/common";
 import { ApiHeader, ApiOperation, ApiResponse, ApiTags } from "@nestjs/swagger";
-import { AdmitBody, GateOptions, IdempotencyKey, ScanOutcome, VerifyScanBody } from "@mds/contracts";
+import {
+  AdmitBody,
+  GateOptions,
+  IdempotencyKey,
+  OfflinePack,
+  OfflinePackQuery,
+  ScanOutcome,
+  VerifyScanBody,
+} from "@mds/contracts";
 import type { Response } from "express";
 import { AppException } from "../../../common/app-exception.js";
 import { CurrentTempleScope, RequireTemplePermission } from "../../../common/auth/access.js";
@@ -27,6 +35,20 @@ export class CheckInController {
   @ApiResponse({ status: 200, standardSchema: GateOptions })
   listGates(@CurrentTempleScope() scope: TempleScope): Promise<GateOptions> {
     return this.gates.listActive(scope.templeId);
+  }
+
+  @Get("check-ins/offline-pack")
+  @RequireTemplePermission("checkin.perform")
+  @ApiOperation({
+    summary: "Today's (or tomorrow's) pass keys and bookings without names, for scanning without a network",
+  })
+  @ApiResponse({ status: 200, standardSchema: OfflinePack })
+  offlinePack(
+    @CurrentTempleScope() scope: TempleScope,
+    @CurrentPrincipal() p: Principal,
+    @Query({ schema: OfflinePackQuery }) q: OfflinePackQuery,
+  ): Promise<OfflinePack> {
+    return this.checkIn.offlinePack(scope.templeId, p, q.date);
   }
 
   @Post("check-ins/verify")

@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { BookingPass, ScanOutcome } from "@mds/contracts";
+import { BookingPass, OfflinePack, PASS_IMPLICIT_ASSERTION, ScanOutcome } from "@mds/contracts";
 import postgres from "postgres";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { Clock } from "../../common/clock.js";
@@ -16,7 +16,13 @@ import {
   uniqueEmail,
 } from "../../test-support/harness.js";
 import { BookingService } from "../booking/index.js";
-import { privateKeyFromSeed, rawPublicKey, signV4 } from "../passes/domain/paseto.js";
+import {
+  privateKeyFromSeed,
+  publicKeyFromRaw,
+  rawPublicKey,
+  signV4,
+  verifyV4,
+} from "../passes/domain/paseto.js";
 
 // 23:30 IST on Sunday 6 Dec 2026; the first slot used below is Monday 7 Dec 06:00–06:30 IST (00:30 UTC).
 const NOW = new Date("2026-12-06T18:00:00Z");
@@ -385,5 +391,51 @@ describe("ticketing", () => {
     const p95 = times[Math.floor(times.length * 0.95)]!;
     console.warn(`verify p50 ${times[30]!.toFixed(1)} ms, p95 ${p95.toFixed(1)} ms`);
     expect(p95).toBeLessThan(400);
+  });
+
+  it("gives gate staff an offline pack: verification keys and the day's bookings without names", async () => {
+    setNow(NOW);
+    const t = await setupTemple();
+    const { devotee, ref } = await book(t.slotId, 3);
+    const token = (await devotee.get(`/v1/bookings/${ref}/pass`).expect(200)).body.token as string;
+
+    const res = await t.gateStaff
+      .get(`/v1/temples/${t.templeId}/check-ins/offline-pack?date=2026-12-07`)
+      .expect(200);
+    const pack = OfflinePack.parse(res.body);
+    expect(pack.date).toBe("2026-12-07");
+    expect(pack.bookings).toEqual([
+      expect.objectContaining({
+        ref,
+        status: "CONFIRMED",
+        pax: 3,
+        admitted: 0,
+        localStart: "06:00",
+        demo: true,
+      }),
+    ]);
+    expect(JSON.stringify(pack)).not.toContain("Pilgrim"); // no names leave the server
+    // One of the keys verifies the pass, with the application's implicit assertion.
+    const verified = pack.keys.some((k) => {
+      try {
+        verifyV4(
+          publicKeyFromRaw(Buffer.from(k.publicKey, "base64url")),
+          token,
+          Buffer.from(PASS_IMPLICIT_ASSERTION),
+        );
+        return true;
+      } catch {
+        return false;
+      }
+    });
+    expect(verified).toBe(true);
+
+    // Today and tomorrow (IST) only; other roles and devotees cannot download it.
+    await t.gateStaff.get(`/v1/temples/${t.templeId}/check-ins/offline-pack?date=2026-12-20`).expect(400);
+    await (await t.invite("viewer")).get(`/v1/temples/${t.templeId}/check-ins/offline-pack`).expect(403);
+    await devotee.get(`/v1/temples/${t.templeId}/check-ins/offline-pack`).expect(403);
+    const audit =
+      await sql`select count(*)::int as n from audit_log where temple_id = ${t.templeId} and action = 'checkin.offline_pack_downloaded'`;
+    expect(audit[0]!.n).toBe(1);
   });
 });
