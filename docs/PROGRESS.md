@@ -1,14 +1,20 @@
 # Progress Log
 
-**Last updated:** 2026-12-03
+**Last updated:** 2026-12-04
 
 ## Current state
 - **Implementation:** M0–M8 complete (foundation; identity, tenancy & audit; catalog & content; scheduling; booking; ticketing & check-in; crowd intelligence & operations; quality pass with Hindi website, account rights, reports and performance budgets; staging release with monitoring, security review and demo script). Private review deployment built (`docs/DEPLOY_REVIEW.md`); not yet deployed — waiting for the founder's server setup.
 - **Documentation:** foundation set approved 2026-11-28 (ADRs ACCEPTED, plus ADR-026 amendments); M6 decisions in ADR-032; M7 decisions in ADR-033; M8 decisions in ADR-034; `ACCESSIBILITY_AUDIT.md`, `SECURITY_REVIEW.md` (ASVS L2), `DEMO_SCRIPT.md`.
 - **Repository:** https://github.com/Harshit-0018/Mandir-E-Ticket-seva (public).
-- **Next:** Release 1 is feature-complete. Founder: switch on the review site (`DEPLOY_REVIEW.md`), run the demo (`DEMO_SCRIPT.md`) and sign it off; native-speaker review of Hindi; choose temple photos. Then R2 (mobile app, festival calendar, family profiles, maps) on request.
+- **Next:** Release 1 is feature-complete. Founder: switch on the review site (`DEPLOY_REVIEW.md`), run the demo (`DEMO_SCRIPT.md`) and sign it off; native-speaker review of Hindi. R2 in progress (photos done; mobile app next). (mobile app, festival calendar, family profiles, maps) on request.
 
 ## Log
+### 2026-12-04 — R2: temple photos
+- One freely licensed Wikimedia Commons photo for each of the 15 real temples (`apps/api/src/cli/real-temple-photos.ts`): author, licence and size read from the Commons API; each checked by eye (temple building; no deity close-ups or public figures). Credit and licence show under the photo and link to the Commons file page.
+- `seed-temples` now adds photos: new temples are published with theirs; an already published temple with no photo gets one reviewed revision adding it (so the review server picks them up on the next deploy). Editors' drafts are never overwritten.
+- Website: custom image loader (`apps/web/src/lib/image-loader.ts`) — the browser loads photos straight from Commons' thumbnailer at Commons' standard widths (330/500/960/1280), so our server never fetches remote images.
+- Tests: web unit (loader) 3/3; integration 81/81 (new: photo on every real temple, photo added to an already published temple, idempotent); E2E 36/36; lint, typecheck, format clean. All 40 thumbnail URLs the site can request were loaded in a real browser.
+
 ### 2026-12-03 — M8 Staging release
 **Audit of the running product (screenshots of every page, desktop and phone, English and Hindi) — found and fixed**
 - Temple pages with crowd history scrolled sideways on phones (positioned elements escaped their scroll areas) → contained; E2E now checks a demo temple page at 320 px in both languages.
