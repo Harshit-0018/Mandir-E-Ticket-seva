@@ -6,6 +6,7 @@ import { bootstrapPlatformAdmin } from "./bootstrap-admin.js";
 import { REAL_TEMPLES } from "./real-temples.js";
 import { seedDemoTemples } from "./seed-demo.js";
 import { seedRealTemples } from "./seed-temples.js";
+import { ContentService } from "../modules/catalog/index.js";
 
 describe("verified real temples seed", () => {
   let h: Harness;
@@ -35,6 +36,13 @@ describe("verified real temples seed", () => {
       expect(profile.content.sources.some((s) => s.type === "OFFICIAL_SITE")).toBe(true);
       // No schedules or bookings on this platform for real temples.
       await api.get(`/v1/catalog/temples/${t.slug}/darshan-types`).expect(404);
+      // Every real temple shows one credited, licensed Commons photo.
+      const [photo] = profile.content.media;
+      expect(profile.content.media).toHaveLength(1);
+      expect(photo!.primary).toBe(true);
+      expect(new URL(photo!.url).host).toBe("upload.wikimedia.org");
+      expect(photo!.sourcePageUrl).toMatch(/^https:\/\/commons\.wikimedia\.org\/wiki\/File:/);
+      expect(photo!.credit.length).toBeGreaterThan(0);
     }
 
     // Real temples are listed for search engines (unlike demo temples) and found by search.
@@ -45,6 +53,31 @@ describe("verified real temples seed", () => {
     expect((search.body as { items: { slug: string }[] }).items.map((i) => i.slug)).toContain(
       "kashi-vishwanath-temple-varanasi",
     );
+  });
+
+  it("adds the photo to an already published temple that has none, through a reviewed revision", async () => {
+    const email = uniqueEmail("content3");
+    const { userId } = await bootstrapPlatformAdmin(DATABASE_URL, email);
+    const actor = { userId, email, name: "Content", platformRoles: ["platform_admin" as const] };
+    await seedRealTemples(h.app, actor);
+    const api = request(h.app.getHttpServer());
+    const slug = "kashi-vishwanath-temple-varanasi";
+    const before = PublicTempleProfile.parse((await api.get(`/v1/catalog/temples/${slug}`).expect(200)).body);
+    // Simulate a temple published before photos existed: publish a revision without media.
+    const content = h.app.get(ContentService);
+    const state = await content.getState(before.id);
+    await content.saveDraft(before.id, actor, { ...(state.published!.document as object), media: [] });
+    const submitted = await content.submit(before.id, actor);
+    await content.review(submitted.working!.id, actor, { decision: "approve" });
+    const bare = PublicTempleProfile.parse((await api.get(`/v1/catalog/temples/${slug}`).expect(200)).body);
+    expect(bare.content.media).toHaveLength(0);
+
+    expect(await seedRealTemples(h.app, actor)).toEqual([`${slug} (photo)`]);
+    const after = PublicTempleProfile.parse((await api.get(`/v1/catalog/temples/${slug}`).expect(200)).body);
+    expect(after.content.media[0]?.credit).toBe("Architkumar1234");
+    expect(after.content.texts.en?.about).toBe(before.content.texts.en?.about);
+    // Running again changes nothing.
+    expect(await seedRealTemples(h.app, actor)).toEqual([]);
   });
 
   it("keeps fictional demo temples apart from real ones in nearby lists and browsing order", async () => {

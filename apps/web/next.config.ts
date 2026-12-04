@@ -37,6 +37,9 @@ const config: NextConfig = {
   reactStrictMode: true,
   images: {
     // Until object storage arrives (ADR-028), photos come only from Wikimedia Commons with credit and licence.
+    // The browser loads them straight from Commons' thumbnailer (see src/lib/image-loader.ts).
+    loader: "custom",
+    loaderFile: "./src/lib/image-loader.ts",
     remotePatterns: [
       { protocol: "https", hostname: "upload.wikimedia.org", pathname: "/wikipedia/commons/**" },
     ],
