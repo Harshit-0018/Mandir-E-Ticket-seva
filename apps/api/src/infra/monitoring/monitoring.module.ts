@@ -1,6 +1,8 @@
 import { Global, Inject, Injectable, Logger, Module } from "@nestjs/common";
 import type { Redis } from "ioredis";
 import { Clock } from "../../common/clock.js";
+import { ENV } from "../../config/config.module.js";
+import type { Env } from "../../config/env.js";
 import { CACHE_CLIENT } from "../cache/cache.module.js";
 
 const HEARTBEATS = "mds:heartbeats";
@@ -29,7 +31,11 @@ export class Monitoring {
   constructor(
     @Inject(CACHE_CLIENT) private readonly redis: Redis,
     @Inject(Clock) private readonly clock: Clock,
+    @Inject(ENV) private readonly env: Env,
   ) {}
+
+  /** Last heartbeat written per job by this process (writes are spaced by HEARTBEAT_MIN_MS). */
+  private readonly lastBeat = new Map<JobName, number>();
 
   private async safe<T>(fn: () => Promise<T>, fallback: T): Promise<T> {
     try {
@@ -42,6 +48,10 @@ export class Monitoring {
   }
 
   async beat(job: JobName): Promise<void> {
+    // Hosted caches on free plans count commands; a heartbeat per poll is far more than the status page needs.
+    const now = Date.now();
+    if (now - (this.lastBeat.get(job) ?? 0) < this.env.HEARTBEAT_MIN_MS) return;
+    this.lastBeat.set(job, now);
     await this.safe(() => this.redis.hset(HEARTBEATS, job, this.clock.now().toISOString()), 0);
   }
 

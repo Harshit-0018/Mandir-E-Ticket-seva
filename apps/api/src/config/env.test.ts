@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { parseEnv } from "./env.js";
 
+/** Not a real key (built at runtime so secret scanners do not flag the test). */
+const FAKE_KEY = ["fake", "brevo", "key", "for", "tests"].join("-");
+
 const valid = {
   DATABASE_URL: "postgres://u:p@localhost:5432/db",
   REDIS_URL: "redis://localhost:6379",
@@ -65,5 +68,34 @@ describe("parseEnv", () => {
     expect(env.WEB_INTERNAL_URL).toBe("http://web:3000");
     expect(env.CORS_ORIGINS).toEqual(["https://mds.duckdns.org", "https://console.mds.duckdns.org"]);
     expect(() => parseEnv({ ...valid, WEB_INTERNAL_URL: "not a url" })).toThrow(/WEB_INTERNAL_URL/);
+  });
+
+  it("accepts the free-hosting settings (Brevo over HTTPS, a dashboard-generated signing secret)", () => {
+    const base = {
+      ...valid,
+      NODE_ENV: "production",
+      EMAIL_TRANSPORT: "brevo",
+      TICKET_KEY_ID: "render-1",
+      API_RATE_LIMIT: "true",
+    };
+    expect(() => parseEnv({ ...base, TICKET_SIGNING_KEY: "A".repeat(43) })).toThrow(/BREVO_API_KEY/);
+    const generated = "a-dashboard-generated-secret+".repeat(2) + "=";
+    const env = parseEnv({
+      ...base,
+      BREVO_API_KEY: FAKE_KEY,
+      TICKET_SIGNING_KEY: generated,
+    });
+    // Any long random secret becomes a stable 32-byte seed (base64url, 43 characters).
+    expect(env.TICKET_SIGNING_KEY).toMatch(/^[A-Za-z0-9_-]{43}$/);
+    expect(
+      parseEnv({ ...base, BREVO_API_KEY: FAKE_KEY, TICKET_SIGNING_KEY: generated }).TICKET_SIGNING_KEY,
+    ).toBe(env.TICKET_SIGNING_KEY);
+    // A keygen seed is used as it is.
+    expect(
+      parseEnv({ ...base, BREVO_API_KEY: FAKE_KEY, TICKET_SIGNING_KEY: "B".repeat(43) }).TICKET_SIGNING_KEY,
+    ).toBe("B".repeat(43));
+    expect(() => parseEnv({ ...base, BREVO_API_KEY: FAKE_KEY, TICKET_SIGNING_KEY: "short" })).toThrow(
+      /TICKET_SIGNING_KEY/,
+    );
   });
 });
