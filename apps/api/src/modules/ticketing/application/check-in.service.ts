@@ -1,5 +1,5 @@
 import { Inject, Injectable } from "@nestjs/common";
-import type { AdmitBody, ScanOutcome, ScanResult, VerifyScanBody } from "@mds/contracts";
+import type { AdmitBody, OfflinePack, ScanOutcome, ScanResult, VerifyScanBody } from "@mds/contracts";
 import { AppException } from "../../../common/app-exception.js";
 import type { Principal } from "../../../common/auth/principal.js";
 import { Clock } from "../../../common/clock.js";
@@ -9,6 +9,7 @@ import { AuditService } from "../../audit/index.js";
 import { type AdmissionView, BookingService } from "../../booking/index.js";
 import { TempleGatesService } from "../../catalog/index.js";
 import { PassTokenService } from "../../passes/index.js";
+import { addDays, istToday } from "../../scheduling/index.js";
 import { checkIns } from "../infra/schema.js";
 import { and, eq } from "drizzle-orm";
 
@@ -49,6 +50,40 @@ export class CheckInService {
     @Inject(AuditService) private readonly audit: AuditService,
     @Inject(Clock) private readonly clock: Clock,
   ) {}
+
+  /**
+   * The day's pack for offline scanning (ADR-037): verification keys and bookings without names. Only
+   * today and tomorrow (IST) can be downloaded; each download is audited.
+   */
+  async offlinePack(templeId: string, staff: Actor, date?: string): Promise<OfflinePack> {
+    const now = this.clock.now();
+    const today = istToday(now);
+    const day = date ?? today;
+    if (day !== today && day !== addDays(today, 1)) {
+      throw new AppException(
+        "VALIDATION_FAILED",
+        400,
+        "Only today or tomorrow",
+        "An offline list can be downloaded for today or tomorrow only.",
+        [{ path: "date", message: "Today or tomorrow (IST)" }],
+      );
+    }
+    const [keys, bookings] = await Promise.all([
+      this.passes.verificationKeys(),
+      this.bookings.offlineRoster(templeId, day),
+    ]);
+    await this.db.transaction((tx) =>
+      this.audit.record(tx, {
+        actor: staff,
+        templeId,
+        action: "checkin.offline_pack_downloaded",
+        entity: "temple",
+        entityId: templeId,
+        after: { date: day, bookings: bookings.length },
+      }),
+    );
+    return { templeId, date: day, generatedAt: now.toISOString(), keys, bookings };
+  }
 
   async verify(templeId: string, staff: Actor, body: VerifyScanBody): Promise<ScanOutcome> {
     await this.assertGate(templeId, body.gateId);

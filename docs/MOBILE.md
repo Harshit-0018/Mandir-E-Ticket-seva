@@ -14,7 +14,11 @@ tokens and English/Hindi text as the website (ADR-005, ADR-036).
 - **Account:** language (English/हिन्दी, follows the phone at first), sign out, **delete account in the app**
   (required by app stores), links to About/Privacy/Terms.
 
-Not in the app yet (later R2 steps): staff scanner mode with offline-tolerant scanning, push notifications.
+- **Temple staff (gate roles):** *Account → Scan passes at the gate*: camera or typed reference; online the
+  server decides; **download today's list** (no names) and the app keeps checking passes when the network
+  drops, queues the admissions and sends them when it returns (ADR-037).
+
+Not in the app yet (later R2 step): push notifications (needs an Expo project id from the founder's free account).
 
 ## Run it on your phone (free, no store account)
 1. Install **Expo Go** from the Play Store / App Store.

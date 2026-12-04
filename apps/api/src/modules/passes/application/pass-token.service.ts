@@ -1,6 +1,6 @@
 import { randomBytes } from "node:crypto";
 import { Inject, Injectable, Logger, type OnModuleInit } from "@nestjs/common";
-import { PASS_TOKEN_PREFIX } from "@mds/contracts";
+import { PASS_IMPLICIT_ASSERTION, PASS_TOKEN_PREFIX } from "@mds/contracts";
 import { eq } from "drizzle-orm";
 import type { KeyObject } from "node:crypto";
 import { z } from "zod";
@@ -36,7 +36,7 @@ const Claims = z.object({
 });
 const Footer = z.object({ kid: z.string().min(1).max(40) });
 /** Binds tokens to this application so they cannot be replayed as another PASETO-protected format. */
-const IMPLICIT = Buffer.from("mds-pass-v1");
+const IMPLICIT = Buffer.from(PASS_IMPLICIT_ASSERTION);
 
 export type VerifyFailure = "MALFORMED" | "UNKNOWN_KEY" | "BAD_SIGNATURE";
 
@@ -93,6 +93,12 @@ export class PassTokenService implements OnModuleInit {
       Buffer.from(JSON.stringify({ kid: this.kid })),
       IMPLICIT,
     );
+  }
+
+  /** Public keys that verify passes (active and retired; never revoked), for offline scanners. */
+  async verificationKeys(): Promise<{ kid: string; publicKey: string }[]> {
+    const rows = await this.db.select().from(signingKeys);
+    return rows.filter((r) => r.status !== "REVOKED").map((r) => ({ kid: r.kid, publicKey: r.publicKey }));
   }
 
   static looksLikeToken(code: string): boolean {
