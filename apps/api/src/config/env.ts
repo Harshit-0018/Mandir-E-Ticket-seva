@@ -1,6 +1,21 @@
 import { createHash } from "node:crypto";
 import { z } from "zod";
 
+/**
+ * Accepts what people paste from a cache dashboard: a bare URL, or a whole `redis-cli --tls -u <url>`
+ * command. Uses the last redis(s):// URL in the text, and TLS (rediss://) when the command asked for it
+ * or the host is Upstash (which requires TLS).
+ */
+export function normalizeRedisUrl(raw: string): string {
+  const urls = raw.trim().match(/rediss?:\/\/[^\s'"]+/g);
+  if (!urls?.length) return raw.trim();
+  let url = urls[urls.length - 1]!;
+  if (url.startsWith("redis://") && (/--tls\b/.test(raw) || /\.upstash\.io(:\d+)?(\/|$)/.test(url))) {
+    url = `rediss://${url.slice("redis://".length)}`;
+  }
+  return url;
+}
+
 /** Environment contract for the API. Validated once at startup; the process exits on invalid config. */
 const bool = (def: "true" | "false") =>
   z
@@ -13,7 +28,10 @@ export const EnvSchema = z
     NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
     PORT: z.coerce.number().int().min(1).max(65535).default(4000),
     DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/ }),
-    REDIS_URL: z.url({ protocol: /^rediss?$/ }),
+    REDIS_URL: z.preprocess(
+      (v) => (typeof v === "string" ? normalizeRedisUrl(v) : v),
+      z.url({ protocol: /^rediss?$/ }),
+    ),
     LOG_LEVEL: z.enum(["fatal", "error", "warn", "info", "debug", "trace", "silent"]).default("info"),
     CORS_ORIGINS: z
       .string()
