@@ -106,6 +106,7 @@ dc run --rm --no-deps api node apps/api/dist/db/migrate.main.js
 log "Loading admin account and temple content (skips anything already there)"
 dc run --rm --no-deps api node apps/api/dist/cli/bootstrap-admin.main.js "$ADMIN_EMAIL"
 dc run --rm --no-deps api node apps/api/dist/cli/seed-temples.main.js
+dc run --rm --no-deps api node apps/api/dist/cli/seed-festivals.main.js
 dc run --rm --no-deps api node apps/api/dist/cli/seed-demo.main.js
 # The founder administers the fictional demo temples, for demo walkthroughs (never real temples).
 dc run --rm --no-deps api node apps/api/dist/cli/demo-access.main.js "$ADMIN_EMAIL"

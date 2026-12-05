@@ -38,6 +38,8 @@ export const WEBSITE_PREFIXES = [
   "waitlist.",
   "app.",
   "scanner.",
+  "festivals.",
+  "narad.",
 ] as const;
 
 const catalogues: Record<Locale, Partial<Record<MessageKey, string>>> = { en, hi };

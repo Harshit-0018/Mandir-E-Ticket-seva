@@ -1,5 +1,5 @@
 import { Tabs } from "expo-router";
-import { PersonIcon, TempleIcon, TicketIcon } from "@/components/icons";
+import { CalendarIcon, PersonIcon, TempleIcon, TicketIcon, VeenaIcon } from "@/components/icons";
 import { useI18n } from "@/lib/i18n";
 import { useColors } from "@/lib/theme";
 
@@ -20,6 +20,17 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="index"
         options={{ title: t("web.navTemples"), tabBarIcon: ({ color }) => <TempleIcon color={color} /> }}
+      />
+      <Tabs.Screen
+        name="narad"
+        options={{
+          title: t("narad.title"),
+          tabBarIcon: ({ color }) => <VeenaIcon color={color} size={26} />,
+        }}
+      />
+      <Tabs.Screen
+        name="festivals"
+        options={{ title: t("web.navFestivals"), tabBarIcon: ({ color }) => <CalendarIcon color={color} /> }}
       />
       <Tabs.Screen
         name="bookings"

@@ -1,0 +1,111 @@
+import { execFileSync } from "node:child_process";
+import { expect, test } from "@playwright/test";
+import { DATABASE_URL, expectAccessible, freshPage, WEB } from "./helpers";
+
+test.beforeAll(() => {
+  // The festival calendar and the demo temples are loaded by the deploy scripts; load them here the same way.
+  // (Real temples are not loaded in E2E: their Commons photos would make tests depend on the internet.)
+  for (const cli of ["seed-demo", "seed-festivals"]) {
+    execFileSync("node", [`apps/api/dist/cli/${cli}.main.js`], {
+      env: {
+        ...process.env,
+        DATABASE_URL,
+        NODE_ENV: "test",
+        LOG_LEVEL: "warn",
+        AUTH_SECRET: "e2e-secret-e2e-secret-e2e-secret-000001",
+        EMAIL_TRANSPORT: "capture",
+      },
+    });
+  }
+});
+
+test("R3: festival calendar 2026–2028 in English and Hindi, on the home and temple pages", async ({
+  browser,
+}) => {
+  const page = await freshPage(browser);
+  await page.goto(WEB);
+  await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Festivals" }).click();
+  await expect(page.getByRole("heading", { name: "Festival calendar", level: 1 })).toBeVisible();
+
+  await page
+    .getByRole("navigation", { name: "Choose a year" })
+    .getByRole("link", { name: "2027", exact: true })
+    .click();
+  await expect(page.getByRole("link", { name: "2027", exact: true })).toHaveAttribute("aria-current", "page");
+  const diwali = page.getByRole("article").filter({ has: page.getByRole("heading", { name: /^Diwali/ }) });
+  await expect(diwali).toContainText("29 October 2027");
+  await expect(diwali).toContainText("Panchang date");
+  await expect(diwali.getByRole("link", { name: /Source: Drik Panchang/ })).toHaveAttribute(
+    "href",
+    /drikpanchang\.com.+year=2027/,
+  );
+  await expect(page.getByRole("heading", { name: "October 2027", level: 2 })).toBeVisible();
+  await expectAccessible(page);
+
+  await page.goto(`${WEB}/hi/festivals?year=2028`);
+  await expect(page.getByRole("heading", { name: "त्योहार कैलेंडर", level: 1 })).toBeVisible();
+  await expectAccessible(page);
+
+  // A temple page offers Narad ji for questions about that temple.
+  await page.goto(`${WEB}/temples/demo-shiva-temple-varanasi`);
+  await page.getByRole("link", { name: "Ask Narad ji about this temple" }).click();
+  await expect(page.getByText(/Asking about Demo Shiva Temple/)).toBeVisible();
+  await page.close();
+});
+
+test("R3: Narad ji answers from verified data, in large text, in English and Hindi", async ({ browser }) => {
+  const page = await freshPage(browser);
+  await page.goto(WEB);
+  await expect(page.getByRole("heading", { name: "Meet Narad ji, your pilgrimage helper" })).toBeVisible();
+  await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Ask Narad ji" }).click();
+  await expect(page.getByRole("heading", { name: "Narad ji", level: 1 })).toBeVisible();
+  await expectAccessible(page);
+
+  // A tap on a ready-made question about a festival.
+  await page.getByRole("button", { name: "What is the next festival?" }).click();
+  const answers = page
+    .getByRole("listitem")
+    .filter({ has: page.getByRole("heading", { name: "Narad ji says" }) });
+  await expect(
+    answers
+      .last()
+      .getByRole("link", { name: /^Source:/ })
+      .first(),
+  ).toHaveAttribute("href", /drikpanchang\.com|^https:\/\//);
+  await expect(page.getByRole("heading", { name: "Narad ji says" }).last()).toBeFocused();
+
+  // A temple question: timings from its verified content.
+  await page.getByLabel("Your question").fill("Demo Ganesh Mandir timings today");
+  await page.getByRole("button", { name: "Ask", exact: true }).click();
+  await expect(answers.last()).toContainText("Demo Ganesh Mandir");
+  await expect(answers.last()).toContainText("Darshan timings");
+
+  // Crowd data for a demo temple is simulated, and Narad ji says so (or that there is no report).
+  await page.getByRole("button", { name: /crowded now\?$/ }).click();
+  await expect(answers.last()).toContainText(/SIMULATED DEMO data|cannot tell you how crowded/);
+
+  // Booking at a demo temple is labelled as not real.
+  await page.getByLabel("Your question").fill("how do I book darshan");
+  await page.getByRole("button", { name: "Ask", exact: true }).click();
+  await expect(answers.last()).toContainText("bookings here are not real");
+
+  // Bigger text for elderly readers is remembered.
+  await page.getByRole("button", { name: "Extra large" }).click();
+  await expect(page.getByRole("button", { name: "Extra large" })).toHaveAttribute("aria-pressed", "true");
+
+  // Typed festival question.
+  await page.getByLabel("Your question").fill("When is Diwali 2027?");
+  await page.getByRole("button", { name: "Ask", exact: true }).click();
+  await expect(page.getByText(/is on 29 October 2027/).first()).toBeVisible();
+  await expectAccessible(page);
+
+  await page.reload();
+  await expect(page.getByRole("button", { name: "Extra large" })).toHaveAttribute("aria-pressed", "true");
+
+  // Hindi.
+  await page.goto(`${WEB}/hi/narad`);
+  await page.getByRole("button", { name: "दिवाली 2027 कब है?" }).click();
+  await expect(page.getByText(/दीपावली.*2027/).first()).toBeVisible();
+  await expectAccessible(page);
+  await page.close();
+});

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { AccountNav } from "@/components/account-nav";
 import { LanguageSwitch } from "@/components/language-switch";
+import { NaradIcon } from "@/components/narad-icon";
 import { getI18n } from "@/lib/i18n";
 
 export async function SiteHeader() {
@@ -22,6 +23,23 @@ export async function SiteHeader() {
                 className="inline-flex min-h-11 items-center rounded-md px-3 font-medium text-text hover:bg-surface-muted"
               >
                 {t("web.navTemples")}
+              </Link>
+            </li>
+            <li>
+              <Link
+                href={lp("/festivals")}
+                className="inline-flex min-h-11 items-center rounded-md px-3 font-medium text-text hover:bg-surface-muted"
+              >
+                {t("web.navFestivals")}
+              </Link>
+            </li>
+            <li>
+              <Link
+                href={lp("/narad")}
+                className="inline-flex min-h-11 items-center gap-1.5 rounded-md px-3 font-medium text-primary hover:bg-primary/5"
+              >
+                <NaradIcon className="size-5" />
+                {t("web.navNarad")}
               </Link>
             </li>
             <AccountNav />
@@ -52,6 +70,16 @@ export async function SiteFooter() {
             <li>
               <Link href={lp("/about")} className={link}>
                 {t("footer.about")}
+              </Link>
+            </li>
+            <li>
+              <Link href={lp("/festivals")} className={link}>
+                {t("web.navFestivals")}
+              </Link>
+            </li>
+            <li>
+              <Link href={lp("/narad")} className={link}>
+                {t("web.navNarad")}
               </Link>
             </li>
             <li>

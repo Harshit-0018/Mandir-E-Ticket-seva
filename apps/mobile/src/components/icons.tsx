@@ -26,3 +26,27 @@ export function PersonIcon({ color, size = 24 }: P) {
     </Svg>
   );
 }
+export function CalendarIcon({ color, size = 24 }: P) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={1.8}>
+      <Path d="M4 6h16v15H4zM4 10h16M8 3v5M16 3v5" />
+      <Circle cx={12} cy={15} r={1.6} fill={color} />
+    </Svg>
+  );
+}
+/** Narad ji's mark: his veena (we do not depict the sage himself). */
+export function VeenaIcon({ color, size = 24 }: P) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 32 32" fill="none">
+      <Path d="M8 24 L24 8" stroke={color} strokeWidth={1.8} strokeLinecap="round" />
+      <Path
+        d="M13 17.5l1.5 1.5M16 14.5l1.5 1.5M19 11.5l1.5 1.5"
+        stroke={color}
+        strokeWidth={1.2}
+        strokeLinecap="round"
+      />
+      <Circle cx={9} cy={23} r={4} fill={color} />
+      <Circle cx={23.5} cy={8.5} r={2.6} fill={color} />
+    </Svg>
+  );
+}

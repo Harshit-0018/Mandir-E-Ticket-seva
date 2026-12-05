@@ -73,6 +73,8 @@
 | GET | `/bookings/{ref}` | Booking detail incl. pass token | owner |
 | POST | `/bookings/{ref}/cancel` | Cancel | owner |
 | POST | `/me/delete-request` | Account deletion | user |
+| GET | `/catalog/festivals?from&to&temple&locale&limit` | Festival calendar 2026–2028 with date basis, source and linked temples (R3, ADR-039) | public, cached 1 h |
+| POST | `/assistant/ask` | Narad ji: `{question, temple?, locale}` → answer, sourced sections, actions, suggestions (R3, ADR-040) | public, rate-limited |
 
 ### Temple console (scoped `/temples/{templeId}`)
 | Method | Path | Purpose | Min role |

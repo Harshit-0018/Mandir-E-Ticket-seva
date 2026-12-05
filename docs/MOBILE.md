@@ -18,6 +18,10 @@ tokens and English/Hindi text as the website (ADR-005, ADR-036).
   server decides; **download today's list** (no names) and the app keeps checking passes when the network
   drops, queues the admissions and sends them when it returns (ADR-037).
 
+- **Narad ji** tab: ask about any temple (typed, or with the keyboard microphone), adjustable large text,
+  big buttons, answers read aloud (`expo-speech`), sources shown; "Ask Narad ji about this temple" on temple screens.
+- **Festivals** tab: 2026–2028 calendar with date basis, crowd warning, temples and source.
+
 Not in the app yet (later R2 step): push notifications (needs an Expo project id from the founder's free account).
 
 ## Run it on your phone (free, no store account)

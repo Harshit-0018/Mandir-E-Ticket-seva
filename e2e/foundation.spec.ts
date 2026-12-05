@@ -13,9 +13,9 @@ test.describe("public website", () => {
 
   test("search works without JavaScript-only controls and has no WCAG violations", async ({ page }) => {
     await page.goto(`${WEB}/`);
-    await page.getByRole("searchbox", { name: "Search temples" }).fill("zzzz-no-such-temple");
+    await page.getByRole("searchbox", { name: "Search temples" }).fill("zzqxwv-nomatch");
     await page.getByRole("button", { name: "Search", exact: true }).click();
-    await expect(page).toHaveURL(/\/temples\?q=zzzz-no-such-temple/);
+    await expect(page).toHaveURL(/\/temples\?q=zzqxwv-nomatch/);
     await expect(page.getByText("No temples match your search.")).toBeVisible();
     await expectAccessible(page);
   });

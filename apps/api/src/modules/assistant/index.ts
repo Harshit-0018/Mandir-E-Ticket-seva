@@ -1,0 +1,14 @@
+import { Module } from "@nestjs/common";
+import { CalendarModule } from "../calendar/index.js";
+import { CatalogModule } from "../catalog/index.js";
+import { CrowdModule } from "../crowd/index.js";
+import { NaradService } from "./application/narad.service.js";
+import { NaradController } from "./http/narad.controller.js";
+
+/** Narad ji, the grounded pilgrimage assistant (R3, ADR-040). */
+@Module({
+  imports: [CatalogModule, CrowdModule, CalendarModule],
+  controllers: [NaradController],
+  providers: [NaradService],
+})
+export class AssistantModule {}

@@ -1,0 +1,211 @@
+import { TempleContentDocument, type CrowdPattern, type CurrentCrowd } from "@mds/contracts";
+import { describe, expect, it } from "vitest";
+import { compose, type ComposeInput, type TempleFacts } from "./compose.js";
+import { friendlyTime, istDay, longDate } from "./format.js";
+import { findTemple, understand } from "./understand.js";
+
+describe("understand", () => {
+  it("reads English, Hinglish and Hindi questions", () => {
+    expect(understand("Kashi Vishwanath timings today?", "en").intents).toEqual(["TIMINGS"]);
+    expect(understand("Kashi Vishwanath timings today?", "en").dayOffset).toBe(0);
+    expect(understand("tirupati mein kitni bheed hai abhi", "en").intents).toEqual(["CROWD"]);
+    const hi = understand("क्या तिरुपति बुज़ुर्गों के लिए आसान है?", "en");
+    expect(hi.locale).toBe("hi");
+    expect(hi.intents).toContain("ACCESSIBILITY");
+    expect(understand("कल सोमनाथ मंदिर कब खुलेगा", "en").dayOffset).toBe(1);
+  });
+
+  it("treats 'best time' as one question, not crowd + timings", () => {
+    expect(understand("best time to visit Somnath", "en").intents).toEqual(["BEST_TIME"]);
+    expect(understand("When is Diwali 2027?", "en")).toMatchObject({ intents: ["FESTIVALS"], year: 2027 });
+    expect(understand("Namaste", "hi").intents).toEqual(["GREETING"]);
+    expect(understand("xyz qwerty", "en").intents).toEqual([]);
+  });
+
+  it("finds the temple by everyday names", () => {
+    const names = new Map([
+      ["kashi-vishwanath-temple-varanasi", "Shri Kashi Vishwanath Temple"],
+      ["tirumala-venkateswara-temple", "Sri Venkateswara Swamy Temple, Tirumala"],
+      ["demo-ganesh-mandir-pune", "Shree Ganesh Mandir (Demo)"],
+    ]);
+    expect(findTemple(understand("balaji darshan kab", "en").normalized, names)).toBe(
+      "tirumala-venkateswara-temple",
+    );
+    expect(findTemple(understand("बनारस मंदिर का समय", "en").normalized, names)).toBe(
+      "kashi-vishwanath-temple-varanasi",
+    );
+    expect(findTemple(understand("ganesh mandir timings", "en").normalized, names)).toBe(
+      "demo-ganesh-mandir-pune",
+    );
+    expect(findTemple(understand("temple timings", "en").normalized, names)).toBeNull();
+  });
+});
+
+describe("format", () => {
+  it("uses India time and friendly words", () => {
+    // 20:00 UTC on 5 Dec is 01:30 IST on 6 Dec (a Sunday).
+    expect(istDay(new Date("2026-12-05T20:00:00Z"))).toEqual({ date: "2026-12-06", weekday: 0 });
+    expect(friendlyTime("04:30", "en")).toBe("4:30 am");
+    expect(friendlyTime("19:00", "hi")).toBe("शाम 7:00");
+    expect(longDate("2027-10-29", "en")).toBe("29 October 2027 (Friday)");
+  });
+});
+
+const content = TempleContentDocument.parse({
+  texts: {
+    en: {
+      name: "Test Temple",
+      shortDescription: "A temple for tests.",
+      about: "About the temple.",
+      dressCode: "Wear traditional clothes. Shorts are not allowed.",
+      accessibility: "Wheelchairs are available at the main gate.",
+    },
+  },
+  location: {
+    lat: 25.31,
+    lng: 83.01,
+    addressLine: "1 Temple Road",
+    city: "Varanasi",
+    district: "Varanasi",
+    stateCode: "UP",
+    pincode: "221001",
+  },
+  timings: [{ days: [0, 1, 2, 3, 4, 5, 6], opens: "04:00", closes: "11:00", label: "Morning darshan" }],
+  sources: [
+    {
+      key: "site",
+      type: "OFFICIAL_SITE",
+      title: "Official website",
+      url: "https://example.org",
+      capturedAt: "2026-11-01",
+    },
+  ],
+  provenance: {
+    about: { sourceKey: "site", verifiedAt: "2026-11-01" },
+    location: { sourceKey: "site", verifiedAt: "2026-11-01" },
+    timings: { sourceKey: "site", verifiedAt: "2026-11-01" },
+    rules: { sourceKey: "site", verifiedAt: "2026-11-01" },
+    accessibility: { sourceKey: "site", verifiedAt: "2026-11-01" },
+  },
+});
+
+const temple: TempleFacts = {
+  slug: "test-temple",
+  name: "Test Temple",
+  bookingMode: "EXTERNAL_OFFICIAL",
+  content,
+};
+const now = new Date("2026-12-05T06:00:00Z");
+
+function input(question: string, over: Partial<ComposeInput> = {}): ComposeInput {
+  const u = understand(question, "en");
+  return {
+    u,
+    intents: u.intents,
+    today: istDay(now),
+    day: { ...istDay(now), offset: 0 },
+    nowMs: now.getTime(),
+    temple,
+    crowd: null,
+    pattern: null,
+    festivals: null,
+    exampleTemples: [],
+    ...over,
+  };
+}
+
+describe("compose", () => {
+  it("answers timings from verified content with its source", () => {
+    const r = compose(input("timings today"));
+    expect(r.answer).toContain("4:00 am – 11:00 am");
+    expect(r.sections[0]!.source).toEqual({
+      title: "Official website",
+      url: "https://example.org",
+      verifiedAt: "2026-11-01",
+    });
+    expect(r.actions[0]).toEqual({ kind: "temple", label: "Open Test Temple", href: "/temples/test-temple" });
+  });
+
+  it("says plainly when there is no crowd report instead of guessing", () => {
+    const empty: CurrentCrowd = { freshnessMinutes: 30, zones: [], generatedAt: now.toISOString() };
+    const r = compose(input("is it crowded", { crowd: empty }));
+    expect(r.answer).toContain("I will not guess");
+    expect(r.sections[0]!.tone).toBe("notice");
+  });
+
+  it("labels simulated crowd data", () => {
+    const crowd: CurrentCrowd = {
+      freshnessMinutes: 30,
+      generatedAt: now.toISOString(),
+      zones: [
+        {
+          gateId: null,
+          name: null,
+          level: null,
+          wait: {
+            value: { min: 20, max: 30 },
+            dataClass: "SIMULATED",
+            asOf: new Date(now.getTime() - 5 * 60_000).toISOString(),
+            sourceIds: [],
+            confidence: 0,
+            method: "simulator",
+            stale: false,
+          },
+        },
+      ],
+    };
+    const r = compose(input("is it crowded", { crowd }));
+    expect(r.answer).toContain("20 to 30 minutes");
+    expect(r.answer).toContain("SIMULATED");
+  });
+
+  it("recommends quieter hours from the historical pattern", () => {
+    const pattern: CrowdPattern = {
+      pattern: {
+        value: {
+          unit: "WAIT_MINUTES",
+          weeks: 8,
+          cells: [
+            { weekday: 2, hour: 6, p50: 10, p90: 20, n: 5 },
+            { weekday: 6, hour: 10, p50: 90, p90: 120, n: 5 },
+          ],
+        },
+        dataClass: "HISTORICAL",
+        asOf: now.toISOString(),
+        sourceIds: [],
+        confidence: 0.7,
+        sampleSize: 10,
+        method: "hourly-p50-p90-v1",
+        stale: false,
+      },
+    };
+    const r = compose(input("best time to visit", { pattern }));
+    expect(r.answer).toContain("Tuesday around 6:00 am");
+    expect(r.sections[0]!.lines.at(-1)).toContain("not a promise");
+  });
+
+  it("links out for an official-only temple and never offers booking here", () => {
+    const r = compose(input("how to book"));
+    expect(r.answer).toContain("only on its official website");
+    expect(r.actions.some((a) => a.kind === "book")).toBe(false);
+  });
+
+  it("asks which temple when it is needed, offering temples to tap", () => {
+    const r = compose(input("timings today", { temple: null, exampleTemples: ["Kashi", "Puri"] }));
+    expect(r.answer).toContain("Which temple");
+    expect(r.suggestions).toEqual(["Kashi timings today", "Puri timings today"]);
+  });
+
+  it("admits when it does not understand", () => {
+    const r = compose(input("xyz qwerty", { temple: null }));
+    expect(r.understoodBy).toBe("none");
+    expect(r.suggestions.length).toBeGreaterThan(0);
+  });
+
+  it("answers in Hindi", () => {
+    const u = understand("क्या पहनें", "en");
+    const r = compose({ ...input(""), u, intents: u.intents });
+    expect(r.locale).toBe("hi");
+    expect(r.sections[0]!.title).toBe("क्या पहनें");
+  });
+});

@@ -151,6 +151,12 @@ Translations, facilities, sources and media live inside the revision document fo
 | `crowd_hourly_stats` | see LLD §6.4 | |
 | `crowd_forecasts` (R3) | `temple_id, target_start, target_end, level, p50, p90, model_version, generated_at, data_class` | |
 
+### 3.5a Festival calendar (R3, ADR-039)
+| Table | Notes |
+|---|---|
+| `festivals` | `slug` unique (`key-year`), `key`, names/descriptions/date notes en+hi, `starts_on`, `ends_on` (CHECK ≥ start, ≤ 15 days), `kind`, `regions[]`, `busy`, `date_basis` (PANCHANG/ANNOUNCED/EXPECTED), `source_title`, `source_url` (CHECK https), `verified_at` |
+| `festival_temples` | `(festival_key, temple_slug)` PK, note en+hi; only published temples are shown |
+
 ### 3.6 Operations, notifications, audit
 | Table | Notes |
 |---|---|

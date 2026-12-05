@@ -14,3 +14,5 @@ export * from "./crowd.js";
 export * from "./operations.js";
 export * from "./reports.js";
 export * from "./system.js";
+export * from "./calendar.js";
+export * from "./assistant.js";
