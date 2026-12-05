@@ -28,11 +28,15 @@ describe("understand", () => {
       ["tirumala-venkateswara-temple", "Sri Venkateswara Swamy Temple, Tirumala"],
       ["demo-ganesh-mandir-pune", "Shree Ganesh Mandir (Demo)"],
     ]);
-    expect(findTemple(understand("balaji darshan kab", "en").normalized, names)).toBe("tirumala-venkateswara-temple");
+    expect(findTemple(understand("balaji darshan kab", "en").normalized, names)).toBe(
+      "tirumala-venkateswara-temple",
+    );
     expect(findTemple(understand("बनारस मंदिर का समय", "en").normalized, names)).toBe(
       "kashi-vishwanath-temple-varanasi",
     );
-    expect(findTemple(understand("ganesh mandir timings", "en").normalized, names)).toBe("demo-ganesh-mandir-pune");
+    expect(findTemple(understand("ganesh mandir timings", "en").normalized, names)).toBe(
+      "demo-ganesh-mandir-pune",
+    );
     expect(findTemple(understand("temple timings", "en").normalized, names)).toBeNull();
   });
 });
@@ -67,7 +71,15 @@ const content = TempleContentDocument.parse({
     pincode: "221001",
   },
   timings: [{ days: [0, 1, 2, 3, 4, 5, 6], opens: "04:00", closes: "11:00", label: "Morning darshan" }],
-  sources: [{ key: "site", type: "OFFICIAL_SITE", title: "Official website", url: "https://example.org", capturedAt: "2026-11-01" }],
+  sources: [
+    {
+      key: "site",
+      type: "OFFICIAL_SITE",
+      title: "Official website",
+      url: "https://example.org",
+      capturedAt: "2026-11-01",
+    },
+  ],
   provenance: {
     about: { sourceKey: "site", verifiedAt: "2026-11-01" },
     location: { sourceKey: "site", verifiedAt: "2026-11-01" },
@@ -77,7 +89,12 @@ const content = TempleContentDocument.parse({
   },
 });
 
-const temple: TempleFacts = { slug: "test-temple", name: "Test Temple", bookingMode: "EXTERNAL_OFFICIAL", content };
+const temple: TempleFacts = {
+  slug: "test-temple",
+  name: "Test Temple",
+  bookingMode: "EXTERNAL_OFFICIAL",
+  content,
+};
 const now = new Date("2026-12-05T06:00:00Z");
 
 function input(question: string, over: Partial<ComposeInput> = {}): ComposeInput {
@@ -101,7 +118,11 @@ describe("compose", () => {
   it("answers timings from verified content with its source", () => {
     const r = compose(input("timings today"));
     expect(r.answer).toContain("4:00 am – 11:00 am");
-    expect(r.sections[0]!.source).toEqual({ title: "Official website", url: "https://example.org", verifiedAt: "2026-11-01" });
+    expect(r.sections[0]!.source).toEqual({
+      title: "Official website",
+      url: "https://example.org",
+      verifiedAt: "2026-11-01",
+    });
     expect(r.actions[0]).toEqual({ kind: "temple", label: "Open Test Temple", href: "/temples/test-temple" });
   });
 

@@ -8,11 +8,14 @@ import { Alert, Badge } from "@mds/ui-web";
 import { AnnouncementsBanner } from "@/components/announcements-banner";
 import { CrowdPanel } from "@/components/crowd-panel";
 import { DarshanAvailability } from "@/components/darshan-availability";
+import { FestivalCard } from "@/components/festival-card";
+import { NaradFab } from "@/components/narad-fab";
 import { TempleLiveProvider } from "@/components/temple-live";
 import { ProvenanceNote } from "@/components/provenance-note";
 import { TempleCard } from "@/components/temple-card";
 import { getNearby, getTemple } from "@/lib/catalog";
 import { formatDate, formatTime } from "@/lib/format";
+import { getUpcomingFestivals, istToday } from "@/lib/festivals";
 import { getI18n } from "@/lib/i18n";
 import { localePath, stateName } from "@/lib/locale";
 
@@ -121,7 +124,11 @@ export default async function TemplePage({ params }: Props) {
   const [temple, { t, lp, locale }] = await Promise.all([getTemple(slug), getI18n()]);
   if (!temple) notFound();
   const contentLang = locale === "en" ? undefined : "en";
-  const nearby = await getNearby(slug).catch(() => []);
+  const [nearby, festivals] = await Promise.all([
+    getNearby(slug).catch(() => []),
+    getUpcomingFestivals(locale, 3, slug),
+  ]);
+  const today = istToday();
 
   const d = temple.content;
   const texts = d.texts.en;
@@ -419,6 +426,29 @@ export default async function TemplePage({ params }: Props) {
           </aside>
         </div>
 
+        {festivals.length > 0 && (
+          <section aria-labelledby="festivals-heading" className="flex flex-col gap-4">
+            <div className="flex items-end justify-between gap-4">
+              <h2 id="festivals-heading" className="text-2xl font-semibold">
+                {t("festivals.templeTitle")}
+              </h2>
+              <Link
+                href={lp("/festivals")}
+                className="font-medium text-primary underline-offset-4 hover:underline"
+              >
+                {t("festivals.viewCalendar")}
+              </Link>
+            </div>
+            <ul className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+              {festivals.map((f) => (
+                <li key={f.id}>
+                  <FestivalCard f={f} today={today} t={t} locale={locale} compact />
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
         {nearby.length > 0 && (
           <section aria-labelledby="nearby-heading" className="flex flex-col gap-4">
             <h2 id="nearby-heading" className="text-2xl font-semibold">
@@ -434,6 +464,11 @@ export default async function TemplePage({ params }: Props) {
           </section>
         )}
       </article>
+      <NaradFab
+        label={t("narad.fab")}
+        ariaLabel={t("narad.fabTemple")}
+        href={lp(`/narad?temple=${temple.slug}`)}
+      />
     </TempleLiveProvider>
   );
 }

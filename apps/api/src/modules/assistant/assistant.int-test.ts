@@ -16,7 +16,12 @@ describe("Narad ji (POST /v1/assistant/ask)", () => {
     h = await startHarness();
     const email = uniqueEmail("narad");
     const { userId } = await bootstrapPlatformAdmin(DATABASE_URL, email);
-    await seedRealTemples(h.app, { userId, email, name: "Narad", platformRoles: ["platform_admin" as const] });
+    await seedRealTemples(h.app, {
+      userId,
+      email,
+      name: "Narad",
+      platformRoles: ["platform_admin" as const],
+    });
     await h.app.get(FestivalService).load();
     api = request(h.app.getHttpServer());
   });
@@ -69,7 +74,10 @@ describe("Narad ji (POST /v1/assistant/ask)", () => {
 
   it("rejects bad input", async () => {
     await api.post("/v1/assistant/ask").send({ question: "" }).expect(400);
-    await api.post("/v1/assistant/ask").send({ question: "x".repeat(501) }).expect(400);
+    await api
+      .post("/v1/assistant/ask")
+      .send({ question: "x".repeat(501) })
+      .expect(400);
     await api.post("/v1/assistant/ask").send({ question: "hi", extra: 1 }).expect(400);
   });
 });

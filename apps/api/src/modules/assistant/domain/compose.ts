@@ -86,7 +86,8 @@ export function compose(input: ComposeInput): NaradReply {
   if (needsTemple.length && !temple) {
     answers.push(P.whichTemple);
   } else if (temple) {
-    for (const intent of needsTemple) templeAnswer(intent, input, temple, P, locale, sections, answers, actions);
+    for (const intent of needsTemple)
+      templeAnswer(intent, input, temple, P, locale, sections, answers, actions);
     actions.unshift({ kind: "temple", label: P.actTemple(temple.name), href: `/temples/${temple.slug}` });
   }
 
@@ -127,12 +128,21 @@ function templeAnswer(
   const c = t.content;
   const texts = c.texts[locale] ?? c.texts.en;
   const src = (section: ContentSection) => sourceOf(c, section);
-  const add = (title: string, lines: string[], section: ContentSection | null, tone: "normal" | "notice" = "normal") =>
-    sections.push({ title, lines, tone, source: section ? src(section) : null });
+  const add = (
+    title: string,
+    lines: string[],
+    section: ContentSection | null,
+    tone: "normal" | "notice" = "normal",
+  ) => sections.push({ title, lines, tone, source: section ? src(section) : null });
 
   switch (intent) {
     case "TIMINGS": {
-      const dayName = input.day.offset === 1 ? P.tomorrow : input.day.offset === 0 ? P.today : P.weekdays[input.day.weekday]!;
+      const dayName =
+        input.day.offset === 1
+          ? P.tomorrow
+          : input.day.offset === 0
+            ? P.today
+            : P.weekdays[input.day.weekday]!;
       const label = `${dayName} (${P.weekdays[input.day.weekday]})`;
       if (!c.timings.length) {
         answers.push(P.timingsNone(t.name));
@@ -320,8 +330,12 @@ function festivalsAnswer(
   const line = (x: Festival) => {
     const days = daysBetween(today, x.startsOn);
     const date =
-      x.endsOn !== x.startsOn ? `${longDate(x.startsOn, locale)} – ${longDate(x.endsOn, locale)}` : longDate(x.startsOn, locale);
-    return days < 0 && daysBetween(today, x.endsOn) < 0 ? P.festivalPast(x.name, date) : P.festivalNext(x.name, date, Math.max(0, days));
+      x.endsOn !== x.startsOn
+        ? `${longDate(x.startsOn, locale)} – ${longDate(x.endsOn, locale)}`
+        : longDate(x.startsOn, locale);
+    return days < 0 && daysBetween(today, x.endsOn) < 0
+      ? P.festivalPast(x.name, date)
+      : P.festivalNext(x.name, date, Math.max(0, days));
   };
   const source = (x: Festival) => ({ title: x.source.title, url: x.source.url, verifiedAt: x.verifiedAt });
 
@@ -331,7 +345,15 @@ function festivalsAnswer(
     let chosen = year ? f.named.filter((x) => x.startsOn.startsWith(String(year))) : [];
     if (!year) {
       const next = f.named.filter((x) => x.endsOn >= today);
-      chosen = next.length ? [next[0]!, ...next.slice(1).filter((x) => x.key !== next[0]!.key).slice(0, 2)] : f.named.slice(-1);
+      chosen = next.length
+        ? [
+            next[0]!,
+            ...next
+              .slice(1)
+              .filter((x) => x.key !== next[0]!.key)
+              .slice(0, 2),
+          ]
+        : f.named.slice(-1);
     }
     if (!chosen.length) {
       answers.push(P.festivalNone);
@@ -344,7 +366,12 @@ function festivalsAnswer(
       if (x.busy) lines.push(P.festivalBusy);
       for (const tl of x.temples) lines.push(`${tl.name}: ${tl.note}`);
       if (x.dateNote) lines.push(x.dateNote);
-      sections.push({ title: x.name, lines, tone: x.dateBasis === "EXPECTED" ? "notice" : "normal", source: source(x) });
+      sections.push({
+        title: x.name,
+        lines,
+        tone: x.dateBasis === "EXPECTED" ? "notice" : "normal",
+        source: source(x),
+      });
     }
     return;
   }
@@ -373,7 +400,10 @@ function suggestions(input: ComposeInput, P: Phrases, t: TempleFacts | null): st
       ["DRESS", P.sDress(t.name)],
       ["FESTIVALS", P.sFestivals(t.name)],
     ];
-    return all.filter(([i]) => !asked.has(i)).map(([, s]) => s).slice(0, 4);
+    return all
+      .filter(([i]) => !asked.has(i))
+      .map(([, s]) => s)
+      .slice(0, 4);
   }
   const needsTemple = input.intents.some((i) => TEMPLE_INTENTS.includes(i));
   if (needsTemple && input.exampleTemples.length) {

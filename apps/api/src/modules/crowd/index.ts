@@ -33,6 +33,13 @@ export { PublicTempleResolver } from "./application/public-temple.resolver.js";
     DashboardService,
     PublicTempleResolver,
   ],
-  exports: [CrowdSweeper, SimulatorService, CrowdSettingsService, ObservationService, InsightsService, PublicTempleResolver],
+  exports: [
+    CrowdSweeper,
+    SimulatorService,
+    CrowdSettingsService,
+    ObservationService,
+    InsightsService,
+    PublicTempleResolver,
+  ],
 })
 export class CrowdModule {}

@@ -17,7 +17,12 @@ export function daysBetween(from: string, to: string): number {
 export function longDate(iso: string, locale: SupportedLocale): string {
   const d = new Date(`${iso}T00:00:00Z`);
   const tag = locale === "hi" ? "hi-IN" : "en-IN";
-  const date = new Intl.DateTimeFormat(tag, { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(d);
+  const date = new Intl.DateTimeFormat(tag, {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  }).format(d);
   const day = new Intl.DateTimeFormat(tag, { weekday: "long", timeZone: "UTC" }).format(d);
   return `${date} (${day})`;
 }

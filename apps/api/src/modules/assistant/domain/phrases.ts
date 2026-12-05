@@ -46,7 +46,8 @@ const en = {
   weekdayHour: (day: string, time: string) => `${day} around ${time}`,
   // booking
   bookingTitle: "How to book darshan",
-  bookingHere: (temple: string) => `You can book ${temple} darshan here. Choose a day and time on the temple page.`,
+  bookingHere: (temple: string) =>
+    `You can book ${temple} darshan here. Choose a day and time on the temple page.`,
   bookingDemo: "This is a demonstration temple: bookings here are not real.",
   bookingOfficial: (temple: string) =>
     `${temple} takes bookings only on its official website. We do not book or sell tickets for it.`,
@@ -54,14 +55,16 @@ const en = {
     `We do not know of an online darshan booking for ${temple}. Please ask the temple or check its official website.`,
   // dress, rules, access, facilities
   dressTitle: "What to wear",
-  dressNone: (temple: string) => `${temple} has not given us a dress code. Modest, traditional clothes are a safe choice.`,
+  dressNone: (temple: string) =>
+    `${temple} has not given us a dress code. Modest, traditional clothes are a safe choice.`,
   rulesTitle: "Temple rules",
   rulesNone: (temple: string) => `${temple} has not given us its rules yet. Please check at the entrance.`,
   accessTitle: "Help for elderly and disabled visitors",
   accessNone: (temple: string) =>
     `${temple} has not told us about wheelchair access or help for elderly visitors yet. Please call the temple before you go.`,
   accessibleGates: (gates: string) => `Gates with easier access: ${gates}.`,
-  wheelchair: (yes: boolean): string => (yes ? "Wheelchair access: available." : "Wheelchair access: not available."),
+  wheelchair: (yes: boolean): string =>
+    yes ? "Wheelchair access: available." : "Wheelchair access: not available.",
   facilitiesTitle: "Facilities",
   facilitiesNone: (temple: string) => `${temple} has not listed its facilities yet.`,
   available: "available",
@@ -73,13 +76,18 @@ const en = {
   // festivals
   festivalsTitle: "Festivals",
   festivalNext: (name: string, date: string, days: number) =>
-    days === 0 ? `${name} is today, ${date}.` : days === 1 ? `${name} is tomorrow, ${date}.` : `${name} is on ${date}, in ${days} days.`,
+    days === 0
+      ? `${name} is today, ${date}.`
+      : days === 1
+        ? `${name} is tomorrow, ${date}.`
+        : `${name} is on ${date}, in ${days} days.`,
   festivalPast: (name: string, date: string) => `${name} was on ${date}.`,
   festivalNone: "I only have festival dates for 2026, 2027 and 2028.",
   festivalBusy: "Temples are usually much busier on this day. Please plan early.",
   festivalTempleUpcoming: (temple: string) => `Upcoming festivals at ${temple}:`,
   festivalUpcoming: "Coming festivals:",
-  festivalDateNote: "Dates are calculated for New Delhi; in some regions a festival can fall a day earlier or later.",
+  festivalDateNote:
+    "Dates are calculated for New Delhi; in some regions a festival can fall a day earlier or later.",
   // my bookings
   myBookings: "Your bookings and entry passes are in “My bookings”. You may need to sign in.",
   // actions
@@ -114,9 +122,13 @@ const en = {
     accommodation: "Accommodation",
   } as Record<string, string>,
   source: "Source",
-  levels: { LOW: "low", MODERATE: "moderate", HIGH: "high", VERY_HIGH: "very high" } as Record<string, string>,
+  levels: { LOW: "low", MODERATE: "moderate", HIGH: "high", VERY_HIGH: "very high" } as Record<
+    string,
+    string
+  >,
   overall: "Whole temple",
-  minutesAgo: (m: number) => (m < 1 ? "just now" : m < 60 ? `${m} minutes ago` : `${Math.floor(m / 60)} hours ago`),
+  minutesAgo: (m: number) =>
+    m < 1 ? "just now" : m < 60 ? `${m} minutes ago` : `${Math.floor(m / 60)} hours ago`,
 };
 
 type Phrases = typeof en;
@@ -178,7 +190,11 @@ const hi: Phrases = {
   aboutTitle: "मंदिर के बारे में",
   festivalsTitle: "त्योहार",
   festivalNext: (name, date, days) =>
-    days === 0 ? `${name} आज है, ${date}।` : days === 1 ? `${name} कल है, ${date}।` : `${name} ${date} को है, ${days} दिन बाद।`,
+    days === 0
+      ? `${name} आज है, ${date}।`
+      : days === 1
+        ? `${name} कल है, ${date}।`
+        : `${name} ${date} को है, ${days} दिन बाद।`,
   festivalPast: (name, date) => `${name} ${date} को था।`,
   festivalNone: "मेरे पास केवल 2026, 2027 और 2028 की त्योहार तारीखें हैं।",
   festivalBusy: "इस दिन मंदिरों में आम तौर पर बहुत भीड़ होती है। पहले से योजना बनाएं।",

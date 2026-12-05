@@ -198,12 +198,8 @@
           "name": "booking_attendees_booking_id_bookings_id_fk",
           "tableFrom": "booking_attendees",
           "tableTo": "bookings",
-          "columnsFrom": [
-            "booking_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["booking_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -348,12 +344,8 @@
           "name": "booking_holds_temple_id_temples_id_fk",
           "tableFrom": "booking_holds",
           "tableTo": "temples",
-          "columnsFrom": [
-            "temple_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["temple_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         },
@@ -361,12 +353,8 @@
           "name": "booking_holds_darshan_type_id_darshan_types_id_fk",
           "tableFrom": "booking_holds",
           "tableTo": "darshan_types",
-          "columnsFrom": [
-            "darshan_type_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["darshan_type_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         },
@@ -374,12 +362,8 @@
           "name": "booking_holds_slot_id_slots_id_fk",
           "tableFrom": "booking_holds",
           "tableTo": "slots",
-          "columnsFrom": [
-            "slot_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["slot_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         },
@@ -387,12 +371,8 @@
           "name": "booking_holds_user_id_users_id_fk",
           "tableFrom": "booking_holds",
           "tableTo": "users",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -606,12 +586,8 @@
           "name": "bookings_temple_id_temples_id_fk",
           "tableFrom": "bookings",
           "tableTo": "temples",
-          "columnsFrom": [
-            "temple_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["temple_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         },
@@ -619,12 +595,8 @@
           "name": "bookings_darshan_type_id_darshan_types_id_fk",
           "tableFrom": "bookings",
           "tableTo": "darshan_types",
-          "columnsFrom": [
-            "darshan_type_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["darshan_type_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         },
@@ -632,12 +604,8 @@
           "name": "bookings_slot_id_slots_id_fk",
           "tableFrom": "bookings",
           "tableTo": "slots",
-          "columnsFrom": [
-            "slot_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["slot_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         },
@@ -645,12 +613,8 @@
           "name": "bookings_user_id_users_id_fk",
           "tableFrom": "bookings",
           "tableTo": "users",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         },
@@ -658,12 +622,8 @@
           "name": "bookings_hold_id_booking_holds_id_fk",
           "tableFrom": "bookings",
           "tableTo": "booking_holds",
-          "columnsFrom": [
-            "hold_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["hold_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -799,12 +759,8 @@
           "name": "idempotency_keys_user_id_users_id_fk",
           "tableFrom": "idempotency_keys",
           "tableTo": "users",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -976,12 +932,8 @@
           "name": "waitlist_entries_temple_id_temples_id_fk",
           "tableFrom": "waitlist_entries",
           "tableTo": "temples",
-          "columnsFrom": [
-            "temple_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["temple_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         },
@@ -989,12 +941,8 @@
           "name": "waitlist_entries_darshan_type_id_darshan_types_id_fk",
           "tableFrom": "waitlist_entries",
           "tableTo": "darshan_types",
-          "columnsFrom": [
-            "darshan_type_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["darshan_type_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         },
@@ -1002,12 +950,8 @@
           "name": "waitlist_entries_slot_id_slots_id_fk",
           "tableFrom": "waitlist_entries",
           "tableTo": "slots",
-          "columnsFrom": [
-            "slot_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["slot_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         },
@@ -1015,12 +959,8 @@
           "name": "waitlist_entries_user_id_users_id_fk",
           "tableFrom": "waitlist_entries",
           "tableTo": "users",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         },
@@ -1028,12 +968,8 @@
           "name": "waitlist_entries_hold_id_booking_holds_id_fk",
           "tableFrom": "waitlist_entries",
           "tableTo": "booking_holds",
-          "columnsFrom": [
-            "hold_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["hold_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -1111,10 +1047,7 @@
       "compositePrimaryKeys": {
         "festival_temples_festival_key_temple_slug_pk": {
           "name": "festival_temples_festival_key_temple_slug_pk",
-          "columns": [
-            "festival_key",
-            "temple_slug"
-          ]
+          "columns": ["festival_key", "temple_slug"]
         }
       },
       "uniqueConstraints": {},
@@ -1283,9 +1216,7 @@
         "festivals_slug_unique": {
           "name": "festivals_slug_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "slug"
-          ]
+          "columns": ["slug"]
         }
       },
       "policies": {},
@@ -1449,12 +1380,8 @@
           "name": "content_revisions_temple_id_temples_id_fk",
           "tableFrom": "content_revisions",
           "tableTo": "temples",
-          "columnsFrom": [
-            "temple_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["temple_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -1462,12 +1389,8 @@
           "name": "content_revisions_author_id_users_id_fk",
           "tableFrom": "content_revisions",
           "tableTo": "users",
-          "columnsFrom": [
-            "author_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["author_id"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         },
@@ -1475,12 +1398,8 @@
           "name": "content_revisions_reviewer_id_users_id_fk",
           "tableFrom": "content_revisions",
           "tableTo": "users",
-          "columnsFrom": [
-            "reviewer_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["reviewer_id"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         }
@@ -1588,12 +1507,8 @@
           "name": "temple_gates_temple_id_temples_id_fk",
           "tableFrom": "temple_gates",
           "tableTo": "temples",
-          "columnsFrom": [
-            "temple_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["temple_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -1744,12 +1659,8 @@
           "name": "temple_profiles_temple_id_temples_id_fk",
           "tableFrom": "temple_profiles",
           "tableTo": "temples",
-          "columnsFrom": [
-            "temple_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["temple_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -1757,12 +1668,8 @@
           "name": "temple_profiles_revision_id_content_revisions_id_fk",
           "tableFrom": "temple_profiles",
           "tableTo": "content_revisions",
-          "columnsFrom": [
-            "revision_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["revision_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -1851,12 +1758,8 @@
           "name": "crowd_hourly_stats_temple_id_temples_id_fk",
           "tableFrom": "crowd_hourly_stats",
           "tableTo": "temples",
-          "columnsFrom": [
-            "temple_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["temple_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -1864,11 +1767,7 @@
       "compositePrimaryKeys": {
         "crowd_hourly_stats_temple_id_weekday_hour_pk": {
           "name": "crowd_hourly_stats_temple_id_weekday_hour_pk",
-          "columns": [
-            "temple_id",
-            "weekday",
-            "hour"
-          ]
+          "columns": ["temple_id", "weekday", "hour"]
         }
       },
       "uniqueConstraints": {},
@@ -1990,12 +1889,8 @@
           "name": "crowd_observations_temple_id_temples_id_fk",
           "tableFrom": "crowd_observations",
           "tableTo": "temples",
-          "columnsFrom": [
-            "temple_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["temple_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         },
@@ -2003,12 +1898,8 @@
           "name": "crowd_observations_gate_id_temple_gates_id_fk",
           "tableFrom": "crowd_observations",
           "tableTo": "temple_gates",
-          "columnsFrom": [
-            "gate_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["gate_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         },
@@ -2016,12 +1907,8 @@
           "name": "crowd_observations_source_id_data_sources_id_fk",
           "tableFrom": "crowd_observations",
           "tableTo": "data_sources",
-          "columnsFrom": [
-            "source_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["source_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         },
@@ -2029,12 +1916,8 @@
           "name": "crowd_observations_recorded_by_users_id_fk",
           "tableFrom": "crowd_observations",
           "tableTo": "users",
-          "columnsFrom": [
-            "recorded_by"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["recorded_by"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -2042,10 +1925,7 @@
       "compositePrimaryKeys": {
         "crowd_observations_id_observed_at_pk": {
           "name": "crowd_observations_id_observed_at_pk",
-          "columns": [
-            "id",
-            "observed_at"
-          ]
+          "columns": ["id", "observed_at"]
         }
       },
       "uniqueConstraints": {},
@@ -2102,12 +1982,8 @@
           "name": "crowd_settings_temple_id_temples_id_fk",
           "tableFrom": "crowd_settings",
           "tableTo": "temples",
-          "columnsFrom": [
-            "temple_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["temple_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         },
@@ -2115,12 +1991,8 @@
           "name": "crowd_settings_updated_by_users_id_fk",
           "tableFrom": "crowd_settings",
           "tableTo": "users",
-          "columnsFrom": [
-            "updated_by"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["updated_by"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -2256,12 +2128,8 @@
           "name": "crowd_snapshots_temple_id_temples_id_fk",
           "tableFrom": "crowd_snapshots",
           "tableTo": "temples",
-          "columnsFrom": [
-            "temple_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["temple_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         },
@@ -2269,12 +2137,8 @@
           "name": "crowd_snapshots_gate_id_temple_gates_id_fk",
           "tableFrom": "crowd_snapshots",
           "tableTo": "temple_gates",
-          "columnsFrom": [
-            "gate_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["gate_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -2406,12 +2270,8 @@
           "name": "data_sources_temple_id_temples_id_fk",
           "tableFrom": "data_sources",
           "tableTo": "temples",
-          "columnsFrom": [
-            "temple_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["temple_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         },
@@ -2419,12 +2279,8 @@
           "name": "data_sources_created_by_users_id_fk",
           "tableFrom": "data_sources",
           "tableTo": "users",
-          "columnsFrom": [
-            "created_by"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["created_by"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -2555,12 +2411,8 @@
           "name": "accounts_user_id_users_id_fk",
           "tableFrom": "accounts",
           "tableTo": "users",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -2607,9 +2459,7 @@
         "rate_limits_key_unique": {
           "name": "rate_limits_key_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "key"
-          ]
+          "columns": ["key"]
         }
       },
       "policies": {},
@@ -2693,12 +2543,8 @@
           "name": "sessions_user_id_users_id_fk",
           "tableFrom": "sessions",
           "tableTo": "users",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -2708,9 +2554,7 @@
         "sessions_token_unique": {
           "name": "sessions_token_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "token"
-          ]
+          "columns": ["token"]
         }
       },
       "policies": {},
@@ -2787,9 +2631,7 @@
         "users_email_unique": {
           "name": "users_email_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "email"
-          ]
+          "columns": ["email"]
         }
       },
       "policies": {},
@@ -2986,12 +2828,8 @@
           "name": "announcements_temple_id_temples_id_fk",
           "tableFrom": "announcements",
           "tableTo": "temples",
-          "columnsFrom": [
-            "temple_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["temple_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         },
@@ -2999,12 +2837,8 @@
           "name": "announcements_created_by_users_id_fk",
           "tableFrom": "announcements",
           "tableTo": "users",
-          "columnsFrom": [
-            "created_by"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["created_by"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -3127,12 +2961,8 @@
           "name": "booking_pauses_temple_id_temples_id_fk",
           "tableFrom": "booking_pauses",
           "tableTo": "temples",
-          "columnsFrom": [
-            "temple_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["temple_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         },
@@ -3140,12 +2970,8 @@
           "name": "booking_pauses_darshan_type_id_darshan_types_id_fk",
           "tableFrom": "booking_pauses",
           "tableTo": "darshan_types",
-          "columnsFrom": [
-            "darshan_type_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["darshan_type_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         },
@@ -3153,12 +2979,8 @@
           "name": "booking_pauses_created_by_users_id_fk",
           "tableFrom": "booking_pauses",
           "tableTo": "users",
-          "columnsFrom": [
-            "created_by"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["created_by"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         },
@@ -3166,12 +2988,8 @@
           "name": "booking_pauses_lifted_by_users_id_fk",
           "tableFrom": "booking_pauses",
           "tableTo": "users",
-          "columnsFrom": [
-            "lifted_by"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["lifted_by"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -3527,12 +3345,8 @@
           "name": "darshan_types_temple_id_temples_id_fk",
           "tableFrom": "darshan_types",
           "tableTo": "temples",
-          "columnsFrom": [
-            "temple_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["temple_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         },
@@ -3540,12 +3354,8 @@
           "name": "darshan_types_created_by_users_id_fk",
           "tableFrom": "darshan_types",
           "tableTo": "users",
-          "columnsFrom": [
-            "created_by"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["created_by"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -3660,12 +3470,8 @@
           "name": "schedule_exceptions_temple_id_temples_id_fk",
           "tableFrom": "schedule_exceptions",
           "tableTo": "temples",
-          "columnsFrom": [
-            "temple_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["temple_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         },
@@ -3673,12 +3479,8 @@
           "name": "schedule_exceptions_darshan_type_id_darshan_types_id_fk",
           "tableFrom": "schedule_exceptions",
           "tableTo": "darshan_types",
-          "columnsFrom": [
-            "darshan_type_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["darshan_type_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -3686,12 +3488,8 @@
           "name": "schedule_exceptions_created_by_users_id_fk",
           "tableFrom": "schedule_exceptions",
           "tableTo": "users",
-          "columnsFrom": [
-            "created_by"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["created_by"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -3813,12 +3611,8 @@
           "name": "schedule_templates_temple_id_temples_id_fk",
           "tableFrom": "schedule_templates",
           "tableTo": "temples",
-          "columnsFrom": [
-            "temple_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["temple_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         },
@@ -3826,12 +3620,8 @@
           "name": "schedule_templates_darshan_type_id_darshan_types_id_fk",
           "tableFrom": "schedule_templates",
           "tableTo": "darshan_types",
-          "columnsFrom": [
-            "darshan_type_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["darshan_type_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -3903,12 +3693,8 @@
           "name": "slot_inventory_slot_id_slots_id_fk",
           "tableFrom": "slot_inventory",
           "tableTo": "slots",
-          "columnsFrom": [
-            "slot_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["slot_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -4065,12 +3851,8 @@
           "name": "slots_temple_id_temples_id_fk",
           "tableFrom": "slots",
           "tableTo": "temples",
-          "columnsFrom": [
-            "temple_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["temple_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         },
@@ -4078,12 +3860,8 @@
           "name": "slots_darshan_type_id_darshan_types_id_fk",
           "tableFrom": "slots",
           "tableTo": "darshan_types",
-          "columnsFrom": [
-            "darshan_type_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["darshan_type_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -4205,12 +3983,8 @@
           "name": "invitations_temple_id_temples_id_fk",
           "tableFrom": "invitations",
           "tableTo": "temples",
-          "columnsFrom": [
-            "temple_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["temple_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -4218,12 +3992,8 @@
           "name": "invitations_invited_by_users_id_fk",
           "tableFrom": "invitations",
           "tableTo": "users",
-          "columnsFrom": [
-            "invited_by"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["invited_by"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         },
@@ -4231,12 +4001,8 @@
           "name": "invitations_accepted_by_users_id_fk",
           "tableFrom": "invitations",
           "tableTo": "users",
-          "columnsFrom": [
-            "accepted_by"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["accepted_by"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         }
@@ -4246,9 +4012,7 @@
         "invitations_token_hash_unique": {
           "name": "invitations_token_hash_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "token_hash"
-          ]
+          "columns": ["token_hash"]
         }
       },
       "policies": {},
@@ -4364,12 +4128,8 @@
           "name": "memberships_user_id_users_id_fk",
           "tableFrom": "memberships",
           "tableTo": "users",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -4377,12 +4137,8 @@
           "name": "memberships_temple_id_temples_id_fk",
           "tableFrom": "memberships",
           "tableTo": "temples",
-          "columnsFrom": [
-            "temple_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["temple_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -4390,12 +4146,8 @@
           "name": "memberships_invited_by_users_id_fk",
           "tableFrom": "memberships",
           "tableTo": "users",
-          "columnsFrom": [
-            "invited_by"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["invited_by"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         }
@@ -4451,12 +4203,8 @@
           "name": "platform_roles_user_id_users_id_fk",
           "tableFrom": "platform_roles",
           "tableTo": "users",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -4464,12 +4212,8 @@
           "name": "platform_roles_granted_by_users_id_fk",
           "tableFrom": "platform_roles",
           "tableTo": "users",
-          "columnsFrom": [
-            "granted_by"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["granted_by"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         }
@@ -4477,10 +4221,7 @@
       "compositePrimaryKeys": {
         "platform_roles_user_id_role_pk": {
           "name": "platform_roles_user_id_role_pk",
-          "columns": [
-            "user_id",
-            "role"
-          ]
+          "columns": ["user_id", "role"]
         }
       },
       "uniqueConstraints": {},
@@ -4556,12 +4297,8 @@
           "name": "temples_created_by_users_id_fk",
           "tableFrom": "temples",
           "tableTo": "users",
-          "columnsFrom": [
-            "created_by"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["created_by"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         }
@@ -4571,9 +4308,7 @@
         "temples_slug_unique": {
           "name": "temples_slug_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "slug"
-          ]
+          "columns": ["slug"]
         }
       },
       "policies": {},
@@ -4704,12 +4439,8 @@
           "name": "check_ins_temple_id_temples_id_fk",
           "tableFrom": "check_ins",
           "tableTo": "temples",
-          "columnsFrom": [
-            "temple_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["temple_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         },
@@ -4717,12 +4448,8 @@
           "name": "check_ins_booking_id_bookings_id_fk",
           "tableFrom": "check_ins",
           "tableTo": "bookings",
-          "columnsFrom": [
-            "booking_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["booking_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         },
@@ -4730,12 +4457,8 @@
           "name": "check_ins_gate_id_temple_gates_id_fk",
           "tableFrom": "check_ins",
           "tableTo": "temple_gates",
-          "columnsFrom": [
-            "gate_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["gate_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         },
@@ -4743,12 +4466,8 @@
           "name": "check_ins_staff_user_id_users_id_fk",
           "tableFrom": "check_ins",
           "tableTo": "users",
-          "columnsFrom": [
-            "staff_user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["staff_user_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }

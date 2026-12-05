@@ -36,11 +36,13 @@ export class NaradService {
     // A temple named in the question wins over the page the person is on.
     const names = new Map<string, string>();
     for (const t of dir) names.set(t.slug, `${t.nameEn} ${t.nameHi ?? ""}`);
-    const slug = findTemple(u.normalized, names) ?? (dir.some((t) => t.slug === body.temple) ? body.temple! : null);
+    const slug =
+      findTemple(u.normalized, names) ?? (dir.some((t) => t.slug === body.temple) ? body.temple! : null);
 
-    const named = u.intents.includes("FESTIVALS") || u.intents.length === 0
-      ? await this.festivals.findByName(u.normalized, locale)
-      : [];
+    const named =
+      u.intents.includes("FESTIVALS") || u.intents.length === 0
+        ? await this.festivals.findByName(u.normalized, locale)
+        : [];
     let intents: NaradIntent[] = [...u.intents];
     if (named.length && !intents.includes("FESTIVALS")) intents.push("FESTIVALS");
     // Just a temple's name ("Somnath"): give the essentials an elderly visitor needs first.
@@ -64,7 +66,9 @@ export class NaradService {
       templeId && intents.includes("CROWD") ? this.observations.current(templeId) : null,
       templeId && intents.includes("BEST_TIME") ? this.insights.pattern(templeId) : null,
       intents.includes("FESTIVALS") && !named.length
-        ? this.festivals.list({ from: today.date, temple: slug ?? undefined, locale, limit: 5 }).then((r) => r.items)
+        ? this.festivals
+            .list({ from: today.date, temple: slug ?? undefined, locale, limit: 5 })
+            .then((r) => r.items)
         : [],
     ]);
     const festivals: FestivalFacts | null = intents.includes("FESTIVALS") ? { named, upcoming } : null;

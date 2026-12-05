@@ -1,7 +1,11 @@
 import Link from "next/link";
 import { Alert } from "@mds/ui-web";
 import { SearchForm } from "@/components/search-form";
+import { FestivalCard } from "@/components/festival-card";
+import { NaradFab } from "@/components/narad-fab";
+import { NaradIcon } from "@/components/narad-icon";
 import { TempleCard } from "@/components/temple-card";
+import { getUpcomingFestivals, istToday } from "@/lib/festivals";
 import { CatalogUnavailableError, getFacets, searchTemples } from "@/lib/catalog";
 import { getI18n } from "@/lib/i18n";
 import { stateName } from "@/lib/locale";
@@ -19,7 +23,12 @@ async function loadHome() {
 }
 
 export default async function HomePage() {
-  const [{ facets, featured, unavailable }, { t, lp, locale }] = await Promise.all([loadHome(), getI18n()]);
+  const { t, lp, locale } = await getI18n();
+  const [{ facets, featured, unavailable }, festivals] = await Promise.all([
+    loadHome(),
+    getUpcomingFestivals(locale, 4),
+  ]);
+  const today = istToday();
   const principles = [t("web.principleSources"), t("web.principleCrowd"), t("web.principleBooking")];
 
   return (
@@ -81,6 +90,50 @@ export default async function HomePage() {
           </section>
         )}
 
+        <section
+          aria-labelledby="narad-heading"
+          className="flex flex-col gap-5 rounded-2xl border border-primary/25 bg-gradient-to-br from-primary/10 to-transparent p-6 sm:flex-row sm:items-center sm:p-8"
+        >
+          <span className="flex size-20 shrink-0 items-center justify-center rounded-full bg-surface text-primary shadow-sm ring-1 ring-primary/20">
+            <NaradIcon className="size-14" />
+          </span>
+          <div className="flex flex-1 flex-col gap-2">
+            <h2 id="narad-heading" className="font-serif text-2xl font-semibold sm:text-3xl">
+              {t("narad.promoTitle")}
+            </h2>
+            <p className="text-lg text-text-muted">{t("narad.promoBody")}</p>
+          </div>
+          <Link
+            href={lp("/narad")}
+            className="inline-flex min-h-14 shrink-0 items-center justify-center rounded-lg bg-primary px-7 text-lg font-semibold text-on-primary hover:brightness-95"
+          >
+            {t("narad.promoCta")}
+          </Link>
+        </section>
+
+        {festivals.length > 0 && (
+          <section aria-labelledby="festivals-heading" className="flex flex-col gap-4">
+            <div className="flex items-end justify-between gap-4">
+              <h2 id="festivals-heading" className="text-2xl font-semibold">
+                {t("festivals.upcomingTitle")}
+              </h2>
+              <Link
+                href={lp("/festivals")}
+                className="font-medium text-primary underline-offset-4 hover:underline"
+              >
+                {t("festivals.viewCalendar")}
+              </Link>
+            </div>
+            <ul className="grid gap-4 md:grid-cols-2">
+              {festivals.map((f) => (
+                <li key={f.id}>
+                  <FestivalCard f={f} today={today} t={t} locale={locale} compact />
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
         <section aria-labelledby="principles-heading" className="flex flex-col gap-4">
           <h2 id="principles-heading" className="text-2xl font-semibold">
             {t("web.principlesTitle")}
@@ -94,6 +147,7 @@ export default async function HomePage() {
           </ul>
         </section>
       </div>
+      <NaradFab label={t("narad.fab")} href={lp("/narad")} />
     </>
   );
 }

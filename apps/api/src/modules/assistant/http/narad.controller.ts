@@ -13,7 +13,8 @@ export class NaradController {
   @Public()
   @HttpCode(200)
   @ApiOperation({
-    summary: "Ask Narad ji, the pilgrimage assistant (answers only from verified temple, crowd and festival data)",
+    summary:
+      "Ask Narad ji, the pilgrimage assistant (answers only from verified temple, crowd and festival data)",
   })
   @ApiResponse({ status: 200, standardSchema: NaradReply })
   ask(@Body({ schema: AskNaradBody }) body: AskNaradBody): Promise<NaradReply> {
