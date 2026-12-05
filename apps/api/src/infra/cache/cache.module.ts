@@ -9,6 +9,12 @@ export const CACHE_CLIENT = Symbol("CACHE_CLIENT");
 /** Connect timeout for every cache connection. */
 export const REDIS_CONNECT_TIMEOUT_MS = 10_000;
 
+/**
+ * Connection options shared by every cache client. IPv4 only: free hosts (Render) have no outbound IPv6, and a
+ * hosted cache's name can resolve to an IPv6 address first, which then never connects (ETIMEDOUT).
+ */
+export const REDIS_NET = { connectTimeout: REDIS_CONNECT_TIMEOUT_MS, family: 4 } as const;
+
 @Global()
 @Module({
   providers: [
@@ -20,8 +26,7 @@ export const REDIS_CONNECT_TIMEOUT_MS = 10_000;
           lazyConnect: true,
           maxRetriesPerRequest: 1,
           enableOfflineQueue: false,
-          // A hosted cache over TLS from a small free server can take several seconds to connect (ADR-038).
-          connectTimeout: REDIS_CONNECT_TIMEOUT_MS,
+          ...REDIS_NET,
         });
         // Report connection problems once per kind instead of as unhandled error events.
         let last = "";
