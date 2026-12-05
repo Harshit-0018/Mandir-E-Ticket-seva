@@ -16,6 +16,9 @@ import { PublicCrowdController } from "./http/public-crowd.controller.js";
 export { CrowdSettingsService } from "./application/crowd-settings.service.js";
 export { CrowdSweeper } from "./application/crowd-sweeper.js";
 export { SimulatorService } from "./application/simulator.service.js";
+export { ObservationService } from "./application/observation.service.js";
+export { InsightsService } from "./application/insights.service.js";
+export { PublicTempleResolver } from "./application/public-temple.resolver.js";
 
 /** Crowd intelligence v1 (M6): observations, snapshots, patterns, recommendations, live stream, dashboard. */
 @Module({
@@ -30,6 +33,6 @@ export { SimulatorService } from "./application/simulator.service.js";
     DashboardService,
     PublicTempleResolver,
   ],
-  exports: [CrowdSweeper, SimulatorService, CrowdSettingsService],
+  exports: [CrowdSweeper, SimulatorService, CrowdSettingsService, ObservationService, InsightsService, PublicTempleResolver],
 })
 export class CrowdModule {}

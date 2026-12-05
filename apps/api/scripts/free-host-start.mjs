@@ -43,6 +43,7 @@ try {
     const steps = [
       ...(admin ? [["dist/cli/bootstrap-admin.main.js", admin]] : []),
       ["dist/cli/seed-temples.main.js"],
+      ["dist/cli/seed-festivals.main.js"],
       ["dist/cli/seed-demo.main.js"],
       ...(admin ? [["dist/cli/demo-access.main.js", admin]] : []),
     ];

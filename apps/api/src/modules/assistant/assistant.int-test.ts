@@ -1,0 +1,75 @@
+import { NaradReply } from "@mds/contracts";
+import request from "supertest";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { bootstrapPlatformAdmin } from "../../cli/bootstrap-admin.js";
+import { seedRealTemples } from "../../cli/seed-temples.js";
+import { DATABASE_URL, type Harness, startHarness, uniqueEmail } from "../../test-support/harness.js";
+import { FestivalService } from "../calendar/index.js";
+
+describe("Narad ji (POST /v1/assistant/ask)", () => {
+  let h: Harness;
+  let api: ReturnType<typeof request>;
+  const ask = async (body: Record<string, unknown>) =>
+    NaradReply.parse((await api.post("/v1/assistant/ask").send(body).expect(200)).body);
+
+  beforeAll(async () => {
+    h = await startHarness();
+    const email = uniqueEmail("narad");
+    const { userId } = await bootstrapPlatformAdmin(DATABASE_URL, email);
+    await seedRealTemples(h.app, { userId, email, name: "Narad", platformRoles: ["platform_admin" as const] });
+    await h.app.get(FestivalService).load();
+    api = request(h.app.getHttpServer());
+  });
+  afterAll(() => h.close());
+
+  it("answers timings for a temple named in Hinglish, citing the verified source", async () => {
+    const r = await ask({ question: "Kashi Vishwanath ka timing kya hai aaj?" });
+    expect(r.temple?.slug).toBe("kashi-vishwanath-temple-varanasi");
+    expect(r.intents).toContain("TIMINGS");
+    expect(r.understoodBy).toBe("rules");
+    expect(r.sections[0]!.source?.url).toMatch(/^https:\/\//);
+    expect(r.actions[0]).toMatchObject({ kind: "temple", href: "/temples/kashi-vishwanath-temple-varanasi" });
+  });
+
+  it("never invents a live crowd figure when no report exists", async () => {
+    const r = await ask({ question: "Is Tirupati crowded now?" });
+    expect(r.temple?.slug).toBe("tirumala-venkateswara-temple");
+    expect(r.answer).toMatch(/cannot tell you how crowded/);
+    expect(r.answer).not.toMatch(/\d+ to \d+ minutes/);
+  });
+
+  it("links out for official-only temples and does not offer to book here", async () => {
+    const r = await ask({ question: "how do I book darshan", temple: "tirumala-venkateswara-temple" });
+    expect(r.answer).toMatch(/official website/);
+    expect(r.actions.some((a) => a.kind === "official" && a.href.startsWith("https://"))).toBe(true);
+    expect(r.actions.some((a) => a.kind === "book")).toBe(false);
+  });
+
+  it("answers festival dates in Hindi from the calendar", async () => {
+    const r = await ask({ question: "दिवाली 2027 कब है?" });
+    expect(r.locale).toBe("hi");
+    expect(r.answer).toContain("2027");
+    expect(r.answer).toContain("दीपावली");
+    expect(r.sections[0]!.source?.url).toMatch(/drikpanchang\.com.+year=2027/);
+  });
+
+  it("asks which temple when needed, and admits what it does not understand", async () => {
+    const which = await ask({ question: "What should I wear?" });
+    expect(which.temple).toBeNull();
+    expect(which.answer).toMatch(/Which temple/);
+    expect(which.suggestions.length).toBeGreaterThan(0);
+
+    const none = await ask({ question: "qwerty zxcv" });
+    expect(none.understoodBy).toBe("none");
+
+    // Just a temple's name gives the essentials.
+    const somnath = await ask({ question: "Somnath" });
+    expect(somnath.intents).toEqual(expect.arrayContaining(["TIMINGS", "CROWD", "BOOKING"]));
+  });
+
+  it("rejects bad input", async () => {
+    await api.post("/v1/assistant/ask").send({ question: "" }).expect(400);
+    await api.post("/v1/assistant/ask").send({ question: "x".repeat(501) }).expect(400);
+    await api.post("/v1/assistant/ask").send({ question: "hi", extra: 1 }).expect(400);
+  });
+});

@@ -1246,6 +1246,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/catalog/festivals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Festival calendar 2026–2028 (dates with how they were obtained and their source) */
+        get: operations["FestivalController_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/assistant/ask": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Ask Narad ji, the pilgrimage assistant (answers only from verified temple, crowd and festival data) */
+        post: operations["NaradController_ask"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/health/live": {
         parameters: {
             query?: never;
@@ -6595,6 +6629,126 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    FestivalController_list: {
+        parameters: {
+            query?: {
+                from?: string;
+                to?: string;
+                temple?: string;
+                locale?: "en" | "hi";
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            /** Format: uuid */
+                            id: string;
+                            key: string;
+                            name: string;
+                            altName: string;
+                            /** Format: date */
+                            startsOn: string;
+                            /** Format: date */
+                            endsOn: string;
+                            /** @enum {string} */
+                            kind: "NATIONAL" | "REGIONAL" | "TEMPLE";
+                            regions: ("AN" | "AP" | "AR" | "AS" | "BR" | "CH" | "CG" | "DH" | "DL" | "GA" | "GJ" | "HR" | "HP" | "JK" | "JH" | "KA" | "KL" | "LA" | "LD" | "MP" | "MH" | "MN" | "ML" | "MZ" | "NL" | "OD" | "PY" | "PB" | "RJ" | "SK" | "TN" | "TS" | "TR" | "UP" | "UK" | "WB")[];
+                            description: string;
+                            busy: boolean;
+                            /** @enum {string} */
+                            dateBasis: "PANCHANG" | "ANNOUNCED" | "EXPECTED";
+                            dateNote: string | null;
+                            source: {
+                                title: string;
+                                /** Format: uri */
+                                url: string;
+                            };
+                            /** Format: date */
+                            verifiedAt: string;
+                            temples: {
+                                slug: string;
+                                name: string;
+                                note: string;
+                            }[];
+                        }[];
+                        calculatedFor: string;
+                    };
+                };
+            };
+        };
+    };
+    NaradController_ask: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    question: string;
+                    temple?: string;
+                    /**
+                     * @default en
+                     * @enum {string}
+                     */
+                    locale?: "en" | "hi";
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        answer: string;
+                        sections: {
+                            title: string;
+                            lines: string[];
+                            /** @enum {string} */
+                            tone: "normal" | "notice";
+                            source: {
+                                title: string;
+                                /** Format: uri */
+                                url: string | null;
+                                /** Format: date */
+                                verifiedAt: string | null;
+                            } | null;
+                        }[];
+                        actions: {
+                            /** @enum {string} */
+                            kind: "temple" | "book" | "official" | "directions" | "festivals" | "bookings" | "website";
+                            label: string;
+                            href: string;
+                        }[];
+                        suggestions: string[];
+                        temple: {
+                            slug: string;
+                            name: string;
+                        } | null;
+                        intents: ("GREETING" | "HELP" | "TIMINGS" | "CROWD" | "BEST_TIME" | "BOOKING" | "DRESS" | "RULES" | "ACCESSIBILITY" | "FACILITIES" | "DIRECTIONS" | "ABOUT" | "FESTIVALS" | "MY_BOOKINGS")[];
+                        /** @enum {string} */
+                        locale: "en" | "hi";
+                        /** @enum {string} */
+                        understoodBy: "rules" | "none";
+                    };
+                };
             };
         };
     };

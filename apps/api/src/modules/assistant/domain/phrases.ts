@@ -1,0 +1,225 @@
+import type { SupportedLocale } from "@mds/contracts";
+
+/**
+ * Everything Narad ji says, in simple words for elderly devotees: short sentences, no jargon, the most
+ * important fact first. Like the email templates, these live with the API because the API composes replies.
+ */
+const en = {
+  greeting:
+    "Namaste! I am Narad ji. Ask me about a temple: timings, crowd, booking, what to wear, help for elderly people, or festivals.",
+  help: "I can tell you a temple's timings, how crowded it is, how to book, what to wear, the rules, help for elderly and disabled visitors, facilities, how to reach, and festival dates.",
+  notUnderstood:
+    "Sorry, I did not understand that. You can ask, for example: “Kashi Vishwanath timings today” or “When is Diwali 2027?”",
+  whichTemple: "Which temple do you mean? Please tell me its name.",
+  honesty: "I only tell you what the temple or our team has verified. If I do not know, I will say so.",
+  // timings
+  timingsTitle: (day: string) => `Darshan timings — ${day}`,
+  timingsAnswer: (temple: string, day: string, rows: string) => `${temple} on ${day}: ${rows}.`,
+  timingsClosed: (temple: string, day: string) => `${temple} has no darshan timings listed for ${day}.`,
+  timingsNone: (temple: string) =>
+    `${temple} has not given us its timings yet. Please check the official website before you go.`,
+  today: "today",
+  tomorrow: "tomorrow",
+  // crowd
+  crowdTitle: "Crowd right now",
+  crowdLevel: (level: string) => `Crowd: ${level}.`,
+  crowdWait: (min: number, max: number) =>
+    min === max ? `Waiting time: about ${min} minutes.` : `Waiting time: about ${min} to ${max} minutes.`,
+  crowdReported: (ago: string) => `Reported by temple staff ${ago}.`,
+  crowdEstimated: (ago: string, pct: number) =>
+    `This is an estimate (${pct}% confidence), worked out ${ago}.`,
+  crowdSimulated: "This is SIMULATED DEMO data, not a real temple.",
+  crowdStale: "This report is old, so the crowd may have changed.",
+  crowdNone: (temple: string) =>
+    `${temple} has not sent a crowd report recently, so I cannot tell you how crowded it is right now. I will not guess.`,
+  crowdAnswer: (temple: string, what: string) => `${temple}: ${what}`,
+  // best time
+  bestTitle: "Less crowded times",
+  bestFromPattern: (temple: string, times: string) => `At ${temple}, the shortest usual waits are ${times}.`,
+  bestPatternBasis: (weeks: number, simulated: boolean) =>
+    simulated
+      ? `Worked out from ${weeks} weeks of SIMULATED DEMO data.`
+      : `Worked out from ${weeks} weeks of past crowd reports. Past patterns are a guide, not a promise.`,
+  bestSlots: (times: string) => `Suggested darshan times: ${times}.`,
+  bestNone: (temple: string) =>
+    `I do not have enough past crowd information for ${temple} to suggest a quieter time. Early mornings on weekdays are usually calmer at most temples, but festivals are always busy.`,
+  weekdayHour: (day: string, time: string) => `${day} around ${time}`,
+  // booking
+  bookingTitle: "How to book darshan",
+  bookingHere: (temple: string) => `You can book ${temple} darshan here. Choose a day and time on the temple page.`,
+  bookingDemo: "This is a demonstration temple: bookings here are not real.",
+  bookingOfficial: (temple: string) =>
+    `${temple} takes bookings only on its official website. We do not book or sell tickets for it.`,
+  bookingInfoOnly: (temple: string) =>
+    `We do not know of an online darshan booking for ${temple}. Please ask the temple or check its official website.`,
+  // dress, rules, access, facilities
+  dressTitle: "What to wear",
+  dressNone: (temple: string) => `${temple} has not given us a dress code. Modest, traditional clothes are a safe choice.`,
+  rulesTitle: "Temple rules",
+  rulesNone: (temple: string) => `${temple} has not given us its rules yet. Please check at the entrance.`,
+  accessTitle: "Help for elderly and disabled visitors",
+  accessNone: (temple: string) =>
+    `${temple} has not told us about wheelchair access or help for elderly visitors yet. Please call the temple before you go.`,
+  accessibleGates: (gates: string) => `Gates with easier access: ${gates}.`,
+  wheelchair: (yes: boolean): string => (yes ? "Wheelchair access: available." : "Wheelchair access: not available."),
+  facilitiesTitle: "Facilities",
+  facilitiesNone: (temple: string) => `${temple} has not listed its facilities yet.`,
+  available: "available",
+  notAvailable: "not available",
+  // directions & about
+  directionsTitle: "How to reach",
+  directionsAddress: (address: string) => `Address: ${address}.`,
+  aboutTitle: "About the temple",
+  // festivals
+  festivalsTitle: "Festivals",
+  festivalNext: (name: string, date: string, days: number) =>
+    days === 0 ? `${name} is today, ${date}.` : days === 1 ? `${name} is tomorrow, ${date}.` : `${name} is on ${date}, in ${days} days.`,
+  festivalPast: (name: string, date: string) => `${name} was on ${date}.`,
+  festivalNone: "I only have festival dates for 2026, 2027 and 2028.",
+  festivalBusy: "Temples are usually much busier on this day. Please plan early.",
+  festivalTempleUpcoming: (temple: string) => `Upcoming festivals at ${temple}:`,
+  festivalUpcoming: "Coming festivals:",
+  festivalDateNote: "Dates are calculated for New Delhi; in some regions a festival can fall a day earlier or later.",
+  // my bookings
+  myBookings: "Your bookings and entry passes are in “My bookings”. You may need to sign in.",
+  // actions
+  actTemple: (temple: string) => `Open ${temple}`,
+  actBook: "Book darshan",
+  actOfficial: "Official booking website",
+  actDirections: "Get directions",
+  actFestivals: "Festival calendar",
+  actBookings: "My bookings",
+  // suggestions
+  sTimings: (t: string) => `${t} timings today`,
+  sCrowd: (t: string) => `Is ${t} crowded now?`,
+  sBest: (t: string) => `Best time to visit ${t}`,
+  sAccess: (t: string) => `Is ${t} easy for elderly people?`,
+  sDress: (t: string) => `What to wear at ${t}?`,
+  sFestivals: (t: string) => `Festivals at ${t}`,
+  sNextFestival: "What is the next festival?",
+  sDiwali: "When is Diwali?",
+  sExample1: "Kashi Vishwanath timings today",
+  sExample2: "Is Tirupati easy for elderly people?",
+  weekdays: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
+  facilities: {
+    parking: "Parking",
+    toilets: "Toilets",
+    drinking_water: "Drinking water",
+    wheelchair_access: "Wheelchair access",
+    footwear_stand: "Footwear stand",
+    cloakroom: "Cloakroom / lockers",
+    prasad_counter: "Prasad counter",
+    first_aid: "First aid",
+    annadanam: "Free meals (annadanam)",
+    accommodation: "Accommodation",
+  } as Record<string, string>,
+  source: "Source",
+  levels: { LOW: "low", MODERATE: "moderate", HIGH: "high", VERY_HIGH: "very high" } as Record<string, string>,
+  overall: "Whole temple",
+  minutesAgo: (m: number) => (m < 1 ? "just now" : m < 60 ? `${m} minutes ago` : `${Math.floor(m / 60)} hours ago`),
+};
+
+type Phrases = typeof en;
+
+const hi: Phrases = {
+  greeting:
+    "नमस्ते! मैं नारद जी हूँ। किसी मंदिर के बारे में पूछिए: दर्शन का समय, भीड़, बुकिंग, क्या पहनें, बुज़ुर्गों के लिए सुविधा, या त्योहार।",
+  help: "मैं बता सकता हूँ: मंदिर का समय, अभी कितनी भीड़ है, बुकिंग कैसे करें, क्या पहनें, नियम, बुज़ुर्ग और दिव्यांग यात्रियों के लिए सुविधा, अन्य सुविधाएं, कैसे पहुंचें, और त्योहारों की तारीखें।",
+  notUnderstood: "क्षमा करें, मैं समझ नहीं पाया। आप ऐसे पूछ सकते हैं: “काशी विश्वनाथ आज का समय” या “दिवाली 2027 कब है?”",
+  whichTemple: "आप किस मंदिर के बारे में पूछ रहे हैं? कृपया उसका नाम बताइए।",
+  honesty: "मैं वही बताता हूँ जो मंदिर या हमारी टीम ने जांचा है। जो मुझे नहीं पता, वह मैं साफ़ बता दूँगा।",
+  timingsTitle: (day) => `दर्शन का समय — ${day}`,
+  timingsAnswer: (temple, day, rows) => `${temple}, ${day}: ${rows}।`,
+  timingsClosed: (temple, day) => `${temple} के ${day} के लिए दर्शन का समय नहीं दिया गया है।`,
+  timingsNone: (temple) => `${temple} ने अभी हमें समय नहीं बताया है। जाने से पहले आधिकारिक वेबसाइट देख लें।`,
+  today: "आज",
+  tomorrow: "कल",
+  crowdTitle: "अभी की भीड़",
+  crowdLevel: (level) => `भीड़: ${level}।`,
+  crowdWait: (min, max) => (min === max ? `इंतज़ार: लगभग ${min} मिनट।` : `इंतज़ार: लगभग ${min} से ${max} मिनट।`),
+  crowdReported: (ago) => `मंदिर कर्मचारियों ने ${ago} बताया।`,
+  crowdEstimated: (ago, pct) => `यह अनुमान है (${pct}% भरोसा), ${ago} निकाला गया।`,
+  crowdSimulated: "यह नकली प्रदर्शन (डेमो) डेटा है, असली मंदिर नहीं।",
+  crowdStale: "यह जानकारी पुरानी है, भीड़ बदल चुकी हो सकती है।",
+  crowdNone: (temple) =>
+    `${temple} से हाल में भीड़ की कोई जानकारी नहीं आई, इसलिए मैं अभी की भीड़ नहीं बता सकता। मैं अनुमान से नहीं बताऊँगा।`,
+  crowdAnswer: (temple, what) => `${temple}: ${what}`,
+  bestTitle: "कम भीड़ का समय",
+  bestFromPattern: (temple, times) => `${temple} में आम तौर पर सबसे कम इंतज़ार ${times} रहता है।`,
+  bestPatternBasis: (weeks, simulated) =>
+    simulated
+      ? `${weeks} सप्ताह के नकली प्रदर्शन (डेमो) डेटा से निकाला गया।`
+      : `पिछले ${weeks} सप्ताह की भीड़ की जानकारी से निकाला गया। पुराना रुझान केवल मार्गदर्शन है, वादा नहीं।`,
+  bestSlots: (times) => `सुझाया गया दर्शन समय: ${times}।`,
+  bestNone: (temple) =>
+    `${temple} के लिए कम भीड़ का समय बताने लायक पुरानी जानकारी मेरे पास नहीं है। ज़्यादातर मंदिरों में सप्ताह के दिनों की सुबह शांत रहती है, पर त्योहारों पर हमेशा भीड़ होती है।`,
+  weekdayHour: (day, time) => `${day} को ${time} के आसपास`,
+  bookingTitle: "दर्शन बुकिंग कैसे करें",
+  bookingHere: (temple) => `${temple} के दर्शन यहीं बुक कर सकते हैं। मंदिर के पेज पर दिन और समय चुनें।`,
+  bookingDemo: "यह प्रदर्शन (डेमो) मंदिर है: यहां की बुकिंग असली नहीं है।",
+  bookingOfficial: (temple) => `${temple} की बुकिंग केवल उसकी आधिकारिक वेबसाइट पर होती है। हम इसके टिकट नहीं बेचते।`,
+  bookingInfoOnly: (temple) =>
+    `${temple} की ऑनलाइन दर्शन बुकिंग की जानकारी हमारे पास नहीं है। कृपया मंदिर से पूछें या आधिकारिक वेबसाइट देखें।`,
+  dressTitle: "क्या पहनें",
+  dressNone: (temple) => `${temple} ने हमें ड्रेस कोड नहीं बताया है। साधारण, पारंपरिक कपड़े पहनना ठीक रहता है।`,
+  rulesTitle: "मंदिर के नियम",
+  rulesNone: (temple) => `${temple} ने अभी अपने नियम नहीं बताए हैं। कृपया प्रवेश द्वार पर पूछ लें।`,
+  accessTitle: "बुज़ुर्ग और दिव्यांग यात्रियों के लिए",
+  accessNone: (temple) =>
+    `${temple} ने व्हीलचेयर या बुज़ुर्गों की सुविधा के बारे में अभी नहीं बताया है। जाने से पहले मंदिर को फ़ोन कर लें।`,
+  accessibleGates: (gates) => `आसान प्रवेश वाले द्वार: ${gates}।`,
+  wheelchair: (yes) => (yes ? "व्हीलचेयर सुविधा: उपलब्ध।" : "व्हीलचेयर सुविधा: उपलब्ध नहीं।"),
+  facilitiesTitle: "सुविधाएं",
+  facilitiesNone: (temple) => `${temple} ने अभी अपनी सुविधाओं की सूची नहीं दी है।`,
+  available: "उपलब्ध",
+  notAvailable: "उपलब्ध नहीं",
+  directionsTitle: "कैसे पहुंचें",
+  directionsAddress: (address) => `पता: ${address}।`,
+  aboutTitle: "मंदिर के बारे में",
+  festivalsTitle: "त्योहार",
+  festivalNext: (name, date, days) =>
+    days === 0 ? `${name} आज है, ${date}।` : days === 1 ? `${name} कल है, ${date}।` : `${name} ${date} को है, ${days} दिन बाद।`,
+  festivalPast: (name, date) => `${name} ${date} को था।`,
+  festivalNone: "मेरे पास केवल 2026, 2027 और 2028 की त्योहार तारीखें हैं।",
+  festivalBusy: "इस दिन मंदिरों में आम तौर पर बहुत भीड़ होती है। पहले से योजना बनाएं।",
+  festivalTempleUpcoming: (temple) => `${temple} के आने वाले त्योहार:`,
+  festivalUpcoming: "आने वाले त्योहार:",
+  festivalDateNote: "तारीखें नई दिल्ली के लिए गणना की गई हैं; कुछ क्षेत्रों में त्योहार एक दिन पहले या बाद में हो सकता है।",
+  myBookings: "आपकी बुकिंग और प्रवेश पास “मेरी बुकिंग” में हैं। साइन इन करना पड़ सकता है।",
+  actTemple: (temple) => `${temple} खोलें`,
+  actBook: "दर्शन बुक करें",
+  actOfficial: "आधिकारिक बुकिंग वेबसाइट",
+  actDirections: "रास्ता देखें",
+  actFestivals: "त्योहार कैलेंडर",
+  actBookings: "मेरी बुकिंग",
+  sTimings: (t) => `${t} आज का समय`,
+  sCrowd: (t) => `${t} में अभी भीड़ कितनी है?`,
+  sBest: (t) => `${t} जाने का सबसे अच्छा समय`,
+  sAccess: (t) => `क्या ${t} बुज़ुर्गों के लिए आसान है?`,
+  sDress: (t) => `${t} में क्या पहनें?`,
+  sFestivals: (t) => `${t} के त्योहार`,
+  sNextFestival: "अगला त्योहार कौन सा है?",
+  sDiwali: "दिवाली कब है?",
+  sExample1: "काशी विश्वनाथ आज का समय",
+  sExample2: "क्या तिरुपति बुज़ुर्गों के लिए आसान है?",
+  weekdays: ["रविवार", "सोमवार", "मंगलवार", "बुधवार", "गुरुवार", "शुक्रवार", "शनिवार"],
+  facilities: {
+    parking: "पार्किंग",
+    toilets: "शौचालय",
+    drinking_water: "पीने का पानी",
+    wheelchair_access: "व्हीलचेयर सुविधा",
+    footwear_stand: "जूता घर",
+    cloakroom: "क्लोकरूम / लॉकर",
+    prasad_counter: "प्रसाद काउंटर",
+    first_aid: "प्राथमिक चिकित्सा",
+    annadanam: "निःशुल्क भोजन (अन्नदान)",
+    accommodation: "ठहरने की व्यवस्था",
+  },
+  source: "स्रोत",
+  levels: { LOW: "कम", MODERATE: "सामान्य", HIGH: "ज़्यादा", VERY_HIGH: "बहुत ज़्यादा" },
+  overall: "पूरा मंदिर",
+  minutesAgo: (m) => (m < 1 ? "अभी" : m < 60 ? `${m} मिनट पहले` : `${Math.floor(m / 60)} घंटे पहले`),
+};
+
+export const PHRASES: Record<SupportedLocale, Phrases> = { en, hi };
+export type { Phrases };

@@ -1,0 +1,75 @@
+import { z } from "zod";
+import { SupportedLocale } from "./domain-enums.js";
+
+/**
+ * Narad ji, the pilgrimage assistant (R3, ADR-040). Answers come only from verified temple information,
+ * the crowd data (with its labels) and the festival calendar; when it does not know, it says so.
+ */
+export const NaradIntent = z.enum([
+  "GREETING",
+  "HELP",
+  "TIMINGS",
+  "CROWD",
+  "BEST_TIME",
+  "BOOKING",
+  "DRESS",
+  "RULES",
+  "ACCESSIBILITY",
+  "FACILITIES",
+  "DIRECTIONS",
+  "ABOUT",
+  "FESTIVALS",
+  "MY_BOOKINGS",
+]);
+export type NaradIntent = z.infer<typeof NaradIntent>;
+
+export const AskNaradBody = z
+  .object({
+    question: z.string().trim().min(1).max(500),
+    /** The temple the person is looking at, if any. */
+    temple: z
+      .string()
+      .regex(/^[a-z0-9-]{1,120}$/)
+      .optional(),
+    locale: SupportedLocale.default("en"),
+  })
+  .strict();
+export type AskNaradBody = z.infer<typeof AskNaradBody>;
+
+export const NaradSource = z.object({
+  title: z.string(),
+  url: z.url().nullable(),
+  verifiedAt: z.iso.date().nullable(),
+});
+
+export const NaradSection = z.object({
+  title: z.string(),
+  lines: z.array(z.string()),
+  /** "notice" for warnings people must not miss (closures, demo data, stale crowd reports). */
+  tone: z.enum(["normal", "notice"]),
+  source: NaradSource.nullable(),
+});
+export type NaradSection = z.infer<typeof NaradSection>;
+
+export const NaradAction = z.object({
+  kind: z.enum(["temple", "book", "official", "directions", "festivals", "bookings", "website"]),
+  label: z.string(),
+  /** A path on our website (starting with /) or an https address. */
+  href: z.string(),
+});
+export type NaradAction = z.infer<typeof NaradAction>;
+
+export const NaradReply = z.object({
+  /** One or two short sentences, suitable for reading aloud. */
+  answer: z.string(),
+  sections: z.array(NaradSection),
+  actions: z.array(NaradAction),
+  /** Follow-up questions to offer as buttons, in the reply's language. */
+  suggestions: z.array(z.string()),
+  temple: z.object({ slug: z.string(), name: z.string() }).nullable(),
+  intents: z.array(NaradIntent),
+  locale: SupportedLocale,
+  /** "rules" when the question was understood; "none" when Narad ji could not tell what was asked. */
+  understoodBy: z.enum(["rules", "none"]),
+});
+export type NaradReply = z.infer<typeof NaradReply>;

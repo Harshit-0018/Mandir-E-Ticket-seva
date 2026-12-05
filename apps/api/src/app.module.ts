@@ -7,6 +7,8 @@ import { CacheModule } from "./infra/cache/cache.module.js";
 import { MonitoringModule } from "./infra/monitoring/monitoring.module.js";
 import { DatabaseModule } from "./infra/database/database.module.js";
 import { AuditModule } from "./modules/audit/index.js";
+import { AssistantModule } from "./modules/assistant/index.js";
+import { CalendarModule } from "./modules/calendar/index.js";
 import { CatalogModule } from "./modules/catalog/index.js";
 import { CrowdModule } from "./modules/crowd/index.js";
 import { OperationsModule } from "./modules/operations/index.js";
@@ -73,6 +75,8 @@ import { TenancyModule } from "./modules/tenancy/index.js";
     PrivacyModule,
     ReportingModule,
     SystemModule,
+    CalendarModule,
+    AssistantModule,
     HealthModule,
   ],
 })
