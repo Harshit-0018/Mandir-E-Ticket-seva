@@ -39,6 +39,7 @@ const redis = new Redis(process.env.REDIS_URL, {
   lazyConnect: true,
   maxRetriesPerRequest: 2,
   connectTimeout: 10_000,
+  family: 4, // free hosts have no outbound IPv6
 });
 try {
   await redis.connect();
