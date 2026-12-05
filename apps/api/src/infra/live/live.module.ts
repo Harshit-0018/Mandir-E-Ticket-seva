@@ -12,6 +12,7 @@ import type { LiveEventType } from "@mds/contracts";
 import { Redis } from "ioredis";
 import { ENV } from "../../config/config.module.js";
 import type { Env } from "../../config/env.js";
+import { REDIS_CONNECT_TIMEOUT_MS } from "../cache/cache.module.js";
 
 const CHANNEL = "mds:live";
 
@@ -39,7 +40,11 @@ export class LiveBus implements OnModuleInit, OnApplicationShutdown {
   }
 
   onModuleInit(): void {
-    const opts = { lazyConnect: true, maxRetriesPerRequest: 1, connectTimeout: 2000 } as const;
+    const opts = {
+      lazyConnect: true,
+      maxRetriesPerRequest: 1,
+      connectTimeout: REDIS_CONNECT_TIMEOUT_MS,
+    } as const;
     this.pub = new Redis(this.env.REDIS_URL, { ...opts, enableOfflineQueue: false });
     this.sub = new Redis(this.env.REDIS_URL, opts);
     this.pub.on("error", () => undefined);
