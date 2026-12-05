@@ -4,6 +4,9 @@
 //   3. once per deployed commit, load the admin account and the temples (idempotent CLIs), in the
 //      background so the first request is not delayed. A key in the cache remembers which commit was loaded.
 import { spawn, spawnSync } from "node:child_process";
+import { lookup } from "node:dns/promises";
+import net from "node:net";
+import tls from "node:tls";
 import { Redis } from "ioredis";
 
 // Render provides its own public address and commit; use them unless set explicitly.
@@ -58,6 +61,46 @@ try {
   }
 } catch (err) {
   console.error("Could not check or load content:", err instanceof Error ? err.message : err);
+  await diagnoseCache();
 } finally {
   redis.disconnect();
+}
+
+/** Explains why the cache cannot be reached, step by step, without printing the password. */
+async function diagnoseCache() {
+  let url;
+  try {
+    url = new URL(process.env.REDIS_URL ?? "");
+  } catch {
+    console.error("[cache check] REDIS_URL is not a valid address.");
+    return;
+  }
+  const host = url.hostname;
+  const port = Number(url.port || 6379);
+  console.error(
+    `[cache check] scheme=${url.protocol} host=${host} port=${port} user=${url.username || "-"} password=${url.password ? `set (${url.password.length} chars)` : "MISSING"}`,
+  );
+  try {
+    const addrs = await lookup(host, { all: true });
+    console.error(`[cache check] DNS: ${addrs.map((a) => `${a.address} (IPv${a.family})`).join(", ")}`);
+  } catch (e) {
+    console.error(`[cache check] DNS failed: ${e.message}`);
+    return;
+  }
+  const attempt = (label, open) =>
+    new Promise((resolve) => {
+      const started = Date.now();
+      const sock = open();
+      const done = (msg) => {
+        console.error(`[cache check] ${label}: ${msg} after ${Date.now() - started} ms`);
+        sock.destroy();
+        resolve();
+      };
+      sock.setTimeout(8000, () => done("TIMED OUT"));
+      sock.once("error", (e) => done(`error ${e.code ?? e.message}`));
+      sock.once(label.startsWith("TLS") ? "secureConnect" : "connect", () => done("OK"));
+    });
+  await attempt(`TCP ${port}`, () => net.connect({ host, port, family: 4 }));
+  await attempt(`TLS ${port}`, () => tls.connect({ host, port, family: 4, servername: host }));
+  await attempt("TCP 443", () => net.connect({ host, port: 443, family: 4 }));
 }
