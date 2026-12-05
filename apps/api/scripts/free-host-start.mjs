@@ -35,7 +35,11 @@ for (const sig of ["SIGTERM", "SIGINT"]) process.on(sig, () => server.kill(sig))
 
 const commit = process.env.RENDER_GIT_COMMIT ?? process.env.APP_VERSION ?? "local";
 const admin = process.env.ADMIN_EMAIL;
-const redis = new Redis(process.env.REDIS_URL, { lazyConnect: true, maxRetriesPerRequest: 2 });
+const redis = new Redis(process.env.REDIS_URL, {
+  lazyConnect: true,
+  maxRetriesPerRequest: 2,
+  connectTimeout: 10_000,
+});
 try {
   await redis.connect();
   const key = `mds:seeded:${commit}`;
