@@ -109,3 +109,32 @@ test("R3: Narad ji answers from verified data, in large text, in English and Hin
   await expectAccessible(page);
   await page.close();
 });
+
+test("R2: the website in Tamil — language switch, festivals and Narad ji", async ({ browser }) => {
+  const page = await freshPage(browser);
+  await page.goto(WEB);
+  await page.getByRole("link", { name: "தமிழில் படிக்க (Read in Tamil)" }).click();
+  await expect(page).toHaveURL(/\/ta$/);
+  await expect(page.locator("html")).toHaveAttribute("lang", "ta");
+  await expect(
+    page.getByRole("heading", { name: "அமைதியான, நன்கு திட்டமிட்ட கோயில் பயணம்", level: 1 }),
+  ).toBeVisible();
+  await expectAccessible(page);
+
+  await page.getByRole("navigation", { name: "முதன்மை" }).getByRole("link", { name: "திருவிழாக்கள்" }).click();
+  await expect(page.getByRole("heading", { name: "திருவிழா நாட்காட்டி", level: 1 })).toBeVisible();
+  await page.goto(`${WEB}/ta/festivals?year=2027`);
+  await expect(page.getByRole("heading", { name: /^தீபாவளி/ })).toBeVisible();
+  await expectAccessible(page);
+
+  await page.goto(`${WEB}/ta/narad`);
+  await page.getByRole("button", { name: "2027 தீபாவளி எப்போது?" }).click();
+  await expect(page.getByRole("heading", { name: "நாரதர் சொல்வது" })).toBeFocused();
+  await expect(page.getByText(/தீபாவளி.*2027/).first()).toBeVisible();
+  await expectAccessible(page);
+
+  // Back to English from Tamil keeps the page.
+  await page.getByRole("link", { name: "Read in English" }).click();
+  await expect(page).toHaveURL(/\/narad$/);
+  await page.close();
+});

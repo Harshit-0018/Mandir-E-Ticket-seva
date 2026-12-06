@@ -11,7 +11,7 @@ tokens and English/Hindi text as the website (ADR-005, ADR-036).
   (countdown) → name the people → confirm. Full slots: join the waitlist; offers open with the places held.
 - **My bookings:** upcoming/past, waitlist (position, offer, leave), booking detail with the **QR entry pass**.
   Passes are saved on the phone, so they open at the gate **without internet**; signing out removes them.
-- **Account:** language (English/हिन्दी, follows the phone at first), sign out, **delete account in the app**
+- **Account:** language (English/हिन्दी/தமிழ், follows the phone at first), sign out, **delete account in the app**
   (required by app stores), links to About/Privacy/Terms.
 
 - **Temple staff (gate roles):** *Account → Scan passes at the gate*: camera or typed reference; online the
@@ -22,7 +22,22 @@ tokens and English/Hindi text as the website (ADR-005, ADR-036).
   big buttons, answers read aloud (`expo-speech`), sources shown; "Ask Narad ji about this temple" on temple screens.
 - **Festivals** tab: 2026–2028 calendar with date basis, crowd warning, temples and source.
 
-Not in the app yet (later R2 step): push notifications (needs an Expo project id from the founder's free account).
+- **Booking notifications** (*Account*, ADR-041): confirmed, cancelled, a reminder within 24 h of the darshan,
+  waitlist offers — in the app's language; tapping opens the booking. Shown only in phone builds that have the
+  Expo project id; never on the web.
+
+## Switch on push notifications (founder, free, about 20 minutes)
+1. **Expo:** sign up at expo.dev (free) → *Create a project* named `mandir-darshan-seva` → copy its
+   **Project ID** and send it to Claude (it is not a secret). Claude adds it to `app.json`.
+2. **Firebase (Android delivery, free):** console.firebase.google.com → *Add project* → *Add app → Android*,
+   package `com.mandirdarshanseva.app` → download **google-services.json**.
+3. In expo.dev → your project → **Environment variables** → add a **file** variable named
+   `GOOGLE_SERVICES_JSON` (environments *preview* and *production*, visibility *secret*) → upload that file.
+4. Firebase → ⚙ *Project settings* → *Service accounts* → **Generate new private key** → in expo.dev → project →
+   **Credentials → Android → FCM V1 service account key** → upload it. Never paste these files into chat.
+5. Build the app (step below). Install it, sign in, *Account → Turn on notifications*, book a demo darshan:
+   the notification arrives in a few seconds.
+iPhone notifications need the paid Apple Developer account — waits for founder approval.
 
 ## Run it on your phone (free, no store account)
 1. Install **Expo Go** from the Play Store / App Store.
@@ -45,7 +60,8 @@ accounts, so it waits for explicit approval.
 - `pnpm --filter @mds/mobile bundle:native` compiles the real Android and iOS (Hermes) bundles.
 - `pnpm build` also exports the app for the web; the E2E test `e2e/mobile-app-r2.spec.ts` runs the app's own
   screens at phone size against the real API: browse → sign in → book → QR pass → pass opens offline →
-  Hindi. Device-only behaviour (keychain storage, camera) is checked on a phone before release.
+  Hindi → Tamil. Device-only behaviour (keychain storage, camera, push notifications) is checked on a phone
+  before release; the push server side is covered by `push.int-test.ts`.
 
 ## Identifiers
 App name *Mandir Darshan Seva*, scheme `mandirdarshan://`, bundle/package id `com.mandirdarshanseva.app`

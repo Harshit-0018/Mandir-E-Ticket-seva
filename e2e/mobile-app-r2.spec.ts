@@ -135,6 +135,11 @@ test("R2 mobile app: browse, sign in, book and open the saved pass offline", asy
   await expect(app.getByText(`Signed in as ${email}`)).toBeVisible();
   await app.getByRole("radio", { name: "हिन्दी" }).click();
   await expect(app.getByRole("heading", { name: "मेरा खाता", level: 1 })).toBeVisible();
+  // …and to Tamil.
+  await app.getByRole("radio", { name: "தமிழ்" }).click();
+  await expect(app.getByRole("heading", { name: "என் கணக்கு", level: 1 })).toBeVisible();
+  // Booking notifications are offered only where push can work (a phone app with a project id), never on the web.
+  await expect(app.getByTestId("notifications-card")).toHaveCount(0);
 });
 
 test("R2 mobile app: gate staff admit online, keep admitting offline, and sync when back online", async ({

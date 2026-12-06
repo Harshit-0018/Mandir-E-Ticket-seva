@@ -282,6 +282,9 @@ describe("tenancy", () => {
         "/waitlist",
         "/me/waitlist",
         "/waitlist/:entryId/leave",
+        // Push devices are registered to and removed from the signed-in account only (push.int-test.ts).
+        "/me/push-devices",
+        "/me/push-devices/unregister",
       ]);
       const unguarded: string[] = [];
 
