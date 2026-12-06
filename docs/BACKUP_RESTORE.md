@@ -23,7 +23,7 @@ Every night at 03:13 IST GitHub Actions:
 1. Make a long passphrase (e.g. five random words) and **save it in your password manager**. If it is lost, the
    backups cannot be opened by anyone, including us.
 2. GitHub → repository → **Settings → Secrets and variables → Actions → New repository secret**:
-   name `BACKUP_PASSPHRASE`, value the passphrase.
+   name `BACKUP_PASSPHRASE`, value the passphrase **on one line** (words separated by spaces; gpg uses only the first line, so the scripts refuse a multi-line value).
 3. The database address is already there as `FORECAST_DATABASE_URL`; the backup uses it. (To use a separate
    read-only user instead, add it as `BACKUP_DATABASE_URL`.)
 4. **Actions → Database backup → Run workflow** once. It should end green with "Restore check passed".
