@@ -31,10 +31,13 @@ psql "$TARGET_DATABASE_URL" -X -q -v ON_ERROR_STOP=1 \
   -c 'create extension if not exists postgis' -c 'create extension if not exists pg_trgm' \
   -c 'create extension if not exists unaccent' -c 'create extension if not exists btree_gist' \
   -c 'create extension if not exists pgcrypto'
-pg_restore --no-owner --no-privileges --exit-on-error --dbname="$TARGET_DATABASE_URL" "$work/db.dump" 2> "$work/restore.log" || {
-  # Re-creating extensions that already exist is the only error we accept.
-  if grep -v 'already exists' "$work/restore.log" | grep -q 'ERROR'; then cat "$work/restore.log" >&2; exit 1; fi
-}
+# No --exit-on-error: that stops at the first harmless "already exists" and silently skips everything after it
+# (indexes, constraints, policies). Restore everything, then fail on any error other than "already exists".
+pg_restore --no-owner --no-privileges --dbname="$TARGET_DATABASE_URL" "$work/db.dump" 2> "$work/restore.log" || true
+if grep -E '^pg_restore: (error|ERROR)|ERROR:' "$work/restore.log" | grep -vq 'already exists'; then
+  echo "pg_restore reported errors:" >&2; grep -E 'error|ERROR' "$work/restore.log" | grep -v 'already exists' | head -40 >&2
+  exit 1
+fi
 
 python3 - "$dir/manifest.json" "$TARGET_DATABASE_URL" <<'PY'
 import json, subprocess, sys
@@ -57,8 +60,14 @@ checks = {
     "no slot over capacity": "select count(*) = 0 from slot_inventory where held + booked > capacity",
     "attendee counts match bookings": """select count(*) = 0 from bookings b
         where (select count(*) from booking_attendees a where a.booking_id = b.id) <> b.pax""",
-    "row-level security policies": "select count(*) >= 20 from pg_policies where policyname = 'tenant_scope'",
 }
+# Every row-level security policy and RLS-enabled table that existed at backup time must be back.
+if "policies" in manifest:
+    checks["row-level security policies restored"] = (
+        f"select count(*) = {int(manifest['policies'])} from pg_policies where schemaname = 'public'")
+    checks["row-level security enabled on the same tables"] = (
+        f"select count(*) = {int(manifest['rlsTables'])} from pg_class c join pg_namespace n on n.oid = c.relnamespace "
+        "where n.nspname = 'public' and c.relrowsecurity")
 for name, sql in checks.items():
     try:
         if q(sql) != "t":
@@ -66,6 +75,10 @@ for name, sql in checks.items():
     except subprocess.CalledProcessError as e:
         problems.append(f"check errored: {name} ({e.stderr.strip()[:120]})")
 total = sum(manifest["tables"].values())
+if "policies" in manifest:
+    print(f"Row-level security: {manifest['policies']} policies on {manifest['rlsTables']} tables at backup time.")
+    if manifest["policies"] < 26:
+        print("::warning::Production has fewer tenant-isolation policies than expected (26) - check System status.")
 if problems:
     print("RESTORE CHECK FAILED", *problems, sep="\n  ")
     sys.exit(1)

@@ -32,16 +32,23 @@ select c.relname, (xpath('/row/n/text()',
  order by 1;
 SQL
 
+# Row-level security policies at backup time, so the drill can prove they all came back.
+policies="$(psql "$DATABASE_URL" -XAtc "select count(*) from pg_policies where schemaname = 'public'")"
+rls_tables="$(psql "$DATABASE_URL" -XAtc "select count(*) from pg_class c join pg_namespace n on n.oid = c.relnamespace
+  where n.nspname = 'public' and c.relrowsecurity")"
+
 pg_dump "$DATABASE_URL" --format=custom --no-owner --no-privileges --compress=9 --file="$work/db.dump"
 gpg --batch --yes --quiet --pinentry-mode loopback --passphrase-fd 3 \
   --symmetric --cipher-algo AES256 --output "$out/mds-backup.dump.gpg" "$work/db.dump" 3<<<"$BACKUP_PASSPHRASE"
 
-python3 - "$work/counts.tsv" "$server_num" > "$out/manifest.json" <<'PY'
+python3 - "$work/counts.tsv" "$server_num" "$policies" "$rls_tables" > "$out/manifest.json" <<'PY'
 import json, sys, datetime
 rows = [l.split("|") for l in open(sys.argv[1]).read().splitlines() if l]
 print(json.dumps({
     "createdAt": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"),
     "serverVersionNum": int(sys.argv[2]),
+    "policies": int(sys.argv[3]),
+    "rlsTables": int(sys.argv[4]),
     "tables": {name: int(n) for name, n in rows},
 }, indent=1, sort_keys=True))
 PY
