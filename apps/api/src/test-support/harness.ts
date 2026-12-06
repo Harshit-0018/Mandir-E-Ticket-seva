@@ -24,6 +24,7 @@ export function setTestEnv(overrides: Record<string, string> = {}): void {
     LOG_LEVEL: "silent",
     AUTH_SECRET: "test-secret-test-secret-test-secret-0001",
     EMAIL_TRANSPORT: "capture",
+    PUSH_TRANSPORT: "capture",
     AUTH_RATE_LIMIT: "true",
     AUTH_OTP_SENDS_PER_MINUTE: "1000",
     AUTH_SIGNINS_PER_MINUTE: "1000",

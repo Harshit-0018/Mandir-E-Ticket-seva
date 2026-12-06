@@ -3,6 +3,7 @@ import type { MembershipSummary } from "@mds/contracts";
 import { createContext, type ReactNode, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { API_URL } from "./config";
 import { secrets, store } from "./storage";
+import { disablePush } from "./push";
 
 const TOKEN_KEY = "mds.session";
 const PASSES_KEY = "mds.passes";
@@ -98,6 +99,8 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         return res.status;
       },
       signOut: async () => {
+        // Stop notifications to this phone before the session goes away.
+        await disablePush().catch(() => undefined);
         await authPost("/sign-out", {}).catch(() => undefined);
         token = null;
         await secrets.remove(TOKEN_KEY);

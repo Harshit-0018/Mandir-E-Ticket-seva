@@ -14,6 +14,7 @@ import { DRIZZLE, type Database } from "../../../infra/database/database.module.
 import { AuditService } from "../../audit/index.js";
 import { BookingService, WaitlistService } from "../../booking/index.js";
 import { UserLifecycleService } from "../../identity/index.js";
+import { PushService } from "../../notifications/index.js";
 import { memberships, temples } from "../../tenancy/infra/schema.js";
 
 /**
@@ -31,10 +32,11 @@ export class PrivacyService {
     @Inject(BookingService) private readonly bookings: BookingService,
     @Inject(WaitlistService) private readonly waitlist: WaitlistService,
     @Inject(UserLifecycleService) private readonly users: UserLifecycleService,
+    @Inject(PushService) private readonly push: PushService,
   ) {}
 
   async export(p: Principal): Promise<AccountExport> {
-    const [profile, bookings, waitlist, rows] = await Promise.all([
+    const [profile, bookings, waitlist, rows, notificationDevices] = await Promise.all([
       this.users.profile(p.userId),
       this.bookings.exportForUser(p.userId),
       this.waitlist.exportForUser(p.userId),
@@ -51,6 +53,7 @@ export class PrivacyService {
         .innerJoin(temples, eq(temples.id, memberships.templeId))
         .where(and(eq(memberships.userId, p.userId), eq(memberships.status, "ACTIVE")))
         .orderBy(asc(temples.name)),
+      this.push.devicesForExport(p.userId),
     ]);
     return {
       exportedAt: this.clock.now().toISOString(),
@@ -69,6 +72,7 @@ export class PrivacyService {
       platformRoles: p.platformRoles.map((r) => PlatformRole.parse(r)),
       bookings,
       waitlist,
+      notificationDevices,
     };
   }
 
@@ -80,6 +84,7 @@ export class PrivacyService {
       const actor = { userId: p.userId, email: "", name: "" };
       const leftWaitlist = await this.waitlist.closeForDeletedUser(tx, p.userId);
       const closed = await this.bookings.closeForDeletedUser(tx, actor);
+      await this.push.removeAllForUser(tx, p.userId);
       await this.users.anonymise(tx, p.userId, email, now);
       await this.audit.record(tx, {
         actor,

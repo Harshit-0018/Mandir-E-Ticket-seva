@@ -2,7 +2,11 @@ import { Global, Module } from "@nestjs/common";
 import { ENV } from "../../config/config.module.js";
 import type { Env } from "../../config/env.js";
 import { EMAIL_SENDER, type EmailSender } from "./application/email-sender.js";
+import { PUSH_SENDER, type PushSender } from "./application/push-sender.js";
+import { PushService } from "./application/push.service.js";
 import { DevMailboxController } from "./http/dev-mailbox.controller.js";
+import { PushController } from "./http/push.controller.js";
+import { CapturePushSender, ExpoPushSender, LogPushSender } from "./infra/push-senders.js";
 import {
   BrevoEmailSender,
   CaptureEmailSender,
@@ -11,6 +15,9 @@ import {
 } from "./infra/email-senders.js";
 
 export { EMAIL_SENDER, type EmailSender, type EmailMessage } from "./application/email-sender.js";
+export { PUSH_SENDER, type PushSender, type PushMessage } from "./application/push-sender.js";
+export { PushService } from "./application/push.service.js";
+export { CapturePushSender } from "./infra/push-senders.js";
 export {
   bookingCancelledEmail,
   bookingConfirmedEmail,
@@ -23,7 +30,7 @@ export {
 
 @Global()
 @Module({
-  controllers: [DevMailboxController],
+  controllers: [DevMailboxController, PushController],
   providers: [
     {
       provide: EMAIL_SENDER,
@@ -35,7 +42,22 @@ export {
         return new LogEmailSender();
       },
     },
+    {
+      provide: PUSH_SENDER,
+      inject: [ENV],
+      useFactory: (env: Env): PushSender => {
+        const transport = env.PUSH_TRANSPORT ?? (env.NODE_ENV === "production" ? "expo" : "log");
+        if (transport === "expo") return new ExpoPushSender(env.EXPO_ACCESS_TOKEN);
+        if (transport === "capture") return new CapturePushSender();
+        if (transport === "off")
+          return {
+            send: (m) => Promise.resolve(m.map(() => ({ ok: false, deviceGone: false, error: "off" }))),
+          };
+        return new LogPushSender();
+      },
+    },
+    PushService,
   ],
-  exports: [EMAIL_SENDER],
+  exports: [EMAIL_SENDER, PUSH_SENDER, PushService],
 })
 export class NotificationsModule {}

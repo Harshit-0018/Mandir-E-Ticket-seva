@@ -63,6 +63,12 @@ export function passWindow(slot: { startsAt: Date; endsAt: Date }) {
   };
 }
 export const BOOKING_CANCELLED = "booking.cancelled";
+/** A reminder before the darshan (R2 push notifications), queued once per booking. */
+export const BOOKING_REMINDER = "booking.reminder";
+/** Reminders go out up to this long before the slot starts… */
+const REMINDER_WINDOW_HOURS = 24;
+/** …but not for bookings made this close to the slot (the person has just booked). */
+const REMINDER_MIN_LEAD_HOURS = 3;
 
 type Actor = Pick<Principal, "userId" | "email" | "name">;
 export type SlotRow = {
@@ -511,6 +517,54 @@ export class BookingService {
     return rows.length;
   }
 
+  /**
+   * Queues a reminder for confirmed bookings whose slot starts within the next day. Each booking is reminded at
+   * most once (reminder_queued_at, set in the same transaction as the outbox event). Returns reminders queued.
+   */
+  async queueReminders(batch = 200): Promise<number> {
+    const now = this.clock.now();
+    const soonest = new Date(now.getTime() + 30 * 60_000).toISOString();
+    const latest = new Date(now.getTime() + REMINDER_WINDOW_HOURS * 3_600_000).toISOString();
+    return this.db.transaction(async (tx) => {
+      const rows = await tx.execute<{
+        id: string;
+        ref: string;
+        user_id: string;
+        slot_id: string;
+        temple_id: string;
+      }>(sql`
+        update bookings b set reminder_queued_at = ${now.toISOString()}::timestamptz
+         where b.id in (
+           select b2.id from bookings b2 join slots s on s.id = b2.slot_id
+            where b2.status = 'CONFIRMED' and b2.reminder_queued_at is null
+              and s.starts_at > ${soonest}::timestamptz and s.starts_at <= ${latest}::timestamptz
+              and b2.created_at <= s.starts_at - make_interval(hours => ${REMINDER_MIN_LEAD_HOURS})
+            limit ${batch} for update of b2 skip locked)
+        returning b.id, b.ref, b.user_id, b.slot_id, b.temple_id`);
+      for (const r of rows) {
+        const ctx = await this.loadSlot(tx, r.slot_id);
+        if (!ctx) continue;
+        const s = slotSummary(ctx);
+        await this.outbox.enqueue(tx, {
+          eventType: BOOKING_REMINDER,
+          aggregateType: "booking",
+          aggregateId: r.id,
+          templeId: r.temple_id,
+          payload: {
+            userId: r.user_id,
+            ref: r.ref,
+            templeName: s.temple.name,
+            darshanName: s.darshanType.name,
+            localDate: s.localDate,
+            localStart: s.localStart,
+            demo: ctx.temple.bookingMode === "DEMO",
+          },
+        });
+      }
+      return rows.length;
+    });
+  }
+
   async getBooking(user: Actor, ref: string): Promise<Booking> {
     const [row] = await this.db
       .select()
@@ -803,6 +857,8 @@ export class BookingService {
     const s = slotSummary(ctx);
     return {
       ref: row.ref,
+      // For push notifications (R2): sent to the account's phones.
+      userId: row.userId,
       email: user.email,
       name: user.name || null,
       templeName: s.temple.name,

@@ -4,6 +4,40 @@
  */
 
 export interface paths {
+    "/v1/me/push-devices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Receive booking notifications on this phone (Expo push token) */
+        post: operations["PushController_register"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/me/push-devices/unregister": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Stop booking notifications on this phone */
+        post: operations["PushController_unregister"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/temples/{templeId}/audit": {
         parameters: {
             query?: never;
@@ -1326,6 +1360,59 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    PushController_register: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    token: string;
+                    /** @enum {string} */
+                    platform: "android" | "ios";
+                    /**
+                     * @default en
+                     * @enum {string}
+                     */
+                    locale?: "en" | "hi" | "ta";
+                };
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    PushController_unregister: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    token: string;
+                };
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     AuditController_forTemple: {
         parameters: {
             query?: {
@@ -6437,6 +6524,14 @@ export interface operations {
                             offeredAt: string | null;
                             /** Format: date-time */
                             closedAt: string | null;
+                        }[];
+                        notificationDevices: {
+                            /** @enum {string} */
+                            platform: "android" | "ios";
+                            /** @enum {string} */
+                            language: "en" | "hi" | "ta";
+                            /** Format: date-time */
+                            registeredAt: string;
                         }[];
                     };
                 };

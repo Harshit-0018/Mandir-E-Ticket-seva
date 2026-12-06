@@ -1,6 +1,7 @@
 import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { SafeAreaProvider } from "react-native-safe-area-context";
+import { PushHandler } from "@/components/push-handler";
 import { I18nProvider, useI18n } from "@/lib/i18n";
 import { SessionProvider } from "@/lib/session";
 import { useColors } from "@/lib/theme";
@@ -34,6 +35,7 @@ export default function RootLayout() {
         <SessionProvider>
           <StatusBar style="auto" />
           <Navigator />
+          <PushHandler />
         </SessionProvider>
       </I18nProvider>
     </SafeAreaProvider>

@@ -84,5 +84,13 @@ export const AccountExport = z.object({
   platformRoles: z.array(PlatformRole),
   bookings: z.array(ExportedBooking),
   waitlist: z.array(ExportedWaitlistEntry),
+  /** Phones that receive booking notifications (R2). Tokens are not shown. */
+  notificationDevices: z.array(
+    z.object({
+      platform: z.enum(["android", "ios"]),
+      language: SupportedLocale,
+      registeredAt: z.iso.datetime(),
+    }),
+  ),
 });
 export type AccountExport = z.infer<typeof AccountExport>;

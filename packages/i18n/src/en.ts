@@ -539,6 +539,15 @@ export const en = {
   "waitlist.status.EXPIRED": "Ended",
   "waitlist.status.CANCELLED": "Left",
 
+  "app.notifyTitle": "Booking notifications",
+  "app.notifyBody":
+    "Get a message on this phone when a booking is confirmed or cancelled, a day before your darshan, and when waitlist places open up.",
+  "app.notifyOn": "Turn on notifications",
+  "app.notifyOff": "Turn off notifications",
+  "app.notifyIsOn": "Notifications are on for this phone.",
+  "app.notifyDenied":
+    "Notifications are blocked for this app. Allow them in your phone's settings, then try again.",
+  "app.notifyFailed": "Notifications could not be turned on. Check your internet connection and try again.",
   "app.name": "Mandir Darshan Seva",
   "app.booking": "Booking",
   "app.show": "Show",

@@ -64,6 +64,12 @@ export const EnvSchema = z
     SMTP_URL: z.url({ protocol: /^smtps?$/ }).optional(),
     EMAIL_FROM: z.string().default("Mandir Darshan Seva <no-reply@localhost>"),
 
+    // Push notifications (ADR-041): expo (Expo's free push service), log, capture (tests), off.
+    // Unset: expo in production, log elsewhere.
+    PUSH_TRANSPORT: z.enum(["expo", "log", "capture", "off"]).optional(),
+    /** Optional Expo access token for "enhanced push security" (only our server may send to our tokens). */
+    EXPO_ACCESS_TOKEN: z.string().min(20).optional(),
+
     // Links placed in emails
     CONSOLE_URL: z.url().default("http://localhost:3001"),
     WEB_URL: z.url().default("http://localhost:3000"),
@@ -130,6 +136,13 @@ export const EnvSchema = z
         path: ["EMAIL_TRANSPORT"],
         message:
           "Production must send real email (EMAIL_TRANSPORT=smtp or brevo); log/capture would expose OTPs",
+      });
+    }
+    if (env.NODE_ENV === "production" && env.PUSH_TRANSPORT === "capture") {
+      ctx.addIssue({
+        code: "custom",
+        path: ["PUSH_TRANSPORT"],
+        message: "PUSH_TRANSPORT=capture is for tests only",
       });
     }
     if (env.NODE_ENV === "production" && (!env.TICKET_SIGNING_KEY || !env.TICKET_KEY_ID)) {

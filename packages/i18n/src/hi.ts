@@ -262,6 +262,14 @@ export const hi: Partial<Record<MessageKey, string>> = {
   "waitlist.status.EXPIRED": "समाप्त",
   "waitlist.status.CANCELLED": "छोड़ दिया",
 
+  "app.notifyTitle": "बुकिंग सूचनाएं",
+  "app.notifyBody":
+    "बुकिंग पक्की या रद्द होने पर, दर्शन से एक दिन पहले, और प्रतीक्षा सूची में स्थान खुलने पर इस फ़ोन पर संदेश पाएं।",
+  "app.notifyOn": "सूचनाएं चालू करें",
+  "app.notifyOff": "सूचनाएं बंद करें",
+  "app.notifyIsOn": "इस फ़ोन पर सूचनाएं चालू हैं।",
+  "app.notifyDenied": "इस ऐप की सूचनाएं बंद हैं। फ़ोन की सेटिंग में अनुमति दें, फिर दोबारा कोशिश करें।",
+  "app.notifyFailed": "सूचनाएं चालू नहीं हो सकीं। इंटरनेट कनेक्शन जांचें और फिर कोशिश करें।",
   "app.name": "मंदिर दर्शन सेवा",
   "app.booking": "बुकिंग",
   "app.show": "दिखाएं",

@@ -2,6 +2,7 @@ import { Module } from "@nestjs/common";
 import { OperationsModule } from "../operations/index.js";
 import { PassesModule } from "../passes/index.js";
 import { BookingEmailHandler } from "./application/booking-email.handler.js";
+import { BookingPushHandler } from "./application/booking-push.handler.js";
 import { BookingService } from "./application/booking.service.js";
 import { HoldSweeper } from "./application/hold-sweeper.js";
 import { IdempotencyService } from "./application/idempotency.service.js";
@@ -23,6 +24,7 @@ export { WaitlistService } from "./application/waitlist.service.js";
     IdempotencyService,
     HoldSweeper,
     BookingEmailHandler,
+    BookingPushHandler,
     WaitlistService,
     WaitlistEmailHandler,
   ],
