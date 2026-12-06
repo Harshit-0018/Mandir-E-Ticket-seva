@@ -6,6 +6,7 @@ import { INDIAN_STATES, type PublicTempleProfile, type TimingRow } from "@mds/co
 import type { MessageKey, Translator } from "@mds/i18n";
 import { Alert, Badge } from "@mds/ui-web";
 import { AnnouncementsBanner } from "@/components/announcements-banner";
+import { CrowdAlerts } from "@/components/crowd-alerts";
 import { CrowdPanel } from "@/components/crowd-panel";
 import { DarshanAvailability } from "@/components/darshan-availability";
 import { FestivalCard } from "@/components/festival-card";
@@ -144,6 +145,7 @@ export default async function TemplePage({ params }: Props) {
         {isDemo && <Alert tone="info">{t("temple.demoBanner")}</Alert>}
         {contentLang && <p className="text-sm text-text-muted">{t("web.contentLanguageNote")}</p>}
         <AnnouncementsBanner />
+        <CrowdAlerts />
 
         <header className="grid gap-6 lg:grid-cols-[3fr_2fr] lg:items-center">
           <div className="flex flex-col gap-3">

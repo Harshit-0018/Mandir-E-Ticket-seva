@@ -1,6 +1,15 @@
-import { Body, Controller, Get, Inject, Post, Put, Query } from "@nestjs/common";
+import { Body, Controller, Get, HttpCode, Inject, Param, Post, Put, Query } from "@nestjs/common";
 import { ApiOperation, ApiResponse, ApiTags } from "@nestjs/swagger";
 import {
+  AlertListQuery,
+  CounterKey,
+  CounterKeyList,
+  CreateCounterKeyBody,
+  CreatedCounterKey,
+  CrowdAlert,
+  CrowdAlertList,
+  CrowdForecast,
+  ModelRunList,
   CrowdPattern,
   CrowdSettings,
   CurrentCrowd,
@@ -19,11 +28,16 @@ import { CurrentPrincipal, RequestId } from "../../../common/auth/decorators.js"
 import type { Principal } from "../../../common/auth/principal.js";
 import type { TempleScope } from "../../../common/auth/temple-scope.js";
 import { Clock } from "../../../common/clock.js";
+import { AlertService } from "../application/alert.service.js";
+import { CounterService } from "../application/counter.service.js";
 import { CrowdSettingsService } from "../application/crowd-settings.service.js";
+import { ForecastService } from "../application/forecast.service.js";
 import { DashboardService } from "../application/dashboard.service.js";
 import { InsightsService } from "../application/insights.service.js";
 import { ObservationService } from "../application/observation.service.js";
 import { SimulatorService } from "../application/simulator.service.js";
+
+const Uuid = z.uuid();
 
 const ObservationQuery = z.object({
   from: z.iso.datetime({ offset: true }).optional(),
@@ -41,6 +55,9 @@ export class CrowdController {
     @Inject(SimulatorService) private readonly simulator: SimulatorService,
     @Inject(DashboardService) private readonly dashboard: DashboardService,
     @Inject(Clock) private readonly clock: Clock,
+    @Inject(ForecastService) private readonly forecasts: ForecastService,
+    @Inject(AlertService) private readonly alerts: AlertService,
+    @Inject(CounterService) private readonly counters: CounterService,
   ) {}
 
   @Get("dashboard")
@@ -140,5 +157,85 @@ export class CrowdController {
     @RequestId() requestId?: string,
   ): Promise<SimulateResult> {
     return this.simulator.backfill(scope.templeId, p, body.days, requestId);
+  }
+
+  // ---------- R3: forecasts, alerts, counter devices ----------
+
+  @Get("crowd/forecast")
+  @RequireTemplePermission("crowd.read")
+  @ApiOperation({ summary: "Hourly waiting-time forecast for the next 14 days, with the model's accuracy" })
+  @ApiResponse({ status: 200, standardSchema: CrowdForecast })
+  forecast(@CurrentTempleScope() scope: TempleScope): Promise<CrowdForecast> {
+    return this.forecasts.forecast(scope.templeId);
+  }
+
+  @Get("crowd/model-runs")
+  @RequireTemplePermission("crowd.read")
+  @ApiOperation({ summary: "Recent forecaster runs: training data, held-out accuracy, skips and failures" })
+  @ApiResponse({ status: 200, standardSchema: ModelRunList })
+  modelRuns(@CurrentTempleScope() scope: TempleScope): Promise<ModelRunList> {
+    return this.forecasts.runs(scope.templeId);
+  }
+
+  @Get("crowd/alerts")
+  @RequireTemplePermission("crowd.read")
+  @ApiOperation({ summary: "Crowd alerts: in effect now (default) or of the last 7 days" })
+  @ApiResponse({ status: 200, standardSchema: CrowdAlertList })
+  listAlerts(
+    @CurrentTempleScope() scope: TempleScope,
+    @Query({ schema: AlertListQuery }) q: AlertListQuery,
+  ): Promise<CrowdAlertList> {
+    return this.alerts.list(scope.templeId, q.state);
+  }
+
+  @Post("crowd/alerts/:alertId/acknowledge")
+  @HttpCode(200)
+  @RequireTemplePermission("crowd.record")
+  @ApiOperation({ summary: "Mark an alert as seen by staff (idempotent)" })
+  @ApiResponse({ status: 200, standardSchema: CrowdAlert })
+  acknowledge(
+    @CurrentTempleScope() scope: TempleScope,
+    @CurrentPrincipal() p: Principal,
+    @Param("alertId", { schema: Uuid }) alertId: string,
+    @RequestId() requestId?: string,
+  ): Promise<CrowdAlert> {
+    return this.alerts.acknowledge(scope.templeId, alertId, p, requestId);
+  }
+
+  @Get("crowd/counter-keys")
+  @RequireTemplePermission("temple.settings.manage")
+  @ApiOperation({
+    summary: "Keys of the temple's counter devices (the keys themselves are never shown again)",
+  })
+  @ApiResponse({ status: 200, standardSchema: CounterKeyList })
+  counterKeys(@CurrentTempleScope() scope: TempleScope): Promise<CounterKeyList> {
+    return this.counters.list(scope.templeId);
+  }
+
+  @Post("crowd/counter-keys")
+  @RequireTemplePermission("temple.settings.manage")
+  @ApiOperation({ summary: "Create a key for a counter device or counting app; the key is returned once" })
+  @ApiResponse({ status: 201, standardSchema: CreatedCounterKey })
+  createCounterKey(
+    @CurrentTempleScope() scope: TempleScope,
+    @CurrentPrincipal() p: Principal,
+    @Body({ schema: CreateCounterKeyBody }) body: CreateCounterKeyBody,
+    @RequestId() requestId?: string,
+  ): Promise<CreatedCounterKey> {
+    return this.counters.create(scope.templeId, p, body, requestId);
+  }
+
+  @Post("crowd/counter-keys/:keyId/revoke")
+  @HttpCode(200)
+  @RequireTemplePermission("temple.settings.manage")
+  @ApiOperation({ summary: "Revoke a device key; the device's readings stop being accepted at once" })
+  @ApiResponse({ status: 200, standardSchema: CounterKey })
+  revokeCounterKey(
+    @CurrentTempleScope() scope: TempleScope,
+    @CurrentPrincipal() p: Principal,
+    @Param("keyId", { schema: Uuid }) keyId: string,
+    @RequestId() requestId?: string,
+  ): Promise<CounterKey> {
+    return this.counters.revoke(scope.templeId, keyId, p, requestId);
   }
 }

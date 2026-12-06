@@ -25,7 +25,7 @@ const en = {
   crowdLevel: (level: string) => `Crowd: ${level}.`,
   crowdWait: (min: number, max: number) =>
     min === max ? `Waiting time: about ${min} minutes.` : `Waiting time: about ${min} to ${max} minutes.`,
-  crowdReported: (ago: string) => `Reported by temple staff ${ago}.`,
+  crowdReported: (ago: string) => `Reported by the temple ${ago}.`,
   crowdEstimated: (ago: string, pct: number) =>
     `This is an estimate (${pct}% confidence), worked out ${ago}.`,
   crowdSimulated: "This is SIMULATED DEMO data, not a real temple.",
@@ -44,6 +44,28 @@ const en = {
   bestNone: (temple: string) =>
     `I do not have enough past crowd information for ${temple} to suggest a quieter time. Early mornings on weekdays are usually calmer at most temples, but festivals are always busy.`,
   weekdayHour: (day: string, time: string) => `${day} around ${time}`,
+  // R3: forecasts and alerts
+  bestFromForecast: (temple: string, day: string, times: string) =>
+    `At ${temple}, the shortest waits expected ${day} are ${times}.`,
+  bestForecastBasis: (weeks: number, mae: number | null, simulated: boolean) =>
+    simulated
+      ? `Forecast from ${weeks} weeks of SIMULATED DEMO data.`
+      : `Forecast from ${weeks} weeks of crowd reports${mae === null ? "" : `; last week it was off by about ${Math.max(1, Math.round(mae))} minutes on average`}. A forecast is a guide, not a promise.`,
+  festivalDay: (name: string) => `That day is ${name}: expect much bigger crowds than usual.`,
+  alertsTitle: "Crowd warnings",
+  alertLine: (colour: string, what: string) => `${colour} — ${what}`,
+  vigilance: {
+    GREEN: "Green (normal)",
+    YELLOW: "Yellow (busy, be aware)",
+    ORANGE: "Orange (very busy, allow extra time)",
+    RED: "Red (extremely crowded, consider another time)",
+  } as Record<string, string>,
+  alertKind: {
+    CROWD_RISING: "the crowd is rising now",
+    CROWD_EASING: "the crowd is easing",
+    FESTIVAL_PEAK: "festival crowds expected",
+    FORECAST_PEAK: "a busy time is forecast",
+  } as Record<string, string>,
   // booking
   bookingTitle: "How to book darshan",
   bookingHere: (temple: string) =>
@@ -149,7 +171,7 @@ const hi: Phrases = {
   crowdTitle: "अभी की भीड़",
   crowdLevel: (level) => `भीड़: ${level}।`,
   crowdWait: (min, max) => (min === max ? `इंतज़ार: लगभग ${min} मिनट।` : `इंतज़ार: लगभग ${min} से ${max} मिनट।`),
-  crowdReported: (ago) => `मंदिर कर्मचारियों ने ${ago} बताया।`,
+  crowdReported: (ago) => `मंदिर ने ${ago} बताया।`,
   crowdEstimated: (ago, pct) => `यह अनुमान है (${pct}% भरोसा), ${ago} निकाला गया।`,
   crowdSimulated: "यह नकली प्रदर्शन (डेमो) डेटा है, असली मंदिर नहीं।",
   crowdStale: "यह जानकारी पुरानी है, भीड़ बदल चुकी हो सकती है।",
@@ -166,6 +188,26 @@ const hi: Phrases = {
   bestNone: (temple) =>
     `${temple} के लिए कम भीड़ का समय बताने लायक पुरानी जानकारी मेरे पास नहीं है। ज़्यादातर मंदिरों में सप्ताह के दिनों की सुबह शांत रहती है, पर त्योहारों पर हमेशा भीड़ होती है।`,
   weekdayHour: (day, time) => `${day} को ${time} के आसपास`,
+  bestFromForecast: (temple, day, times) => `${temple} में ${day} सबसे कम इंतज़ार का अनुमान ${times} है।`,
+  bestForecastBasis: (weeks, mae, simulated) =>
+    simulated
+      ? `${weeks} सप्ताह के नकली प्रदर्शन (डेमो) डेटा से पूर्वानुमान।`
+      : `${weeks} सप्ताह की भीड़ की जानकारी से पूर्वानुमान${mae === null ? "" : `; पिछले सप्ताह यह औसतन लगभग ${Math.max(1, Math.round(mae))} मिनट चूका`}। पूर्वानुमान मार्गदर्शन है, वादा नहीं।`,
+  festivalDay: (name) => `उस दिन ${name} है: सामान्य से बहुत ज़्यादा भीड़ की संभावना है।`,
+  alertsTitle: "भीड़ की चेतावनियाँ",
+  alertLine: (colour, what) => `${colour} — ${what}`,
+  vigilance: {
+    GREEN: "हरा (सामान्य)",
+    YELLOW: "पीला (भीड़, सावधान रहें)",
+    ORANGE: "नारंगी (बहुत भीड़, अतिरिक्त समय रखें)",
+    RED: "लाल (अत्यधिक भीड़, दूसरा समय सोचें)",
+  },
+  alertKind: {
+    CROWD_RISING: "अभी भीड़ बढ़ रही है",
+    CROWD_EASING: "भीड़ कम हो रही है",
+    FESTIVAL_PEAK: "त्योहार की भीड़ की संभावना",
+    FORECAST_PEAK: "भीड़ भरे समय का पूर्वानुमान",
+  },
   bookingTitle: "दर्शन बुकिंग कैसे करें",
   bookingHere: (temple) => `${temple} के दर्शन यहीं बुक कर सकते हैं। मंदिर के पेज पर दिन और समय चुनें।`,
   bookingDemo: "यह प्रदर्शन (डेमो) मंदिर है: यहां की बुकिंग असली नहीं है।",
@@ -256,7 +298,7 @@ const ta: Phrases = {
   crowdLevel: (level) => `கூட்டம்: ${level}.`,
   crowdWait: (min, max) =>
     min === max ? `காத்திருப்பு: சுமார் ${min} நிமிடங்கள்.` : `காத்திருப்பு: சுமார் ${min} முதல் ${max} நிமிடங்கள்.`,
-  crowdReported: (ago) => `கோயில் ஊழியர்கள் ${ago} தெரிவித்தது.`,
+  crowdReported: (ago) => `கோயில் ${ago} தெரிவித்தது.`,
   crowdEstimated: (ago, pct) => `இது ஒரு மதிப்பீடு (${pct}% நம்பகத்தன்மை), ${ago} கணக்கிடப்பட்டது.`,
   crowdSimulated: "இது உருவகப்படுத்தப்பட்ட மாதிரி (டெமோ) தரவு; உண்மையான கோயில் அல்ல.",
   crowdStale: "இந்தத் தகவல் பழையது; கூட்டம் மாறியிருக்கலாம்.",
@@ -273,6 +315,27 @@ const ta: Phrases = {
   bestNone: (temple) =>
     `${temple} கோயிலுக்குக் கூட்டம் குறைந்த நேரத்தைப் பரிந்துரைக்கப் போதுமான பழைய தகவல் என்னிடம் இல்லை. பெரும்பாலான கோயில்களில் வார நாட்களின் அதிகாலை அமைதியாக இருக்கும்; திருவிழா நாட்களில் எப்போதும் கூட்டம் அதிகம்.`,
   weekdayHour: (day, time) => `${day} ${time} அளவில்`,
+  bestFromForecast: (temple, day, times) =>
+    `${temple} கோயிலில் ${day} குறைந்த காத்திருப்பு எதிர்பார்க்கப்படும் நேரம்: ${times}.`,
+  bestForecastBasis: (weeks, mae, simulated) =>
+    simulated
+      ? `${weeks} வாரங்களின் உருவகப்படுத்தப்பட்ட மாதிரி (டெமோ) தரவிலிருந்து முன்னறிவிப்பு.`
+      : `${weeks} வாரங்களின் கூட்டத் தகவலிலிருந்து முன்னறிவிப்பு${mae === null ? "" : `; கடந்த வாரம் சராசரியாக சுமார் ${Math.max(1, Math.round(mae))} நிமிடம் வேறுபட்டது`}. முன்னறிவிப்பு ஒரு வழிகாட்டி மட்டுமே, உறுதிமொழி அல்ல.`,
+  festivalDay: (name) => `அன்று ${name}: வழக்கத்தைவிட மிக அதிகக் கூட்டம் எதிர்பார்க்கப்படுகிறது.`,
+  alertsTitle: "கூட்ட எச்சரிக்கைகள்",
+  alertLine: (colour, what) => `${colour} — ${what}`,
+  vigilance: {
+    GREEN: "பச்சை (இயல்பு)",
+    YELLOW: "மஞ்சள் (கூட்டம், கவனமாக இருங்கள்)",
+    ORANGE: "ஆரஞ்சு (அதிக கூட்டம், கூடுதல் நேரம் ஒதுக்குங்கள்)",
+    RED: "சிவப்பு (மிக அதிக கூட்டம், வேறு நேரத்தைப் பரிசீலியுங்கள்)",
+  },
+  alertKind: {
+    CROWD_RISING: "இப்போது கூட்டம் அதிகரிக்கிறது",
+    CROWD_EASING: "கூட்டம் குறைகிறது",
+    FESTIVAL_PEAK: "திருவிழாக் கூட்டம் எதிர்பார்க்கப்படுகிறது",
+    FORECAST_PEAK: "கூட்டமான நேரம் முன்னறிவிக்கப்பட்டுள்ளது",
+  },
   bookingTitle: "தரிசன முன்பதிவு செய்வது எப்படி",
   bookingHere: (temple) =>
     `${temple} தரிசனத்தை இங்கேயே முன்பதிவு செய்யலாம். கோயில் பக்கத்தில் நாளையும் நேரத்தையும் தேர்ந்தெடுங்கள்.`,

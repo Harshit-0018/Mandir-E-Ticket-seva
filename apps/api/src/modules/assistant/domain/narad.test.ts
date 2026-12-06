@@ -1,4 +1,10 @@
-import { TempleContentDocument, type CrowdPattern, type CurrentCrowd } from "@mds/contracts";
+import {
+  TempleContentDocument,
+  type CrowdForecast,
+  type CrowdPattern,
+  type CurrentCrowd,
+  type PublicCrowdAlert,
+} from "@mds/contracts";
 import { describe, expect, it } from "vitest";
 import { compose, type ComposeInput, type TempleFacts } from "./compose.js";
 import { friendlyTime, istDay, longDate } from "./format.js";
@@ -164,6 +170,7 @@ describe("compose", () => {
             method: "simulator",
             stale: false,
           },
+          vigilance: "GREEN",
         },
       ],
     };
@@ -195,6 +202,72 @@ describe("compose", () => {
     const r = compose(input("best time to visit", { pattern }));
     expect(r.answer).toContain("Tuesday around 6:00 am");
     expect(r.sections[0]!.lines.at(-1)).toContain("not a promise");
+  });
+
+  it("prefers the forecast for the day asked about, with festival and accuracy (R3)", () => {
+    const day = istDay(now, 1).date;
+    const cell = (hour: number, p50: number) => ({
+      date: day,
+      hour,
+      p50,
+      lo: p50 - 5,
+      hi: p50 + 5,
+      vigilance: "GREEN" as const,
+      festival: { key: "diwali", names: { en: "Diwali", hi: "दिवाली", ta: "தீபாவளி" }, templeFestival: false },
+    });
+    const forecast: CrowdForecast = {
+      forecast: {
+        value: { unit: "WAIT_MINUTES", horizonDays: 14, cells: [cell(6, 40), cell(9, 15), cell(14, 25)] },
+        dataClass: "FORECAST",
+        asOf: now.toISOString(),
+        sourceIds: ["s"],
+        confidence: 0.8,
+        method: "seasonal-festival-v1",
+        stale: false,
+      },
+      model: {
+        version: "seasonal-festival-v1",
+        ranAt: now.toISOString(),
+        trainingWeeks: 6,
+        trainingPoints: 500,
+        maeMinutes: 7.6,
+        intervalCoverage: 0.8,
+        festivalDaysSeen: 2,
+      },
+    };
+    const tomorrow = { ...istDay(now, 1), offset: 1 };
+    const r = compose(input("best time tomorrow", { forecast, day: tomorrow }));
+    expect(r.answer).toContain("expected tomorrow");
+    expect(r.answer).toMatch(/9:00 am, 2:00 pm and 6:00 am/);
+    const lines = r.sections[0]!.lines.join(" ");
+    expect(lines).toContain("Diwali");
+    expect(lines).toContain("off by about 8 minutes");
+    expect(r.sections[0]!.tone).toBe("notice");
+    // A stale forecast is not used: back to "not enough information".
+    const stale = { ...forecast, forecast: { ...forecast.forecast!, stale: true } };
+    expect(compose(input("best time tomorrow", { forecast: stale, day: tomorrow })).answer).toContain(
+      "do not have enough",
+    );
+  });
+
+  it("adds crowd warnings in words to the crowd answer (R3)", () => {
+    const alerts: PublicCrowdAlert[] = [
+      {
+        id: "00000000-0000-4000-8000-000000000001",
+        kind: "CROWD_RISING",
+        vigilance: "ORANGE",
+        dataClass: "OBSERVED",
+        gate: null,
+        params: { waitMin: 90, waitMax: 120 },
+        startsAt: now.toISOString(),
+        endsAt: null,
+        updatedAt: now.toISOString(),
+      },
+    ];
+    const r = compose(input("is it crowded", { alerts }));
+    const warn = r.sections.find((s) => s.title === "Crowd warnings")!;
+    expect(warn.lines[0]).toBe("Orange (very busy, allow extra time) — the crowd is rising now");
+    expect(warn.tone).toBe("notice");
   });
 
   it("links out for an official-only temple and never offers booking here", () => {

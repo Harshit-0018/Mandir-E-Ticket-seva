@@ -1144,6 +1144,109 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/temples/{templeId}/crowd/forecast": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Hourly waiting-time forecast for the next 14 days, with the model's accuracy */
+        get: operations["CrowdController_forecast"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/temples/{templeId}/crowd/model-runs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Recent forecaster runs: training data, held-out accuracy, skips and failures */
+        get: operations["CrowdController_modelRuns"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/temples/{templeId}/crowd/alerts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Crowd alerts: in effect now (default) or of the last 7 days */
+        get: operations["CrowdController_listAlerts"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/temples/{templeId}/crowd/alerts/{alertId}/acknowledge": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Mark an alert as seen by staff (idempotent) */
+        post: operations["CrowdController_acknowledge"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/temples/{templeId}/crowd/counter-keys": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Keys of the temple's counter devices (the keys themselves are never shown again) */
+        get: operations["CrowdController_counterKeys"];
+        put?: never;
+        /** Create a key for a counter device or counting app; the key is returned once */
+        post: operations["CrowdController_createCounterKey"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/temples/{templeId}/crowd/counter-keys/{keyId}/revoke": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Revoke a device key; the device's readings stop being accepted at once */
+        post: operations["CrowdController_revokeCounterKey"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/catalog/temples/{slug}/crowd": {
         parameters: {
             query?: never;
@@ -1185,8 +1288,25 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Announcements in effect and booking pauses */
+        /** Announcements, booking pauses and crowd alerts (Green/Yellow/Orange/Red) in effect */
         get: operations["PublicCrowdController_status"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/catalog/temples/{slug}/crowd/forecast": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Expected waiting time by hour for the next 14 days (FORECAST, or SIMULATED for demo temples), with festival days and the model's measured accuracy */
+        get: operations["PublicCrowdController_forecast"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1221,6 +1341,40 @@ export interface paths {
         };
         /** Server-sent events: `crowd` (CurrentCrowd) and `status` (TempleStatusNow), full state on connect and on change */
         get: operations["PublicCrowdController_stream"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/ingest/crowd": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Send 1–50 crowd readings (queue length, waiting minutes or density 1–4) from a counter device */
+        post: operations["IngestController_ingest"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/catalog/festivals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Festival calendar 2026–2028 (dates with how they were obtained and their source) */
+        get: operations["FestivalController_list"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1272,23 +1426,6 @@ export interface paths {
         };
         /** Platform health: dependencies, background jobs, outbox, recent server errors, totals */
         get: operations["SystemController_status"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/catalog/festivals": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Festival calendar 2026–2028 (dates with how they were obtained and their source) */
-        get: operations["FestivalController_list"];
         put?: never;
         post?: never;
         delete?: never;
@@ -5795,6 +5932,8 @@ export interface operations {
                                     method?: string;
                                     stale: boolean;
                                 } | null;
+                                /** @enum {string|null} */
+                                vigilance: "GREEN" | "YELLOW" | "ORANGE" | "RED" | null;
                             }[];
                             /** Format: date-time */
                             generatedAt: string;
@@ -5832,6 +5971,53 @@ export interface operations {
                             publishedAt: string | null;
                             /** Format: date-time */
                             createdAt: string;
+                        }[];
+                        alerts: {
+                            /** Format: uuid */
+                            id: string;
+                            /** @enum {string} */
+                            kind: "CROWD_RISING" | "CROWD_EASING" | "FESTIVAL_PEAK" | "FORECAST_PEAK";
+                            /** @enum {string} */
+                            vigilance: "GREEN" | "YELLOW" | "ORANGE" | "RED";
+                            /** @enum {string} */
+                            dataClass: "OBSERVED" | "ESTIMATED" | "HISTORICAL" | "FORECAST" | "SIMULATED";
+                            gate: {
+                                /** Format: uuid */
+                                id: string;
+                                name: string;
+                            } | null;
+                            params: {
+                                waitMin?: number;
+                                waitMax?: number;
+                                /** @enum {string} */
+                                level?: "LOW" | "MODERATE" | "HIGH" | "VERY_HIGH";
+                                /** Format: date */
+                                date?: string;
+                                fromHour?: number;
+                                toHour?: number;
+                                festival?: {
+                                    key: string;
+                                    names: {
+                                        en: string;
+                                        hi: string;
+                                        ta: string;
+                                    };
+                                    templeFestival: boolean;
+                                };
+                            };
+                            /** Format: date-time */
+                            startsAt: string;
+                            /** Format: date-time */
+                            endsAt: string | null;
+                            /** Format: date-time */
+                            createdAt: string;
+                            /** Format: date-time */
+                            updatedAt: string;
+                            /** Format: date-time */
+                            resolvedAt: string | null;
+                            /** Format: date-time */
+                            acknowledgedAt: string | null;
+                            acknowledgedBy: string | null;
                         }[];
                     };
                 };
@@ -5895,6 +6081,8 @@ export interface operations {
                                 method?: string;
                                 stale: boolean;
                             } | null;
+                            /** @enum {string|null} */
+                            vigilance: "GREEN" | "YELLOW" | "ORANGE" | "RED" | null;
                         }[];
                         /** Format: date-time */
                         generatedAt: string;
@@ -6101,6 +6289,11 @@ export interface operations {
                             high: number;
                             veryHigh: number;
                         } | null;
+                        alertWaitMinutes?: {
+                            yellow: number;
+                            orange: number;
+                            red: number;
+                        };
                     };
                 };
             };
@@ -6132,6 +6325,11 @@ export interface operations {
                         high: number;
                         veryHigh: number;
                     } | null;
+                    alertWaitMinutes?: {
+                        yellow: number;
+                        orange: number;
+                        red: number;
+                    };
                 };
             };
         };
@@ -6149,6 +6347,11 @@ export interface operations {
                             high: number;
                             veryHigh: number;
                         } | null;
+                        alertWaitMinutes?: {
+                            yellow: number;
+                            orange: number;
+                            red: number;
+                        };
                     };
                 };
             };
@@ -6240,6 +6443,424 @@ export interface operations {
             };
         };
     };
+    CrowdController_forecast: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                templeId: unknown;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        forecast: {
+                            value: {
+                                /** @enum {string} */
+                                unit: "WAIT_MINUTES";
+                                horizonDays: number;
+                                cells: {
+                                    /** Format: date */
+                                    date: string;
+                                    hour: number;
+                                    p50: number;
+                                    lo: number;
+                                    hi: number;
+                                    /** @enum {string} */
+                                    vigilance: "GREEN" | "YELLOW" | "ORANGE" | "RED";
+                                    festival: {
+                                        key: string;
+                                        names: {
+                                            en: string;
+                                            hi: string;
+                                            ta: string;
+                                        };
+                                        templeFestival: boolean;
+                                    } | null;
+                                }[];
+                            };
+                            /** @enum {string} */
+                            dataClass: "OBSERVED" | "ESTIMATED" | "HISTORICAL" | "FORECAST" | "SIMULATED";
+                            /** Format: date-time */
+                            asOf: string;
+                            sourceIds: string[];
+                            confidence?: number;
+                            sampleSize?: number;
+                            method?: string;
+                            stale: boolean;
+                        } | null;
+                        model: {
+                            version: string;
+                            /** Format: date-time */
+                            ranAt: string;
+                            trainingWeeks: number;
+                            trainingPoints: number;
+                            maeMinutes: number | null;
+                            intervalCoverage: number | null;
+                            festivalDaysSeen: number;
+                        } | null;
+                    };
+                };
+            };
+            /** @description Requires temple permission crowd.read */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    CrowdController_modelRuns: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                templeId: unknown;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            version: string;
+                            /** Format: date-time */
+                            ranAt: string;
+                            trainingWeeks: number;
+                            trainingPoints: number;
+                            maeMinutes: number | null;
+                            intervalCoverage: number | null;
+                            festivalDaysSeen: number;
+                            /** Format: uuid */
+                            id: string;
+                            /** @enum {string} */
+                            status: "OK" | "SKIPPED" | "FAILED";
+                            /** @enum {string|null} */
+                            dataClass: "OBSERVED" | "ESTIMATED" | "HISTORICAL" | "FORECAST" | "SIMULATED" | null;
+                            note: string | null;
+                            bias: number | null;
+                        }[];
+                    };
+                };
+            };
+            /** @description Requires temple permission crowd.read */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    CrowdController_listAlerts: {
+        parameters: {
+            query?: {
+                state?: "active" | "recent";
+            };
+            header?: never;
+            path: {
+                templeId: unknown;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            /** Format: uuid */
+                            id: string;
+                            /** @enum {string} */
+                            kind: "CROWD_RISING" | "CROWD_EASING" | "FESTIVAL_PEAK" | "FORECAST_PEAK";
+                            /** @enum {string} */
+                            vigilance: "GREEN" | "YELLOW" | "ORANGE" | "RED";
+                            /** @enum {string} */
+                            dataClass: "OBSERVED" | "ESTIMATED" | "HISTORICAL" | "FORECAST" | "SIMULATED";
+                            gate: {
+                                /** Format: uuid */
+                                id: string;
+                                name: string;
+                            } | null;
+                            params: {
+                                waitMin?: number;
+                                waitMax?: number;
+                                /** @enum {string} */
+                                level?: "LOW" | "MODERATE" | "HIGH" | "VERY_HIGH";
+                                /** Format: date */
+                                date?: string;
+                                fromHour?: number;
+                                toHour?: number;
+                                festival?: {
+                                    key: string;
+                                    names: {
+                                        en: string;
+                                        hi: string;
+                                        ta: string;
+                                    };
+                                    templeFestival: boolean;
+                                };
+                            };
+                            /** Format: date-time */
+                            startsAt: string;
+                            /** Format: date-time */
+                            endsAt: string | null;
+                            /** Format: date-time */
+                            createdAt: string;
+                            /** Format: date-time */
+                            updatedAt: string;
+                            /** Format: date-time */
+                            resolvedAt: string | null;
+                            /** Format: date-time */
+                            acknowledgedAt: string | null;
+                            acknowledgedBy: string | null;
+                        }[];
+                    };
+                };
+            };
+            /** @description Requires temple permission crowd.read */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    CrowdController_acknowledge: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                alertId: string;
+                templeId: unknown;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        /** @enum {string} */
+                        kind: "CROWD_RISING" | "CROWD_EASING" | "FESTIVAL_PEAK" | "FORECAST_PEAK";
+                        /** @enum {string} */
+                        vigilance: "GREEN" | "YELLOW" | "ORANGE" | "RED";
+                        /** @enum {string} */
+                        dataClass: "OBSERVED" | "ESTIMATED" | "HISTORICAL" | "FORECAST" | "SIMULATED";
+                        gate: {
+                            /** Format: uuid */
+                            id: string;
+                            name: string;
+                        } | null;
+                        params: {
+                            waitMin?: number;
+                            waitMax?: number;
+                            /** @enum {string} */
+                            level?: "LOW" | "MODERATE" | "HIGH" | "VERY_HIGH";
+                            /** Format: date */
+                            date?: string;
+                            fromHour?: number;
+                            toHour?: number;
+                            festival?: {
+                                key: string;
+                                names: {
+                                    en: string;
+                                    hi: string;
+                                    ta: string;
+                                };
+                                templeFestival: boolean;
+                            };
+                        };
+                        /** Format: date-time */
+                        startsAt: string;
+                        /** Format: date-time */
+                        endsAt: string | null;
+                        /** Format: date-time */
+                        createdAt: string;
+                        /** Format: date-time */
+                        updatedAt: string;
+                        /** Format: date-time */
+                        resolvedAt: string | null;
+                        /** Format: date-time */
+                        acknowledgedAt: string | null;
+                        acknowledgedBy: string | null;
+                    };
+                };
+            };
+            /** @description Requires temple permission crowd.record */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    CrowdController_counterKeys: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                templeId: unknown;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            /** Format: uuid */
+                            id: string;
+                            name: string;
+                            gate: {
+                                /** Format: uuid */
+                                id: string;
+                                name: string;
+                            } | null;
+                            keyPrefix: string;
+                            /** Format: date-time */
+                            createdAt: string;
+                            /** Format: date-time */
+                            lastUsedAt: string | null;
+                            /** Format: date-time */
+                            revokedAt: string | null;
+                        }[];
+                    };
+                };
+            };
+            /** @description Requires temple permission temple.settings.manage */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    CrowdController_createCounterKey: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                templeId: unknown;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    name: string;
+                    /** Format: uuid */
+                    gateId?: string;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        name: string;
+                        gate: {
+                            /** Format: uuid */
+                            id: string;
+                            name: string;
+                        } | null;
+                        keyPrefix: string;
+                        /** Format: date-time */
+                        createdAt: string;
+                        /** Format: date-time */
+                        lastUsedAt: string | null;
+                        /** Format: date-time */
+                        revokedAt: string | null;
+                        key: string;
+                    };
+                };
+            };
+            /** @description Requires temple permission temple.settings.manage */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    CrowdController_revokeCounterKey: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                keyId: string;
+                templeId: unknown;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        name: string;
+                        gate: {
+                            /** Format: uuid */
+                            id: string;
+                            name: string;
+                        } | null;
+                        keyPrefix: string;
+                        /** Format: date-time */
+                        createdAt: string;
+                        /** Format: date-time */
+                        lastUsedAt: string | null;
+                        /** Format: date-time */
+                        revokedAt: string | null;
+                    };
+                };
+            };
+            /** @description Requires temple permission temple.settings.manage */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     PublicCrowdController_current: {
         parameters: {
             query?: never;
@@ -6290,6 +6911,8 @@ export interface operations {
                                 method?: string;
                                 stale: boolean;
                             } | null;
+                            /** @enum {string|null} */
+                            vigilance: "GREEN" | "YELLOW" | "ORANGE" | "RED" | null;
                         }[];
                         /** Format: date-time */
                         generatedAt: string;
@@ -6384,6 +7007,113 @@ export interface operations {
                                 until: string | null;
                             };
                         };
+                        alerts: {
+                            /** Format: uuid */
+                            id: string;
+                            /** @enum {string} */
+                            kind: "CROWD_RISING" | "CROWD_EASING" | "FESTIVAL_PEAK" | "FORECAST_PEAK";
+                            /** @enum {string} */
+                            vigilance: "GREEN" | "YELLOW" | "ORANGE" | "RED";
+                            /** @enum {string} */
+                            dataClass: "OBSERVED" | "ESTIMATED" | "HISTORICAL" | "FORECAST" | "SIMULATED";
+                            gate: {
+                                /** Format: uuid */
+                                id: string;
+                                name: string;
+                            } | null;
+                            params: {
+                                waitMin?: number;
+                                waitMax?: number;
+                                /** @enum {string} */
+                                level?: "LOW" | "MODERATE" | "HIGH" | "VERY_HIGH";
+                                /** Format: date */
+                                date?: string;
+                                fromHour?: number;
+                                toHour?: number;
+                                festival?: {
+                                    key: string;
+                                    names: {
+                                        en: string;
+                                        hi: string;
+                                        ta: string;
+                                    };
+                                    templeFestival: boolean;
+                                };
+                            };
+                            /** Format: date-time */
+                            startsAt: string;
+                            /** Format: date-time */
+                            endsAt: string | null;
+                            /** Format: date-time */
+                            updatedAt: string;
+                        }[];
+                    };
+                };
+            };
+        };
+    };
+    PublicCrowdController_forecast: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        forecast: {
+                            value: {
+                                /** @enum {string} */
+                                unit: "WAIT_MINUTES";
+                                horizonDays: number;
+                                cells: {
+                                    /** Format: date */
+                                    date: string;
+                                    hour: number;
+                                    p50: number;
+                                    lo: number;
+                                    hi: number;
+                                    /** @enum {string} */
+                                    vigilance: "GREEN" | "YELLOW" | "ORANGE" | "RED";
+                                    festival: {
+                                        key: string;
+                                        names: {
+                                            en: string;
+                                            hi: string;
+                                            ta: string;
+                                        };
+                                        templeFestival: boolean;
+                                    } | null;
+                                }[];
+                            };
+                            /** @enum {string} */
+                            dataClass: "OBSERVED" | "ESTIMATED" | "HISTORICAL" | "FORECAST" | "SIMULATED";
+                            /** Format: date-time */
+                            asOf: string;
+                            sourceIds: string[];
+                            confidence?: number;
+                            sampleSize?: number;
+                            method?: string;
+                            stale: boolean;
+                        } | null;
+                        model: {
+                            version: string;
+                            /** Format: date-time */
+                            ranAt: string;
+                            trainingWeeks: number;
+                            trainingPoints: number;
+                            maeMinutes: number | null;
+                            intervalCoverage: number | null;
+                            festivalDaysSeen: number;
+                        } | null;
                     };
                 };
             };
@@ -6415,9 +7145,18 @@ export interface operations {
                         darshanTypeId: string;
                         method: string;
                         /** @enum {string|null} */
-                        basis: "HISTORICAL_PATTERN" | "BOOKING_LOAD" | null;
+                        basis: "FORECAST" | "HISTORICAL_PATTERN" | "BOOKING_LOAD" | null;
                         /** @enum {string|null} */
                         basisDataClass: "OBSERVED" | "ESTIMATED" | "HISTORICAL" | "FORECAST" | "SIMULATED" | null;
+                        festival: {
+                            key: string;
+                            names: {
+                                en: string;
+                                hi: string;
+                                ta: string;
+                            };
+                            templeFestival: boolean;
+                        } | null;
                         items: {
                             /** Format: uuid */
                             slotId: string;
@@ -6427,6 +7166,11 @@ export interface operations {
                             localEnd: string;
                             score: number;
                             reasons: string[];
+                            reasonCodes: {
+                                /** @enum {string} */
+                                code: "QUIETER" | "MODERATE" | "BUSIEST" | "TYPICAL_WAIT" | "EXPECTED_WAIT" | "FEWER_BOOKINGS" | "PLENTY_LEFT";
+                                minutes?: number;
+                            }[];
                         }[];
                     };
                 };
@@ -6449,6 +7193,99 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    IngestController_ingest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    observations: {
+                        /** @enum {string} */
+                        metric: "QUEUE_LENGTH" | "WAIT_MINUTES" | "DENSITY_LEVEL";
+                        value: number;
+                        /** Format: date-time */
+                        observedAt?: string;
+                        /** Format: uuid */
+                        gateId?: string;
+                    }[];
+                };
+            };
+        };
+        responses: {
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        accepted: number;
+                    };
+                };
+            };
+        };
+    };
+    FestivalController_list: {
+        parameters: {
+            query?: {
+                from?: string;
+                to?: string;
+                temple?: string;
+                locale?: "en" | "hi" | "ta";
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            /** Format: uuid */
+                            id: string;
+                            key: string;
+                            name: string;
+                            altName: string;
+                            /** Format: date */
+                            startsOn: string;
+                            /** Format: date */
+                            endsOn: string;
+                            /** @enum {string} */
+                            kind: "NATIONAL" | "REGIONAL" | "TEMPLE";
+                            regions: ("AN" | "AP" | "AR" | "AS" | "BR" | "CH" | "CG" | "DH" | "DL" | "GA" | "GJ" | "HR" | "HP" | "JK" | "JH" | "KA" | "KL" | "LA" | "LD" | "MP" | "MH" | "MN" | "ML" | "MZ" | "NL" | "OD" | "PY" | "PB" | "RJ" | "SK" | "TN" | "TS" | "TR" | "UP" | "UK" | "WB")[];
+                            description: string;
+                            busy: boolean;
+                            /** @enum {string} */
+                            dateBasis: "PANCHANG" | "ANNOUNCED" | "EXPECTED";
+                            dateNote: string | null;
+                            source: {
+                                title: string;
+                                /** Format: uri */
+                                url: string;
+                            };
+                            /** Format: date */
+                            verifiedAt: string;
+                            temples: {
+                                slug: string;
+                                name: string;
+                                note: string;
+                            }[];
+                        }[];
+                        calculatedFor: string;
+                    };
+                };
             };
         };
     };
@@ -6729,7 +7566,7 @@ export interface operations {
                         };
                         jobs: {
                             /** @enum {string} */
-                            name: "outbox" | "schedule" | "holds" | "crowd" | "retention";
+                            name: "outbox" | "schedule" | "holds" | "crowd" | "retention" | "forecast";
                             /** Format: date-time */
                             lastRunAt: string | null;
                             expectedEverySeconds: number;
@@ -6757,64 +7594,6 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
-            };
-        };
-    };
-    FestivalController_list: {
-        parameters: {
-            query?: {
-                from?: string;
-                to?: string;
-                temple?: string;
-                locale?: "en" | "hi" | "ta";
-                limit?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        items: {
-                            /** Format: uuid */
-                            id: string;
-                            key: string;
-                            name: string;
-                            altName: string;
-                            /** Format: date */
-                            startsOn: string;
-                            /** Format: date */
-                            endsOn: string;
-                            /** @enum {string} */
-                            kind: "NATIONAL" | "REGIONAL" | "TEMPLE";
-                            regions: ("AN" | "AP" | "AR" | "AS" | "BR" | "CH" | "CG" | "DH" | "DL" | "GA" | "GJ" | "HR" | "HP" | "JK" | "JH" | "KA" | "KL" | "LA" | "LD" | "MP" | "MH" | "MN" | "ML" | "MZ" | "NL" | "OD" | "PY" | "PB" | "RJ" | "SK" | "TN" | "TS" | "TR" | "UP" | "UK" | "WB")[];
-                            description: string;
-                            busy: boolean;
-                            /** @enum {string} */
-                            dateBasis: "PANCHANG" | "ANNOUNCED" | "EXPECTED";
-                            dateNote: string | null;
-                            source: {
-                                title: string;
-                                /** Format: uri */
-                                url: string;
-                            };
-                            /** Format: date */
-                            verifiedAt: string;
-                            temples: {
-                                slug: string;
-                                name: string;
-                                note: string;
-                            }[];
-                        }[];
-                        calculatedFor: string;
-                    };
-                };
             };
         };
     };

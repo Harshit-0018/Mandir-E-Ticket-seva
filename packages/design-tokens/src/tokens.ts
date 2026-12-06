@@ -32,6 +32,16 @@ export interface ColorTokens {
   crowdModerate: string;
   crowdHigh: string;
   crowdVeryHigh: string;
+  // Crowd alert vigilance scale (R3): the Green / Yellow / Orange / Red warning colours used by India's
+  // weather and disaster services. Solid fills with their own text colour; always shown with words.
+  vigGreen: string;
+  onVigGreen: string;
+  vigYellow: string;
+  onVigYellow: string;
+  vigOrange: string;
+  onVigOrange: string;
+  vigRed: string;
+  onVigRed: string;
 }
 
 export const colors: Record<ThemeName, ColorTokens> = {
@@ -59,6 +69,14 @@ export const colors: Record<ThemeName, ColorTokens> = {
     crowdModerate: "#7A5F00",
     crowdHigh: "#B4410F",
     crowdVeryHigh: "#8E1B2C",
+    vigGreen: "#1E7B3F",
+    onVigGreen: "#FFFFFF",
+    vigYellow: "#F2C230",
+    onVigYellow: "#1F1B16",
+    vigOrange: "#E87722",
+    onVigOrange: "#1F1B16",
+    vigRed: "#B3261E",
+    onVigRed: "#FFFFFF",
   },
   dark: {
     background: "#15120F",
@@ -84,6 +102,14 @@ export const colors: Record<ThemeName, ColorTokens> = {
     crowdModerate: "#E9B949",
     crowdHigh: "#F08A4B",
     crowdVeryHigh: "#F28B82",
+    vigGreen: "#5CB87A",
+    onVigGreen: "#15120F",
+    vigYellow: "#F2C230",
+    onVigYellow: "#15120F",
+    vigOrange: "#F08A4B",
+    onVigOrange: "#15120F",
+    vigRed: "#EF6A62",
+    onVigRed: "#15120F",
   },
   contrast: {
     background: "#FFFFFF",
@@ -109,6 +135,14 @@ export const colors: Record<ThemeName, ColorTokens> = {
     crowdModerate: "#5C3B00",
     crowdHigh: "#8A2E00",
     crowdVeryHigh: "#6B0016",
+    vigGreen: "#004D1F",
+    onVigGreen: "#FFFFFF",
+    vigYellow: "#FFD400",
+    onVigYellow: "#000000",
+    vigOrange: "#E06A00",
+    onVigOrange: "#000000",
+    vigRed: "#7A0000",
+    onVigRed: "#FFFFFF",
   },
 };
 

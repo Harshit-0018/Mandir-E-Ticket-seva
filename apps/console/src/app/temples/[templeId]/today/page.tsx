@@ -12,6 +12,7 @@ import { useParams } from "next/navigation";
 import { type FormEvent, useCallback, useEffect, useState } from "react";
 import { AppShell } from "@/components/app-shell";
 import { CurrentCrowdList, formatClock, formatDateTime, istInputToIso } from "@/components/crowd-values";
+import { AlertsCard } from "@/components/crowd-v2";
 import { api } from "@/lib/api";
 import { problemMessage } from "@/lib/errors";
 import { t } from "@/lib/i18n";
@@ -34,6 +35,7 @@ function Today() {
   const membership =
     state.status === "ready" ? state.me.memberships.find((m) => m.templeId === templeId) : undefined;
   const canPause = membership ? templeRoleAllows(membership.role, "bookings.pause") : false;
+  const canAck = membership ? templeRoleAllows(membership.role, "crowd.record") : false;
 
   const [data, setData] = useState<OpsDashboard | null>(null);
   const [types, setTypes] = useState<ScheduleOverview["darshanTypes"]>([]);
@@ -125,6 +127,13 @@ function Today() {
             <Tile label={t("ops.noShow")} value={data.bookings.noShow} />
             <Tile label={t("ops.cancelled")} value={data.bookings.cancelled} />
           </section>
+
+          <AlertsCard
+            templeId={templeId}
+            canAck={canAck}
+            initial={data.alerts}
+            onChange={() => void load()}
+          />
 
           <Card>
             <div className="flex flex-wrap items-baseline justify-between gap-2">

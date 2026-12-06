@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { Image, Linking, Pressable, View } from "react-native";
 import { Availability } from "@/components/availability";
 import { CrowdCard } from "@/components/crowd-card";
+import { CrowdAlerts, ForecastCard } from "@/components/crowd-outlook";
 import { Badge, Body, Button, Card, Heading, Loading, Notice, Screen, Small } from "@/components/ui";
 import { WEB_URL } from "@/lib/config";
 import { commonsThumb, formatTime, stateName } from "@/lib/format";
@@ -84,7 +85,9 @@ export default function TempleScreen() {
           router.push({ pathname: "/narad", params: { temple: temple.slug, templeName: texts.name } })
         }
       />
+      <CrowdAlerts slug={temple.slug} />
       <CrowdCard slug={temple.slug} />
+      <ForecastCard slug={temple.slug} />
 
       {(mode === "NATIVE" || mode === "DEMO") && <Availability slug={temple.slug} demo={mode === "DEMO"} />}
       {mode === "EXTERNAL_OFFICIAL" && d.links.officialBookingUrl && (

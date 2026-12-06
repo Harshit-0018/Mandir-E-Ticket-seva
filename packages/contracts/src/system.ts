@@ -19,7 +19,8 @@ export const SystemStatus = z.object({
   checks: z.object({ database: Check, postgis: Check, cache: Check }),
   jobs: z.array(
     z.object({
-      name: z.enum(["outbox", "schedule", "holds", "crowd", "retention"]),
+      /** `forecast` is the hourly Python forecaster (R3), timed from its last stored run. */
+      name: z.enum(["outbox", "schedule", "holds", "crowd", "retention", "forecast"]),
       lastRunAt: z.iso.datetime().nullable(),
       expectedEverySeconds: z.number().int(),
       status: JobStatus,

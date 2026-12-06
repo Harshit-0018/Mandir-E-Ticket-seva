@@ -44,7 +44,14 @@ describe("M8 operations: status page, retention, security headers, demo access",
     expect(before.checks.database.ok).toBe(true);
     expect(before.checks.cache.ok).toBe(true);
     expect(before.checks.postgis.detail).toMatch(/^PostGIS \d/);
-    expect(before.jobs.map((j) => j.name)).toEqual(["outbox", "schedule", "holds", "crowd", "retention"]);
+    expect(before.jobs.map((j) => j.name)).toEqual([
+      "outbox",
+      "schedule",
+      "holds",
+      "crowd",
+      "retention",
+      "forecast",
+    ]);
 
     // A job reports a heartbeat after a successful run; server errors are counted.
     await h.app.get(RetentionSweeper).runOnce();

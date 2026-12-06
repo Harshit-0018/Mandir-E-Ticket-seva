@@ -23,7 +23,9 @@ export function PushHandler() {
     // Only our own app routes, never a link from elsewhere.
     if (
       typeof path === "string" &&
-      /^\/(bookings\/[A-Z0-9]{6,20}|book\?slot=[0-9a-f-]{36}&hold=[0-9a-f-]{36})$/.test(path)
+      /^\/(bookings\/[A-Z0-9]{6,20}|book\?slot=[0-9a-f-]{36}&hold=[0-9a-f-]{36}|temples\/[a-z0-9-]{1,80})$/.test(
+        path,
+      )
     )
       router.push(path as Href);
     void Notifications.clearLastNotificationResponseAsync();

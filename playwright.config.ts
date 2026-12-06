@@ -49,6 +49,8 @@ export default defineConfig({
         RUN_OUTBOX_WORKER: "true",
         OUTBOX_POLL_MS: "200",
         HOLD_SWEEP_MS: "2000",
+        // Crowd alerts (R3) are evaluated on every crowd sweep.
+        CROWD_SWEEP_MS: "10000",
         CONSOLE_URL: "http://localhost:3001",
         WEB_URL: "http://localhost:3000",
         // The mobile app's web build (R2) calls the API from its own origin.

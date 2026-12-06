@@ -31,13 +31,26 @@ describe("crowd contracts", () => {
       sourceIds: ["s"],
       stale: false,
     };
-    expect(ZoneCrowd.safeParse({ gateId: null, name: null, level: v, wait: null }).success).toBe(false);
     expect(
-      ZoneCrowd.safeParse({ gateId: null, name: null, level: { ...v, confidence: 0.7 }, wait: null }).success,
+      ZoneCrowd.safeParse({ gateId: null, name: null, level: v, wait: null, vigilance: null }).success,
+    ).toBe(false);
+    expect(
+      ZoneCrowd.safeParse({
+        gateId: null,
+        name: null,
+        level: { ...v, confidence: 0.7 },
+        wait: null,
+        vigilance: null,
+      }).success,
     ).toBe(true);
     expect(
-      ZoneCrowd.safeParse({ gateId: null, name: null, level: { ...v, dataClass: "OBSERVED" }, wait: null })
-        .success,
+      ZoneCrowd.safeParse({
+        gateId: null,
+        name: null,
+        level: { ...v, dataClass: "OBSERVED" },
+        wait: null,
+        vigilance: "ORANGE",
+      }).success,
     ).toBe(true);
   });
 

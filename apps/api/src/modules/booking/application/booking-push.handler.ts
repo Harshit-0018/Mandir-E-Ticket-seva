@@ -1,8 +1,9 @@
 import { Inject, Injectable, type OnModuleInit } from "@nestjs/common";
+import { CROWD_ALERT_RAISED_EVENT, CrowdAlertRaisedPayload } from "@mds/contracts";
 import { z } from "zod";
-import { PushService } from "../../notifications/index.js";
+import { crowdAlertCopy, PushService } from "../../notifications/index.js";
 import { OutboxDispatcher } from "../../outbox/index.js";
-import { BOOKING_CANCELLED, BOOKING_CONFIRMED, BOOKING_REMINDER } from "./booking.service.js";
+import { BOOKING_CANCELLED, BOOKING_CONFIRMED, BOOKING_REMINDER, BookingService } from "./booking.service.js";
 import { WAITLIST_OFFERED } from "./waitlist.service.js";
 
 const Facts = z.object({
@@ -36,6 +37,7 @@ export class BookingPushHandler implements OnModuleInit {
   constructor(
     @Inject(OutboxDispatcher) private readonly dispatcher: OutboxDispatcher,
     @Inject(PushService) private readonly push: PushService,
+    @Inject(BookingService) private readonly bookings: BookingService,
   ) {}
 
   onModuleInit(): void {
@@ -59,6 +61,22 @@ export class BookingPushHandler implements OnModuleInit {
         { ...p.data, deadline: `${deadlineFmt.format(new Date(p.data.expiresAt))} IST` },
         `/book?slot=${p.data.slotId}&hold=${p.data.holdId}`,
       );
+    });
+    // Crowd alerts (R3): everyone with a confirmed booking at the temple on the alert's day.
+    this.dispatcher.register(CROWD_ALERT_RAISED_EVENT, async (event) => {
+      const p = CrowdAlertRaisedPayload.safeParse(event.payload);
+      if (!p.success) return;
+      try {
+        const users = await this.bookings.bookersOn(p.data.templeId, p.data.localDate);
+        await this.push.notifyUsers(
+          users,
+          "CROWD_ALERT",
+          (locale) => crowdAlertCopy(locale, p.data),
+          `/temples/${p.data.templeSlug}`,
+        );
+      } catch {
+        // Best effort, like every push: never make the outbox retry.
+      }
     });
   }
 }

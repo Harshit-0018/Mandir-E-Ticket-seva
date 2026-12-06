@@ -40,6 +40,10 @@ describe.each(Object.keys(colors) as ThemeName[])("theme %s — WCAG 2.2 AA cont
     expect(contrastRatio(t.onInfo, t.info)).toBeGreaterThanOrEqual(TEXT_AA);
   });
 
+  it.each(["Green", "Yellow", "Orange", "Red"] as const)("vigilance %s text meets 4.5:1 on its fill", (v) => {
+    expect(contrastRatio(t[`onVig${v}`], t[`vig${v}`])).toBeGreaterThanOrEqual(TEXT_AA);
+  });
+
   it("focus ring meets 3:1 against background", () => {
     expect(contrastRatio(t.focusRing, t.background)).toBeGreaterThanOrEqual(UI_AA);
   });
