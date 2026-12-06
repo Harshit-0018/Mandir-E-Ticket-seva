@@ -14,7 +14,11 @@ dir="${1:?backup directory}"
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
 
-existing="$(psql "$TARGET_DATABASE_URL" -XAtc "select count(*) from pg_tables where schemaname = 'public'")"
+# Tables that belong to an extension (e.g. PostGIS's spatial_ref_sys in a PostGIS image) do not count.
+existing="$(psql "$TARGET_DATABASE_URL" -XAtc "
+  select count(*) from pg_class c join pg_namespace n on n.oid = c.relnamespace
+   where n.nspname = 'public' and c.relkind in ('r', 'p')
+     and not exists (select 1 from pg_depend d where d.objid = c.oid and d.deptype = 'e')")"
 if (( existing > 0 )); then
   echo "Refusing to restore: the target database is not empty ($existing tables)." >&2
   exit 1
