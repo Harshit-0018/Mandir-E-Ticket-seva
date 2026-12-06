@@ -3,6 +3,7 @@
 import { Alert, Button, Card, TextField } from "@mds/ui-web";
 import { useRouter } from "next/navigation";
 import { type FormEvent, useEffect, useState } from "react";
+import { FamilyMembers } from "@/components/family-members";
 import { API_URL } from "@/lib/api";
 import { api } from "@/lib/client";
 import { useLocalePath, useT } from "@/lib/i18n-client";
@@ -136,6 +137,10 @@ export default function AccountPage() {
                 </div>
               </form>
             </section>
+          </Card>
+
+          <Card>
+            <FamilyMembers />
           </Card>
 
           <Card>

@@ -15,10 +15,17 @@ from datetime import UTC, datetime, timedelta
 import psycopg
 
 from . import MODEL_VERSION
-from .model import MIN_HISTORY_DAYS, backtest, fit, predict
+from .model import MIN_HISTORY_DAYS, Backtest, backtest, fit, predict
 from .store import ist_today
 
 log = logging.getLogger("forecast")
+
+
+def _note(bt: Backtest | None) -> str:
+    if bt is None:
+        return "Not enough history yet to measure accuracy"
+    how = "checked on the last week" if bt.calibrated else "not yet checked on an unseen week"
+    return f"Ranges widened ×{bt.widen:.2f} so about 80% of hours fall inside ({how})"
 
 
 def run(
@@ -68,7 +75,7 @@ def run(
                 bt = backtest(hist, fests, today)
                 cells = [
                     c
-                    for c in predict(model, days, fests)
+                    for c in predict(model, days, fests, bt.widen if bt else 1.0)
                     if not (c.day == today and c.hour < (now + store.IST).hour)
                 ]
                 data_class = "SIMULATED" if store.any_simulated(conn, sources) else "FORECAST"
@@ -81,7 +88,7 @@ def run(
                         "mae": bt.mae if bt else None,
                         "coverage": bt.coverage if bt else None,
                         "bias": bt.bias if bt else None,
-                        "note": None if bt else "Not enough history yet to measure accuracy",
+                        "note": _note(bt),
                     },
                     cells,
                     sources,

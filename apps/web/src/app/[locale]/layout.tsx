@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
+import { connection } from "next/server";
 import type { ReactNode } from "react";
 import { isLocale, LOCALES } from "@mds/i18n";
 import { OfflineBanner } from "@/components/offline-banner";
@@ -44,6 +45,8 @@ export default async function RootLayout({
   children: ReactNode;
   params: Promise<{ locale: string }>;
 }) {
+  // Every page is rendered per request so it can carry its own CSP nonce (ADR-043).
+  await connection();
   const { locale: raw } = await params;
   if (!isLocale(raw)) notFound();
   const { t } = await getI18n();

@@ -1,3 +1,4 @@
+import { reportError } from "../../../infra/monitoring/error-reporting.js";
 import { Inject, Injectable, Logger } from "@nestjs/common";
 import { PATTERN_WEEKS } from "@mds/contracts";
 import { gte, sql } from "drizzle-orm";
@@ -40,7 +41,10 @@ export class CrowdSweeper {
     const tick = () => {
       if (this.running) return;
       this.running = this.runOnce()
-        .catch((err: unknown) => this.log.error({ err }, "Crowd sweep failed"))
+        .catch((err: unknown) => {
+          this.log.error({ err }, "Crowd sweep failed");
+          reportError(err, { job: "crowd" });
+        })
         .finally(() => (this.running = null));
     };
     tick();

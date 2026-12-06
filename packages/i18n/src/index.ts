@@ -32,6 +32,7 @@ export const WEBSITE_PREFIXES = [
   "sourceType.",
   "avail.",
   "account.",
+  "family.",
   "signin.",
   "book.",
   "bookings.",

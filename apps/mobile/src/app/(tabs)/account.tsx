@@ -2,6 +2,7 @@ import { type Locale, LOCALE_NAMES } from "@mds/i18n";
 import { router } from "expo-router";
 import { useState } from "react";
 import { Linking } from "react-native";
+import { FamilyCard } from "@/components/family";
 import { NotificationsCard } from "@/components/notifications-card";
 import { Body, Button, Card, Choices, Field, Heading, Loading, Notice, Screen, Small } from "@/components/ui";
 import { WEB_URL } from "@/lib/config";
@@ -59,6 +60,7 @@ export default function AccountScreen() {
           <Button kind="secondary" label={t("account.signOut")} onPress={() => void signOut()} />
         </Card>
       )}
+      {session.status === "signed-in" && <FamilyCard />}
       {session.status === "signed-in" && <NotificationsCard />}
       {session.status === "signed-in" && session.memberships.some((m) => GATE_ROLES.includes(m.role)) && (
         <Card>

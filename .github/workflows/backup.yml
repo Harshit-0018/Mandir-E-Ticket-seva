@@ -1,0 +1,74 @@
+# Nightly encrypted database backup and recovery drill (ADR-043, docs/BACKUP_RESTORE.md). Free.
+#
+# Neon's free plan can only rewind the last 6 hours, so every night this dumps the production database,
+# encrypts it (AES-256) with a passphrase only the founder holds, keeps it as a workflow artifact for 30 days,
+# and immediately proves it restores: a throwaway PostGIS database gets the backup, every table's row count
+# must match, migrations, PostGIS and core invariants are checked. A failure emails the repository owner.
+#
+# Secrets: BACKUP_PASSPHRASE (required; keep a copy in your password manager — without it the backups cannot
+# be opened) and the database address: BACKUP_DATABASE_URL, or FORECAST_DATABASE_URL if that is the same.
+# Without them the workflow does nothing and succeeds.
+name: Database backup
+
+on:
+  schedule:
+    - cron: "43 21 * * *" # 03:13 IST
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: database-backup
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    name: Back up, then prove the backup restores
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      DATABASE_URL: ${{ secrets.BACKUP_DATABASE_URL || secrets.FORECAST_DATABASE_URL }}
+      BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+    steps:
+      - name: Skip when not configured
+        id: check
+        run: |
+          if [ -z "$DATABASE_URL" ] || [ -z "$BACKUP_PASSPHRASE" ]; then
+            echo "Backup secrets are not set: nothing to do." >> "$GITHUB_STEP_SUMMARY"
+            echo "run=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@v5
+        if: steps.check.outputs.run == 'true'
+      - name: Install PostgreSQL client tools matching the server
+        id: pg
+        if: steps.check.outputs.run == 'true'
+        run: |
+          sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y >/dev/null
+          sudo apt-get install -y -qq postgresql-client-18 >/dev/null
+          major=$(( $(/usr/lib/postgresql/18/bin/psql "$DATABASE_URL" -XAtc 'show server_version_num') / 10000 ))
+          sudo apt-get install -y -qq "postgresql-client-$major" >/dev/null
+          echo "/usr/lib/postgresql/$major/bin" >> "$GITHUB_PATH"
+          echo "major=$major" >> "$GITHUB_OUTPUT"
+      - name: Back up (encrypted)
+        if: steps.check.outputs.run == 'true'
+        run: scripts/backup/backup.sh backup
+      - name: Keep the backup for 30 days
+        if: steps.check.outputs.run == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: mds-backup-${{ github.run_id }}
+          path: backup/
+          retention-days: 30
+          if-no-files-found: error
+      - name: Recovery drill — restore into a throwaway database and verify
+        if: steps.check.outputs.run == 'true'
+        env:
+          TARGET_DATABASE_URL: postgres://drill:drill@localhost:55432/drill
+        run: |
+          docker run -d --name drill -e POSTGRES_USER=drill -e POSTGRES_PASSWORD=drill -e POSTGRES_DB=drill \
+            -p 55432:5432 "postgis/postgis:${{ steps.pg.outputs.major }}-3.5" >/dev/null
+          for _ in $(seq 1 60); do pg_isready -h localhost -p 55432 -U drill >/dev/null 2>&1 && break; sleep 2; done
+          scripts/backup/restore-check.sh backup | tee -a "$GITHUB_STEP_SUMMARY"

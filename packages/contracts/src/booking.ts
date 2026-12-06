@@ -165,3 +165,16 @@ export type WaitlistEntry = z.infer<typeof WaitlistEntry>;
 
 export const WaitlistList = z.object({ items: z.array(WaitlistEntry) });
 export type WaitlistList = z.infer<typeof WaitlistList>;
+
+// ---------- saved family members (R4 prep) ----------
+
+/** People saved on the account to fill in bookings quickly: a name and an age band only (no ID numbers). */
+export const MAX_SAVED_ATTENDEES = 12;
+export const SavedAttendee = Attendee.extend({
+  id: z.uuid(),
+  createdAt: z.iso.datetime(),
+  updatedAt: z.iso.datetime(),
+});
+export type SavedAttendee = z.infer<typeof SavedAttendee>;
+export const SavedAttendeeList = z.object({ items: z.array(SavedAttendee), max: z.number().int() });
+export type SavedAttendeeList = z.infer<typeof SavedAttendeeList>;

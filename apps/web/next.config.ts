@@ -1,7 +1,6 @@
+import { withSentryConfig } from "@sentry/nextjs/config";
 import type { NextConfig } from "next";
 
-const API = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000";
-const dev = process.env.NODE_ENV !== "production";
 /**
  * Free hosting (ADR-038): when the API lives on another site (e.g. *.onrender.com), the browser calls it
  * through this site at /backend, so session cookies stay first-party. Set NEXT_PUBLIC_API_URL to
@@ -9,33 +8,12 @@ const dev = process.env.NODE_ENV !== "production";
  */
 const PROXY_TARGET = process.env.API_PROXY_TARGET?.replace(/\/$/, "");
 
-/**
- * Content Security Policy (M8, ADR-034). Scripts and styles only from this site; the API is the only
- * other origin the browser talks to. 'unsafe-inline' scripts are needed by Next.js's inline bootstrap
- * without per-request nonces (nonces would make every page dynamic and disable ISR) — see SECURITY_REVIEW.md.
- */
-function csp(extra: { img?: string } = {}): string {
-  return [
-    "default-src 'self'",
-    `script-src 'self' 'unsafe-inline'${dev ? " 'unsafe-eval'" : ""}`,
-    "style-src 'self' 'unsafe-inline'",
-    `img-src 'self' data: blob:${extra.img ? ` ${extra.img}` : ""}`,
-    "font-src 'self' data:",
-    `connect-src 'self'${API.startsWith("http") ? ` ${API}` : ""}`,
-    "media-src 'self' blob:",
-    "object-src 'none'",
-    "base-uri 'self'",
-    "form-action 'self'",
-    "frame-ancestors 'none'",
-  ].join("; ");
-}
-
+// The Content-Security-Policy is set per request with a nonce in src/proxy.ts (lib/csp.ts).
 const securityHeaders = [
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
   { key: "Permissions-Policy", value: "camera=(), microphone=(self), geolocation=()" },
   { key: "X-Frame-Options", value: "DENY" },
-  { key: "Content-Security-Policy", value: csp({ img: "https://upload.wikimedia.org" }) },
 ];
 
 const config: NextConfig = {
@@ -59,4 +37,13 @@ const config: NextConfig = {
   },
 };
 
-export default config;
+// Error reporting (ADR-043). Source maps are uploaded only when SENTRY_AUTH_TOKEN, SENTRY_ORG and
+// SENTRY_PROJECT are set in the build environment; otherwise the build is unchanged.
+export default withSentryConfig(config, {
+  org: process.env.SENTRY_ORG,
+  project: process.env.SENTRY_PROJECT,
+  authToken: process.env.SENTRY_AUTH_TOKEN,
+  silent: true,
+  telemetry: false,
+  sourcemaps: { disable: !process.env.SENTRY_AUTH_TOKEN },
+});

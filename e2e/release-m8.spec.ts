@@ -26,6 +26,16 @@ test("M8: about/privacy/terms in both languages, security headers, clean console
   const headers = home!.headers();
   expect(headers["content-security-policy"]).toContain("frame-ancestors 'none'");
   expect(headers["content-security-policy"]).toContain("object-src 'none'");
+  // Scripts run only with this response's nonce (ADR-043): no 'unsafe-inline', a fresh nonce per page.
+  const scriptSrc = (h: Record<string, string>) =>
+    h["content-security-policy"]!.split(";").find((d) => d.trim().startsWith("script-src"))!;
+  expect(scriptSrc(headers)).toMatch(/'nonce-[A-Za-z0-9+/=]{20,}' 'strict-dynamic'/);
+  expect(scriptSrc(headers)).not.toContain("unsafe-inline");
+  const again = (await visitor.request.get(WEB)).headers();
+  expect(scriptSrc(again)).not.toBe(scriptSrc(headers));
+  const consoleHome = (await visitor.request.get(CONSOLE)).headers();
+  expect(scriptSrc(consoleHome)).toMatch(/'nonce-/);
+  expect(scriptSrc(consoleHome)).not.toContain("unsafe-inline");
   expect(headers["x-frame-options"]).toBe("DENY");
   await expect(visitor.getByRole("link", { name: "Sign in" })).toBeVisible();
 

@@ -43,6 +43,9 @@ export const EnvSchema = z
           .filter(Boolean),
       ),
     APP_VERSION: z.string().default("0.1.0"),
+    /** Optional error reporting (ADR-043); read directly by infra/monitoring/error-reporting.ts. */
+    SENTRY_DSN: z.url().optional(),
+    SENTRY_ENVIRONMENT: z.string().optional(),
     OPENAPI_UI: bool("true"),
 
     // Authentication (ADR-011)

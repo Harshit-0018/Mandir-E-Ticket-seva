@@ -16,7 +16,8 @@ export const SystemStatus = z.object({
   startedAt: z.iso.datetime(),
   checkedAt: z.iso.datetime(),
   uptimeSeconds: z.number().int(),
-  checks: z.object({ database: Check, postgis: Check, cache: Check }),
+  /** `tenantIsolation`: PostgreSQL row-level security confines temple workspaces to their temple (ADR-043). */
+  checks: z.object({ database: Check, postgis: Check, cache: Check, tenantIsolation: Check }),
   jobs: z.array(
     z.object({
       /** `forecast` is the hourly Python forecaster (R3), timed from its last stored run. */

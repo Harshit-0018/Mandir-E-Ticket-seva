@@ -99,6 +99,13 @@
       "when": 1796538303429,
       "tag": "0013_crowd_v2",
       "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1796552707899,
+      "tag": "0014_saved_attendees_rls",
+      "breakpoints": true
     }
   ]
 }

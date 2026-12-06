@@ -1,3 +1,4 @@
+import { reportError } from "../../../infra/monitoring/error-reporting.js";
 import { Inject, Injectable, Logger } from "@nestjs/common";
 import { and, eq, isNull, lte, sql } from "drizzle-orm";
 import { DRIZZLE, type Database } from "../../../infra/database/database.module.js";
@@ -116,6 +117,7 @@ export class OutboxDispatcher {
               ...(attempts >= MAX_ATTEMPTS ? { failedAt: new Date() } : {}),
             })
             .where(eq(outbox.id, row.id));
+          if (attempts >= MAX_ATTEMPTS) reportError(err, { job: "outbox", event: row.eventType });
         }
       }
       return due.length;

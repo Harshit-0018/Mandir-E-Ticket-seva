@@ -283,6 +283,8 @@ describe("tenancy", () => {
         "/me/waitlist",
         "/waitlist/:entryId/leave",
         // Push devices are registered to and removed from the signed-in account only (push.int-test.ts).
+        "/me/attendees",
+        "/me/attendees/:attendeeId",
         "/me/push-devices",
         "/me/push-devices/unregister",
       ]);

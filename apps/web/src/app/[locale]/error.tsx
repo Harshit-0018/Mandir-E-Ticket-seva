@@ -1,10 +1,22 @@
 "use client";
 
 import { Alert, Button } from "@mds/ui-web";
+import * as Sentry from "@sentry/nextjs";
+import { useEffect } from "react";
 import { useLocalePath, useT } from "@/lib/i18n-client";
 
 /** Any unexpected failure on a page: say so plainly, offer a retry and a way home. */
-export default function PageError({ reset }: { error: Error & { digest?: string }; reset: () => void }) {
+export default function PageError({
+  error,
+  reset,
+}: {
+  error: Error & { digest?: string };
+  reset: () => void;
+}) {
+  // Reported only when error reporting is configured (ADR-043).
+  useEffect(() => {
+    Sentry.captureException(error);
+  }, [error]);
   const t = useT();
   const lp = useLocalePath();
   return (

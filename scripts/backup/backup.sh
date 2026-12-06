@@ -1,0 +1,49 @@
+#!/usr/bin/env bash
+# Encrypted logical backup of the production database (ADR-043, docs/BACKUP_RESTORE.md).
+#
+#   DATABASE_URL=...  BACKUP_PASSPHRASE=...  scripts/backup/backup.sh <output-dir>
+#
+# Writes <output-dir>/mds-backup.dump.gpg (pg_dump custom format, AES-256 with the passphrase) and
+# <output-dir>/manifest.json (row counts per table, server version, time) used by the restore check.
+# Nothing unencrypted is left behind. Needs pg_dump/psql of the server's major version or newer, and gpg.
+set -euo pipefail
+
+out="${1:?output directory}"
+: "${DATABASE_URL:?DATABASE_URL is required}"
+: "${BACKUP_PASSPHRASE:?BACKUP_PASSPHRASE is required}"
+mkdir -p "$out"
+work="$(mktemp -d)"
+trap 'rm -rf "$work"' EXIT
+
+server_num="$(psql "$DATABASE_URL" -XAtc 'show server_version_num')"
+server_major=$((server_num / 10000))
+client_major="$(pg_dump --version | grep -oE '[0-9]+' | head -1)"
+if (( client_major < server_major )); then
+  echo "pg_dump $client_major is older than the server ($server_major); install postgresql-client-$server_major" >&2
+  exit 1
+fi
+
+# Exact row counts of every table we own, for the restore check (partitions counted through their parent).
+psql "$DATABASE_URL" -XAt -v ON_ERROR_STOP=1 > "$work/counts.tsv" <<'SQL'
+select c.relname, (xpath('/row/n/text()',
+       query_to_xml(format('select count(*) as n from only %I.%I', n.nspname, c.relname), false, true, '')))[1]::text
+  from pg_class c join pg_namespace n on n.oid = c.relnamespace
+ where n.nspname = 'public' and c.relkind in ('r', 'p') and not c.relispartition
+ order by 1;
+SQL
+
+pg_dump "$DATABASE_URL" --format=custom --no-owner --no-privileges --compress=9 --file="$work/db.dump"
+gpg --batch --yes --quiet --pinentry-mode loopback --passphrase-fd 3 \
+  --symmetric --cipher-algo AES256 --output "$out/mds-backup.dump.gpg" "$work/db.dump" 3<<<"$BACKUP_PASSPHRASE"
+
+python3 - "$work/counts.tsv" "$server_num" > "$out/manifest.json" <<'PY'
+import json, sys, datetime
+rows = [l.split("|") for l in open(sys.argv[1]).read().splitlines() if l]
+print(json.dumps({
+    "createdAt": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"),
+    "serverVersionNum": int(sys.argv[2]),
+    "tables": {name: int(n) for name, n in rows},
+}, indent=1, sort_keys=True))
+PY
+size=$(du -h "$out/mds-backup.dump.gpg" | cut -f1)
+echo "Backup written: $out/mds-backup.dump.gpg ($size), $(grep -c '"' "$out/manifest.json") manifest lines"

@@ -12,7 +12,7 @@ import type { Principal } from "../../../common/auth/principal.js";
 import { Clock } from "../../../common/clock.js";
 import { DRIZZLE, type Database } from "../../../infra/database/database.module.js";
 import { AuditService } from "../../audit/index.js";
-import { BookingService, WaitlistService } from "../../booking/index.js";
+import { BookingService, SavedAttendeesService, WaitlistService } from "../../booking/index.js";
 import { UserLifecycleService } from "../../identity/index.js";
 import { PushService } from "../../notifications/index.js";
 import { memberships, temples } from "../../tenancy/infra/schema.js";
@@ -33,10 +33,11 @@ export class PrivacyService {
     @Inject(WaitlistService) private readonly waitlist: WaitlistService,
     @Inject(UserLifecycleService) private readonly users: UserLifecycleService,
     @Inject(PushService) private readonly push: PushService,
+    @Inject(SavedAttendeesService) private readonly saved: SavedAttendeesService,
   ) {}
 
   async export(p: Principal): Promise<AccountExport> {
-    const [profile, bookings, waitlist, rows, notificationDevices] = await Promise.all([
+    const [profile, bookings, waitlist, rows, notificationDevices, savedAttendees] = await Promise.all([
       this.users.profile(p.userId),
       this.bookings.exportForUser(p.userId),
       this.waitlist.exportForUser(p.userId),
@@ -54,6 +55,7 @@ export class PrivacyService {
         .where(and(eq(memberships.userId, p.userId), eq(memberships.status, "ACTIVE")))
         .orderBy(asc(temples.name)),
       this.push.devicesForExport(p.userId),
+      this.saved.exportForUser(p.userId),
     ]);
     return {
       exportedAt: this.clock.now().toISOString(),
@@ -72,6 +74,7 @@ export class PrivacyService {
       platformRoles: p.platformRoles.map((r) => PlatformRole.parse(r)),
       bookings,
       waitlist,
+      savedAttendees,
       notificationDevices,
     };
   }
@@ -85,6 +88,7 @@ export class PrivacyService {
       const leftWaitlist = await this.waitlist.closeForDeletedUser(tx, p.userId);
       const closed = await this.bookings.closeForDeletedUser(tx, actor);
       await this.push.removeAllForUser(tx, p.userId);
+      const savedPeople = await this.saved.removeAllForUser(tx, p.userId);
       await this.users.anonymise(tx, p.userId, email, now);
       await this.audit.record(tx, {
         actor,
@@ -95,6 +99,7 @@ export class PrivacyService {
           cancelledBookings: closed.cancelled,
           releasedHolds: closed.holdsReleased,
           leftWaitlist,
+          savedPeople,
         },
         requestId,
       });

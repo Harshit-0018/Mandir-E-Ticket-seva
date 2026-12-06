@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { headers } from "next/headers";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -20,12 +21,9 @@ import { getUpcomingFestivals, istToday } from "@/lib/festivals";
 import { getI18n } from "@/lib/i18n";
 import { languageAlternates, stateName } from "@/lib/locale";
 
-// Profiles are rendered on first request, cached, and refreshed when the API publishes a change.
-export const revalidate = 3600;
-export const dynamicParams = true;
-export function generateStaticParams() {
-  return [];
-}
+// Rendered per request (CSP nonce, ADR-043); the profile data itself is cached by fetch and refreshed when
+// the API publishes a change (tags).
+export const dynamic = "force-dynamic";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -139,7 +137,11 @@ export default async function TemplePage({ params }: Props) {
     <TempleLiveProvider slug={temple.slug}>
       <article className="mx-auto flex max-w-6xl flex-col gap-8 px-4 py-8 sm:px-6 sm:py-10">
         {!isDemo && (
-          <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(temple) }} />
+          <script
+            type="application/ld+json"
+            nonce={(await headers()).get("x-nonce") ?? undefined}
+            dangerouslySetInnerHTML={{ __html: jsonLd(temple) }}
+          />
         )}
 
         {isDemo && <Alert tone="info">{t("temple.demoBanner")}</Alert>}

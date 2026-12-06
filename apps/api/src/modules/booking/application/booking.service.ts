@@ -418,6 +418,18 @@ export class BookingService {
   // ---------- admission (used by the ticketing module) ----------
 
   /** A temple's booking by reference, locked for update when admitting. */
+  /**
+   * Whether a booking with this reference exists at any temple. Says nothing else about it. Runs past
+   * row-level security on purpose (SQL function `mds_booking_ref_exists`, ADR-043): the gate must be able
+   * to answer "this pass is for another temple".
+   */
+  async refExistsAnywhere(tx: Tx, ref: string): Promise<boolean> {
+    const rows = await tx.execute<{ ok: boolean }>(
+      sql`select mds_booking_ref_exists(${ref.toUpperCase()}) as ok`,
+    );
+    return Boolean(rows[0]?.ok);
+  }
+
   async findForAdmission(
     tx: Tx,
     templeId: string | null,

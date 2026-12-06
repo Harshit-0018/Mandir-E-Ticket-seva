@@ -6,6 +6,7 @@ import { Alert } from "@mds/ui-web";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { type FormEvent, Suspense, useCallback, useEffect, useRef, useState } from "react";
+import { useFamily } from "@/components/family-members";
 import { api, problemText, useAccount } from "@/lib/client";
 import { formatTime } from "@/lib/format";
 import { useLocale, useLocalePath, useT } from "@/lib/i18n-client";
@@ -68,6 +69,8 @@ function Book() {
   const [full, setFull] = useState(false);
   const [waiting, setWaiting] = useState<WaitlistEntry | null>(null);
   const [offerGone, setOfferGone] = useState(false);
+  const family = useFamily(hold !== null);
+  const [saveNew, setSaveNew] = useState(false);
   const holdKey = useActionKey();
   const confirmKey = useActionKey();
 
@@ -208,6 +211,7 @@ function Book() {
       });
       if (data) {
         storage()?.removeItem(HOLD_KEY);
+        if (saveNew) await saveNewPeople();
         router.push(lp(`/bookings/${data.ref}?new=1`));
         return;
       }
@@ -219,6 +223,29 @@ function Book() {
     } finally {
       setBusy(null);
     }
+  }
+
+  /** After a booking, adds the names that are not on the family list yet (best effort, never blocks). */
+  async function saveNewPeople() {
+    const known = new Set(family.items.map((f) => f.displayName.trim().toLowerCase()));
+    const fresh = people.filter(
+      (p) => p.displayName.trim() && !known.has(p.displayName.trim().toLowerCase()),
+    );
+    for (const p of fresh.slice(0, Math.max(0, family.max - family.items.length))) {
+      await api
+        .POST("/v1/me/attendees", { body: { displayName: p.displayName.trim(), ageBand: p.ageBand } })
+        .catch(() => undefined);
+    }
+  }
+
+  /** Puts a saved person into the first empty row, or takes them off again. */
+  function toggleFamily(name: string, ageBand: AgeBand) {
+    setPeople((xs) => {
+      const at = xs.findIndex((x) => x.displayName.trim().toLowerCase() === name.toLowerCase());
+      if (at >= 0) return xs.map((x, i) => (i === at ? { displayName: "", ageBand: "ADULT" } : x));
+      const empty = xs.findIndex((x) => !x.displayName.trim());
+      return empty < 0 ? xs : xs.map((x, i) => (i === empty ? { displayName: name, ageBand } : x));
+    });
   }
 
   async function release() {
@@ -389,6 +416,41 @@ function Book() {
           <fieldset className="flex min-w-0 flex-col gap-4">
             <legend className="text-lg font-semibold">{t("book.attendees")}</legend>
             <p className="-mt-2 text-sm text-text-muted">{t("book.attendeesHelp")}</p>
+            {family.items.length > 0 && (
+              <div className="flex flex-col gap-2 rounded-md bg-surface-muted p-3">
+                <p className="text-sm font-medium" id="family-pick">
+                  {t("book.fromFamily")}
+                </p>
+                <p className="-mt-1 text-xs text-text-muted">{t("book.fromFamilyHelp")}</p>
+                <ul className="flex flex-wrap gap-2" aria-labelledby="family-pick">
+                  {family.items.map((f) => {
+                    const picked = people.some(
+                      (p) => p.displayName.trim().toLowerCase() === f.displayName.toLowerCase(),
+                    );
+                    const room = people.some((p) => !p.displayName.trim());
+                    return (
+                      <li key={f.id}>
+                        <button
+                          type="button"
+                          aria-pressed={picked}
+                          disabled={!picked && !room}
+                          onClick={() => toggleFamily(f.displayName, f.ageBand)}
+                          className={`min-h-11 rounded-full border px-4 text-sm font-medium transition-colors disabled:opacity-50 ${
+                            picked
+                              ? "border-primary bg-primary text-on-primary"
+                              : "border-border bg-surface hover:bg-surface-muted"
+                          }`}
+                        >
+                          {picked ? "✓ " : "+ "}
+                          {f.displayName}
+                          <span className="sr-only"> · {t(`book.age.${f.ageBand}` as MessageKey)}</span>
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            )}
             {people.map((p, i) => (
               <div key={i} className="grid gap-3 rounded-md border border-border p-3 sm:grid-cols-[2fr_1fr]">
                 <div className="flex flex-col gap-1">
@@ -432,6 +494,23 @@ function Book() {
                 </div>
               </div>
             ))}
+            {family.loaded && (
+              <label className="flex min-h-11 items-center gap-3 text-sm">
+                <input
+                  type="checkbox"
+                  checked={saveNew}
+                  onChange={(e) => setSaveNew(e.target.checked)}
+                  className="size-5 accent-primary"
+                />
+                {t("book.saveNew")}
+              </label>
+            )}
+            <Link
+              href={lp("/account#family")}
+              className="self-start text-sm font-medium text-primary underline-offset-4 hover:underline"
+            >
+              {t("book.manageFamily")}
+            </Link>
           </fieldset>
           <div className="flex flex-wrap gap-3">
             <button type="submit" disabled={busy !== null} className={primary}>
