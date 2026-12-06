@@ -30,6 +30,10 @@ jobs:
     env:
       DATABASE_URL: ${{ secrets.BACKUP_DATABASE_URL || secrets.FORECAST_DATABASE_URL }}
       BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+    defaults:
+      run:
+        # pipefail: a failing check piped into `tee` must fail the job.
+        shell: bash
     steps:
       - name: Skip when not configured
         id: check
