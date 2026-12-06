@@ -70,7 +70,8 @@ export class AnnouncementService {
     return rows.map(dto);
   }
 
-  async statusNow(templeId: string): Promise<TempleStatusNow> {
+  /** Announcements and pauses in effect. The crowd module adds its alerts (R3) to make a TempleStatusNow. */
+  async statusNow(templeId: string): Promise<Omit<TempleStatusNow, "alerts">> {
     const [items, pauses] = await Promise.all([this.active(templeId), this.pauses.active(templeId)]);
     const whole = pauses.find((p) => p.darshanTypeId === null);
     const typePauses: TempleStatusNow["typePauses"] = {};

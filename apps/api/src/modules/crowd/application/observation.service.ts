@@ -5,6 +5,7 @@ import {
   type CrowdMetric,
   type CurrentCrowd,
   type DataClass,
+  DEFAULT_ALERT_WAIT_MINUTES,
   type DataSourceType,
   type Observation,
   type ObservationList,
@@ -25,6 +26,7 @@ import { templeGates } from "../../catalog/infra/schema.js";
 import { users } from "../../identity/infra/schema.js";
 import { CheckInStatsService } from "../../ticketing/index.js";
 import { estimate, isStale, type ObsInput, throughputFromAdmissions } from "../domain/estimator.js";
+import { zoneVigilance } from "../domain/vigilance.js";
 import { crowdObservations, crowdSnapshots, dataSources } from "../infra/schema.js";
 import { CrowdSettingsService } from "./crowd-settings.service.js";
 
@@ -232,7 +234,10 @@ export class ObservationService {
       )
       .orderBy(crowdSnapshots.gateId, desc(crowdSnapshots.asOf), desc(crowdSnapshots.createdAt));
     const zones: ZoneCrowd[] = rows
-      .map(({ snap, gateName }) => zoneDto(snap, gateName, now, s.freshnessMinutes))
+      .map(({ snap, gateName }) => {
+        const z = zoneDto(snap, gateName, now, s.freshnessMinutes);
+        return { ...z, vigilance: zoneVigilance(z, s.alertWaitMinutes ?? DEFAULT_ALERT_WAIT_MINUTES) };
+      })
       .sort((a, b) =>
         a.gateId === null ? -1 : b.gateId === null ? 1 : (a.name ?? "").localeCompare(b.name ?? ""),
       );
@@ -262,7 +267,12 @@ function provenance<T>(
   };
 }
 
-function zoneDto(snap: SnapshotRow, gateName: string | null, now: Date, freshness: number): ZoneCrowd {
+function zoneDto(
+  snap: SnapshotRow,
+  gateName: string | null,
+  now: Date,
+  freshness: number,
+): Omit<ZoneCrowd, "vigilance"> {
   const directLevel = snap.levelClass !== "ESTIMATED" && snap.levelConfidence === null;
   const directWait = snap.waitClass !== "ESTIMATED" && snap.waitConfidence === null;
   return {

@@ -83,6 +83,9 @@ export async function seedDemoSchedules(app: INestApplicationContext, actor: Pri
  * the real simulator (DEMO temples only; labelled SIMULATED end to end). The worker keeps it live afterwards.
  * Idempotent: existing simulated ticks are skipped and settings are only set when missing.
  */
+/** Alert thresholds of the demo temples (minutes of waiting for Yellow / Orange / Red). */
+export const DEMO_ALERT_WAIT_MINUTES = { yellow: 25, orange: 40, red: 55 } as const;
+
 export async function seedDemoCrowd(app: INestApplicationContext, actor: Principal): Promise<string[]> {
   const db = app.get<Database>(DRIZZLE);
   const settings = app.get(CrowdSettingsService);
@@ -95,11 +98,13 @@ export async function seedDemoCrowd(app: INestApplicationContext, actor: Princip
       .where(eq(temples.slug, demo.slug));
     if (temple?.mode !== "DEMO") continue;
     const current = await settings.get(temple.id);
-    if (!current.levelThresholds) {
+    if (!current.levelThresholds || !current.alertWaitMinutes) {
       await settings.update(temple.id, actor, {
         nominalThroughputPerMinute: 20,
         freshnessMinutes: 30,
-        levelThresholds: { moderate: 150, high: 350, veryHigh: 600 },
+        levelThresholds: current.levelThresholds ?? { moderate: 150, high: 350, veryHigh: 600 },
+        // Demo temples are small: lower waiting-time alert thresholds so the vigilance scale is visible (R3).
+        alertWaitMinutes: current.alertWaitMinutes ?? DEMO_ALERT_WAIT_MINUTES,
       });
     }
     const r = await simulator.backfill(temple.id, actor, 56);

@@ -269,12 +269,23 @@ export function DarshanAvailability({ slug, isDemo }: { slug: string; isDemo: bo
             <div className="mt-3 rounded-md border border-primary/30 bg-primary/5 p-3">
               <h4 className="font-semibold">{t("rec.title")}</h4>
               <p className="mt-1 text-xs text-text-muted">
-                {recs.basis === "HISTORICAL_PATTERN"
-                  ? t("rec.basis.HISTORICAL_PATTERN", {
-                      class: classLabel(t, recs.basisDataClass ?? "HISTORICAL"),
-                    })
-                  : t("rec.basis.BOOKING_LOAD")}
+                {recs.basis === "FORECAST"
+                  ? t("rec.basis.FORECAST", { class: classLabel(t, recs.basisDataClass ?? "FORECAST") })
+                  : recs.basis === "HISTORICAL_PATTERN"
+                    ? t("rec.basis.HISTORICAL_PATTERN", {
+                        class: classLabel(t, recs.basisDataClass ?? "HISTORICAL"),
+                      })
+                    : t("rec.basis.BOOKING_LOAD")}
               </p>
+              {recs.festival && (
+                <p
+                  className="mt-2 rounded-md border border-primary/30 bg-surface p-2 text-sm"
+                  data-festival={recs.festival.key}
+                >
+                  <span aria-hidden="true">✦ </span>
+                  {t("rec.festival", { festival: recs.festival.names[locale] })}
+                </p>
+              )}
               <ol className="mt-2 flex flex-col gap-2">
                 {recs.items.map((r) => (
                   <li
@@ -284,7 +295,16 @@ export function DarshanAvailability({ slug, isDemo }: { slug: string; isDemo: bo
                   >
                     <span>
                       <span className="font-medium tabular-nums">{slotLabel(r.localStart, r.localEnd)}</span>
-                      <span className="block text-sm text-text-muted">{r.reasons.join(" · ")}</span>
+                      <span className="block text-sm text-text-muted">
+                        {r.reasonCodes
+                          .map((c) =>
+                            t(
+                              `rec.reason.${c.code}` as MessageKey,
+                              c.minutes === undefined ? undefined : { minutes: c.minutes },
+                            ),
+                          )
+                          .join(" · ")}
+                      </span>
                     </span>
                     {!pause && (
                       <Link

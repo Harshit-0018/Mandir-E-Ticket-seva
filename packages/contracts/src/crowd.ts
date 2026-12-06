@@ -29,7 +29,7 @@ export type DataSourceType = z.infer<typeof DataSourceType>;
 export const WAIT_METHOD = "littles-law-v1";
 export const LEVEL_METHOD = "queue-thresholds-v1";
 export const PATTERN_METHOD = "hourly-p50-p90-v1";
-export const RECOMMENDATION_METHOD = "rec-rules-v1";
+export const RECOMMENDATION_METHOD = "rec-rules-v2";
 /** Weeks of history behind the weekday × hour pattern. */
 export const PATTERN_WEEKS = 8;
 /** A pattern cell needs at least this many snapshots to be shown. */
@@ -88,12 +88,25 @@ export const WaitRange = z.object({
 });
 export type WaitRange = z.infer<typeof WaitRange>;
 
+/**
+ * The colour-coded warning scale used by India's weather and disaster services (Green / Yellow / Orange /
+ * Red), applied to crowds (R3, ADR-042). Always shown with its words, never by colour alone.
+ *   GREEN  — normal crowd, no action needed
+ *   YELLOW — busy: be aware, expect some waiting
+ *   ORANGE — very busy: be prepared, allow extra time
+ *   RED    — extremely crowded: take action — consider another time or day
+ */
+export const Vigilance = z.enum(["GREEN", "YELLOW", "ORANGE", "RED"]);
+export type Vigilance = z.infer<typeof Vigilance>;
+
 export const ZoneCrowd = z.object({
   gateId: z.uuid().nullable(),
   /** Gate name, or null for the temple as a whole. */
   name: z.string().nullable(),
   level: provenanced(CrowdLevel).nullable(),
   wait: provenanced(WaitRange).nullable(),
+  /** Warning colour from the fresh level and waiting time against the temple's thresholds; null when stale (R3). */
+  vigilance: Vigilance.nullable(),
 });
 export type ZoneCrowd = z.infer<typeof ZoneCrowd>;
 
@@ -124,6 +137,22 @@ export const CrowdPattern = z.object({
 });
 export type CrowdPattern = z.infer<typeof CrowdPattern>;
 
+/** Why a slot is suggested, as codes the apps translate (the English `reasons` stay for API users). */
+export const RecommendationReason = z.object({
+  code: z.enum([
+    "QUIETER",
+    "MODERATE",
+    "BUSIEST",
+    "TYPICAL_WAIT",
+    "EXPECTED_WAIT",
+    "FEWER_BOOKINGS",
+    "PLENTY_LEFT",
+  ]),
+  /** Minutes, for TYPICAL_WAIT and EXPECTED_WAIT. */
+  minutes: z.number().int().optional(),
+});
+export type RecommendationReason = z.infer<typeof RecommendationReason>;
+
 export const Recommendation = z.object({
   slotId: z.uuid(),
   startsAt: z.iso.datetime({ offset: true }),
@@ -132,10 +161,11 @@ export const Recommendation = z.object({
   /** 0..1, higher is better. */
   score: z.number(),
   reasons: z.array(z.string()),
+  reasonCodes: z.array(RecommendationReason),
 });
 export type Recommendation = z.infer<typeof Recommendation>;
 
-export const RecommendationBasis = z.enum(["HISTORICAL_PATTERN", "BOOKING_LOAD"]);
+export const RecommendationBasis = z.enum(["FORECAST", "HISTORICAL_PATTERN", "BOOKING_LOAD"]);
 export type RecommendationBasis = z.infer<typeof RecommendationBasis>;
 
 export const Recommendations = z.object({
@@ -143,8 +173,16 @@ export const Recommendations = z.object({
   darshanTypeId: z.uuid(),
   method: z.string(),
   basis: RecommendationBasis.nullable(),
-  /** Class of the crowd data behind the ranking (HISTORICAL or SIMULATED), null when only booking load was used. */
+  /** Class of the crowd data behind the ranking (FORECAST, HISTORICAL or SIMULATED), null when only booking load was used. */
   basisDataClass: DataClass.nullable(),
+  /** The date is a major festival (R3): expect larger crowds than usual whatever the time. */
+  festival: z
+    .object({
+      key: z.string(),
+      names: z.object({ en: z.string(), hi: z.string(), ta: z.string() }),
+      templeFestival: z.boolean(),
+    })
+    .nullable(),
   items: z.array(Recommendation),
 });
 export type Recommendations = z.infer<typeof Recommendations>;
@@ -166,6 +204,20 @@ export const CrowdSettings = z
         message: "Thresholds must increase: moderate < high < very high",
       })
       .nullable(),
+    /**
+     * Waiting minutes at which the crowd alert becomes Yellow / Orange / Red when no crowd level is known (R3).
+     * Missing in settings saved before R3: the defaults apply.
+     */
+    alertWaitMinutes: z
+      .object({
+        yellow: z.number().int().positive(),
+        orange: z.number().int().positive(),
+        red: z.number().int().positive(),
+      })
+      .refine((t) => t.yellow < t.orange && t.orange < t.red, {
+        message: "Thresholds must increase: yellow < orange < red",
+      })
+      .optional(),
   })
   .strict();
 export type CrowdSettings = z.infer<typeof CrowdSettings>;

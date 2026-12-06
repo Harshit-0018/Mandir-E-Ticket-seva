@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { CrowdAlert, PublicCrowdAlert } from "./crowd-v2.js";
 import { CurrentCrowd } from "./crowd.js";
 
 /** Temple operations (M6): booking pauses, announcements and the day's dashboard. */
@@ -98,6 +99,8 @@ export const TempleStatusNow = z.object({
   pause: PublicPause.nullable(),
   /** Pauses of single darshan types, keyed by darshan type id. */
   typePauses: z.record(z.string(), PublicPause),
+  /** Crowd alerts in effect (R3), most serious first. */
+  alerts: z.array(PublicCrowdAlert),
 });
 export type TempleStatusNow = z.infer<typeof TempleStatusNow>;
 
@@ -115,6 +118,8 @@ export const OpsDashboard = z.object({
   crowd: CurrentCrowd,
   pauses: z.array(BookingPause),
   announcements: z.array(Announcement),
+  /** Crowd alerts in effect (R3), most serious first. */
+  alerts: z.array(CrowdAlert),
 });
 export type OpsDashboard = z.infer<typeof OpsDashboard>;
 

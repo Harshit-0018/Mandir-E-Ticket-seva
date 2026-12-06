@@ -20,8 +20,8 @@ export type UnregisterPushDevice = z.infer<typeof UnregisterPushDevice>;
 
 /** What a notification opens in the app when tapped. */
 export const PushData = z.object({
-  kind: z.enum(["BOOKING_CONFIRMED", "BOOKING_CANCELLED", "BOOKING_REMINDER", "WAITLIST_OFFER"]),
-  /** App route, e.g. /bookings/AB12CD or /book?slot=…&hold=… */
+  kind: z.enum(["BOOKING_CONFIRMED", "BOOKING_CANCELLED", "BOOKING_REMINDER", "WAITLIST_OFFER", "CROWD_ALERT"]),
+  /** App route, e.g. /bookings/AB12CD, /book?slot=…&hold=… or /temples/{slug} (crowd alerts, R3) */
   path: z.string().startsWith("/"),
 });
 export type PushData = z.infer<typeof PushData>;

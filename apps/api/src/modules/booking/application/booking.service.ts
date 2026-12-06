@@ -723,6 +723,21 @@ export class BookingService {
   }
 
   /** Day totals for the operations dashboard (counts only, no personal data). */
+  /** Accounts with a confirmed booking at the temple on a day (IST), for crowd alerts (R3). */
+  async bookersOn(templeId: string, localDate: string): Promise<string[]> {
+    const rows = await this.db
+      .selectDistinct({ userId: bookings.userId })
+      .from(bookings)
+      .where(
+        and(
+          eq(bookings.templeId, templeId),
+          eq(bookings.localDate, localDate),
+          eq(bookings.status, "CONFIRMED"),
+        ),
+      );
+    return rows.map((r) => r.userId).filter((u): u is string => !!u);
+  }
+
   async dayStats(
     templeId: string,
     date: string,

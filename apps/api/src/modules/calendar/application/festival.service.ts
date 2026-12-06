@@ -1,5 +1,5 @@
 import { Inject, Injectable } from "@nestjs/common";
-import type { Festival, FestivalList, FestivalQuery, SupportedLocale } from "@mds/contracts";
+import type { Festival, FestivalList, FestivalQuery, FestivalRef, SupportedLocale } from "@mds/contracts";
 import { and, asc, eq, gte, inArray, lte, sql } from "drizzle-orm";
 import { DRIZZLE, type Database } from "../../../infra/database/database.module.js";
 import { templeProfiles } from "../../catalog/infra/schema.js";
@@ -45,6 +45,41 @@ export class FestivalService {
       .orderBy(asc(festivals.startsOn), asc(festivals.nameEn))
       .limit(q.limit);
     return { items: await this.toDtos(rows, q.locale), calculatedFor: "New Delhi, India" };
+  }
+
+  /**
+   * Festival occurrences overlapping [from, to] that matter for a temple's crowd: its own festivals and the
+   * busy national ones (R3 forecasts and festival-peak warnings). Names in every website language.
+   */
+  async occurrencesFor(
+    templeSlug: string,
+    from: string,
+    to: string,
+  ): Promise<(FestivalRef & { startsOn: string; endsOn: string; busy: boolean })[]> {
+    const rows = await this.db
+      .select({
+        key: festivals.key,
+        startsOn: festivals.startsOn,
+        endsOn: festivals.endsOn,
+        busy: festivals.busy,
+        nameEn: festivals.nameEn,
+        nameHi: festivals.nameHi,
+        nameTa: festivals.nameTa,
+        linked: sql<boolean>`exists (select 1 from ${festivalTemples} ft where ft.festival_key = ${festivals.key} and ft.temple_slug = ${templeSlug})`,
+      })
+      .from(festivals)
+      .where(and(gte(festivals.endsOn, from), lte(festivals.startsOn, to)))
+      .orderBy(asc(festivals.startsOn));
+    return rows
+      .filter((r) => r.linked || r.busy)
+      .map((r) => ({
+        key: r.key,
+        names: { en: r.nameEn, hi: r.nameHi, ta: r.nameTa ?? r.nameEn },
+        templeFestival: r.linked,
+        startsOn: r.startsOn,
+        endsOn: r.endsOn,
+        busy: r.busy,
+      }));
   }
 
   /** Festivals whose English or Hindi name or key matches, for Narad ji ("when is Diwali 2027?"). */

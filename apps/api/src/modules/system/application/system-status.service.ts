@@ -9,6 +9,9 @@ import { CACHE_CLIENT } from "../../../infra/cache/cache.module.js";
 import { DRIZZLE, type Database } from "../../../infra/database/database.module.js";
 import { JOBS, type JobName, Monitoring } from "../../../infra/monitoring/monitoring.module.js";
 
+/** The forecaster is scheduled hourly; GitHub may delay scheduled runs, so LATE means three missed hours. */
+const FORECAST_EVERY_SECONDS = 3600;
+
 async function timed<T>(
   fn: () => Promise<T>,
 ): Promise<{ ok: boolean; latencyMs: number | null; detail: string | null; value?: T }> {
@@ -68,6 +71,7 @@ export class SystemStatusService {
             accounts: number;
             next7: number;
             last24: number;
+            forecast: string | null;
           }>(sql`
             select
               (select count(*) from outbox where dispatched_at is null and failed_at is null)::int as pending,
@@ -79,11 +83,13 @@ export class SystemStatusService {
               (select count(*) from users where deleted_at is null)::int as accounts,
               (select count(*) from bookings b join slots s on s.id = b.slot_id
                 where b.status = 'CONFIRMED' and s.starts_at between now() and now() + interval '7 days')::int as next7,
-              (select count(*) from bookings where created_at > now() - interval '1 day')::int as last24`)
+              (select count(*) from bookings where created_at > now() - interval '1 day')::int as last24,
+              (select to_char(max(finished_at) at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"')
+                 from crowd_model_runs) as forecast`)
         )[0]
       : undefined;
 
-    const jobs = (Object.keys(JOBS) as JobName[]).map((name) => {
+    const jobs: SystemStatus["jobs"] = (Object.keys(JOBS) as JobName[]).map((name) => {
       const last = beats[name] ?? null;
       const age = last ? (now.getTime() - Date.parse(last)) / 1000 : null;
       return {
@@ -92,6 +98,15 @@ export class SystemStatusService {
         expectedEverySeconds: JOBS[name],
         status: (age === null ? "NEVER" : age > JOBS[name] * 2 ? "LATE" : "OK") as "OK" | "LATE" | "NEVER",
       };
+    });
+    // The forecaster runs outside the API (GitHub Actions, ADR-042): its heartbeat is its last stored run.
+    const forecastAt = counts?.forecast ?? null;
+    const forecastAge = forecastAt ? (now.getTime() - Date.parse(forecastAt)) / 1000 : null;
+    jobs.push({
+      name: "forecast",
+      lastRunAt: forecastAt,
+      expectedEverySeconds: FORECAST_EVERY_SECONDS,
+      status: forecastAge === null ? "NEVER" : forecastAge > FORECAST_EVERY_SECONDS * 3 ? "LATE" : "OK",
     });
 
     const strip = ({

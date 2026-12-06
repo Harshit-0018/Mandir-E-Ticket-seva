@@ -94,3 +94,112 @@ export function pushCopy(
   const c = COPY[locale][kind](f, `${day}, ${f.localStart} IST`);
   return { title: (f.demo ? DEMO[locale] : "") + c.title, body: c.body };
 }
+
+// ---------- crowd alerts (R3, ADR-042) ----------
+
+export interface CrowdAlertFacts {
+  templeName: string;
+  kind: "CROWD_RISING" | "FESTIVAL_PEAK" | "FORECAST_PEAK";
+  vigilance: "GREEN" | "YELLOW" | "ORANGE" | "RED";
+  /** The day the alert is about (IST), YYYY-MM-DD. */
+  localDate: string;
+  gateName?: string | null;
+  festival?: { en: string; hi: string; ta: string } | null;
+  waitMin?: number | null;
+  waitMax?: number | null;
+  fromHour?: number | null;
+  toHour?: number | null;
+  /** Demo temple: everything is simulated and marked. */
+  demo: boolean;
+}
+
+/** The colour word and its meaning, always together (never colour alone). */
+export const VIGILANCE_WORDS: Record<SupportedLocale, Record<CrowdAlertFacts["vigilance"], string>> = {
+  en: {
+    GREEN: "Green: normal",
+    YELLOW: "Yellow: busy",
+    ORANGE: "Orange: very busy",
+    RED: "Red: extremely crowded",
+  },
+  hi: { GREEN: "हरा: सामान्य", YELLOW: "पीला: भीड़", ORANGE: "नारंगी: बहुत भीड़", RED: "लाल: अत्यधिक भीड़" },
+  ta: {
+    GREEN: "பச்சை: இயல்பு",
+    YELLOW: "மஞ்சள்: கூட்டம்",
+    ORANGE: "ஆரஞ்சு: அதிக கூட்டம்",
+    RED: "சிவப்பு: மிக அதிக கூட்டம்",
+  },
+};
+
+function hourLabel(h: number, locale: SupportedLocale): string {
+  return new Intl.DateTimeFormat(TAG[locale], { hour: "numeric", hour12: true, timeZone: "UTC" }).format(
+    new Date(Date.UTC(2026, 0, 1, h)),
+  );
+}
+
+export function crowdAlertCopy(locale: SupportedLocale, f: CrowdAlertFacts): { title: string; body: string } {
+  const day = new Intl.DateTimeFormat(TAG[locale], {
+    weekday: "short",
+    day: "numeric",
+    month: "short",
+    timeZone: "UTC",
+  }).format(new Date(`${f.localDate}T00:00:00Z`));
+  const v = VIGILANCE_WORDS[locale][f.vigilance];
+  const wait =
+    typeof f.waitMin === "number" && typeof f.waitMax === "number" ? `${f.waitMin}–${f.waitMax}` : null;
+  const hours =
+    typeof f.fromHour === "number" && typeof f.toHour === "number"
+      ? `${hourLabel(f.fromHour, locale)}–${hourLabel((f.toHour + 1) % 24, locale)}`
+      : null;
+  const fest = f.festival ? f.festival[locale] : "";
+  const demo = f.demo ? DEMO[locale] : "";
+  const sim = f.demo
+    ? { en: " (simulated demo data)", hi: " (सिम्युलेटेड डेमो डेटा)", ta: " (மாதிரித் தரவு)" }[locale]
+    : "";
+  const gate = f.gateName ?? "";
+  if (locale === "hi") {
+    if (f.kind === "CROWD_RISING")
+      return {
+        title: `${demo}भीड़ चेतावनी (${v}) · ${f.templeName}`,
+        body: `${gate ? `${gate} पर ` : ""}भीड़ बढ़ रही है${wait ? `; अभी प्रतीक्षा लगभग ${wait} मिनट` : ""}${sim}। अतिरिक्त समय लेकर चलें।`,
+      };
+    if (f.kind === "FESTIVAL_PEAK")
+      return {
+        title: `${demo}त्योहार की भीड़ (${v}) · ${fest}`,
+        body: `${day} को ${f.templeName} में बहुत भीड़ की संभावना है। जल्दी पहुँचें, पानी साथ रखें।`,
+      };
+    return {
+      title: `${demo}भीड़ पूर्वानुमान (${v}) · ${f.templeName}`,
+      body: `${day}${hours ? `, ${hours}` : ""}: प्रतीक्षा लगभग ${f.waitMax ?? "?"} मिनट तक${sim}। पूर्वानुमान गलत भी हो सकता है।`,
+    };
+  }
+  if (locale === "ta") {
+    if (f.kind === "CROWD_RISING")
+      return {
+        title: `${demo}கூட்ட எச்சரிக்கை (${v}) · ${f.templeName}`,
+        body: `${gate ? `${gate}: ` : ""}கூட்டம் அதிகரிக்கிறது${wait ? `; இப்போது காத்திருப்பு சுமார் ${wait} நிமிடம்` : ""}${sim}. கூடுதல் நேரம் ஒதுக்குங்கள்.`,
+      };
+    if (f.kind === "FESTIVAL_PEAK")
+      return {
+        title: `${demo}திருவிழாக் கூட்டம் (${v}) · ${fest}`,
+        body: `${day} அன்று ${f.templeName} கோயிலில் பெரும் கூட்டம் எதிர்பார்க்கப்படுகிறது. முன்னதாக வாருங்கள், தண்ணீர் எடுத்து வாருங்கள்.`,
+      };
+    return {
+      title: `${demo}கூட்ட முன்னறிவிப்பு (${v}) · ${f.templeName}`,
+      body: `${day}${hours ? `, ${hours}` : ""}: காத்திருப்பு சுமார் ${f.waitMax ?? "?"} நிமிடம் வரை${sim}. முன்னறிவிப்பு தவறலாம்.`,
+    };
+  }
+  if (f.kind === "CROWD_RISING")
+    return {
+      title: `${demo}Crowd alert (${v}) · ${f.templeName}`,
+      body: `Crowd is rising${gate ? ` at ${gate}` : ""}${wait ? `; waiting now about ${wait} min` : ""}${sim}. Allow extra time.`,
+    };
+  if (f.kind === "FESTIVAL_PEAK")
+    return {
+      title: `${demo}Festival rush (${v}) · ${fest}`,
+      body: `Very large crowds are likely at ${f.templeName} on ${day}. Arrive early and carry water.`,
+    };
+  return {
+    title: `${demo}Crowd forecast (${v}) · ${f.templeName}`,
+    body: `${day}${hours ? `, ${hours}` : ""}: waiting up to about ${f.waitMax ?? "?"} min${sim}. Forecasts can be wrong.`,
+  };
+}

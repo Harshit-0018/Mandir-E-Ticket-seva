@@ -20,6 +20,7 @@ const SOURCE_NAMES: Partial<Record<DataSourceType, string>> = {
   STAFF_MANUAL: "Staff observations",
   CHECKIN_SYSTEM: "Gate check-ins",
   SIMULATOR: "Demo simulator",
+  COUNTER_DEVICE: "Counter devices",
 };
 
 /** Per-temple crowd settings and data-source registry. */
@@ -65,7 +66,7 @@ export class CrowdSettingsService {
   async ensureSource(
     tx: Database | Tx,
     templeId: string,
-    type: "STAFF_MANUAL" | "CHECKIN_SYSTEM" | "SIMULATOR",
+    type: "STAFF_MANUAL" | "CHECKIN_SYSTEM" | "SIMULATOR" | "COUNTER_DEVICE",
     createdBy: string | null,
   ): Promise<{ id: string; simulated: boolean; status: string }> {
     await tx

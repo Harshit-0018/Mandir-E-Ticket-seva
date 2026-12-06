@@ -3,9 +3,11 @@
 import type { ZoneCrowd } from "@mds/contracts";
 import type { MessageKey } from "@mds/i18n";
 import { useT } from "@/lib/i18n-client";
+import { CrowdForecast } from "./crowd-forecast";
 import { CrowdPattern } from "./crowd-pattern";
 import { isStaleNow, ProvenanceBadge } from "./provenance-badge";
 import { useTempleLive } from "./temple-live";
+import { VIG_EDGE, VigilanceChip } from "./vigilance";
 
 /** Text carries the level; the shape only reinforces it (WCAG 1.4.1). */
 const LEVEL_MARK = { LOW: "▁", MODERATE: "▃", HIGH: "▅", VERY_HIGH: "▇" } as const;
@@ -21,7 +23,12 @@ export function CrowdPanel({ slug, bookable }: { slug: string; bookable: boolean
   const { crowd, mode, now } = live;
   const zones = crowd.status === "ready" ? crowd.data.zones : [];
   if (!bookable && crowd.status !== "loading" && zones.length === 0) {
-    return <CrowdPattern slug={slug} standalone />;
+    return (
+      <>
+        <CrowdForecast slug={slug} standalone />
+        <CrowdPattern slug={slug} standalone />
+      </>
+    );
   }
   const simulated = zones.some(
     (z) => z.level?.dataClass === "SIMULATED" || z.wait?.dataClass === "SIMULATED",
@@ -61,6 +68,7 @@ export function CrowdPanel({ slug, bookable }: { slug: string; bookable: boolean
         )}
         {estimated && !simulated && <p className="mt-3 text-xs text-text-muted">{t("crowd.estimateHelp")}</p>}
       </div>
+      <CrowdForecast slug={slug} />
       <CrowdPattern slug={slug} />
     </section>
   );
@@ -69,12 +77,20 @@ export function CrowdPanel({ slug, bookable }: { slug: string; bookable: boolean
 function Zone({ zone, freshness, now }: { zone: ZoneCrowd; freshness: number; now: number }) {
   const t = useT();
   const anyStale = [zone.level, zone.wait].some((v) => v && isStaleNow(v, freshness, now));
+  // A warning colour only for fresh figures; an old reading shows no colour at all.
+  const vig = anyStale ? null : zone.vigilance;
   return (
     <li
-      className={`flex min-w-0 flex-col gap-3 rounded-md border border-border p-4 ${anyStale ? "opacity-80" : ""}`}
+      className={`flex min-w-0 flex-col gap-3 rounded-md border border-border p-4 ${
+        vig ? `border-l-[6px] ${VIG_EDGE[vig]}` : ""
+      } ${anyStale ? "opacity-80" : ""}`}
       data-zone={zone.gateId ?? "temple"}
+      data-vigilance={vig ?? undefined}
     >
-      <h3 className="font-semibold">{zone.name ?? t("crowd.wholeTemple")}</h3>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h3 className="font-semibold">{zone.name ?? t("crowd.wholeTemple")}</h3>
+        {vig && <VigilanceChip v={vig} short />}
+      </div>
       {zone.level && (
         <div className="flex flex-col gap-1">
           <p>

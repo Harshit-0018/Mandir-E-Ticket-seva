@@ -346,7 +346,7 @@ describe("crowd intelligence & operations", () => {
     expect(rec).toMatchObject({
       basis: "HISTORICAL_PATTERN",
       basisDataClass: "SIMULATED",
-      method: "rec-rules-v1",
+      method: "rec-rules-v2",
     });
     expect(rec.items).toHaveLength(3);
     expect(rec.items[0]!.score).toBeGreaterThanOrEqual(rec.items[2]!.score);

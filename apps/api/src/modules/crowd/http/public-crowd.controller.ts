@@ -1,6 +1,7 @@
 import { Controller, Get, Header, Inject, Logger, Param, Query, Req, Res } from "@nestjs/common";
 import { ApiOperation, ApiProduces, ApiResponse, ApiTags } from "@nestjs/swagger";
 import {
+  CrowdForecast,
   CrowdPattern,
   CurrentCrowd,
   type LiveEventType,
@@ -12,6 +13,8 @@ import { z } from "zod";
 import { Public } from "../../../common/auth/decorators.js";
 import { LiveBus } from "../../../infra/live/live.module.js";
 import { AnnouncementService } from "../../operations/index.js";
+import { AlertService } from "../application/alert.service.js";
+import { ForecastService } from "../application/forecast.service.js";
 import { InsightsService } from "../application/insights.service.js";
 import { ObservationService } from "../application/observation.service.js";
 import { PublicTempleResolver } from "../application/public-temple.resolver.js";
@@ -47,7 +50,17 @@ export class PublicCrowdController {
     @Inject(InsightsService) private readonly insights: InsightsService,
     @Inject(AnnouncementService) private readonly announcements: AnnouncementService,
     @Inject(LiveBus) private readonly live: LiveBus,
+    @Inject(AlertService) private readonly alerts: AlertService,
+    @Inject(ForecastService) private readonly forecasts: ForecastService,
   ) {}
+
+  private async statusNow(templeId: string): Promise<TempleStatusNow> {
+    const [status, alerts] = await Promise.all([
+      this.announcements.statusNow(templeId),
+      this.alerts.publicActive(templeId),
+    ]);
+    return { ...status, alerts };
+  }
 
   @Get("crowd")
   @Header("Cache-Control", SHORT)
@@ -67,10 +80,23 @@ export class PublicCrowdController {
 
   @Get("status")
   @Header("Cache-Control", SHORT)
-  @ApiOperation({ summary: "Announcements in effect and booking pauses" })
+  @ApiOperation({
+    summary: "Announcements, booking pauses and crowd alerts (Green/Yellow/Orange/Red) in effect",
+  })
   @ApiResponse({ status: 200, standardSchema: TempleStatusNow })
   async status(@Param("slug", { schema: Slug }) slug: string): Promise<TempleStatusNow> {
-    return this.announcements.statusNow(await this.temples.idOf(slug));
+    return this.statusNow(await this.temples.idOf(slug));
+  }
+
+  @Get("crowd/forecast")
+  @Header("Cache-Control", PATTERN)
+  @ApiOperation({
+    summary:
+      "Expected waiting time by hour for the next 14 days (FORECAST, or SIMULATED for demo temples), with festival days and the model's measured accuracy",
+  })
+  @ApiResponse({ status: 200, standardSchema: CrowdForecast })
+  async forecast(@Param("slug", { schema: Slug }) slug: string): Promise<CrowdForecast> {
+    return this.forecasts.forecast(await this.temples.idOf(slug));
   }
 
   @Get("darshan-types/:typeId/recommendations")
@@ -113,9 +139,7 @@ export class PublicCrowdController {
     const send = async (type: LiveEventType) => {
       try {
         const data =
-          type === "crowd"
-            ? await this.observations.current(templeId)
-            : await this.announcements.statusNow(templeId);
+          type === "crowd" ? await this.observations.current(templeId) : await this.statusNow(templeId);
         if (closed) return;
         res.write(`id: ${Date.now()}-${seq++}\nevent: ${type}\ndata: ${JSON.stringify(data)}\n\n`);
       } catch (err) {

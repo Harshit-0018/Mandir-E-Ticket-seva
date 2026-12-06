@@ -5,6 +5,7 @@ import { BookingService } from "../../booking/index.js";
 import { AnnouncementService, PauseService } from "../../operations/index.js";
 import { istToday } from "../../scheduling/index.js";
 import { CheckInStatsService } from "../../ticketing/index.js";
+import { AlertService } from "./alert.service.js";
 import { ObservationService } from "./observation.service.js";
 
 /** Today at a glance for temple staff: bookings, admissions, crowd, pauses and announcements. */
@@ -17,18 +18,20 @@ export class DashboardService {
     @Inject(ObservationService) private readonly observations: ObservationService,
     @Inject(PauseService) private readonly pauses: PauseService,
     @Inject(AnnouncementService) private readonly announcements: AnnouncementService,
+    @Inject(AlertService) private readonly alerts: AlertService,
   ) {}
 
   async today(templeId: string): Promise<OpsDashboard> {
     const now = this.clock.now();
     const date = istToday(now);
-    const [bookings, admittedLastHour, crowd, pauses, announcements] = await Promise.all([
+    const [bookings, admittedLastHour, crowd, pauses, announcements, alerts] = await Promise.all([
       this.bookings.dayStats(templeId, date),
       this.checkIns.admittedSince(templeId, new Date(now.getTime() - 3_600_000)),
       this.observations.current(templeId),
       this.pauses.active(templeId),
       this.announcements.active(templeId),
+      this.alerts.active(templeId),
     ]);
-    return { date, bookings, admittedLastHour, crowd, pauses, announcements };
+    return { date, bookings, admittedLastHour, crowd, pauses, announcements, alerts };
   }
 }

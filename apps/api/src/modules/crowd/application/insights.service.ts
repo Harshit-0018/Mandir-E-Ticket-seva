@@ -12,6 +12,7 @@ import { and, eq, gte, isNotNull, lte } from "drizzle-orm";
 import { Clock } from "../../../common/clock.js";
 import { DRIZZLE, type Database } from "../../../infra/database/database.module.js";
 import { AvailabilityService } from "../../scheduling/index.js";
+import { FORECAST_STALE_MS, ForecastService, ref } from "./forecast.service.js";
 import { aggregateHourly, istWeekdayHour, patternConfidence, rankSlots } from "../domain/patterns.js";
 import { crowdHourlyStats, crowdSnapshots, dataSources } from "../infra/schema.js";
 
@@ -25,6 +26,7 @@ export class InsightsService {
     @Inject(DRIZZLE) private readonly db: Database,
     @Inject(Clock) private readonly clock: Clock,
     @Inject(AvailabilityService) private readonly availability: AvailabilityService,
+    @Inject(ForecastService) private readonly forecasts: ForecastService,
   ) {}
 
   /** Recomputes the temple's hourly statistics over the trailing PATTERN_WEEKS. Returns the number of cells. */
@@ -109,14 +111,21 @@ export class InsightsService {
 
   async recommendations(slug: string, darshanTypeId: string, date: string): Promise<Recommendations> {
     const { templeId, slots } = await this.availability.slotsWithLoad(slug, darshanTypeId, date);
-    const stats = await this.db
-      .select()
-      .from(crowdHourlyStats)
-      .where(eq(crowdHourlyStats.templeId, templeId));
+    const [stats, dayForecast, lastOk, festivals] = await Promise.all([
+      this.db.select().from(crowdHourlyStats).where(eq(crowdHourlyStats.templeId, templeId)),
+      this.forecasts.day(templeId, date),
+      this.forecasts.lastRun(templeId, "OK"),
+      this.forecasts.festivalsFor(templeId, date, date),
+    ]);
+    // Only a fresh forecast is used; an old one falls back to the historical pattern.
+    const fresh = !!lastOk && this.clock.now().getTime() - lastOk.finishedAt.getTime() <= FORECAST_STALE_MS;
+    const forecast = new Map(fresh ? dayForecast.map((r) => [r.hour, r.p50]) : []);
     const cells = new Map(stats.map((r) => [`${r.weekday}:${r.hour}`, r]));
-    const ranked = rankSlots(slots, cells);
+    const ranked = rankSlots(slots, cells, 3, forecast);
     let basisDataClass: DataClass | null = null;
-    if (ranked.basis === "HISTORICAL_PATTERN") {
+    if (ranked.basis === "FORECAST") {
+      basisDataClass = dayForecast.some((r) => r.dataClass === "SIMULATED") ? "SIMULATED" : "FORECAST";
+    } else if (ranked.basis === "HISTORICAL_PATTERN") {
       // Class of the pattern cells that the ranking actually used.
       const used = slots
         .map((s) => {
@@ -126,12 +135,15 @@ export class InsightsService {
         .filter((c) => c && c.n >= PATTERN_MIN_SAMPLES);
       basisDataClass = used.some((c) => c!.dataClass === "SIMULATED") ? "SIMULATED" : "HISTORICAL";
     }
+    // The most significant festival that day: the temple's own first.
+    const fest = [...festivals].sort((a, b) => Number(b.templeFestival) - Number(a.templeFestival))[0];
     return {
       date,
       darshanTypeId,
       method: RECOMMENDATION_METHOD,
       basis: ranked.items.length ? ranked.basis : null,
       basisDataClass: ranked.items.length ? basisDataClass : null,
+      festival: fest ? ref(fest) : null,
       items: ranked.items,
     };
   }

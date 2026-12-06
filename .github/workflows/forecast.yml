@@ -1,0 +1,48 @@
+# Crowd forecaster (R3, ADR-018, ADR-042): the Python batch job writes hourly forecasts for the next 14 days
+# into the production database. It is never on a request path. Free: GitHub Actions minutes on a public repo.
+#
+# Needs one repository secret, FORECAST_DATABASE_URL (the same Neon address the API uses). Without it the
+# job does nothing and succeeds, so forks and fresh clones are not affected.
+name: Crowd forecast
+
+on:
+  schedule:
+    - cron: "17 * * * *" # hourly, off the busy top of the hour
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: crowd-forecast
+  cancel-in-progress: false
+
+jobs:
+  forecast:
+    name: Forecast crowds (next 14 days)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      DATABASE_URL: ${{ secrets.FORECAST_DATABASE_URL }}
+    defaults:
+      run:
+        working-directory: services/intelligence
+    steps:
+      - name: Skip when no database is configured
+        id: check
+        working-directory: .
+        run: |
+          if [ -z "$DATABASE_URL" ]; then
+            echo "FORECAST_DATABASE_URL is not set: nothing to do." >> "$GITHUB_STEP_SUMMARY"
+            echo "run=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@v5
+        if: steps.check.outputs.run == 'true'
+      - uses: astral-sh/setup-uv@v6
+        if: steps.check.outputs.run == 'true'
+      - run: uv sync --locked --no-dev
+        if: steps.check.outputs.run == 'true'
+      - run: uv run --no-dev python -m mds_intelligence.forecast.job --horizon-days 14
+        if: steps.check.outputs.run == 'true'

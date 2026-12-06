@@ -77,16 +77,44 @@ export class PushService {
   }
 
   /** Sends one kind of notification to all of a user's phones. Never throws. Returns phones reached. */
-  async notify(userId: string, kind: PushData["kind"], facts: PushFacts, path: string): Promise<number> {
+  async notify(
+    userId: string,
+    kind: Exclude<PushData["kind"], "CROWD_ALERT">,
+    facts: PushFacts,
+    path: string,
+  ): Promise<number> {
+    return this.deliver([userId], kind, (locale) => pushCopy(kind, locale, facts), path);
+  }
+
+  /**
+   * Sends a notification with ready-made text (per language) to every phone of these accounts, e.g. a crowd
+   * alert to everyone booked at a temple (R3). Never throws. Returns phones reached.
+   */
+  async notifyUsers(
+    userIds: string[],
+    kind: PushData["kind"],
+    text: (locale: SupportedLocale) => { title: string; body: string },
+    path: string,
+  ): Promise<number> {
+    return this.deliver(userIds, kind, text, path);
+  }
+
+  private async deliver(
+    userIds: string[],
+    kind: PushData["kind"],
+    text: (locale: SupportedLocale) => { title: string; body: string },
+    path: string,
+  ): Promise<number> {
+    if (!userIds.length) return 0;
     try {
       const devices = await this.db
         .select({ token: pushDevices.token, locale: pushDevices.locale })
         .from(pushDevices)
-        .where(eq(pushDevices.userId, userId));
+        .where(inArray(pushDevices.userId, [...new Set(userIds)]));
       if (!devices.length) return 0;
       const messages = devices.map((d) => ({
         to: d.token,
-        ...pushCopy(kind, d.locale as SupportedLocale, facts),
+        ...text(d.locale as SupportedLocale),
         data: { kind, path },
       }));
       const results = await this.sender.send(messages);

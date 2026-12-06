@@ -1,6 +1,7 @@
 import type {
   BookingMode,
   ContentSection,
+  CrowdForecast,
   CrowdPattern,
   CurrentCrowd,
   Festival,
@@ -8,6 +9,7 @@ import type {
   NaradIntent,
   NaradReply,
   NaradSection,
+  PublicCrowdAlert,
   SupportedLocale,
   TempleContentDocument,
 } from "@mds/contracts";
@@ -55,6 +57,10 @@ export interface ComposeInput {
   temple: TempleFacts | null;
   crowd: CurrentCrowd | null;
   pattern: CrowdPattern | null;
+  /** Stored forecast (R3); preferred over the pattern for "best time" when it covers the day. */
+  forecast?: CrowdForecast | null;
+  /** Crowd warnings in effect (R3). */
+  alerts?: PublicCrowdAlert[];
   festivals: FestivalFacts | null;
   /** Temple names to offer when Narad ji has to ask which temple. */
   exampleTemples: string[];
@@ -167,6 +173,7 @@ function templeAnswer(
       if (!zones.length) {
         answers.push(P.crowdNone(t.name));
         add(P.crowdTitle, [P.crowdNone(t.name)], null, "notice");
+        alertsSection(input, P, add);
         break;
       }
       const lines: string[] = [];
@@ -190,9 +197,11 @@ function templeAnswer(
       }
       answers.push(P.crowdAnswer(t.name, lines[0]!.split(" — ")[1]!));
       add(P.crowdTitle, lines, null, notice ? "notice" : "normal");
+      alertsSection(input, P, add);
       break;
     }
     case "BEST_TIME": {
+      if (bestFromForecast(input, P, locale, t.name, answers, add)) break;
       const pat = input.pattern?.pattern;
       if (!pat) {
         answers.push(P.bestNone(t.name));
@@ -444,4 +453,71 @@ function firstSentence(text: string): string {
 function dedupe(actions: NaradAction[]): NaradAction[] {
   const seen = new Set<string>();
   return actions.filter((a) => (seen.has(a.href) ? false : (seen.add(a.href), true)));
+}
+
+type AddSection = (
+  title: string,
+  lines: string[],
+  section: ContentSection | null,
+  tone?: "normal" | "notice",
+) => void;
+
+/** Crowd warnings in effect (R3), each with its colour in words. */
+function alertsSection(input: ComposeInput, P: Phrases, add: AddSection): void {
+  const alerts = input.alerts ?? [];
+  if (!alerts.length) return;
+  const lines = alerts.slice(0, 4).map((a) => {
+    const where = a.gate ? `${a.gate.name}: ` : "";
+    const sim = a.dataClass === "SIMULATED" ? ` ${P.crowdSimulated}` : "";
+    return (
+      P.alertLine(P.vigilance[a.vigilance] ?? a.vigilance, `${where}${P.alertKind[a.kind] ?? a.kind}`) + sim
+    );
+  });
+  add(P.alertsTitle, lines, null, "notice");
+}
+
+/**
+ * "Best time" from the stored forecast (R3) when it covers the day asked about: the three quietest hours with
+ * their expected wait, the festival of that day, and how accurate the forecast has been. False when there is
+ * no usable forecast, so the caller falls back to the usual pattern.
+ */
+function bestFromForecast(
+  input: ComposeInput,
+  P: Phrases,
+  locale: SupportedLocale,
+  temple: string,
+  answers: string[],
+  add: AddSection,
+): boolean {
+  const f = input.forecast?.forecast;
+  if (!f || f.stale) return false;
+  const cells = f.value.cells.filter((c) => c.date === input.day.date);
+  if (cells.length < 2) return false;
+  const best = [...cells].sort((a, b) => a.p50 - b.p50 || a.hour - b.hour).slice(0, 3);
+  const day =
+    input.day.offset === 0 ? P.today : input.day.offset === 1 ? P.tomorrow : P.weekdays[input.day.weekday]!;
+  const times = joinList(
+    best.map((c) => friendlyHour(c.hour, locale)),
+    locale,
+  );
+  const simulated = f.dataClass === "SIMULATED";
+  answers.push(P.bestFromForecast(temple, day, times));
+  const festival = cells.find((c) => c.festival)?.festival;
+  add(
+    P.bestTitle,
+    [
+      ...best.map(
+        (c) => `${friendlyHour(c.hour, locale)}: ${P.crowdWait(Math.round(c.lo), Math.round(c.hi))}`,
+      ),
+      ...(festival ? [P.festivalDay(festival.names[locale])] : []),
+      P.bestForecastBasis(
+        input.forecast?.model?.trainingWeeks ?? 0,
+        input.forecast?.model?.maeMinutes ?? null,
+        simulated,
+      ),
+    ],
+    null,
+    simulated || festival ? "notice" : "normal",
+  );
+  return true;
 }
