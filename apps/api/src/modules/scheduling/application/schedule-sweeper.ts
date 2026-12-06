@@ -1,3 +1,4 @@
+import { reportError } from "../../../infra/monitoring/error-reporting.js";
 import { Inject, Injectable, Logger } from "@nestjs/common";
 import { Monitoring } from "../../../infra/monitoring/monitoring.module.js";
 import { ScheduleService } from "./schedule.service.js";
@@ -21,7 +22,10 @@ export class ScheduleSweeper {
       this.running = this.schedule
         .sweep()
         .then(() => this.monitoring.beat("schedule"))
-        .catch((err: unknown) => this.log.error({ err }, "Schedule sweep failed"))
+        .catch((err: unknown) => {
+          this.log.error({ err }, "Schedule sweep failed");
+          reportError(err, { job: "schedule" });
+        })
         .finally(() => (this.running = null));
     };
     tick();

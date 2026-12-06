@@ -1,3 +1,4 @@
+import { reportError } from "../../../infra/monitoring/error-reporting.js";
 import { Inject, Injectable, Logger } from "@nestjs/common";
 import { ENV } from "../../../config/config.module.js";
 import type { Env } from "../../../config/env.js";
@@ -37,6 +38,7 @@ export class OutboxWorker {
         await this.monitoring.beat("outbox");
       } catch (err) {
         this.logger.error({ err }, "Outbox dispatch cycle failed");
+        reportError(err, { job: "outbox" });
       }
       if (processed === 0) await new Promise((r) => setTimeout(r, this.env.OUTBOX_POLL_MS));
     }

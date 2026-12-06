@@ -1,3 +1,4 @@
+import { reportError } from "../../../infra/monitoring/error-reporting.js";
 import { Inject, Injectable, Logger } from "@nestjs/common";
 import { Clock } from "../../../common/clock.js";
 import { Monitoring } from "../../../infra/monitoring/monitoring.module.js";
@@ -21,7 +22,10 @@ export class RetentionSweeper {
     const tick = () => {
       if (this.running) return;
       this.running = this.runOnce()
-        .catch((err: unknown) => this.log.error({ err }, "Retention sweep failed"))
+        .catch((err: unknown) => {
+          this.log.error({ err }, "Retention sweep failed");
+          reportError(err, { job: "retention" });
+        })
         .finally(() => (this.running = null));
     };
     tick();

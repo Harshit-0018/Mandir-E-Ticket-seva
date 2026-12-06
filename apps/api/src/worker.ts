@@ -4,6 +4,7 @@
  * Run alongside the API: `node dist/worker.js`. Safe to run several instances (SKIP LOCKED).
  */
 import "reflect-metadata";
+import { initErrorReporting } from "./infra/monitoring/error-reporting.js";
 import { NestFactory } from "@nestjs/core";
 import { Logger } from "nestjs-pino";
 import { AppModule } from "./app.module.js";
@@ -15,6 +16,7 @@ import { HoldSweeper } from "./modules/booking/index.js";
 import { CrowdSweeper } from "./modules/crowd/index.js";
 import { RetentionSweeper } from "./modules/identity/index.js";
 
+initErrorReporting("worker");
 const app = await NestFactory.createApplicationContext(AppModule, { bufferLogs: true });
 app.useLogger(app.get(Logger));
 app.enableShutdownHooks();

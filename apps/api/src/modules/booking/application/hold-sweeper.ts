@@ -1,3 +1,4 @@
+import { reportError } from "../../../infra/monitoring/error-reporting.js";
 import { Inject, Injectable, Logger } from "@nestjs/common";
 import { Clock } from "../../../common/clock.js";
 import { Monitoring } from "../../../infra/monitoring/monitoring.module.js";
@@ -31,7 +32,10 @@ export class HoldSweeper {
     const tick = () => {
       if (this.running) return;
       this.running = this.runOnce()
-        .catch((err: unknown) => this.log.error({ err }, "Hold sweep failed"))
+        .catch((err: unknown) => {
+          this.log.error({ err }, "Hold sweep failed");
+          reportError(err, { job: "holds" });
+        })
         .finally(() => (this.running = null));
     };
     tick();

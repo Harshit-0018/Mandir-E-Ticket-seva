@@ -1,3 +1,4 @@
+import { initErrorReporting } from "./infra/monitoring/error-reporting.js";
 import { createApp } from "./app.factory.js";
 import { ENV } from "./config/config.module.js";
 import type { Env } from "./config/env.js";
@@ -8,6 +9,7 @@ import { CrowdSweeper } from "./modules/crowd/index.js";
 import { RetentionSweeper } from "./modules/identity/index.js";
 
 async function bootstrap(): Promise<void> {
+  initErrorReporting("api");
   const app = await createApp();
   const env = app.get<Env>(ENV);
   await app.listen(env.PORT);
