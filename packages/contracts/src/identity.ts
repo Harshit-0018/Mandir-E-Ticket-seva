@@ -84,6 +84,8 @@ export const AccountExport = z.object({
   platformRoles: z.array(PlatformRole),
   bookings: z.array(ExportedBooking),
   waitlist: z.array(ExportedWaitlistEntry),
+  /** Family members saved for quick booking. */
+  savedAttendees: z.array(z.object({ displayName: z.string(), ageBand: z.string(), savedAt: z.iso.datetime() })),
   /** Phones that receive booking notifications (R2). Tokens are not shown. */
   notificationDevices: z.array(
     z.object({

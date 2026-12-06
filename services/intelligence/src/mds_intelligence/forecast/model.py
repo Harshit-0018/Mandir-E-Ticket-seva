@@ -163,7 +163,8 @@ def base_for(fit_: Fit, d: date, h: int) -> float | None:
     return fit_.hour_mean.get(h)
 
 
-def predict(fit_: Fit, days: list[date], festivals: list[Festival]) -> list[Cell]:
+def predict(fit_: Fit, days: list[date], festivals: list[Festival], widen: float = 1.0) -> list[Cell]:
+    """Hourly cells; `widen` stretches each range around its middle (calibration, see `backtest`)."""
     out: list[Cell] = []
     for d in days:
         f = festival_on(d, festivals)
@@ -178,7 +179,8 @@ def predict(fit_: Fit, days: list[date], festivals: list[Festival]) -> list[Cell
                 lo, hi = p50 + _quantile(res, 0.1), p50 + _quantile(res, 0.9)
             else:
                 lo, hi = p50 * 0.7, p50 * 1.3
-            lo, hi = max(min(lo, p50), 0.0), max(hi, p50)
+            lo, hi = min(lo, p50), max(hi, p50)
+            lo, hi = max(p50 - widen * (p50 - lo), 0.0), p50 + widen * (hi - p50)
             out.append(
                 Cell(
                     day=d,
@@ -193,42 +195,80 @@ def predict(fit_: Fit, days: list[date], festivals: list[Festival]) -> list[Cell
     return out
 
 
+TARGET_COVERAGE = 0.8
+WIDEN_LIMITS = (1.0, 4.0)
+
+
 @dataclass(frozen=True)
 class Backtest:
     mae: float
     coverage: float
     bias: float
     points: int
+    #: How much to stretch future ranges so that about 80 % of hours fall inside them.
+    widen: float
+    #: True when `coverage` was measured on a week the calibration never saw.
+    calibrated: bool
+
+
+def _holdout(
+    history: dict[tuple[date, int], float], festivals: list[Festival], end: date, widen: float = 1.0
+) -> list[tuple[Cell, float]] | None:
+    """Fit on everything before the week ending at `end`, predict that week, pair predictions with actuals."""
+    start = end - timedelta(days=HOLDOUT_DAYS)
+    if len({d for d, _ in history if d < start}) < MIN_BACKTEST_TRAIN_DAYS:
+        return None
+    model = fit(history, festivals, start)
+    days = [start + timedelta(days=i) for i in range(HOLDOUT_DAYS)]
+    preds = {(c.day, c.hour): c for c in predict(model, days, festivals, widen)}
+    pairs = [(preds[(d, h)], y) for (d, h), y in history.items() if start <= d < end and (d, h) in preds]
+    return pairs if len(pairs) >= 10 else None
+
+
+def calibrate(pairs: list[tuple[Cell, float]]) -> float:
+    """
+    The smallest stretch of the ranges that would have put 80 % of these actual values inside them
+    (split-conformal style). Never narrows the ranges; capped so one odd week cannot make them useless.
+    """
+    needed: list[float] = []
+    for c, y in pairs:
+        half = (c.hi - c.p50) if y >= c.p50 else (c.p50 - c.lo)
+        gap = abs(y - c.p50)
+        needed.append(gap / half if half > 0 else (0.0 if gap == 0 else WIDEN_LIMITS[1]))
+    k = _quantile(needed, TARGET_COVERAGE)
+    return round(min(max(k, WIDEN_LIMITS[0]), WIDEN_LIMITS[1]), 2)
 
 
 def backtest(
     history: dict[tuple[date, int], float], festivals: list[Festival], as_of: date
 ) -> Backtest | None:
-    """Fit on everything before the last week, predict the last week, score it."""
-    start = as_of - timedelta(days=HOLDOUT_DAYS)
-    train_days = {d for d, _ in history if d < start}
-    if len(train_days) < MIN_BACKTEST_TRAIN_DAYS:
+    """
+    Score the model on the last week it did not see, with honest calibration:
+    the range stretch is learned on the week before, then checked on the last week. With too little history
+    for two weeks, the stretch is learned on the last week (for future ranges) and the coverage reported is
+    the uncalibrated one, so we never report a number the calibration was fitted to.
+    """
+    last = _holdout(history, festivals, as_of)
+    if last is None:
         return None
-    model = fit(history, festivals, start)
-    preds = {
-        (c.day, c.hour): c
-        for c in predict(model, [start + timedelta(days=i) for i in range(HOLDOUT_DAYS)], festivals)
-    }
-    errs: list[float] = []
-    inside = 0
-    for (d, h), y in history.items():
-        if not (start <= d < as_of):
-            continue
-        c = preds.get((d, h))
-        if c is None:
-            continue
-        errs.append(c.p50 - y)
-        inside += 1 if c.lo <= y <= c.hi else 0
-    if len(errs) < 10:
-        return None
+    earlier = _holdout(history, festivals, as_of - timedelta(days=HOLDOUT_DAYS))
+    if earlier is not None:
+        widen = calibrate(earlier)
+        scored = _holdout(history, festivals, as_of, widen) or last
+        calibrated = True
+    else:
+        widen = calibrate(last)
+        scored = last
+        calibrated = False
+    errs = [c.p50 - y for c, y in scored]
+    inside = sum(1 for c, y in scored if c.lo <= y <= c.hi)
+    # Future ranges use the stretch learned from the most recent week too (the later week wins if larger).
+    widen = max(widen, calibrate(last))
     return Backtest(
         mae=round(sum(abs(e) for e in errs) / len(errs), 2),
         coverage=round(inside / len(errs), 3),
         bias=round(sum(errs) / len(errs), 2),
         points=len(errs),
+        widen=widen,
+        calibrated=calibrated,
     )

@@ -204,3 +204,24 @@ export const waitlistEntries = pgTable(
     index("waitlist_entries_user_idx").on(t.userId, t.createdAt),
   ],
 );
+
+/** Family members a devotee saved to fill in bookings quickly: a name and an age band only. */
+export const savedAttendees = pgTable(
+  "saved_attendees",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    displayName: text("display_name").notNull(),
+    ageBand: text("age_band").notNull(),
+    createdAt: ts("created_at").notNull().defaultNow(),
+    updatedAt: ts("updated_at").notNull().defaultNow(),
+  },
+  (t) => [
+    index("saved_attendees_user_idx").on(t.userId),
+    uniqueIndex("saved_attendees_name_uq").on(t.userId, sql`lower(${t.displayName})`),
+    check("saved_attendees_age_ck", sql`${t.ageBand} in ('CHILD','ADULT','SENIOR')`),
+    check("saved_attendees_name_ck", sql`char_length(${t.displayName}) between 1 and 80`),
+  ],
+);

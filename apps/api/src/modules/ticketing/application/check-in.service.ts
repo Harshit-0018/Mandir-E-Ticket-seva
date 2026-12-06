@@ -150,7 +150,7 @@ export class CheckInService {
     const booking = await this.bookings.findForAdmission(tx, templeId, ref, lock);
     if (!booking) {
       // A genuine signed pass that belongs to another temple: say so, but reveal nothing about it.
-      if (method === "QR" && (await this.bookings.findForAdmission(tx, null, ref, false))) {
+      if (method === "QR" && (await this.bookings.refExistsAnywhere(tx, ref))) {
         return { result: "WRONG_TEMPLE", method, booking: null };
       }
       return { result: method === "QR" ? "INVALID" : "NOT_FOUND", method, booking: null };

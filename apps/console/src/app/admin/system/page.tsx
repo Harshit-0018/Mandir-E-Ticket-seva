@@ -79,7 +79,7 @@ function Status() {
                   <span>{t(`system.check.${name}` as MessageKey)}</span>
                   <span className="flex items-center gap-2 text-sm text-text-muted">
                     {c.ok && c.latencyMs !== null && t("system.latency", { ms: c.latencyMs })}
-                    {c.ok && name === "postgis" && c.detail ? ` · ${c.detail}` : ""}
+                    {c.detail && (c.ok ? name === "postgis" : true) ? ` · ${c.detail}` : ""}
                     <Badge tone={c.ok ? "success" : "warning"}>
                       {c.ok ? t("system.ok") : t("system.down")}
                     </Badge>

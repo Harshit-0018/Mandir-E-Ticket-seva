@@ -7,18 +7,21 @@ import { BookingService } from "./application/booking.service.js";
 import { HoldSweeper } from "./application/hold-sweeper.js";
 import { IdempotencyService } from "./application/idempotency.service.js";
 import { WaitlistEmailHandler } from "./application/waitlist-email.handler.js";
+import { SavedAttendeesService } from "./application/saved-attendees.service.js";
 import { WaitlistService } from "./application/waitlist.service.js";
 import { BookingController, TempleBookingsController } from "./http/booking.controller.js";
+import { SavedAttendeesController } from "./http/saved-attendees.controller.js";
 import { WaitlistController } from "./http/waitlist.controller.js";
 
 export { HoldSweeper } from "./application/hold-sweeper.js";
 export { type AdmissionView, BookingService, passWindow } from "./application/booking.service.js";
 export { IdempotencyService } from "./application/idempotency.service.js";
 export { WaitlistService } from "./application/waitlist.service.js";
+export { SavedAttendeesService } from "./application/saved-attendees.service.js";
 
 @Module({
   imports: [PassesModule, OperationsModule],
-  controllers: [BookingController, TempleBookingsController, WaitlistController],
+  controllers: [BookingController, TempleBookingsController, WaitlistController, SavedAttendeesController],
   providers: [
     BookingService,
     IdempotencyService,
@@ -26,8 +29,9 @@ export { WaitlistService } from "./application/waitlist.service.js";
     BookingEmailHandler,
     BookingPushHandler,
     WaitlistService,
+    SavedAttendeesService,
     WaitlistEmailHandler,
   ],
-  exports: [BookingService, HoldSweeper, IdempotencyService, WaitlistService],
+  exports: [BookingService, HoldSweeper, IdempotencyService, WaitlistService, SavedAttendeesService],
 })
 export class BookingModule {}

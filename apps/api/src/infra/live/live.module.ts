@@ -1,3 +1,4 @@
+import { afterCommit, tenantContext } from "../database/tenant-context.js";
 import { EventEmitter } from "node:events";
 import {
   Global,
@@ -71,6 +72,8 @@ export class LiveBus implements OnModuleInit, OnApplicationShutdown {
 
   /** Call after the change has committed. Never throws. */
   publish(s: LiveSignal): void {
+    // Inside a temple-scoped request, signal only once the change is committed and visible (ADR-043).
+    if (tenantContext.getStore()) return afterCommit(() => this.publish(s));
     this.local.emit(s.templeId, s.type);
     if (this.pub?.status === "ready") {
       this.pub.publish(CHANNEL, JSON.stringify({ ...s, from: this.instance })).catch(() => undefined);

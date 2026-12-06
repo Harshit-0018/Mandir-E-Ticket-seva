@@ -1,3 +1,4 @@
+import { TenantScopeInterceptor } from "../../../infra/database/tenant-scope.interceptor.js";
 import { Inject, Injectable } from "@nestjs/common";
 import type { SystemStatus } from "@mds/contracts";
 import type { Redis } from "ioredis";
@@ -41,6 +42,7 @@ export class SystemStatusService {
     @Inject(Monitoring) private readonly monitoring: Monitoring,
     @Inject(Clock) private readonly clock: Clock,
     @Inject(ENV) private readonly env: Env,
+    @Inject(TenantScopeInterceptor) private readonly tenants: TenantScopeInterceptor,
   ) {}
 
   async status(): Promise<SystemStatus> {
@@ -131,6 +133,13 @@ export class SystemStatusService {
           detail: postgis.ok ? `PostGIS ${String(postgis.value)}` : postgis.detail,
         },
         cache: strip(cache),
+        tenantIsolation: (await this.tenants.active())
+          ? { ok: true, latencyMs: null, detail: "Row-level security active" }
+          : {
+              ok: false,
+              latencyMs: null,
+              detail: "Row-level security inactive: database role mds_tenant missing",
+            },
       },
       jobs,
       outbox: {

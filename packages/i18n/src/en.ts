@@ -1069,6 +1069,7 @@ export const en = {
   "system.check.database": "Database (PostgreSQL)",
   "system.check.postgis": "Maps extension (PostGIS)",
   "system.check.cache": "Cache and live updates (Valkey)",
+  "system.check.tenantIsolation": "Temple data isolation (row-level security)",
   "system.ok": "Working",
   "system.down": "Not responding",
   "system.latency": "{ms} ms",
