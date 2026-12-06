@@ -26,7 +26,9 @@ export default function AcceptInvitationPage() {
 
   useEffect(() => {
     if (state.status === "loading") return;
-    const token = new URLSearchParams(window.location.hash.slice(1)).get("token");
+    // The first token in the fragment. Client-side navigation can repeat a fragment ("#token=a#token=a"),
+    // so take exactly one token and nothing after it.
+    const token = /(?:^|[#&])token=([A-Za-z0-9_-]+)/.exec(window.location.hash)?.[1] ?? null;
     if (!token) return setView({ kind: "missing" });
     if (state.status === "signedOut") {
       const next = encodeURIComponent(`/invitations/accept#token=${token}`);

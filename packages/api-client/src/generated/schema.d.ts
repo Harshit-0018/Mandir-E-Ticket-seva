@@ -955,6 +955,42 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/me/attendees": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** People saved on my account for quick booking (name and age band) */
+        get: operations["SavedAttendeesController_list"];
+        put?: never;
+        /** Save a person (up to 12; names must differ) */
+        post: operations["SavedAttendeesController_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/me/attendees/{attendeeId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Change a saved person's name or age band */
+        put: operations["SavedAttendeesController_update"];
+        post?: never;
+        /** Remove a saved person */
+        delete: operations["SavedAttendeesController_remove"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/temples/{templeId}/gates": {
         parameters: {
             query?: never;
@@ -5640,6 +5676,134 @@ export interface operations {
             };
         };
     };
+    SavedAttendeesController_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            displayName: string;
+                            /** @enum {string} */
+                            ageBand: "CHILD" | "ADULT" | "SENIOR";
+                            /** Format: uuid */
+                            id: string;
+                            /** Format: date-time */
+                            createdAt: string;
+                            /** Format: date-time */
+                            updatedAt: string;
+                        }[];
+                        max: number;
+                    };
+                };
+            };
+        };
+    };
+    SavedAttendeesController_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    displayName: string;
+                    /** @enum {string} */
+                    ageBand: "CHILD" | "ADULT" | "SENIOR";
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        displayName: string;
+                        /** @enum {string} */
+                        ageBand: "CHILD" | "ADULT" | "SENIOR";
+                        /** Format: uuid */
+                        id: string;
+                        /** Format: date-time */
+                        createdAt: string;
+                        /** Format: date-time */
+                        updatedAt: string;
+                    };
+                };
+            };
+        };
+    };
+    SavedAttendeesController_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                attendeeId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    displayName: string;
+                    /** @enum {string} */
+                    ageBand: "CHILD" | "ADULT" | "SENIOR";
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        displayName: string;
+                        /** @enum {string} */
+                        ageBand: "CHILD" | "ADULT" | "SENIOR";
+                        /** Format: uuid */
+                        id: string;
+                        /** Format: date-time */
+                        createdAt: string;
+                        /** Format: date-time */
+                        updatedAt: string;
+                    };
+                };
+            };
+        };
+    };
+    SavedAttendeesController_remove: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                attendeeId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Removed */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     CheckInController_listGates: {
         parameters: {
             query?: never;
@@ -7362,6 +7526,12 @@ export interface operations {
                             /** Format: date-time */
                             closedAt: string | null;
                         }[];
+                        savedAttendees: {
+                            displayName: string;
+                            ageBand: string;
+                            /** Format: date-time */
+                            savedAt: string;
+                        }[];
                         notificationDevices: {
                             /** @enum {string} */
                             platform: "android" | "ios";
@@ -7559,6 +7729,11 @@ export interface operations {
                                 detail: string | null;
                             };
                             cache: {
+                                ok: boolean;
+                                latencyMs: number | null;
+                                detail: string | null;
+                            };
+                            tenantIsolation: {
                                 ok: boolean;
                                 latencyMs: number | null;
                                 detail: string | null;

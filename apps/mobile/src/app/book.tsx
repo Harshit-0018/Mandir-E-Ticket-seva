@@ -3,6 +3,7 @@ import type { MessageKey } from "@mds/i18n";
 import { router, useLocalSearchParams } from "expo-router";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { View } from "react-native";
+import { Check, FamilyPicker, useFamily } from "@/components/family";
 import { Body, Button, Card, Choices, Field, Heading, Loading, Notice, Screen, Small } from "@/components/ui";
 import { formatDate, formatTime } from "@/lib/format";
 import { useI18n } from "@/lib/i18n";
@@ -33,6 +34,20 @@ export default function BookScreen() {
   const [error, setError] = useState<string | null>(null);
   const [full, setFull] = useState(false);
   const [waiting, setWaiting] = useState<WaitlistEntry | null>(null);
+  const family = useFamily(hold !== null);
+  const [saveNew, setSaveNew] = useState(false);
+  const isPicked = (name: string) =>
+    people.some((p) => p.displayName.trim().toLowerCase() === name.trim().toLowerCase());
+  function toggleFamily(f: { displayName: string; ageBand: AgeBand }) {
+    setPeople((xs) => {
+      const at = xs.findIndex((x) => x.displayName.trim().toLowerCase() === f.displayName.toLowerCase());
+      if (at >= 0) return xs.map((x, i) => (i === at ? { displayName: "", ageBand: "ADULT" } : x));
+      const empty = xs.findIndex((x) => !x.displayName.trim());
+      return empty < 0
+        ? xs
+        : xs.map((x, i) => (i === empty ? { displayName: f.displayName, ageBand: f.ageBand } : x));
+    });
+  }
   const [offerGone, setOfferGone] = useState(false);
   const holdKey = useRef<string | null>(null);
   const confirmKey = useRef<string | null>(null);
@@ -141,6 +156,15 @@ export default function BookScreen() {
       });
       if (data) {
         await cachePass(data.ref).catch(() => undefined);
+        if (saveNew) {
+          const known = new Set(family.items.map((f) => f.displayName.trim().toLowerCase()));
+          const fresh = people.filter((p) => !known.has(p.displayName.trim().toLowerCase()));
+          for (const p of fresh.slice(0, Math.max(0, family.max - family.items.length))) {
+            await api
+              .POST("/v1/me/attendees", { body: { displayName: p.displayName.trim(), ageBand: p.ageBand } })
+              .catch(() => undefined);
+          }
+        }
         router.replace({ pathname: "/bookings/[ref]", params: { ref: data.ref, new: "1" } });
         return;
       }
@@ -246,6 +270,12 @@ export default function BookScreen() {
               </View>
               <Heading level={3}>{t("book.attendees")}</Heading>
               <Small>{t("book.attendeesHelp")}</Small>
+              <FamilyPicker
+                items={family.items}
+                picked={isPicked}
+                room={people.some((p) => !p.displayName.trim())}
+                onToggle={toggleFamily}
+              />
               {people.map((p, i) => (
                 <View key={i} style={{ gap: space.sm, paddingVertical: space.sm }}>
                   <Field
@@ -268,6 +298,7 @@ export default function BookScreen() {
                   />
                 </View>
               ))}
+              {family.loaded && <Check label={t("book.saveNew")} value={saveNew} onChange={setSaveNew} />}
               <Button
                 label={t("book.confirm")}
                 busy={busy}
