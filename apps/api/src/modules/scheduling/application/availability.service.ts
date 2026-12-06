@@ -42,8 +42,8 @@ export class AvailabilityService {
       items: rows.map((r) => ({
         id: r.id,
         code: r.code,
-        name: (locale === "hi" && r.nameHi) || r.nameEn,
-        description: (locale === "hi" && r.descriptionHi) || r.descriptionEn || null,
+        name: localName(r, locale),
+        description: localDescription(r, locale),
         durationMinutes: r.durationMinutes,
         maxGroupSize: r.maxGroupSize,
         bookingWindowDays: r.bookingWindowDays,
@@ -218,8 +218,8 @@ export class AvailabilityService {
       temple: { slug: temple.slug, name: temple.name, bookingMode: temple.bookingMode as "NATIVE" | "DEMO" },
       darshanType: {
         id: type.id,
-        name: (locale === "hi" && type.nameHi) || type.nameEn,
-        description: (locale === "hi" && type.descriptionHi) || type.descriptionEn || null,
+        name: localName(type, locale),
+        description: localDescription(type, locale),
         durationMinutes: type.durationMinutes,
         maxGroupSize: type.maxGroupSize,
       },
@@ -274,4 +274,24 @@ export class AvailabilityService {
     if (!type) throw new AppException("NOT_FOUND", 404, "Darshan type not found");
     return type;
   }
+}
+
+type Named = {
+  nameEn: string;
+  nameHi: string | null;
+  nameTa: string | null;
+  descriptionEn: string | null;
+  descriptionHi: string | null;
+  descriptionTa: string | null;
+};
+
+/** Darshan type name in the reader's language, falling back to English. */
+function localName(t: Named, locale: SupportedLocale): string {
+  return (locale === "hi" ? t.nameHi : locale === "ta" ? t.nameTa : null) || t.nameEn;
+}
+
+function localDescription(t: Named, locale: SupportedLocale): string | null {
+  return (
+    (locale === "hi" ? t.descriptionHi : locale === "ta" ? t.descriptionTa : null) || t.descriptionEn || null
+  );
 }

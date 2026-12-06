@@ -4,6 +4,40 @@
  */
 
 export interface paths {
+    "/v1/me/push-devices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Receive booking notifications on this phone (Expo push token) */
+        post: operations["PushController_register"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/me/push-devices/unregister": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Stop booking notifications on this phone */
+        post: operations["PushController_unregister"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/temples/{templeId}/audit": {
         parameters: {
             query?: never;
@@ -1326,6 +1360,59 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    PushController_register: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    token: string;
+                    /** @enum {string} */
+                    platform: "android" | "ios";
+                    /**
+                     * @default en
+                     * @enum {string}
+                     */
+                    locale?: "en" | "hi" | "ta";
+                };
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    PushController_unregister: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    token: string;
+                };
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     AuditController_forTemple: {
         parameters: {
             query?: {
@@ -1452,7 +1539,7 @@ export interface operations {
                         email: string;
                         name: string;
                         /** @enum {string} */
-                        preferredLocale: "en" | "hi";
+                        preferredLocale: "en" | "hi" | "ta";
                         platformRoles: ("platform_admin" | "content_reviewer" | "support_agent")[];
                         memberships: {
                             /** Format: uuid */
@@ -1544,7 +1631,7 @@ export interface operations {
                 "application/json": {
                     name?: string;
                     /** @enum {string} */
-                    preferredLocale?: "en" | "hi";
+                    preferredLocale?: "en" | "hi" | "ta";
                 };
             };
         };
@@ -1560,7 +1647,7 @@ export interface operations {
                         email: string;
                         name: string;
                         /** @enum {string} */
-                        preferredLocale: "en" | "hi";
+                        preferredLocale: "en" | "hi" | "ta";
                         platformRoles: ("platform_admin" | "content_reviewer" | "support_agent")[];
                         memberships: {
                             /** Format: uuid */
@@ -1866,7 +1953,7 @@ export interface operations {
                 radiusKm?: number;
                 page?: number;
                 pageSize?: number;
-                locale?: "en" | "hi";
+                locale?: "en" | "hi" | "ta";
             };
             header?: never;
             path?: never;
@@ -1910,7 +1997,7 @@ export interface operations {
     CatalogController_profile: {
         parameters: {
             query?: {
-                locale?: "en" | "hi";
+                locale?: "en" | "hi" | "ta";
             };
             header?: never;
             path: {
@@ -1932,9 +2019,9 @@ export interface operations {
                         /** @enum {string} */
                         bookingMode: "NATIVE" | "EXTERNAL_OFFICIAL" | "INFO_ONLY" | "DEMO";
                         /** @enum {string} */
-                        locale: "en" | "hi";
+                        locale: "en" | "hi" | "ta";
                         /** @enum {string} */
-                        textsLocale: "en" | "hi";
+                        textsLocale: "en" | "hi" | "ta";
                         content: {
                             texts: {
                                 en: {
@@ -1947,6 +2034,15 @@ export interface operations {
                                     visitingTips?: string;
                                 };
                                 hi?: {
+                                    name: string;
+                                    shortDescription: string;
+                                    about: string;
+                                    rules?: string;
+                                    dressCode?: string;
+                                    accessibility?: string;
+                                    visitingTips?: string;
+                                };
+                                ta?: {
                                     name: string;
                                     shortDescription: string;
                                     about: string;
@@ -2046,7 +2142,7 @@ export interface operations {
     CatalogController_nearby: {
         parameters: {
             query?: {
-                locale?: "en" | "hi";
+                locale?: "en" | "hi" | "ta";
             };
             header?: never;
             path: {
@@ -3022,8 +3118,10 @@ export interface operations {
                             code: string;
                             nameEn: string;
                             nameHi?: string;
+                            nameTa?: string;
                             descriptionEn?: string;
                             descriptionHi?: string;
+                            descriptionTa?: string;
                             durationMinutes: number;
                             maxGroupSize: number;
                             bookingWindowDays: number;
@@ -3068,8 +3166,10 @@ export interface operations {
                     code: string;
                     nameEn: string;
                     nameHi?: string;
+                    nameTa?: string;
                     descriptionEn?: string;
                     descriptionHi?: string;
+                    descriptionTa?: string;
                     durationMinutes: number;
                     maxGroupSize: number;
                     bookingWindowDays: number;
@@ -3089,8 +3189,10 @@ export interface operations {
                         code: string;
                         nameEn: string;
                         nameHi?: string;
+                        nameTa?: string;
                         descriptionEn?: string;
                         descriptionHi?: string;
+                        descriptionTa?: string;
                         durationMinutes: number;
                         maxGroupSize: number;
                         bookingWindowDays: number;
@@ -3141,8 +3243,10 @@ export interface operations {
                             code: string;
                             nameEn: string;
                             nameHi?: string;
+                            nameTa?: string;
                             descriptionEn?: string;
                             descriptionHi?: string;
+                            descriptionTa?: string;
                             durationMinutes: number;
                             maxGroupSize: number;
                             bookingWindowDays: number;
@@ -3239,8 +3343,10 @@ export interface operations {
                     code: string;
                     nameEn: string;
                     nameHi?: string;
+                    nameTa?: string;
                     descriptionEn?: string;
                     descriptionHi?: string;
+                    descriptionTa?: string;
                     durationMinutes: number;
                     maxGroupSize: number;
                     bookingWindowDays: number;
@@ -3261,8 +3367,10 @@ export interface operations {
                             code: string;
                             nameEn: string;
                             nameHi?: string;
+                            nameTa?: string;
                             descriptionEn?: string;
                             descriptionHi?: string;
+                            descriptionTa?: string;
                             durationMinutes: number;
                             maxGroupSize: number;
                             bookingWindowDays: number;
@@ -3372,8 +3480,10 @@ export interface operations {
                             code: string;
                             nameEn: string;
                             nameHi?: string;
+                            nameTa?: string;
                             descriptionEn?: string;
                             descriptionHi?: string;
+                            descriptionTa?: string;
                             durationMinutes: number;
                             maxGroupSize: number;
                             bookingWindowDays: number;
@@ -3493,8 +3603,10 @@ export interface operations {
                             code: string;
                             nameEn: string;
                             nameHi?: string;
+                            nameTa?: string;
                             descriptionEn?: string;
                             descriptionHi?: string;
+                            descriptionTa?: string;
                             durationMinutes: number;
                             maxGroupSize: number;
                             bookingWindowDays: number;
@@ -3614,8 +3726,10 @@ export interface operations {
                             code: string;
                             nameEn: string;
                             nameHi?: string;
+                            nameTa?: string;
                             descriptionEn?: string;
                             descriptionHi?: string;
+                            descriptionTa?: string;
                             durationMinutes: number;
                             maxGroupSize: number;
                             bookingWindowDays: number;
@@ -3719,8 +3833,10 @@ export interface operations {
                             code: string;
                             nameEn: string;
                             nameHi?: string;
+                            nameTa?: string;
                             descriptionEn?: string;
                             descriptionHi?: string;
+                            descriptionTa?: string;
                             durationMinutes: number;
                             maxGroupSize: number;
                             bookingWindowDays: number;
@@ -3840,8 +3956,10 @@ export interface operations {
                             code: string;
                             nameEn: string;
                             nameHi?: string;
+                            nameTa?: string;
                             descriptionEn?: string;
                             descriptionHi?: string;
+                            descriptionTa?: string;
                             durationMinutes: number;
                             maxGroupSize: number;
                             bookingWindowDays: number;
@@ -3945,8 +4063,10 @@ export interface operations {
                             code: string;
                             nameEn: string;
                             nameHi?: string;
+                            nameTa?: string;
                             descriptionEn?: string;
                             descriptionHi?: string;
+                            descriptionTa?: string;
                             durationMinutes: number;
                             maxGroupSize: number;
                             bookingWindowDays: number;
@@ -4134,7 +4254,7 @@ export interface operations {
     AvailabilityController_list: {
         parameters: {
             query?: {
-                locale?: "en" | "hi";
+                locale?: "en" | "hi" | "ta";
             };
             header?: never;
             path: {
@@ -4247,7 +4367,7 @@ export interface operations {
     PublicSlotController_get: {
         parameters: {
             query?: {
-                locale?: "en" | "hi";
+                locale?: "en" | "hi" | "ta";
             };
             header?: never;
             path: {
@@ -6355,7 +6475,7 @@ export interface operations {
                             email: string;
                             name: string;
                             /** @enum {string} */
-                            preferredLocale: "en" | "hi";
+                            preferredLocale: "en" | "hi" | "ta";
                             /** Format: date-time */
                             createdAt: string;
                         };
@@ -6404,6 +6524,14 @@ export interface operations {
                             offeredAt: string | null;
                             /** Format: date-time */
                             closedAt: string | null;
+                        }[];
+                        notificationDevices: {
+                            /** @enum {string} */
+                            platform: "android" | "ios";
+                            /** @enum {string} */
+                            language: "en" | "hi" | "ta";
+                            /** Format: date-time */
+                            registeredAt: string;
                         }[];
                     };
                 };
@@ -6638,7 +6766,7 @@ export interface operations {
                 from?: string;
                 to?: string;
                 temple?: string;
-                locale?: "en" | "hi";
+                locale?: "en" | "hi" | "ta";
                 limit?: number;
             };
             header?: never;
@@ -6706,7 +6834,7 @@ export interface operations {
                      * @default en
                      * @enum {string}
                      */
-                    locale?: "en" | "hi";
+                    locale?: "en" | "hi" | "ta";
                 };
             };
         };
@@ -6744,7 +6872,7 @@ export interface operations {
                         } | null;
                         intents: ("GREETING" | "HELP" | "TIMINGS" | "CROWD" | "BEST_TIME" | "BOOKING" | "DRESS" | "RULES" | "ACCESSIBILITY" | "FACILITIES" | "DIRECTIONS" | "ABOUT" | "FESTIVALS" | "MY_BOOKINGS")[];
                         /** @enum {string} */
-                        locale: "en" | "hi";
+                        locale: "en" | "hi" | "ta";
                         /** @enum {string} */
                         understoodBy: "rules" | "none";
                     };

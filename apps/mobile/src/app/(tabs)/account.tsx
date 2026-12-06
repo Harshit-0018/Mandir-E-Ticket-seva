@@ -1,15 +1,16 @@
-import type { Locale } from "@mds/i18n";
+import { type Locale, LOCALE_NAMES } from "@mds/i18n";
 import { router } from "expo-router";
 import { useState } from "react";
 import { Linking } from "react-native";
+import { NotificationsCard } from "@/components/notifications-card";
 import { Body, Button, Card, Choices, Field, Heading, Loading, Notice, Screen, Small } from "@/components/ui";
 import { WEB_URL } from "@/lib/config";
 import { useI18n } from "@/lib/i18n";
 import { GATE_ROLES } from "@/lib/offline-check";
+import { refreshPushLanguage } from "@/lib/push";
 import { api, problemCode, useSession } from "@/lib/session";
 
-const LANGS: Locale[] = ["en", "hi"];
-const LANG_NAME: Record<Locale, string> = { en: "English", hi: "हिन्दी" };
+const LANGS: Locale[] = ["en", "hi", "ta"];
 
 export default function AccountScreen() {
   const { t, locale, setLocale } = useI18n();
@@ -17,7 +18,7 @@ export default function AccountScreen() {
   const [confirmText, setConfirmText] = useState("");
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<{ tone: "info" | "error"; text: string } | null>(null);
-  const site = `${WEB_URL}${locale === "hi" ? "/hi" : ""}`;
+  const site = `${WEB_URL}${locale === "en" ? "" : `/${locale}`}`;
 
   async function deleteAccount() {
     setBusy(true);
@@ -58,6 +59,7 @@ export default function AccountScreen() {
           <Button kind="secondary" label={t("account.signOut")} onPress={() => void signOut()} />
         </Card>
       )}
+      {session.status === "signed-in" && <NotificationsCard />}
       {session.status === "signed-in" && session.memberships.some((m) => GATE_ROLES.includes(m.role)) && (
         <Card>
           <Heading level={2}>{t("scanner.staffTitle")}</Heading>
@@ -71,8 +73,11 @@ export default function AccountScreen() {
           label={t("web.language")}
           options={LANGS}
           value={locale}
-          onChange={setLocale}
-          render={(l) => LANG_NAME[l]}
+          onChange={(l) => {
+            setLocale(l);
+            void refreshPushLanguage(l);
+          }}
+          render={(l) => LOCALE_NAMES[l]}
         />
       </Card>
 

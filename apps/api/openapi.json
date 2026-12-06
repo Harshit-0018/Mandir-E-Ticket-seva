@@ -1,6 +1,93 @@
 {
   "openapi": "3.0.0",
   "paths": {
+    "/v1/me/push-devices": {
+      "post": {
+        "operationId": "PushController_register",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "token": {
+                    "type": "string",
+                    "pattern": "^Expo(nent)?PushToken\\[[A-Za-z0-9_-]{10,200}\\]$"
+                  },
+                  "platform": {
+                    "type": "string",
+                    "enum": [
+                      "android",
+                      "ios"
+                    ]
+                  },
+                  "locale": {
+                    "default": "en",
+                    "type": "string",
+                    "enum": [
+                      "en",
+                      "hi",
+                      "ta"
+                    ]
+                  }
+                },
+                "required": [
+                  "token",
+                  "platform"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "summary": "Receive booking notifications on this phone (Expo push token)",
+        "tags": [
+          "me"
+        ]
+      }
+    },
+    "/v1/me/push-devices/unregister": {
+      "post": {
+        "operationId": "PushController_unregister",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "token": {
+                    "type": "string",
+                    "pattern": "^Expo(nent)?PushToken\\[[A-Za-z0-9_-]{10,200}\\]$"
+                  }
+                },
+                "required": [
+                  "token"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "summary": "Stop booking notifications on this phone",
+        "tags": [
+          "me"
+        ]
+      }
+    },
     "/v1/temples/{templeId}/audit": {
       "get": {
         "operationId": "AuditController_forTemple",
@@ -302,7 +389,8 @@
                       "type": "string",
                       "enum": [
                         "en",
-                        "hi"
+                        "hi",
+                        "ta"
                       ]
                     },
                     "platformRoles": {
@@ -411,7 +499,8 @@
                     "type": "string",
                     "enum": [
                       "en",
-                      "hi"
+                      "hi",
+                      "ta"
                     ]
                   }
                 },
@@ -443,7 +532,8 @@
                       "type": "string",
                       "enum": [
                         "en",
-                        "hi"
+                        "hi",
+                        "ta"
                       ]
                     },
                     "platformRoles": {
@@ -1364,7 +1454,8 @@
               "type": "string",
               "enum": [
                 "en",
-                "hi"
+                "hi",
+                "ta"
               ]
             }
           }
@@ -1553,7 +1644,8 @@
               "type": "string",
               "enum": [
                 "en",
-                "hi"
+                "hi",
+                "ta"
               ]
             }
           }
@@ -1587,14 +1679,16 @@
                       "type": "string",
                       "enum": [
                         "en",
-                        "hi"
+                        "hi",
+                        "ta"
                       ]
                     },
                     "textsLocale": {
                       "type": "string",
                       "enum": [
                         "en",
-                        "hi"
+                        "hi",
+                        "ta"
                       ]
                     },
                     "content": {
@@ -1646,6 +1740,48 @@
                               "additionalProperties": false
                             },
                             "hi": {
+                              "type": "object",
+                              "properties": {
+                                "name": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 160
+                                },
+                                "shortDescription": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 300
+                                },
+                                "about": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 5000
+                                },
+                                "rules": {
+                                  "type": "string",
+                                  "maxLength": 3000
+                                },
+                                "dressCode": {
+                                  "type": "string",
+                                  "maxLength": 1500
+                                },
+                                "accessibility": {
+                                  "type": "string",
+                                  "maxLength": 2000
+                                },
+                                "visitingTips": {
+                                  "type": "string",
+                                  "maxLength": 2000
+                                }
+                              },
+                              "required": [
+                                "name",
+                                "shortDescription",
+                                "about"
+                              ],
+                              "additionalProperties": false
+                            },
+                            "ta": {
                               "type": "object",
                               "properties": {
                                 "name": {
@@ -2139,7 +2275,8 @@
               "type": "string",
               "enum": [
                 "en",
-                "hi"
+                "hi",
+                "ta"
               ]
             }
           }
@@ -4962,11 +5099,20 @@
                             "minLength": 1,
                             "maxLength": 80
                           },
+                          "nameTa": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 80
+                          },
                           "descriptionEn": {
                             "type": "string",
                             "maxLength": 600
                           },
                           "descriptionHi": {
+                            "type": "string",
+                            "maxLength": 600
+                          },
+                          "descriptionTa": {
                             "type": "string",
                             "maxLength": 600
                           },
@@ -5100,11 +5246,20 @@
                     "minLength": 1,
                     "maxLength": 80
                   },
+                  "nameTa": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 80
+                  },
                   "descriptionEn": {
                     "type": "string",
                     "maxLength": 600
                   },
                   "descriptionHi": {
+                    "type": "string",
+                    "maxLength": 600
+                  },
+                  "descriptionTa": {
                     "type": "string",
                     "maxLength": 600
                   },
@@ -5171,11 +5326,20 @@
                       "minLength": 1,
                       "maxLength": 80
                     },
+                    "nameTa": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 80
+                    },
                     "descriptionEn": {
                       "type": "string",
                       "maxLength": 600
                     },
                     "descriptionHi": {
+                      "type": "string",
+                      "maxLength": 600
+                    },
+                    "descriptionTa": {
                       "type": "string",
                       "maxLength": 600
                     },
@@ -5313,11 +5477,20 @@
                           "minLength": 1,
                           "maxLength": 80
                         },
+                        "nameTa": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 80
+                        },
                         "descriptionEn": {
                           "type": "string",
                           "maxLength": 600
                         },
                         "descriptionHi": {
+                          "type": "string",
+                          "maxLength": 600
+                        },
+                        "descriptionTa": {
                           "type": "string",
                           "maxLength": 600
                         },
@@ -5684,11 +5857,20 @@
                     "minLength": 1,
                     "maxLength": 80
                   },
+                  "nameTa": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 80
+                  },
                   "descriptionEn": {
                     "type": "string",
                     "maxLength": 600
                   },
                   "descriptionHi": {
+                    "type": "string",
+                    "maxLength": 600
+                  },
+                  "descriptionTa": {
                     "type": "string",
                     "maxLength": 600
                   },
@@ -5758,11 +5940,20 @@
                           "minLength": 1,
                           "maxLength": 80
                         },
+                        "nameTa": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 80
+                        },
                         "descriptionEn": {
                           "type": "string",
                           "maxLength": 600
                         },
                         "descriptionHi": {
+                          "type": "string",
+                          "maxLength": 600
+                        },
+                        "descriptionTa": {
                           "type": "string",
                           "maxLength": 600
                         },
@@ -6157,11 +6348,20 @@
                           "minLength": 1,
                           "maxLength": 80
                         },
+                        "nameTa": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 80
+                        },
                         "descriptionEn": {
                           "type": "string",
                           "maxLength": 600
                         },
                         "descriptionHi": {
+                          "type": "string",
+                          "maxLength": 600
+                        },
+                        "descriptionTa": {
                           "type": "string",
                           "maxLength": 600
                         },
@@ -6594,11 +6794,20 @@
                           "minLength": 1,
                           "maxLength": 80
                         },
+                        "nameTa": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 80
+                        },
                         "descriptionEn": {
                           "type": "string",
                           "maxLength": 600
                         },
                         "descriptionHi": {
+                          "type": "string",
+                          "maxLength": 600
+                        },
+                        "descriptionTa": {
                           "type": "string",
                           "maxLength": 600
                         },
@@ -7030,11 +7239,20 @@
                           "minLength": 1,
                           "maxLength": 80
                         },
+                        "nameTa": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 80
+                        },
                         "descriptionEn": {
                           "type": "string",
                           "maxLength": 600
                         },
                         "descriptionHi": {
+                          "type": "string",
+                          "maxLength": 600
+                        },
+                        "descriptionTa": {
                           "type": "string",
                           "maxLength": 600
                         },
@@ -7415,11 +7633,20 @@
                           "minLength": 1,
                           "maxLength": 80
                         },
+                        "nameTa": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 80
+                        },
                         "descriptionEn": {
                           "type": "string",
                           "maxLength": 600
                         },
                         "descriptionHi": {
+                          "type": "string",
+                          "maxLength": 600
+                        },
+                        "descriptionTa": {
                           "type": "string",
                           "maxLength": 600
                         },
@@ -7865,11 +8092,20 @@
                           "minLength": 1,
                           "maxLength": 80
                         },
+                        "nameTa": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 80
+                        },
                         "descriptionEn": {
                           "type": "string",
                           "maxLength": 600
                         },
                         "descriptionHi": {
+                          "type": "string",
+                          "maxLength": 600
+                        },
+                        "descriptionTa": {
                           "type": "string",
                           "maxLength": 600
                         },
@@ -8252,11 +8488,20 @@
                           "minLength": 1,
                           "maxLength": 80
                         },
+                        "nameTa": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 80
+                        },
                         "descriptionEn": {
                           "type": "string",
                           "maxLength": 600
                         },
                         "descriptionHi": {
+                          "type": "string",
+                          "maxLength": 600
+                        },
+                        "descriptionTa": {
                           "type": "string",
                           "maxLength": 600
                         },
@@ -8878,7 +9123,8 @@
               "type": "string",
               "enum": [
                 "en",
-                "hi"
+                "hi",
+                "ta"
               ]
             }
           }
@@ -9214,7 +9460,8 @@
               "type": "string",
               "enum": [
                 "en",
-                "hi"
+                "hi",
+                "ta"
               ]
             }
           }
@@ -15198,7 +15445,8 @@
                           "type": "string",
                           "enum": [
                             "en",
-                            "hi"
+                            "hi",
+                            "ta"
                           ]
                         },
                         "createdAt": {
@@ -15420,6 +15668,40 @@
                         ],
                         "additionalProperties": false
                       }
+                    },
+                    "notificationDevices": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "platform": {
+                            "type": "string",
+                            "enum": [
+                              "android",
+                              "ios"
+                            ]
+                          },
+                          "language": {
+                            "type": "string",
+                            "enum": [
+                              "en",
+                              "hi",
+                              "ta"
+                            ]
+                          },
+                          "registeredAt": {
+                            "type": "string",
+                            "format": "date-time",
+                            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                          }
+                        },
+                        "required": [
+                          "platform",
+                          "language",
+                          "registeredAt"
+                        ],
+                        "additionalProperties": false
+                      }
                     }
                   },
                   "required": [
@@ -15428,7 +15710,8 @@
                     "memberships",
                     "platformRoles",
                     "bookings",
-                    "waitlist"
+                    "waitlist",
+                    "notificationDevices"
                   ],
                   "additionalProperties": false
                 }
@@ -16345,7 +16628,8 @@
               "type": "string",
               "enum": [
                 "en",
-                "hi"
+                "hi",
+                "ta"
               ]
             }
           },
@@ -16579,7 +16863,8 @@
                     "type": "string",
                     "enum": [
                       "en",
-                      "hi"
+                      "hi",
+                      "ta"
                     ]
                   }
                 },
@@ -16740,7 +17025,8 @@
                       "type": "string",
                       "enum": [
                         "en",
-                        "hi"
+                        "hi",
+                        "ta"
                       ]
                     },
                     "understoodBy": {

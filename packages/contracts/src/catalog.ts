@@ -126,6 +126,52 @@ export const INDIAN_STATES_HI: Record<keyof typeof INDIAN_STATES, string> = {
   UK: "उत्तराखंड",
   WB: "पश्चिम बंगाल",
 };
+/** Tamil names of the states and union territories, for the Tamil website. */
+export const INDIAN_STATES_TA: Record<keyof typeof INDIAN_STATES, string> = {
+  AN: "அந்தமான் நிக்கோபார் தீவுகள்",
+  AP: "ஆந்திரப் பிரதேசம்",
+  AR: "அருணாச்சலப் பிரதேசம்",
+  AS: "அசாம்",
+  BR: "பீகார்",
+  CH: "சண்டிகர்",
+  CG: "சத்தீஸ்கர்",
+  DH: "தாத்ரா நகர் ஹவேலி மற்றும் டாமன் டையூ",
+  DL: "டெல்லி",
+  GA: "கோவா",
+  GJ: "குஜராத்",
+  HR: "ஹரியானா",
+  HP: "இமாச்சலப் பிரதேசம்",
+  JK: "ஜம்மு காஷ்மீர்",
+  JH: "ஜார்க்கண்ட்",
+  KA: "கர்நாடகா",
+  KL: "கேரளா",
+  LA: "லடாக்",
+  LD: "லட்சத்தீவு",
+  MP: "மத்தியப் பிரதேசம்",
+  MH: "மகாராஷ்டிரா",
+  MN: "மணிப்பூர்",
+  ML: "மேகாலயா",
+  MZ: "மிசோரம்",
+  NL: "நாகாலாந்து",
+  OD: "ஒடிசா",
+  PY: "புதுச்சேரி",
+  PB: "பஞ்சாப்",
+  RJ: "ராஜஸ்தான்",
+  SK: "சிக்கிம்",
+  TN: "தமிழ்நாடு",
+  TS: "தெலங்கானா",
+  TR: "திரிபுரா",
+  UP: "உத்தரப் பிரதேசம்",
+  UK: "உத்தராகண்ட்",
+  WB: "மேற்கு வங்காளம்",
+};
+
+/** State or union-territory name in a supported language. */
+export function stateNameIn(code: string, locale: "en" | "hi" | "ta"): string {
+  const key = code as keyof typeof INDIAN_STATES;
+  const table = locale === "hi" ? INDIAN_STATES_HI : locale === "ta" ? INDIAN_STATES_TA : INDIAN_STATES;
+  return table[key] ?? code;
+}
 export const StateCode = z.enum(
   Object.keys(INDIAN_STATES) as [keyof typeof INDIAN_STATES, ...(keyof typeof INDIAN_STATES)[]],
 );
@@ -212,7 +258,7 @@ export const TempleLocation = z.object({
 
 export const TempleContentDocument = z
   .object({
-    texts: z.object({ en: TempleTexts, hi: TempleTexts.optional() }),
+    texts: z.object({ en: TempleTexts, hi: TempleTexts.optional(), ta: TempleTexts.optional() }),
     location: TempleLocation,
     deities: z.array(shortText(60)).max(12).default([]),
     tags: z

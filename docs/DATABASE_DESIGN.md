@@ -157,6 +157,14 @@ Translations, facilities, sources and media live inside the revision document fo
 | `festivals` | `slug` unique (`key-year`), `key`, names/descriptions/date notes en+hi, `starts_on`, `ends_on` (CHECK ≥ start, ≤ 15 days), `kind`, `regions[]`, `busy`, `date_basis` (PANCHANG/ANNOUNCED/EXPECTED), `source_title`, `source_url` (CHECK https), `verified_at` |
 | `festival_temples` | `(festival_key, temple_slug)` PK, note en+hi; only published temples are shown |
 
+### 3.5b Tamil and push notifications (R2, ADR-041)
+| Table / column | Notes |
+|---|---|
+| `users.preferred_locale` | CHECK now `en`, `hi`, `ta` |
+| `festivals.name_ta`, `description_ta`, `date_note_ta`; `festival_temples.note_ta`; `darshan_types.name_ta`, `description_ta` | Nullable Tamil text; English is shown when empty |
+| `push_devices` | `token` unique (CHECK Expo token format), `user_id` → users ON DELETE CASCADE, `platform` android/ios, `locale` en/hi/ta, `created_at`, `last_seen_at`; at most 10 per user; removed on account deletion and when Expo reports the app uninstalled |
+| `bookings.reminder_queued_at` | Set in the same transaction as the reminder outbox event, so each booking is reminded once; partial index `bookings_reminder_due_idx` on confirmed, not-yet-reminded bookings |
+
 ### 3.6 Operations, notifications, audit
 | Table | Notes |
 |---|---|

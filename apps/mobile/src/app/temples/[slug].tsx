@@ -138,7 +138,7 @@ export default function TempleScreen() {
         kind="secondary"
         label={t("app.openOnWebsite")}
         accessibilityHint={t("app.openOnWebsiteHint")}
-        onPress={() => open(`${WEB_URL}${locale === "hi" ? "/hi" : ""}/temples/${temple.slug}`)}
+        onPress={() => open(`${WEB_URL}${locale === "en" ? "" : `/${locale}`}/temples/${temple.slug}`)}
       />
     </Screen>
   );

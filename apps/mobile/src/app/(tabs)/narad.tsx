@@ -1,5 +1,5 @@
 import type { NaradAction, NaradReply } from "@mds/contracts";
-import type { MessageKey } from "@mds/i18n";
+import { type MessageKey, SPEECH_LANG } from "@mds/i18n";
 import * as Speech from "expo-speech";
 import { router, useLocalSearchParams } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
@@ -79,7 +79,7 @@ export default function NaradScreen() {
     const text = [r.answer, ...r.sections.flatMap((x) => [x.title, ...x.lines])].join(". ");
     setSpeaking(turn.id);
     Speech.speak(text, {
-      language: r.locale === "hi" ? "hi-IN" : "en-IN",
+      language: SPEECH_LANG[r.locale],
       rate: 0.9,
       onDone: () => setSpeaking(null),
       onStopped: () => setSpeaking(null),

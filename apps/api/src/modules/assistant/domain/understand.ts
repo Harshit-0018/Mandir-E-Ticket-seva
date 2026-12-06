@@ -1,56 +1,62 @@
 import type { NaradIntent, SupportedLocale } from "@mds/contracts";
 
 /**
- * Narad ji's question understanding (ADR-040): keyword rules in English, Hindi and Hinglish, so it works
- * offline from any model and never invents an answer. Pure and unit-tested.
+ * Narad ji's question understanding (ADR-040): keyword rules in English, Hindi, Hinglish and Tamil, so it works
+ * offline from any model and never invents an answer. Tamil added in R2 (ADR-041). Pure and unit-tested.
  */
 const RULES: [NaradIntent, RegExp][] = [
-  ["MY_BOOKINGS", /\b(my|meri|mera)\s+(booking|bookings|ticket|tickets|pass)\b|मेरी बुकिंग|मेरा टिकट|मेरी टिकट/],
+  [
+    "MY_BOOKINGS",
+    /\b(my|meri|mera)\s+(booking|bookings|ticket|tickets|pass)\b|मेरी बुकिंग|मेरा टिकट|मेरी टिकट|என் முன்பதிவு|எனது முன்பதிவு|என் டிக்கெட்|எனது டிக்கெட்/,
+  ],
   [
     "BEST_TIME",
-    /\b(best|good|right|ideal)\s+(time|day|slot)|less\s+crowd|least\s+crowd|kam\s+bheed|kab\s+jaa?(e|y|u)n?\b|kab\s+jana|when\s+(should|to)\s+(i\s+)?(go|visit)|सबसे अच्छा समय|कम भीड़|कब जा/,
+    /\b(best|good|right|ideal)\s+(time|day|slot)|less\s+crowd|least\s+crowd|kam\s+bheed|kab\s+jaa?(e|y|u)n?\b|kab\s+jana|when\s+(should|to)\s+(i\s+)?(go|visit)|सबसे अच्छा समय|कम भीड़|कब जा|சிறந்த நேர|கூட்டம் குறை|கூட்டமில்லா|கூட்டம் இல்லா|எப்போது போக|எப்போது செல்ல/,
   ],
   [
     "CROWD",
-    /\b(crowd|crowded|rush|busy|queue|line|wait|waiting|bheed|bhid|bheer)\b|भीड़|भीड|कतार|लाइन|इंतज़ार|इंतजार|प्रतीक्षा/,
+    /\b(crowd|crowded|rush|busy|queue|line|wait|waiting|bheed|bhid|bheer)\b|भीड़|भीड|कतार|लाइन|इंतज़ार|इंतजार|प्रतीक्षा|கூட்ட|நெரிசல|வரிசை|காத்திரு/,
   ],
   [
     "TIMINGS",
-    /\b(timing|timings|time|open|opens|opening|close|closes|closing|hours|aarti|darshan\s+time|khul|khulta|khulega|band)\b|समय|खुल|बंद|आरती|टाइम/,
+    /\b(timing|timings|time|open|opens|opening|close|closes|closing|hours|aarti|darshan\s+time|khul|khulta|khulega|band)\b|समय|खुल|बंद|आरती|टाइम|நேரம்|நேரத்|நேரங்க|திறக்|திறந்|திறப்பு|மூடு|மூடப்|ஆரத்தி/,
   ],
-  ["BOOKING", /\b(book|booking|ticket|tickets|slot|reserve|online\s+darshan|pass)\b|बुक|बुकिंग|टिकट|पास|स्लॉट/],
+  [
+    "BOOKING",
+    /\b(book|booking|ticket|tickets|slot|reserve|online\s+darshan|pass)\b|बुक|बुकिंग|टिकट|पास|स्लॉट|முன்பதிவு|டிக்கெட்|புக்கிங்|பதிவு செய்/,
+  ],
   [
     "DRESS",
-    /\b(dress|wear|clothes|clothing|attire|saree|dhoti|kapde|kapda|pehen|pehne)\b|कपड़े|कपडे|पहन|पोशाक|ड्रेस/,
+    /\b(dress|wear|clothes|clothing|attire|saree|dhoti|kapde|kapda|pehen|pehne)\b|कपड़े|कपडे|पहन|पोशाक|ड्रेस|உடை|ஆடை|அணிய|அணிவ|வேட்டி|புடவை/,
   ],
   [
     "RULES",
-    /\b(rule|rules|allowed|allow|permitted|mobile|phone|camera|bag|bags|prohibited|niyam)\b|नियम|मोबाइल|कैमरा|अनुमति|मना/,
+    /\b(rule|rules|allowed|allow|permitted|mobile|phone|camera|bag|bags|prohibited|niyam)\b|नियम|मोबाइल|कैमरा|अनुमति|मना|விதி|அனுமதி|கைபேசி|மொபைல்|கேமரா/,
   ],
   [
     "ACCESSIBILITY",
-    /\b(wheelchair|elderly|old\s+age|senior|seniors|disabled|disability|handicap|lift|stairs|steps|walk|walking|buzurg|budhe|divyang)\b|बुजुर्ग|बुज़ुर्ग|व्हीलचेयर|वरिष्ठ|सीढ़ि|सीढी|दिव्यांग|चलना|पैदल/,
+    /\b(wheelchair|elderly|old\s+age|senior|seniors|disabled|disability|handicap|lift|stairs|steps|walk|walking|buzurg|budhe|divyang)\b|बुजुर्ग|बुज़ुर्ग|व्हीलचेयर|वरिष्ठ|सीढ़ि|सीढी|दिव्यांग|चलना|पैदल|முதியோ|முதியவ|வயதான|மூத்த குடிமக்க|சக்கர நாற்காலி|மாற்றுத்திறனாளி|படிக்கட்டு|படிகள|நடக்க/,
   ],
   [
     "FACILITIES",
-    /\b(toilet|toilets|washroom|bathroom|water|food|prasad|prasadam|locker|cloak|footwear|shoes|parking|facility|facilities|rest)\b|शौचालय|पानी|भोजन|प्रसाद|लॉकर|जूते|चप्पल|पार्किंग|सुविधा/,
+    /\b(toilet|toilets|washroom|bathroom|water|food|prasad|prasadam|locker|cloak|footwear|shoes|parking|facility|facilities|rest)\b|शौचालय|पानी|भोजन|प्रसाद|लॉकर|जूते|चप्पल|पार्किंग|सुविधा|கழிப்பறை|குடிநீர்|தண்ணீர்|உணவு|அன்னதானம்|பிரசாத|லாக்கர்|காலணி|வாகன நிறுத்த|பார்க்கிங்|வசதி/,
   ],
   [
     "DIRECTIONS",
-    /\b(reach|route|directions|direction|how\s+to\s+go|how\s+do\s+i\s+get|address|where\s+is|location|map|station|airport|kaise\s+pahunch|kaise\s+jaye)\b|कैसे पहुं|कैसे जाएं|पता|रास्ता|कहां है|कहाँ है|स्टेशन|हवाई अड्डा/,
+    /\b(reach|route|directions|direction|how\s+to\s+go|how\s+do\s+i\s+get|address|where\s+is|location|map|station|airport|kaise\s+pahunch|kaise\s+jaye)\b|कैसे पहुं|कैसे जाएं|पता|रास्ता|कहां है|कहाँ है|स्टेशन|हवाई अड्डा|எப்படி செல்|எப்படிப் போ|எப்படி போ|முகவரி|எங்கே|செல்லும் வழி|ரயில் நிலைய|விமான நிலைய/,
   ],
   [
     "FESTIVALS",
-    /\b(festival|festivals|utsav|tyohar|parv|mela|celebration|diwali|deepavali|holi|navratri|navaratri|shivratri|shivaratri|janmashtami|ganesh|ganpati|dussehra|dasara|rath\s*yatra|sankranti|ekadashi|ekadasi|onam|pongal|chhath|rakhi|ambubachi|purnima)\b|त्योहार|त्यौहार|उत्सव|पर्व|मेला|दिवाली|दीपावली|होली|नवरात्र|शिवरात्रि|जन्माष्टमी|गणेश|दशहरा|रथ यात्रा|संक्रांति|एकादशी|पूर्णिमा|छठ/,
+    /\b(festival|festivals|utsav|tyohar|parv|mela|celebration|diwali|deepavali|holi|navratri|navaratri|shivratri|shivaratri|janmashtami|ganesh|ganpati|dussehra|dasara|rath\s*yatra|sankranti|ekadashi|ekadasi|onam|pongal|chhath|rakhi|ambubachi|purnima)\b|त्योहार|त्यौहार|उत्सव|पर्व|मेला|दिवाली|दीपावली|होली|नवरात्र|शिवरात्रि|जन्माष्टमी|गणेश|दशहरा|रथ यात्रा|संक्रांति|एकादशी|पूर्णिमा|छठ|திருவிழா|பண்டிகை|உற்சவ|தீபாவளி|பொங்க|நவராத்திரி|சிவராத்திரி|சதுர்த்தி|ஏகாதசி|கார்த்திகை|ஓண|ஜெயந்தி|பௌர்ணமி|சங்கராந்தி/,
   ],
   [
     "ABOUT",
-    /\b(about|history|story|significance|tell\s+me|who\s+is|deity|importance)\b|बारे में|इतिहास|कहानी|महत्व|कौन/,
+    /\b(about|history|story|significance|tell\s+me|who\s+is|deity|importance)\b|बारे में|इतिहास|कहानी|महत्व|कौन|பற்றி|வரலா|முக்கியத்துவ/,
   ],
-  ["HELP", /\b(help|what\s+can\s+you|madad|sahayata)\b|मदद|सहायता|क्या कर सकते/],
+  ["HELP", /\b(help|what\s+can\s+you|madad|sahayata)\b|मदद|सहायता|क्या कर सकते|உதவி|என்ன செய்ய முடியும்/],
   [
     "GREETING",
-    /^\s*(hi|hello|hey|namaste|namaskar|pranam|jai\s+shri\s+\w+|radhe\s+radhe|ram\s+ram|good\s+(morning|evening))\b|^\s*(नमस्ते|नमस्कार|प्रणाम|राम राम|जय श्री|राधे राधे)/,
+    /^\s*(hi|hello|hey|namaste|namaskar|pranam|jai\s+shri\s+\w+|radhe\s+radhe|ram\s+ram|good\s+(morning|evening))\b|^\s*(नमस्ते|नमस्कार|प्रणाम|राम राम|जय श्री|राधे राधे|வணக்கம்|நமஸ்காரம்|ஓம் நமசிவாய|கோவிந்தா)/,
   ],
 ];
 
@@ -64,6 +70,7 @@ export interface Understood {
 }
 
 const DEVANAGARI = /[ऀ-ॿ]/;
+const TAMIL = /[\u0B80-\u0BFF]/;
 
 export function understand(question: string, preferred: SupportedLocale): Understood {
   const normalized = question
@@ -77,19 +84,24 @@ export function understand(question: string, preferred: SupportedLocale): Unders
   if (set.has("BEST_TIME")) {
     set.delete("CROWD");
     // "Best time to visit" is not a question about opening hours.
-    if (!/\b(open|opens|close|closes|khul\w*|band|aarti|hours)\b|खुल|बंद|आरती/.test(normalized))
+    if (
+      !/\b(open|opens|close|closes|khul\w*|band|aarti|hours)\b|खुल|बंद|आरती|திற|மூடு|மூடப்|ஆரத்தி/.test(
+        normalized,
+      )
+    )
       set.delete("TIMINGS");
   }
   const ordered = [...set];
-  const dayOffset = /\b(tomorrow|kal)\b|कल/.test(normalized)
+  const dayOffset = /\b(tomorrow|kal)\b|कल|நாளை/.test(normalized)
     ? 1
-    : /\b(today|aaj|now|abhi|right\s+now)\b|आज|अभी/.test(normalized)
+    : /\b(today|aaj|now|abhi|right\s+now)\b|आज|अभी|இன்று|இன்றைய|இப்போது|இப்பொழுது/.test(normalized)
       ? 0
       : null;
   const y = /\b(2026|2027|2028)\b/.exec(normalized);
   return {
     intents: ordered,
-    locale: DEVANAGARI.test(question) ? "hi" : preferred,
+    // Answer in the script the question was written in.
+    locale: DEVANAGARI.test(question) ? "hi" : TAMIL.test(question) ? "ta" : preferred,
     dayOffset,
     year: y ? Number(y[1]) : null,
     normalized,
@@ -109,6 +121,9 @@ export const TEMPLE_ALIASES: Record<string, string[]> = {
     "विश्वनाथ",
     "वाराणसी",
     "बनारस",
+    "காசி",
+    "விஸ்வநாத",
+    "வாரணாசி",
   ],
   "tirumala-venkateswara-temple": [
     "tirumala",
@@ -121,25 +136,82 @@ export const TEMPLE_ALIASES: Record<string, string[]> = {
     "तिरुमला",
     "बालाजी",
     "वेंकटेश्वर",
+    "திருப்பதி",
+    "திருமலை",
+    "ஏழுமலையா",
+    "வெங்கடேஸ்வர",
+    "பாலாஜி",
   ],
-  "vaishno-devi-shrine-katra": ["vaishno", "vaishnodevi", "katra", "mata rani", "वैष्णो", "कटरा", "माता रानी"],
+  "vaishno-devi-shrine-katra": [
+    "vaishno",
+    "vaishnodevi",
+    "katra",
+    "mata rani",
+    "वैष्णो",
+    "कटरा",
+    "माता रानी",
+    "வைஷ்ணோ",
+  ],
   "siddhivinayak-temple-mumbai": [
     "siddhivinayak",
     "siddhi vinayak",
     "prabhadevi",
     "सिद्धिविनायक",
     "सिद्धि विनायक",
+    "சித்திவிநாயக",
   ],
-  "shirdi-sai-baba-samadhi-mandir": ["shirdi", "sai baba", "saibaba", "शिरडी", "साईं", "साई बाबा"],
-  "jagannath-temple-puri": ["jagannath", "puri", "जगन्नाथ", "पुरी"],
-  "meenakshi-amman-temple-madurai": ["meenakshi", "minakshi", "madurai", "मीनाक्षी", "मदुरै"],
-  "somnath-temple-prabhas-patan": ["somnath", "prabhas", "सोमनाथ"],
-  "mahakaleshwar-jyotirlinga-ujjain": ["mahakal", "mahakaleshwar", "ujjain", "महाकाल", "महाकालेश्वर", "उज्जैन"],
-  "guruvayur-sree-krishna-temple": ["guruvayur", "guruvayoor", "गुरुवायूर"],
-  "sabarimala-sree-dharma-sastha-temple": ["sabarimala", "ayyappa", "ayyappan", "सबरीमाला", "अयप्पा"],
-  "ramanathaswamy-temple-rameswaram": ["rameswaram", "rameshwaram", "ramanathaswamy", "रामेश्वरम"],
-  "dwarkadhish-temple-dwarka": ["dwarka", "dwarkadhish", "dwarakadhish", "द्वारका", "द्वारकाधीश"],
-  "kamakhya-temple-guwahati": ["kamakhya", "guwahati", "कामाख्या", "गुवाहाटी"],
+  "shirdi-sai-baba-samadhi-mandir": [
+    "shirdi",
+    "sai baba",
+    "saibaba",
+    "शिरडी",
+    "साईं",
+    "साई बाबा",
+    "ஷிர்டி",
+    "சாய்பாபா",
+    "சாயிபாபா",
+  ],
+  "jagannath-temple-puri": ["jagannath", "puri", "जगन्नाथ", "पुरी", "ஜகந்நாத", "பூரி"],
+  "meenakshi-amman-temple-madurai": ["meenakshi", "minakshi", "madurai", "मीनाक्षी", "मदुरै", "மீனாட்சி", "மதுரை"],
+  "somnath-temple-prabhas-patan": ["somnath", "prabhas", "सोमनाथ", "சோமநாத"],
+  "mahakaleshwar-jyotirlinga-ujjain": [
+    "mahakal",
+    "mahakaleshwar",
+    "ujjain",
+    "महाकाल",
+    "महाकालेश्वर",
+    "उज्जैन",
+    "மகாகாள",
+    "உஜ்ஜை",
+  ],
+  "guruvayur-sree-krishna-temple": ["guruvayur", "guruvayoor", "गुरुवायूर", "குருவாயூ"],
+  "sabarimala-sree-dharma-sastha-temple": [
+    "sabarimala",
+    "ayyappa",
+    "ayyappan",
+    "सबरीमाला",
+    "अयप्पा",
+    "சபரிமலை",
+    "ஐயப்ப",
+  ],
+  "ramanathaswamy-temple-rameswaram": [
+    "rameswaram",
+    "rameshwaram",
+    "ramanathaswamy",
+    "रामेश्वरम",
+    "ராமேஸ்வர",
+    "ராமநாதசுவாமி",
+  ],
+  "dwarkadhish-temple-dwarka": [
+    "dwarka",
+    "dwarkadhish",
+    "dwarakadhish",
+    "द्वारका",
+    "द्वारकाधीश",
+    "துவாரகை",
+    "துவாரகா",
+  ],
+  "kamakhya-temple-guwahati": ["kamakhya", "guwahati", "कामाख्या", "गुवाहाटी", "காமாக்யா"],
   "banke-bihari-temple-vrindavan": [
     "banke bihari",
     "bankey bihari",
@@ -149,6 +221,7 @@ export const TEMPLE_ALIASES: Record<string, string[]> = {
     "बांके बिहारी",
     "बिहारी जी",
     "वृंदावन",
+    "பிருந்தாவ",
   ],
 };
 

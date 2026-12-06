@@ -6,8 +6,8 @@ import { IdempotencyService } from "./idempotency.service.js";
 import { WaitlistService } from "./waitlist.service.js";
 
 /**
- * Releases expired holds, offers freed places to the waitlist, marks no-shows and purges old idempotency
- * keys. Runs in the worker process.
+ * Releases expired holds, offers freed places to the waitlist, marks no-shows, queues darshan reminders and
+ * purges old idempotency keys. Runs in the worker process.
  */
 @Injectable()
 export class HoldSweeper {
@@ -16,6 +16,7 @@ export class HoldSweeper {
   private running: Promise<unknown> | null = null;
   private lastPurge = 0;
   private lastNoShow = 0;
+  private lastReminder = 0;
 
   constructor(
     @Inject(BookingService) private readonly booking: BookingService,
@@ -45,6 +46,10 @@ export class HoldSweeper {
     if (now - this.lastNoShow > 300_000) {
       this.lastNoShow = now;
       await this.booking.markNoShows();
+    }
+    if (now - this.lastReminder > 300_000) {
+      this.lastReminder = now;
+      await this.booking.queueReminders();
     }
     if (now - this.lastPurge > 3_600_000) {
       this.lastPurge = now;

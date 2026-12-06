@@ -1,12 +1,11 @@
-import { INDIAN_STATES, INDIAN_STATES_HI } from "@mds/contracts";
+import { stateNameIn } from "@mds/contracts";
 import type { Locale } from "@mds/i18n";
 
 export { formatClock, formatDate, formatDateTime, formatTime } from "@mds/i18n";
 
 /** State or union-territory name in the app's language. */
 export function stateName(code: string, locale: Locale): string {
-  const key = code as keyof typeof INDIAN_STATES;
-  return (locale === "hi" ? INDIAN_STATES_HI[key] : INDIAN_STATES[key]) ?? code;
+  return stateNameIn(code, locale);
 }
 
 /** Wikimedia Commons serves only standard thumbnail widths; ask for one near the size shown. */

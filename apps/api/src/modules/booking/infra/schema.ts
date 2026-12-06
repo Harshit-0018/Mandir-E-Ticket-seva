@@ -90,6 +90,8 @@ export const bookings = pgTable(
     createdAt: ts("created_at").notNull().defaultNow(),
     cancelledAt: ts("cancelled_at"),
     cancelReason: text("cancel_reason"),
+    /** When the day-before reminder was queued (R2 push notifications); null = not yet. */
+    reminderQueuedAt: ts("reminder_queued_at"),
   },
   (t) => [
     uniqueIndex("bookings_ref_uq").on(t.ref),

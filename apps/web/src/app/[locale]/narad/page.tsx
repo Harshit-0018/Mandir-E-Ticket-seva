@@ -3,7 +3,7 @@ import { NaradChat } from "@/components/narad-chat";
 import { NaradIcon } from "@/components/narad-icon";
 import { getTemple } from "@/lib/catalog";
 import { getI18n } from "@/lib/i18n";
-import { localePath } from "@/lib/locale";
+import { languageAlternates } from "@/lib/locale";
 
 export const dynamic = "force-dynamic";
 
@@ -17,7 +17,7 @@ export async function generateMetadata({ searchParams }: { searchParams: SP }): 
     description: t("narad.metaDescription"),
     alternates: {
       canonical: lp("/narad"),
-      languages: { en: localePath("en", "/narad"), hi: localePath("hi", "/narad") },
+      languages: languageAlternates("/narad"),
     },
     robots: sp.temple || sp.q ? { index: false, follow: true } : undefined,
   };

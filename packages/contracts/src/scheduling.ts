@@ -34,8 +34,10 @@ export const DarshanTypeInput = z.object({
     .max(40),
   nameEn: z.string().trim().min(2).max(80),
   nameHi: z.string().trim().min(1).max(80).optional(),
+  nameTa: z.string().trim().min(1).max(80).optional(),
   descriptionEn: z.string().trim().max(600).optional(),
   descriptionHi: z.string().trim().max(600).optional(),
+  descriptionTa: z.string().trim().max(600).optional(),
   /** Typical time from joining the queue to darshan, shown to devotees. */
   durationMinutes: z.number().int().min(5).max(600),
   maxGroupSize: z.number().int().min(1).max(20),

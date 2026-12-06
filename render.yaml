@@ -35,6 +35,8 @@ services:
         sync: false
       - key: CORS_ORIGINS
         sync: false
+      - key: PUSH_TRANSPORT
+        value: expo
       - key: EMAIL_TRANSPORT
         value: brevo
       - key: AUTH_SECRET

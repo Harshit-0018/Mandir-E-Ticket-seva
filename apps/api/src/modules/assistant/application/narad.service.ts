@@ -16,8 +16,10 @@ const DIRECTORY_TTL_MS = 60_000;
  */
 @Injectable()
 export class NaradService {
-  private directory: { at: number; items: { slug: string; nameEn: string; nameHi: string | null }[] } | null =
-    null;
+  private directory: {
+    at: number;
+    items: { slug: string; nameEn: string; nameHi: string | null; nameTa: string | null }[];
+  } | null = null;
 
   constructor(
     @Inject(Clock) private readonly clock: Clock,
@@ -35,7 +37,7 @@ export class NaradService {
 
     // A temple named in the question wins over the page the person is on.
     const names = new Map<string, string>();
-    for (const t of dir) names.set(t.slug, `${t.nameEn} ${t.nameHi ?? ""}`);
+    for (const t of dir) names.set(t.slug, `${t.nameEn} ${t.nameHi ?? ""} ${t.nameTa ?? ""}`);
     const slug =
       findTemple(u.normalized, names) ?? (dir.some((t) => t.slug === body.temple) ? body.temple! : null);
 
@@ -79,7 +81,9 @@ export class NaradService {
         ? dir
             .filter((t) => !t.slug.startsWith("demo-"))
             .slice(0, 4)
-            .map((t) => (locale === "hi" ? (t.nameHi ?? t.nameEn) : t.nameEn))
+            .map((t) =>
+              locale === "hi" ? (t.nameHi ?? t.nameEn) : locale === "ta" ? (t.nameTa ?? t.nameEn) : t.nameEn,
+            )
         : [];
 
     return compose({

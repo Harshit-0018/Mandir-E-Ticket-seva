@@ -1,14 +1,21 @@
 # Progress Log
 
-**Last updated:** 2026-12-05
+**Last updated:** 2026-12-06
 
 ## Current state
-- **Implementation:** M0–M8 complete (foundation; identity, tenancy & audit; catalog & content; scheduling; booking; ticketing & check-in; crowd intelligence & operations; quality pass with Hindi website, account rights, reports and performance budgets; staging release with monitoring, security review and demo script). R2 so far: temple photos, waitlist, the Expo mobile app (devotee flows, offline passes, offline-tolerant staff scanning). R3 so far: festival calendar 2026–2028 and Narad ji, the pilgrimage assistant. Free no-card hosting prepared (`docs/DEPLOY_FREE.md`); not yet deployed — waiting for the founder's account steps.
-- **Documentation:** foundation set approved 2026-11-28 (ADRs ACCEPTED, plus ADR-026 amendments); M6 decisions in ADR-032; M7 decisions in ADR-033; M8 decisions in ADR-034; R2 decisions in ADR-035–037 (`MOBILE.md`); R3 festival calendar ADR-039, Narad ji ADR-040; `ACCESSIBILITY_AUDIT.md`, `SECURITY_REVIEW.md` (ASVS L2), `DEMO_SCRIPT.md`.
+- **Implementation:** M0–M8 complete (foundation; identity, tenancy & audit; catalog & content; scheduling; booking; ticketing & check-in; crowd intelligence & operations; quality pass with Hindi website, account rights, reports and performance budgets; staging release with monitoring, security review and demo script). R2 complete: temple photos, waitlist, the Expo mobile app (devotee flows, offline passes, offline-tolerant staff scanning), Tamil as the third language, and push notifications. R3 so far: festival calendar 2026–2028 and Narad ji, the pilgrimage assistant. Live on free hosting (Render + Vercel + Neon + Upstash, `docs/DEPLOY_FREE.md`).
+- **Documentation:** foundation set approved 2026-11-28 (ADRs ACCEPTED, plus ADR-026 amendments); M6 decisions in ADR-032; M7 decisions in ADR-033; M8 decisions in ADR-034; R2 decisions in ADR-035–037 (`MOBILE.md`); R3 festival calendar ADR-039, Narad ji ADR-040; Tamil and push ADR-041; `ACCESSIBILITY_AUDIT.md`, `SECURITY_REVIEW.md` (ASVS L2), `DEMO_SCRIPT.md`.
 - **Repository:** https://github.com/Harshit-0018/Mandir-E-Ticket-seva (public).
-- **Next:** Release 1 is feature-complete. Founder: switch on the review site (`DEPLOY_REVIEW.md`), run the demo (`DEMO_SCRIPT.md`) and sign it off; native-speaker review of Hindi. R2 in progress (photos, waitlist, devotee mobile app and offline-tolerant staff scanning done; push notifications and a regional language next). Later: family profiles, maps (on request).
+- **Next:** Release 1 is feature-complete. Founder: switch on the review site (`DEPLOY_REVIEW.md`), run the demo (`DEMO_SCRIPT.md`) and sign it off; native-speaker review of Hindi. R2 done. Founder: native-speaker review of Hindi and Tamil; free Expo + Firebase setup so push reaches phones (`MOBILE.md`). Next: R3 crowd intelligence v2. Later: family profiles, maps (on request).
 
 ## Log
+### 2026-12-06 — R2 finished: Tamil and push notifications
+- **Tamil (ADR-041):** website at `/ta` (492 messages), language links in each script, app language picker, festivals in Tamil (29 names and descriptions, temple notes), Narad ji understands and answers Tamil (Tamil keywords as word stems; temple names like திருப்பதி, மீனாட்சி, ராமேஸ்வரம்), Tamil darshan names and temple texts in the console (fallback to English). Migration `0011_tamil`.
+- **Push notifications (ADR-041):** `POST /v1/me/push-devices` (+ `/unregister`), Expo push sender, notifications for booking confirmed/cancelled, a reminder within 24 h of the darshan, and waitlist offers, in the phone's language; uninstalled phones forgotten; devices removed with the account and listed in the data export. App: *Account → Booking notifications* (only where push can work), tap opens the booking. Migration `0012_push_notifications`.
+- Also fixed on the live site this week: cache connection (10 s timeout, IPv4, start-up connection check) — the real cause was a mistyped port in Render.
+- Tests: unit — API 91, i18n 10 (Tamil coverage), others unchanged; integration 101 (new: push 4; Narad ji and calendar in Tamil); E2E 46 (new: Tamil website journey; app switches to Tamil and hides notifications on the web) — all passing; lint, typecheck, format clean.
+- Founder: Tamil native-speaker review; Expo project id + Firebase key for Android push (steps in `MOBILE.md`).
+
 ### 2026-12-05 — R3: festival calendar and Narad ji
 - **Festival calendar (ADR-039):** 87 researched dates (29 festivals × 2026–2028) with how each date was obtained (panchang / announced / expected), source and checked date; linked to the temples where they matter most. API `GET /v1/catalog/festivals`; website `/festivals` (+ Hindi), home "Upcoming festivals", temple pages "Festivals at this temple"; app "Festivals" tab. Loaded by `db:seed:festivals` (start script runs it once per commit).
 - **Narad ji (ADR-040):** `POST /v1/assistant/ask`, rule-based understanding (English, Hindi, Hinglish), answers only from verified content, labelled crowd data and the calendar, with sources; says when it does not know. Website `/narad` built for elderly visitors (text size, big buttons, read aloud, speak your question), floating "Ask Narad ji" button on home, festival and temple pages; app "Narad ji" tab with read aloud and a button on temple screens.
@@ -241,7 +248,7 @@
 | R2 Waitlist | ✅ Done (PR #14) | integration 85, E2E 38 — all passing |
 | R2 Mobile app (devotee) | ✅ Done (PR #15) — device check + store publishing pending (founder) | integration 86, app unit, native bundles, E2E 39 — all passing |
 | R2 Staff scanner, offline-tolerant | ✅ Done (PR #16) | integration 87, app unit 7, E2E 40 — all passing |
-| R2 Push notifications | ⏳ Next — needs a free Expo account project id from the founder | — |
-| R2 Regional language (+1) | ⏳ Next | — |
+| R2 Push notifications | ✅ Built — reaches phones once the founder adds the Expo project id and Firebase key | integration 101, E2E 46 — all passing |
+| R2 Regional language (+1): Tamil | ✅ Done — native-speaker review pending | i18n 10, integration 101, E2E 46 — all passing |
 | R3 Festival calendar 2026–2028 | ✅ Done | integration 97, E2E 44 — all passing |
 | R3 Narad ji assistant | ✅ Done | unit 86, integration 97, E2E 44 — all passing |

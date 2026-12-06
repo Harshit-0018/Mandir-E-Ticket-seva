@@ -1,5 +1,5 @@
 import type { DayAvailability, PublicDarshanType } from "@mds/contracts";
-import type { MessageKey } from "@mds/i18n";
+import { INTL_LOCALE, type MessageKey } from "@mds/i18n";
 import { router } from "expo-router";
 import { useEffect, useState } from "react";
 import { View } from "react-native";
@@ -44,7 +44,7 @@ export function Availability({ slug, demo }: { slug: string; demo: boolean }) {
   const type = types?.find((x) => x.id === typeId);
   const days = Array.from({ length: Math.min(7, type?.bookingWindowDays ?? 7) }, (_, i) => istDate(i));
   const chip = (iso: string) =>
-    new Intl.DateTimeFormat(locale === "hi" ? "hi-IN" : "en-IN", {
+    new Intl.DateTimeFormat(INTL_LOCALE[locale], {
       weekday: "short",
       day: "numeric",
       month: "short",

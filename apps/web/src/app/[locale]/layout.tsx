@@ -23,7 +23,7 @@ export async function generateMetadata(): Promise<Metadata> {
     openGraph: {
       siteName: t("common.productName"),
       type: "website",
-      locale: locale === "hi" ? "hi_IN" : "en_IN",
+      locale: `${locale}_IN`,
     },
   };
 }

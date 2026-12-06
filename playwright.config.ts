@@ -43,6 +43,7 @@ export default defineConfig({
         PORT: "4000",
         AUTH_SECRET: "e2e-secret-e2e-secret-e2e-secret-000001",
         EMAIL_TRANSPORT: "capture",
+        PUSH_TRANSPORT: "capture",
         AUTH_OTP_SENDS_PER_MINUTE: "100",
         AUTH_SIGNINS_PER_MINUTE: "100",
         RUN_OUTBOX_WORKER: "true",

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { NaradReply } from "@mds/contracts";
-import type { MessageKey } from "@mds/i18n";
+import { type MessageKey, SPEECH_LANG } from "@mds/i18n";
 import { Alert, Button, Spinner, cx } from "@mds/ui-web";
 import { api } from "@/lib/client";
 import { formatDate } from "@/lib/format";
@@ -143,7 +143,7 @@ export function NaradChat({
     }
     setVoiceError(false);
     const r = new Ctor();
-    r.lang = locale === "hi" ? "hi-IN" : "en-IN";
+    r.lang = SPEECH_LANG[locale];
     r.interimResults = false;
     r.maxAlternatives = 1;
     r.onresult = (e) => {
@@ -179,7 +179,7 @@ export function NaradChat({
     );
     const text = [r.answer, ...spoken.flatMap((s) => [s.title, ...s.lines])].join(". \n");
     const u = new SpeechSynthesisUtterance(text);
-    u.lang = r.locale === "hi" ? "hi-IN" : "en-IN";
+    u.lang = SPEECH_LANG[r.locale];
     const voice =
       synth.getVoices().find((v) => v.lang === u.lang) ??
       synth.getVoices().find((v) => v.lang.startsWith(r.locale));

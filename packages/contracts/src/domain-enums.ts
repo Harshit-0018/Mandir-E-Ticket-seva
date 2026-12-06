@@ -17,5 +17,5 @@ export type TempleRole = z.infer<typeof TempleRole>;
 export const PlatformRole = z.enum(["platform_admin", "content_reviewer", "support_agent"]);
 export type PlatformRole = z.infer<typeof PlatformRole>;
 
-export const SupportedLocale = z.enum(["en", "hi"]);
+export const SupportedLocale = z.enum(["en", "hi", "ta"]);
 export type SupportedLocale = z.infer<typeof SupportedLocale>;
