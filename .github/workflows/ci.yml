@@ -76,6 +76,22 @@ jobs:
         working-directory: services/intelligence
       - run: pnpm install --frozen-lockfile
       - run: pnpm test:integration
+      # Production (Neon) runs migrations as a non-superuser with CREATEROLE; a migration that only works as a
+      # superuser once blocked a deploy. Apply every migration that way on a fresh database.
+      - name: Migrations apply as a non-superuser (like managed PostgreSQL)
+        env:
+          PGPASSWORD: mds
+        run: |
+          pnpm turbo run build --filter=@mds/api
+          psql -h localhost -U mds -d mds_test -v ON_ERROR_STOP=1 \
+            -c "create role managed_owner login password 'managed' createrole createdb" \
+            -c "create database mds_managed owner managed_owner"
+          psql -h localhost -U mds -d mds_managed -v ON_ERROR_STOP=1 \
+            -c "create extension if not exists postgis" -c "create extension if not exists pg_trgm" \
+            -c "create extension if not exists unaccent" -c "create extension if not exists btree_gist" \
+            -c "create extension if not exists pgcrypto" -c "alter schema public owner to managed_owner"
+          cd apps/api && DATABASE_URL=postgres://managed_owner:managed@localhost:5432/mds_managed node dist/db/migrate.main.js
+          test "$(psql -h localhost -U mds -d mds_managed -XAtc "select count(*) from pg_policies where policyname = 'tenant_scope'")" -ge 26
 
   e2e:
     name: End-to-end + accessibility (Playwright)

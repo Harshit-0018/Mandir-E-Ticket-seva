@@ -31,10 +31,19 @@ LANGUAGE sql STABLE AS $$
 $$;
 --> statement-breakpoint
 -- The one deliberate exception: the gate may learn that a pass belongs to *some* other temple (and nothing
--- else about it). The function clears the temple scope for its own duration only.
+-- else about it). The function clears the temple scope for its own duration only. (Not a `SET app.temple_id`
+-- clause on the function: managed PostgreSQL such as Neon refuses that for non-superusers.)
 CREATE FUNCTION mds_booking_ref_exists(booking_ref text) RETURNS boolean
-LANGUAGE sql STABLE SET app.temple_id = '' AS $$
-  SELECT EXISTS (SELECT 1 FROM bookings WHERE ref = booking_ref)
+LANGUAGE plpgsql VOLATILE AS $$
+DECLARE
+  previous text := coalesce(current_setting('app.temple_id', true), '');
+  found boolean;
+BEGIN
+  PERFORM set_config('app.temple_id', '', true);
+  SELECT EXISTS (SELECT 1 FROM bookings WHERE ref = booking_ref) INTO found;
+  PERFORM set_config('app.temple_id', previous, true);
+  RETURN found;
+END
 $$;
 --> statement-breakpoint
 DO $$
