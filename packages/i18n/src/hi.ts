@@ -17,6 +17,7 @@ export const hi: Partial<Record<MessageKey, string>> = {
   "common.networkError": "सर्वर से संपर्क नहीं हो पा रहा। अपना इंटरनेट कनेक्शन जाँचें और फिर से कोशिश करें।",
   "common.loadMore": "और देखें",
 
+  "web.languages": "भाषाएँ",
   "web.skipToContent": "मुख्य सामग्री पर जाएँ",
   "web.navTemples": "मंदिर",
   "web.tagline": "सत्यापित जानकारी और सच्चे विवरण के साथ अपनी मंदिर यात्रा की योजना बनाएँ।",
@@ -43,8 +44,6 @@ export const hi: Partial<Record<MessageKey, string>> = {
   "web.mainNav": "मुख्य",
   "web.pagination": "पेज",
   "web.languageName": "हिन्दी",
-  "web.switchLanguage": "English",
-  "web.switchLanguageLabel": "Read in English (अंग्रेज़ी में पढ़ें)",
   "web.contentLanguageNote": "मंदिर का विवरण अभी अंग्रेज़ी में है। समीक्षा के बाद हिन्दी अनुवाद जोड़ा जाएगा।",
   "web.offline": "आप ऑफ़लाइन हैं। खुले हुए पेज काम करते रहेंगे; बुकिंग और भीड़ की लाइव जानकारी के लिए इंटरनेट चाहिए।",
   "web.backOnline": "आप फिर से ऑनलाइन हैं।",
@@ -504,7 +503,7 @@ export const hi: Partial<Record<MessageKey, string>> = {
   "festivals.monthCount": "{count} त्योहार",
   "narad.metaTitle": "नारद जी — आपके तीर्थ यात्रा सहायक",
   "narad.metaDescription":
-    "मंदिर के दर्शन समय, भीड़, बुकिंग, ड्रेस कोड, बुज़ुर्गों के लिए सुविधा और त्योहारों की तारीखों के बारे में नारद जी से पूछें — हिंदी या अंग्रेज़ी में, लिखकर या बोलकर।",
+    "मंदिर के दर्शन समय, भीड़, बुकिंग, ड्रेस कोड, बुज़ुर्गों के लिए सुविधा और त्योहारों की तारीखों के बारे में नारद जी से पूछें — हिंदी, अंग्रेज़ी या तमिल में, लिखकर या बोलकर।",
   "narad.title": "नारद जी",
   "narad.tagline": "आपके तीर्थ यात्रा सहायक",
   "narad.intro":
@@ -552,6 +551,6 @@ export const hi: Partial<Record<MessageKey, string>> = {
   "narad.fabTemple": "इस मंदिर के बारे में नारद जी से पूछें",
   "narad.promoTitle": "मिलिए नारद जी से, आपके तीर्थ यात्रा सहायक",
   "narad.promoBody":
-    "हिंदी या अंग्रेज़ी में पूछें, लिखकर या बोलकर। बड़े अक्षर, जवाब सुनने की सुविधा, और हर जवाब का स्रोत दिखता है।",
+    "हिंदी, अंग्रेज़ी या तमिल में पूछें, लिखकर या बोलकर। बड़े अक्षर, जवाब सुनने की सुविधा, और हर जवाब का स्रोत दिखता है।",
   "narad.promoCta": "नारद जी से पूछें",
 };

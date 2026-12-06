@@ -117,6 +117,7 @@ export const en = {
   "errors.forbidden": "You do not have permission to do this.",
   "errors.notFound": "Not found.",
   "errors.conflict": "This conflicts with existing data.",
+  "web.languages": "Languages",
   "web.skipToContent": "Skip to main content",
   "web.navTemples": "Temples",
   "web.tagline": "Plan your temple visit with verified guidance and honest information.",
@@ -261,6 +262,8 @@ export const en = {
   "content.section.texts": "Name and descriptions",
   "content.section.hindi": "Hindi text",
   "content.section.hindiHelp": "Optional. Shown to visitors who choose Hindi. Leave the name empty to skip.",
+  "content.section.tamil": "Tamil text",
+  "content.section.tamilHelp": "Optional. Shown to visitors who choose Tamil. Leave the name empty to skip.",
   "content.section.location": "Location",
   "content.section.deities": "Deities and tags",
   "content.section.timings": "Timings",
@@ -392,8 +395,10 @@ export const en = {
   "sched.field.codeHelp": "Lowercase letters, numbers and hyphens, e.g. general or special-darshan.",
   "sched.field.nameEn": "Name (English)",
   "sched.field.nameHi": "Name (Hindi)",
+  "sched.field.nameTa": "Name (Tamil)",
   "sched.field.descriptionEn": "Description (English)",
   "sched.field.descriptionHi": "Description (Hindi)",
+  "sched.field.descriptionTa": "Description (Tamil)",
   "sched.field.duration": "Typical darshan duration (minutes)",
   "sched.field.maxGroup": "Maximum group size",
   "sched.field.window": "Show slots for the next (days)",
@@ -817,8 +822,6 @@ export const en = {
   "web.mainNav": "Main",
   "web.pagination": "Pagination",
   "web.languageName": "English",
-  "web.switchLanguage": "हिन्दी",
-  "web.switchLanguageLabel": "हिन्दी में पढ़ें (Read in Hindi)",
   "web.contentLanguageNote": "Temple details are written in English for now.",
   "web.offline":
     "You are offline. Pages you have open still work; booking and live crowd updates need a connection.",
@@ -1013,7 +1016,7 @@ export const en = {
   // ---- Narad ji, the pilgrimage assistant (R3, ADR-040) ----
   "narad.metaTitle": "Narad ji — your pilgrimage helper",
   "narad.metaDescription":
-    "Ask Narad ji about temple timings, crowds, booking, dress code, help for elderly visitors and festival dates — in English or Hindi, by typing or speaking.",
+    "Ask Narad ji about temple timings, crowds, booking, dress code, help for elderly visitors and festival dates — in English, Hindi or Tamil, by typing or speaking.",
   "narad.title": "Narad ji",
   "narad.tagline": "Your pilgrimage helper",
   "narad.intro":
@@ -1061,7 +1064,7 @@ export const en = {
   "narad.fabTemple": "Ask Narad ji about this temple",
   "narad.promoTitle": "Meet Narad ji, your pilgrimage helper",
   "narad.promoBody":
-    "Ask in English or Hindi, by typing or speaking. Large text, answers read aloud, and every answer shows where it comes from.",
+    "Ask in English, Hindi or Tamil, by typing or speaking. Large text, answers read aloud, and every answer shows where it comes from.",
   "narad.promoCta": "Ask Narad ji",
 } as const;
 

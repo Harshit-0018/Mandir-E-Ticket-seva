@@ -132,7 +132,7 @@ test("M7 journey: Hindi booking → my data download → account deletion → te
   await expectAccessible(devotee);
 
   // 4. Back to English on the same page.
-  await devotee.getByRole("link", { name: "Read in English (अंग्रेज़ी में पढ़ें)" }).click();
+  await devotee.getByRole("link", { name: "Read in English" }).click();
   await expect(devotee).toHaveURL(new RegExp(`${WEB}/bookings/${ref}`));
   await expect(devotee.getByRole("heading", { name: `Booking ${ref}`, level: 1 })).toBeVisible();
 

@@ -302,7 +302,8 @@
                       "type": "string",
                       "enum": [
                         "en",
-                        "hi"
+                        "hi",
+                        "ta"
                       ]
                     },
                     "platformRoles": {
@@ -411,7 +412,8 @@
                     "type": "string",
                     "enum": [
                       "en",
-                      "hi"
+                      "hi",
+                      "ta"
                     ]
                   }
                 },
@@ -443,7 +445,8 @@
                       "type": "string",
                       "enum": [
                         "en",
-                        "hi"
+                        "hi",
+                        "ta"
                       ]
                     },
                     "platformRoles": {
@@ -1364,7 +1367,8 @@
               "type": "string",
               "enum": [
                 "en",
-                "hi"
+                "hi",
+                "ta"
               ]
             }
           }
@@ -1553,7 +1557,8 @@
               "type": "string",
               "enum": [
                 "en",
-                "hi"
+                "hi",
+                "ta"
               ]
             }
           }
@@ -1587,14 +1592,16 @@
                       "type": "string",
                       "enum": [
                         "en",
-                        "hi"
+                        "hi",
+                        "ta"
                       ]
                     },
                     "textsLocale": {
                       "type": "string",
                       "enum": [
                         "en",
-                        "hi"
+                        "hi",
+                        "ta"
                       ]
                     },
                     "content": {
@@ -1646,6 +1653,48 @@
                               "additionalProperties": false
                             },
                             "hi": {
+                              "type": "object",
+                              "properties": {
+                                "name": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 160
+                                },
+                                "shortDescription": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 300
+                                },
+                                "about": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 5000
+                                },
+                                "rules": {
+                                  "type": "string",
+                                  "maxLength": 3000
+                                },
+                                "dressCode": {
+                                  "type": "string",
+                                  "maxLength": 1500
+                                },
+                                "accessibility": {
+                                  "type": "string",
+                                  "maxLength": 2000
+                                },
+                                "visitingTips": {
+                                  "type": "string",
+                                  "maxLength": 2000
+                                }
+                              },
+                              "required": [
+                                "name",
+                                "shortDescription",
+                                "about"
+                              ],
+                              "additionalProperties": false
+                            },
+                            "ta": {
                               "type": "object",
                               "properties": {
                                 "name": {
@@ -2139,7 +2188,8 @@
               "type": "string",
               "enum": [
                 "en",
-                "hi"
+                "hi",
+                "ta"
               ]
             }
           }
@@ -4962,11 +5012,20 @@
                             "minLength": 1,
                             "maxLength": 80
                           },
+                          "nameTa": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 80
+                          },
                           "descriptionEn": {
                             "type": "string",
                             "maxLength": 600
                           },
                           "descriptionHi": {
+                            "type": "string",
+                            "maxLength": 600
+                          },
+                          "descriptionTa": {
                             "type": "string",
                             "maxLength": 600
                           },
@@ -5100,11 +5159,20 @@
                     "minLength": 1,
                     "maxLength": 80
                   },
+                  "nameTa": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 80
+                  },
                   "descriptionEn": {
                     "type": "string",
                     "maxLength": 600
                   },
                   "descriptionHi": {
+                    "type": "string",
+                    "maxLength": 600
+                  },
+                  "descriptionTa": {
                     "type": "string",
                     "maxLength": 600
                   },
@@ -5171,11 +5239,20 @@
                       "minLength": 1,
                       "maxLength": 80
                     },
+                    "nameTa": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 80
+                    },
                     "descriptionEn": {
                       "type": "string",
                       "maxLength": 600
                     },
                     "descriptionHi": {
+                      "type": "string",
+                      "maxLength": 600
+                    },
+                    "descriptionTa": {
                       "type": "string",
                       "maxLength": 600
                     },
@@ -5313,11 +5390,20 @@
                           "minLength": 1,
                           "maxLength": 80
                         },
+                        "nameTa": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 80
+                        },
                         "descriptionEn": {
                           "type": "string",
                           "maxLength": 600
                         },
                         "descriptionHi": {
+                          "type": "string",
+                          "maxLength": 600
+                        },
+                        "descriptionTa": {
                           "type": "string",
                           "maxLength": 600
                         },
@@ -5684,11 +5770,20 @@
                     "minLength": 1,
                     "maxLength": 80
                   },
+                  "nameTa": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 80
+                  },
                   "descriptionEn": {
                     "type": "string",
                     "maxLength": 600
                   },
                   "descriptionHi": {
+                    "type": "string",
+                    "maxLength": 600
+                  },
+                  "descriptionTa": {
                     "type": "string",
                     "maxLength": 600
                   },
@@ -5758,11 +5853,20 @@
                           "minLength": 1,
                           "maxLength": 80
                         },
+                        "nameTa": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 80
+                        },
                         "descriptionEn": {
                           "type": "string",
                           "maxLength": 600
                         },
                         "descriptionHi": {
+                          "type": "string",
+                          "maxLength": 600
+                        },
+                        "descriptionTa": {
                           "type": "string",
                           "maxLength": 600
                         },
@@ -6157,11 +6261,20 @@
                           "minLength": 1,
                           "maxLength": 80
                         },
+                        "nameTa": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 80
+                        },
                         "descriptionEn": {
                           "type": "string",
                           "maxLength": 600
                         },
                         "descriptionHi": {
+                          "type": "string",
+                          "maxLength": 600
+                        },
+                        "descriptionTa": {
                           "type": "string",
                           "maxLength": 600
                         },
@@ -6594,11 +6707,20 @@
                           "minLength": 1,
                           "maxLength": 80
                         },
+                        "nameTa": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 80
+                        },
                         "descriptionEn": {
                           "type": "string",
                           "maxLength": 600
                         },
                         "descriptionHi": {
+                          "type": "string",
+                          "maxLength": 600
+                        },
+                        "descriptionTa": {
                           "type": "string",
                           "maxLength": 600
                         },
@@ -7030,11 +7152,20 @@
                           "minLength": 1,
                           "maxLength": 80
                         },
+                        "nameTa": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 80
+                        },
                         "descriptionEn": {
                           "type": "string",
                           "maxLength": 600
                         },
                         "descriptionHi": {
+                          "type": "string",
+                          "maxLength": 600
+                        },
+                        "descriptionTa": {
                           "type": "string",
                           "maxLength": 600
                         },
@@ -7415,11 +7546,20 @@
                           "minLength": 1,
                           "maxLength": 80
                         },
+                        "nameTa": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 80
+                        },
                         "descriptionEn": {
                           "type": "string",
                           "maxLength": 600
                         },
                         "descriptionHi": {
+                          "type": "string",
+                          "maxLength": 600
+                        },
+                        "descriptionTa": {
                           "type": "string",
                           "maxLength": 600
                         },
@@ -7865,11 +8005,20 @@
                           "minLength": 1,
                           "maxLength": 80
                         },
+                        "nameTa": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 80
+                        },
                         "descriptionEn": {
                           "type": "string",
                           "maxLength": 600
                         },
                         "descriptionHi": {
+                          "type": "string",
+                          "maxLength": 600
+                        },
+                        "descriptionTa": {
                           "type": "string",
                           "maxLength": 600
                         },
@@ -8252,11 +8401,20 @@
                           "minLength": 1,
                           "maxLength": 80
                         },
+                        "nameTa": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 80
+                        },
                         "descriptionEn": {
                           "type": "string",
                           "maxLength": 600
                         },
                         "descriptionHi": {
+                          "type": "string",
+                          "maxLength": 600
+                        },
+                        "descriptionTa": {
                           "type": "string",
                           "maxLength": 600
                         },
@@ -8878,7 +9036,8 @@
               "type": "string",
               "enum": [
                 "en",
-                "hi"
+                "hi",
+                "ta"
               ]
             }
           }
@@ -9214,7 +9373,8 @@
               "type": "string",
               "enum": [
                 "en",
-                "hi"
+                "hi",
+                "ta"
               ]
             }
           }
@@ -15198,7 +15358,8 @@
                           "type": "string",
                           "enum": [
                             "en",
-                            "hi"
+                            "hi",
+                            "ta"
                           ]
                         },
                         "createdAt": {
@@ -16345,7 +16506,8 @@
               "type": "string",
               "enum": [
                 "en",
-                "hi"
+                "hi",
+                "ta"
               ]
             }
           },
@@ -16579,7 +16741,8 @@
                     "type": "string",
                     "enum": [
                       "en",
-                      "hi"
+                      "hi",
+                      "ta"
                     ]
                   }
                 },
@@ -16740,7 +16903,8 @@
                       "type": "string",
                       "enum": [
                         "en",
-                        "hi"
+                        "hi",
+                        "ta"
                       ]
                     },
                     "understoodBy": {

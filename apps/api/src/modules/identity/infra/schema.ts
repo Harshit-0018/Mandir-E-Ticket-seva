@@ -23,7 +23,7 @@ export const users = pgTable(
   },
   (t) => [
     check("users_email_lowercase", sql`${t.email} = lower(${t.email})`),
-    check("users_locale_valid", sql`${t.preferredLocale} in ('en', 'hi')`),
+    check("users_locale_valid", sql`${t.preferredLocale} in ('en', 'hi', 'ta')`),
     check(
       "users_deleted_anonymous",
       sql`${t.deletedAt} is null or (${t.name} = '' and ${t.image} is null and ${t.email} like 'deleted-%@deleted.invalid')`,

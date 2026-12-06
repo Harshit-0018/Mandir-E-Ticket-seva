@@ -3,14 +3,15 @@ import { sitePasswordGate } from "./lib/site-password";
 
 /**
  * Website language routing (ADR-033). English lives at plain paths ("/temples") and Hindi under
- * "/hi" ("/hi/temples"). Internally every page sits under app/[locale], so plain paths are rewritten
+ * "/hi" ("/hi/temples"), Tamil under "/ta". Internally every page sits under app/[locale], so plain paths are rewritten
  * to "/en/…"; an explicit "/en/…" address redirects to its plain form so each page has one URL.
  */
 export function proxy(req: NextRequest) {
   const locked = sitePasswordGate(req.headers.get("authorization"));
   if (locked) return locked;
   const { pathname, search } = req.nextUrl;
-  if (pathname === "/hi" || pathname.startsWith("/hi/")) return NextResponse.next();
+  for (const l of ["hi", "ta"])
+    if (pathname === `/${l}` || pathname.startsWith(`/${l}/`)) return NextResponse.next();
   if (pathname === "/en" || pathname.startsWith("/en/")) {
     const url = req.nextUrl.clone();
     url.pathname = pathname.slice(3) || "/";

@@ -15,6 +15,19 @@ describe("understand", () => {
     expect(understand("कल सोमनाथ मंदिर कब खुलेगा", "en").dayOffset).toBe(1);
   });
 
+  it("reads Tamil questions and answers in Tamil", () => {
+    const q = understand("மீனாட்சி அம்மன் கோயில் இன்றைய நேரம்", "en");
+    expect(q).toMatchObject({ intents: ["TIMINGS"], locale: "ta", dayOffset: 0 });
+    expect(understand("திருப்பதி முதியோருக்கு எளிதானதா?", "en").intents).toContain("ACCESSIBILITY");
+    expect(understand("2027 தீபாவளி எப்போது?", "en")).toMatchObject({ intents: ["FESTIVALS"], year: 2027 });
+    expect(understand("ராமேஸ்வரம் கோயிலில் இப்போது கூட்டம் எவ்வளவு?", "en").intents).toEqual(["CROWD"]);
+    expect(understand("நாளை சிறந்த நேரம்", "en")).toMatchObject({ intents: ["BEST_TIME"], dayOffset: 1 });
+    const names = new Map([["meenakshi-amman-temple-madurai", "Arulmigu Meenakshi Sundareswarar Temple"]]);
+    expect(findTemple(understand("மதுரை மீனாட்சி தரிசனம்", "en").normalized, names)).toBe(
+      "meenakshi-amman-temple-madurai",
+    );
+  });
+
   it("treats 'best time' as one question, not crowd + timings", () => {
     expect(understand("best time to visit Somnath", "en").intents).toEqual(["BEST_TIME"]);
     expect(understand("When is Diwali 2027?", "en")).toMatchObject({ intents: ["FESTIVALS"], year: 2027 });
@@ -200,6 +213,14 @@ describe("compose", () => {
     const r = compose(input("xyz qwerty", { temple: null }));
     expect(r.understoodBy).toBe("none");
     expect(r.suggestions.length).toBeGreaterThan(0);
+  });
+
+  it("answers in Tamil", () => {
+    const u = understand("இன்றைய நேரம்", "en");
+    const r = compose({ ...input(""), u, intents: u.intents });
+    expect(r.locale).toBe("ta");
+    expect(r.answer).toContain("காலை 4:00");
+    expect(r.actions[0]!.label).toBe("Test Temple திறக்க");
   });
 
   it("answers in Hindi", () => {

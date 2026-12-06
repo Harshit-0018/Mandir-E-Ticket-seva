@@ -1,4 +1,5 @@
 import type { DateBasis, FestivalKind, StateCode } from "@mds/contracts";
+import { DATE_NOTES_TA } from "./festival-data-ta.js";
 
 /**
  * Festival dates for 2026–2028 (R3, ADR-039), researched on 5 Dec 2026.
@@ -27,6 +28,7 @@ export interface FestivalDate {
   dateBasis?: DateBasis;
   dateNoteEn?: string;
   dateNoteHi?: string;
+  dateNoteTa?: string;
   source?: { title: string; url: string };
 }
 
@@ -343,6 +345,7 @@ const AMBUBACHI_EXPECTED = {
   dateNoteEn:
     "Held on these dates every year; the temple announces exact closing and reopening times in June.",
   dateNoteHi: "हर वर्ष इन्हीं तारीखों पर; मंदिर जून में बंद होने और खुलने का सही समय घोषित करता है।",
+  dateNoteTa: DATE_NOTES_TA.ambubachiExpected,
 };
 
 export const FESTIVAL_DATES: Record<2026 | 2027 | 2028, FestivalDate[]> = {
@@ -366,6 +369,7 @@ export const FESTIVAL_DATES: Record<2026 | 2027 | 2028, FestivalDate[]> = {
       dateBasis: "ANNOUNCED",
       dateNoteEn: "The sanctum closed on 22 June and reopened for darshan on 26 June 2026.",
       dateNoteHi: "गर्भगृह 22 जून को बंद हुआ और 26 जून 2026 को दर्शन के लिए खुला।",
+      dateNoteTa: DATE_NOTES_TA.ambubachi2026,
       source: {
         title: "India Today NE — Dates announced for Ambubachi Mela 2026 (20 May 2026)",
         url: "https://www.indiatodayne.in/assam/story/dates-announced-for-ambubachi-mela-2026-kamakhya-temple-begins-preparations-1394628-2026-05-20",

@@ -1,8 +1,8 @@
-import { INDIAN_STATES, INDIAN_STATES_HI } from "@mds/contracts";
-import { DEFAULT_LOCALE, isLocale, type Locale } from "@mds/i18n";
+import { stateNameIn } from "@mds/contracts";
+import { DEFAULT_LOCALE, isLocale, type Locale, LOCALES } from "@mds/i18n";
 
 /**
- * Website URLs (ADR-033): English at the plain path, Hindi under /hi. `path` starts with "/".
+ * Website URLs (ADR-033): English at the plain path, Hindi under /hi, Tamil under /ta. `path` starts with "/".
  */
 export function localePath(locale: Locale, path: string): string {
   if (locale === DEFAULT_LOCALE) return path;
@@ -21,6 +21,10 @@ export function splitLocale(pathname: string): { locale: Locale; path: string } 
 
 /** State or union-territory name in the page's language. */
 export function stateName(code: string, locale: Locale): string {
-  const key = code as keyof typeof INDIAN_STATES;
-  return (locale === "hi" ? INDIAN_STATES_HI[key] : INDIAN_STATES[key]) ?? code;
+  return stateNameIn(code, locale);
+}
+
+/** hreflang alternates for a page in every language (for metadata). */
+export function languageAlternates(path: string): Record<Locale, string> {
+  return Object.fromEntries(LOCALES.map((l) => [l, localePath(l, path)])) as Record<Locale, string>;
 }

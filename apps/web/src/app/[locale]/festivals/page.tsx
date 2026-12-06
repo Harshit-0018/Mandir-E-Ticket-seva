@@ -8,7 +8,7 @@ import { NaradFab } from "@/components/narad-fab";
 import { CatalogUnavailableError } from "@/lib/catalog";
 import { FESTIVAL_YEARS, getFestivals, istToday } from "@/lib/festivals";
 import { getI18n } from "@/lib/i18n";
-import { localePath } from "@/lib/locale";
+import { languageAlternates } from "@/lib/locale";
 
 export const dynamic = "force-dynamic";
 
@@ -29,7 +29,7 @@ export async function generateMetadata({ searchParams }: { searchParams: SP }): 
     description: t("festivals.metaDescription"),
     alternates: {
       canonical: lp("/festivals"),
-      languages: { en: localePath("en", "/festivals"), hi: localePath("hi", "/festivals") },
+      languages: languageAlternates("/festivals"),
     },
     robots: sp.year ? { index: false, follow: true } : undefined,
   };

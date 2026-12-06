@@ -12,6 +12,7 @@ import {
   VERIFIED_AT,
   drik,
 } from "../domain/festival-data.js";
+import { DATE_NOTES_TA, FESTIVAL_TEMPLE_NOTES_TA, FESTIVALS_TA } from "../domain/festival-data-ta.js";
 import { festivals, festivalTemples } from "../infra/schema.js";
 
 type Row = typeof festivals.$inferSelect;
@@ -50,9 +51,13 @@ export class FestivalService {
   async findByName(text: string, locale: SupportedLocale): Promise<Festival[]> {
     const hay = text.toLowerCase();
     const keys = FESTIVALS.filter((f) =>
-      [f.key.replace(/-/g, " "), f.nameEn.toLowerCase(), f.nameHi, ...aliases(f.key)].some(
-        (n) => n.length > 2 && hay.includes(n.toLowerCase().replace(/\s*\(.*\)$/, "")),
-      ),
+      [
+        f.key.replace(/-/g, " "),
+        f.nameEn.toLowerCase(),
+        f.nameHi,
+        FESTIVALS_TA[f.key]?.name ?? "",
+        ...aliases(f.key),
+      ].some((n) => n.length > 2 && hay.includes(n.toLowerCase().replace(/\s*\(.*\)$/, ""))),
     ).map((f) => f.key);
     if (!keys.length) return [];
     const rows = await this.db
@@ -72,31 +77,37 @@ export class FestivalService {
         name: temples.name,
         noteEn: festivalTemples.noteEn,
         noteHi: festivalTemples.noteHi,
+        noteTa: festivalTemples.noteTa,
       })
       .from(festivalTemples)
       .innerJoin(temples, and(eq(temples.slug, festivalTemples.templeSlug), eq(temples.status, "ACTIVE")))
       .innerJoin(templeProfiles, eq(templeProfiles.templeId, temples.id))
       .where(inArray(festivalTemples.festivalKey, [...new Set(rows.map((r) => r.key))]))
       .orderBy(asc(temples.name));
-    const hi = locale === "hi";
+    // Pick the reader's language; Tamil falls back to English where a text is missing.
+    const pick = (en: string, hi: string, ta: string | null) =>
+      locale === "hi" ? hi : locale === "ta" ? (ta ?? en) : en;
+    const pickNote = (en: string | null, hi: string | null, ta: string | null) =>
+      locale === "hi" ? hi : locale === "ta" ? (ta ?? en) : en;
     return rows.map((r) => ({
       id: r.id,
       key: r.key,
-      name: hi ? r.nameHi : r.nameEn,
-      altName: hi ? r.nameEn : r.nameHi,
+      name: pick(r.nameEn, r.nameHi, r.nameTa),
+      // The other well-known name: English for Hindi/Tamil readers, Hindi for English readers.
+      altName: locale === "en" ? r.nameHi : r.nameEn,
       startsOn: r.startsOn,
       endsOn: r.endsOn,
       kind: r.kind as Festival["kind"],
       regions: r.regions as Festival["regions"],
-      description: hi ? r.descriptionHi : r.descriptionEn,
+      description: pick(r.descriptionEn, r.descriptionHi, r.descriptionTa),
       busy: r.busy,
       dateBasis: r.dateBasis as Festival["dateBasis"],
-      dateNote: (hi ? r.dateNoteHi : r.dateNoteEn) ?? null,
+      dateNote: pickNote(r.dateNoteEn, r.dateNoteHi, r.dateNoteTa) ?? null,
       source: { title: r.sourceTitle, url: r.sourceUrl },
       verifiedAt: r.verifiedAt,
       temples: links
         .filter((l) => l.festivalKey === r.key)
-        .map((l) => ({ slug: l.slug, name: l.name, note: hi ? l.noteHi : l.noteEn })),
+        .map((l) => ({ slug: l.slug, name: l.name, note: pick(l.noteEn, l.noteHi, l.noteTa) })),
     }));
   }
 
@@ -116,16 +127,19 @@ export class FestivalService {
             key: d.key,
             nameEn: f.nameEn,
             nameHi: f.nameHi,
+            nameTa: FESTIVALS_TA[d.key]?.name ?? null,
             startsOn: d.startsOn,
             endsOn: d.endsOn ?? d.startsOn,
             kind: f.kind,
             regions: f.regions,
             descriptionEn: f.descriptionEn,
             descriptionHi: f.descriptionHi,
+            descriptionTa: FESTIVALS_TA[d.key]?.description ?? null,
             busy: f.busy,
             dateBasis: basis,
             dateNoteEn: d.dateNoteEn ?? (basis === "PANCHANG" ? PANCHANG_NOTE.en : null),
             dateNoteHi: d.dateNoteHi ?? (basis === "PANCHANG" ? PANCHANG_NOTE.hi : null),
+            dateNoteTa: d.dateNoteTa ?? (basis === "PANCHANG" ? DATE_NOTES_TA.panchang : null),
             sourceTitle: src.title,
             sourceUrl: src.url,
             verifiedAt: VERIFIED_AT,
@@ -138,7 +152,15 @@ export class FestivalService {
         }
       }
       await tx.delete(festivalTemples);
-      await tx.insert(festivalTemples).values(FESTIVAL_TEMPLES);
+      await tx.insert(festivalTemples).values(
+        FESTIVAL_TEMPLES.map((l) => ({
+          ...l,
+          noteTa:
+            FESTIVAL_TEMPLE_NOTES_TA[`${l.festivalKey}:${l.templeSlug}`] ??
+            FESTIVAL_TEMPLE_NOTES_TA[`${l.festivalKey}:*`] ??
+            null,
+        })),
+      );
     });
     return n;
   }
@@ -147,23 +169,24 @@ export class FestivalService {
 /** Everyday names people use (English spellings and Hindi). */
 function aliases(key: string): string[] {
   const a: Record<string, string[]> = {
-    diwali: ["deepavali", "divali", "दिवाली", "दीवाली", "दीपावली"],
+    diwali: ["deepavali", "divali", "दिवाली", "दीवाली", "दीपावली", "தீபாவளி"],
     holi: ["होली"],
-    "maha-shivaratri": ["shivratri", "shivaratri", "शिवरात्रि"],
-    janmashtami: ["janmashtmi", "krishna jayanti", "gokulashtami", "जन्माष्टमी"],
-    "ganesh-chaturthi": ["ganpati", "vinayaka chaturthi", "गणेश चतुर्थी", "गणपति"],
-    "sharad-navratri": ["navratri", "navaratri", "नवरात्रि", "नवरात्र"],
-    dussehra: ["dasara", "dashain", "vijayadashami", "दशहरा", "विजयादशमी"],
+    "maha-shivaratri": ["shivratri", "shivaratri", "शिवरात्रि", "சிவராத்திரி"],
+    janmashtami: ["janmashtmi", "krishna jayanti", "gokulashtami", "जन्माष्टमी", "கோகுலாஷ்டமி", "ஜெயந்தி"],
+    "ganesh-chaturthi": ["ganpati", "vinayaka chaturthi", "गणेश चतुर्थी", "गणपति", "விநாயகர்", "பிள்ளையார்"],
+    "sharad-navratri": ["navratri", "navaratri", "नवरात्रि", "नवरात्र", "நவராத்திரி", "கொலு"],
+    dussehra: ["dasara", "dashain", "vijayadashami", "दशहरा", "विजयादशमी", "விஜயதசமி", "தசரா"],
     "rath-yatra": ["rathyatra", "ratha yatra", "रथ यात्रा"],
     "chhath-puja": ["chhath", "छठ"],
     "raksha-bandhan": ["rakhi", "राखी", "रक्षाबंधन"],
     "makar-sankranti": ["sankranti", "makara sankranti", "संक्रांति", "मकरविलक्कु", "makaravilakku"],
-    "vaikuntha-ekadashi": ["vaikunta ekadasi", "mukkoti", "वैकुंठ"],
+    "vaikuntha-ekadashi": ["vaikunta ekadasi", "mukkoti", "वैकुंठ", "வைகுண்ட", "சொர்க்க வாசல்"],
     "ambubachi-mela": ["ambubachi", "अम्बुबाची", "अंबुबाची"],
     "ram-navami": ["ramnavami", "rama navami", "रामनवमी"],
-    "kartik-purnima": ["dev deepawali", "dev diwali", "देव दीपावली"],
+    "kartik-purnima": ["dev deepawali", "dev diwali", "देव दीपावली", "கார்த்திகை தீபம்", "கார்த்திகை"],
     "guru-purnima": ["गुरु पूर्णिमा"],
-    onam: ["ओणम"],
+    onam: ["ओणम", "ஓணம்"],
+    pongal: ["பொங்க", "thai pongal"],
   };
   return a[key] ?? [];
 }

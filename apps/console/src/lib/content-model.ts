@@ -50,6 +50,7 @@ export interface SourceForm {
 export interface ContentForm {
   en: TextsForm;
   hi: TextsForm;
+  ta: TextsForm;
   location: {
     lat: string;
     lng: string;
@@ -118,6 +119,7 @@ export function emptyForm(): ContentForm {
   return {
     en: emptyTexts(),
     hi: emptyTexts(),
+    ta: emptyTexts(),
     location: { lat: "", lng: "", addressLine: "", city: "", district: "", stateCode: "", pincode: "" },
     deities: "",
     tags: "",
@@ -157,6 +159,7 @@ export function fromDocument(raw: unknown): ContentForm {
   const texts = obj(d.texts);
   form.en = textsFrom(texts.en);
   form.hi = textsFrom(texts.hi);
+  form.ta = textsFrom(texts.ta);
   const loc = obj(d.location);
   for (const k of Object.keys(form.location) as (keyof ContentForm["location"])[])
     form.location[k] = str(loc[k]);
@@ -247,8 +250,13 @@ function textsTo(t: TextsForm) {
 
 export function toDocument(form: ContentForm): Record<string, unknown> {
   const hasHindi = Object.values(form.hi).some((v) => v.trim());
+  const hasTamil = Object.values(form.ta).some((v) => v.trim());
   return {
-    texts: { en: textsTo(form.en), ...(hasHindi ? { hi: textsTo(form.hi) } : {}) },
+    texts: {
+      en: textsTo(form.en),
+      ...(hasHindi ? { hi: textsTo(form.hi) } : {}),
+      ...(hasTamil ? { ta: textsTo(form.ta) } : {}),
+    },
     location: compact({
       lat: num(form.location.lat),
       lng: num(form.location.lng),

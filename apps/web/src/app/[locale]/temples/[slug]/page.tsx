@@ -17,7 +17,7 @@ import { getNearby, getTemple } from "@/lib/catalog";
 import { formatDate, formatTime } from "@/lib/format";
 import { getUpcomingFestivals, istToday } from "@/lib/festivals";
 import { getI18n } from "@/lib/i18n";
-import { localePath, stateName } from "@/lib/locale";
+import { languageAlternates, localePath, stateName } from "@/lib/locale";
 
 // Profiles are rendered on first request, cached, and refreshed when the API publishes a change.
 export const revalidate = 3600;
@@ -39,10 +39,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     description: texts.shortDescription,
     alternates: {
       canonical: lp(`/temples/${temple.slug}`),
-      languages: {
-        en: localePath("en", `/temples/${temple.slug}`),
-        hi: localePath("hi", `/temples/${temple.slug}`),
-      },
+      languages: languageAlternates(`/temples/${temple.slug}`),
     },
     // Demonstration temples are fictional and must never reach search engines.
     robots: temple.bookingMode === "DEMO" ? { index: false, follow: false } : undefined,

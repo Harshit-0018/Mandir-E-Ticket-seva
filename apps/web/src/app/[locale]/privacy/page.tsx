@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { InfoPage } from "@/components/info-page";
 import { getI18n } from "@/lib/i18n";
-import { localePath } from "@/lib/locale";
+import { languageAlternates } from "@/lib/locale";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t, lp } = await getI18n();
@@ -9,7 +9,7 @@ export async function generateMetadata(): Promise<Metadata> {
     title: t("privacy.title"),
     alternates: {
       canonical: lp("/privacy"),
-      languages: { en: localePath("en", "/privacy"), hi: localePath("hi", "/privacy") },
+      languages: languageAlternates("/privacy"),
     },
   };
 }

@@ -1,4 +1,4 @@
-import type { Locale } from "@mds/i18n";
+import { type Locale, LOCALE_NAMES } from "@mds/i18n";
 import { router } from "expo-router";
 import { useState } from "react";
 import { Linking } from "react-native";
@@ -8,8 +8,7 @@ import { useI18n } from "@/lib/i18n";
 import { GATE_ROLES } from "@/lib/offline-check";
 import { api, problemCode, useSession } from "@/lib/session";
 
-const LANGS: Locale[] = ["en", "hi"];
-const LANG_NAME: Record<Locale, string> = { en: "English", hi: "हिन्दी" };
+const LANGS: Locale[] = ["en", "hi", "ta"];
 
 export default function AccountScreen() {
   const { t, locale, setLocale } = useI18n();
@@ -17,7 +16,7 @@ export default function AccountScreen() {
   const [confirmText, setConfirmText] = useState("");
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<{ tone: "info" | "error"; text: string } | null>(null);
-  const site = `${WEB_URL}${locale === "hi" ? "/hi" : ""}`;
+  const site = `${WEB_URL}${locale === "en" ? "" : `/${locale}`}`;
 
   async function deleteAccount() {
     setBusy(true);
@@ -72,7 +71,7 @@ export default function AccountScreen() {
           options={LANGS}
           value={locale}
           onChange={setLocale}
-          render={(l) => LANG_NAME[l]}
+          render={(l) => LOCALE_NAMES[l]}
         />
       </Card>
 
