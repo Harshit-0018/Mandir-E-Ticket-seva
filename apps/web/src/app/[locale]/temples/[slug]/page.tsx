@@ -17,7 +17,7 @@ import { getNearby, getTemple } from "@/lib/catalog";
 import { formatDate, formatTime } from "@/lib/format";
 import { getUpcomingFestivals, istToday } from "@/lib/festivals";
 import { getI18n } from "@/lib/i18n";
-import { languageAlternates, localePath, stateName } from "@/lib/locale";
+import { languageAlternates, stateName } from "@/lib/locale";
 
 // Profiles are rendered on first request, cached, and refreshed when the API publishes a change.
 export const revalidate = 3600;
