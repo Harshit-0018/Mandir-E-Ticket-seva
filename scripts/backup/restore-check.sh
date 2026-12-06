@@ -57,7 +57,9 @@ for table, expected in sorted(manifest["tables"].items()):
     except subprocess.CalledProcessError as e:
         problems.append(f"{table}: missing ({e.stderr.strip()[:120]})")
         continue
-    if got != expected:
+    # Counts are taken just before pg_dump on a live database, so a few new rows (e.g. audit events) may land
+    # in the dump; fewer rows than counted would mean data was lost.
+    if got < expected:
         problems.append(f"{table}: {got} rows, backup recorded {expected}")
 checks = {
     "migrations recorded": "select count(*) > 0 from drizzle.__drizzle_migrations",
