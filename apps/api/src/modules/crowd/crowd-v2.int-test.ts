@@ -551,7 +551,9 @@ describe("crowd intelligence v2 (R3): forecasts, vigilance alerts, counter devic
     async () => {
       const { templeId, slug, admin, typeId } = await setupTemple();
       // Real time here: the forecaster reads the clock of this machine.
-      await h.app.get(SimulatorService).backfill(templeId, null, 21);
+      // 22 days, not 21: late in the IST evening the oldest day falls after closing and has no hours, and the
+      // backtest needs 14 full training days before its 7-day holdout.
+      await h.app.get(SimulatorService).backfill(templeId, null, 22);
       execFileSync(
         "uv",
         ["run", "python", "-m", "mds_intelligence.forecast.job", "--horizon-days", "7", "--temple", slug],
