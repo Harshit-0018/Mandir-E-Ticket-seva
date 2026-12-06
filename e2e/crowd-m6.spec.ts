@@ -93,7 +93,7 @@ test("M6 journey: staff crowd reports reach devotees live with provenance → st
   });
   expect(late.status()).toBe(201);
   await expect(crowd.getByText("40 min")).toBeVisible(); // pushed live, no reload
-  await expect(crowd.getByText("Reported by temple staff")).toBeVisible();
+  await expect(crowd.getByText("Reported by the temple")).toBeVisible();
   await expect(crowd.getByText(/\(2[45] min ago\)/)).toBeVisible();
   await expect(crowd.getByText("Out of date")).toHaveCount(0);
   const settings = (s: object) =>
@@ -107,7 +107,7 @@ test("M6 journey: staff crowd reports reach devotees live with provenance → st
   await expectAccessible(devotee);
   await admin.goto(`${CONSOLE}/temples/${templeId}/crowd`);
   await expect(admin.getByRole("heading", { name: "What devotees see now" })).toBeVisible();
-  await expect(admin.getByText("Out of date", { exact: true })).toBeVisible();
+  await expect(admin.getByText("Out of date", { exact: true }).first()).toBeVisible();
 
   // 3. Console: set thresholds and freshness, then report a queue: the devotee sees an estimate, live.
   await admin.getByLabel("Mark figures out of date after (minutes)").fill("30");
@@ -143,7 +143,7 @@ test("M6 journey: staff crowd reports reach devotees live with provenance → st
   const availability = devotee.getByRole("region", { name: "Darshan timings and availability" });
   await expect(availability.getByRole("heading", { name: "Suggested times on this day" })).toBeVisible();
   await expect(availability.getByText("Based on past crowd patterns (Simulated demo data).")).toBeVisible();
-  await expect(availability.getByText(/Typical wait about \d+ minutes/).first()).toBeVisible();
+  await expect(availability.getByText(/Usual wait about \d+ min/).first()).toBeVisible();
   await expectAccessible(devotee);
 
   // 5. Ops: pause all bookings from "Today"; devotees see why, live, and no Book buttons; then resume.

@@ -14,6 +14,7 @@ import { useParams } from "next/navigation";
 import { type FormEvent, useCallback, useEffect, useState } from "react";
 import { AppShell } from "@/components/app-shell";
 import { ClassBadge, CurrentCrowdList, formatClock } from "@/components/crowd-values";
+import { AlertsCard, CounterKeysCard, ForecastCard, HeatTiles, ModelRunsCard } from "@/components/crowd-v2";
 import { api } from "@/lib/api";
 import { problemMessage } from "@/lib/errors";
 import { t } from "@/lib/i18n";
@@ -46,6 +47,7 @@ function Crowd() {
 
   const [settings, setSettings] = useState<CrowdSettings | null>(null);
   const [thresholds, setThresholds] = useState({ moderate: "", high: "", veryHigh: "" });
+  const [alertWait, setAlertWait] = useState({ yellow: "45", orange: "90", red: "150" });
   const [settingsError, setSettingsError] = useState<string | null>(null);
 
   const path = { params: { path: { templeId } } };
@@ -72,6 +74,13 @@ function Crowd() {
         high: String(data.levelThresholds?.high ?? ""),
         veryHigh: String(data.levelThresholds?.veryHigh ?? ""),
       });
+      if (data.alertWaitMinutes) {
+        setAlertWait({
+          yellow: String(data.alertWaitMinutes.yellow),
+          orange: String(data.alertWaitMinutes.orange),
+          red: String(data.alertWaitMinutes.red),
+        });
+      }
     });
   }, [load, templeId]);
 
@@ -123,6 +132,11 @@ function Crowd() {
               veryHigh: Number(thresholds.veryHigh),
             }
           : null,
+        alertWaitMinutes: {
+          yellow: Number(alertWait.yellow),
+          orange: Number(alertWait.orange),
+          red: Number(alertWait.red),
+        },
       },
     });
     setBusy(null);
@@ -224,12 +238,24 @@ function Crowd() {
         </Card>
       )}
 
+      <AlertsCard templeId={templeId} canAck={canRecord} />
+
+      <Card>
+        <h2 className="text-lg font-semibold">{t("crowdc.heat")}</h2>
+        <div className="mt-3">
+          {current ? <HeatTiles crowd={current} /> : <Spinner label={t("common.loading")} />}
+        </div>
+      </Card>
+
       <Card>
         <h2 className="text-lg font-semibold">{t("crowdc.current")}</h2>
         <div className="mt-3">
           {current ? <CurrentCrowdList crowd={current} /> : <Spinner label={t("common.loading")} />}
         </div>
       </Card>
+
+      <ForecastCard templeId={templeId} />
+      <ModelRunsCard templeId={templeId} />
 
       <Card>
         <h2 className="text-lg font-semibold">{t("crowdc.history")}</h2>
@@ -314,6 +340,24 @@ function Crowd() {
                 ))}
               </div>
             </fieldset>
+            <fieldset className="min-w-0">
+              <legend className="mb-1 text-sm font-medium">{t("crowdc.alertThresholds")}</legend>
+              <p className="mb-2 text-xs text-text-muted">{t("crowdc.alertThresholdsHelp")}</p>
+              <div className="grid gap-3 sm:grid-cols-3">
+                {(["yellow", "orange", "red"] as const).map((k) => (
+                  <TextField
+                    key={k}
+                    label={t(`crowdc.${k}` as MessageKey)}
+                    type="number"
+                    min={1}
+                    max={600}
+                    required
+                    value={alertWait[k]}
+                    onChange={(e) => setAlertWait({ ...alertWait, [k]: e.target.value })}
+                  />
+                ))}
+              </div>
+            </fieldset>
             {settingsError && <Alert tone="error">{settingsError}</Alert>}
             <Button type="submit" variant="secondary" className="self-start" loading={busy === "settings"}>
               {t("crowdc.saveSettings")}
@@ -321,6 +365,8 @@ function Crowd() {
           </form>
         </Card>
       )}
+
+      {canSettings && <CounterKeysCard templeId={templeId} />}
 
       {isDemo && canSettings && (
         <Card>

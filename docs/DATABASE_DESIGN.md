@@ -165,6 +165,14 @@ Translations, facilities, sources and media live inside the revision document fo
 | `push_devices` | `token` unique (CHECK Expo token format), `user_id` → users ON DELETE CASCADE, `platform` android/ios, `locale` en/hi/ta, `created_at`, `last_seen_at`; at most 10 per user; removed on account deletion and when Expo reports the app uninstalled |
 | `bookings.reminder_queued_at` | Set in the same transaction as the reminder outbox event, so each booking is reminded once; partial index `bookings_reminder_due_idx` on confirmed, not-yet-reminded bookings |
 
+### 3.5c Crowd intelligence v2 (R3, ADR-042; migration `0013_crowd_v2`)
+| Table | Notes |
+|---|---|
+| `crowd_forecasts` | PK `(temple_id, local_date, hour)`; `p50`, `lo`, `hi` (CHECK 0 ≤ lo ≤ p50 ≤ hi), `festival_key`, `festival_factor` (0.5–5), `data_class` FORECAST/SIMULATED, `source_ids[]` (non-empty), `model_version`, `run_id`. Trigger: SIMULATED exactly when a source is simulated. Replaced per temple by each successful run, in one transaction with its run row. |
+| `crowd_model_runs` | One row per forecaster run and temple: status OK/SKIPPED/FAILED, training weeks/points, festival days seen, horizon, `mae_minutes`, `interval_coverage` (0–1), `bias`, `data_class`, `note`. Index `(temple_id, finished_at desc)`. |
+| `crowd_alerts` | `kind`, `vigilance` GREEN/YELLOW/ORANGE/RED, `data_class`, `gate_id`, `params` jsonb, `subject` (e.g. `diwali:2027-10-29` or a date), `starts_at`, `ends_at` (CHECK > start), `resolved_at`, `acknowledged_at/by`, `notified_at`. Partial unique index: one open alert per temple, zone, kind and subject. Trigger: live and forecast alerts of a temple with a simulated source are SIMULATED, and only those. Never deleted. |
+| `counter_keys` | `key_hash` (SHA-256 hex, unique), `key_prefix`, optional `gate_id`, `name`, created/revoked by and at, `last_used_at`. The key itself is never stored. |
+
 ### 3.6 Operations, notifications, audit
 | Table | Notes |
 |---|---|

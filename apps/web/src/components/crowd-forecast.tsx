@@ -108,7 +108,7 @@ export function CrowdForecast({ slug, standalone = false }: { slug: string; stan
       <div
         role="tablist"
         aria-label={t("crowd.fc.days")}
-        className="-mx-1 mt-3 flex gap-1.5 overflow-x-auto px-1 pb-1"
+        className="relative -mx-1 mt-3 flex gap-1.5 overflow-x-auto px-1 pb-1"
       >
         {days.map((d) => {
           const peak = d.cells.reduce((m, c) => (c.p50 > m.p50 ? c : m), d.cells[0]!);
@@ -123,7 +123,7 @@ export function CrowdForecast({ slug, standalone = false }: { slug: string; stan
               aria-selected={active}
               aria-controls="fc-panel"
               onClick={() => setDay(d.date)}
-              className={`flex min-h-12 shrink-0 flex-col items-center justify-center rounded-md border px-3 py-1 text-sm transition-colors ${
+              className={`relative flex min-h-12 shrink-0 flex-col items-center justify-center rounded-md border px-3 py-1 text-sm transition-colors ${
                 active
                   ? "border-primary bg-primary/10 font-semibold"
                   : "border-border bg-surface hover:bg-surface-muted"
@@ -168,7 +168,7 @@ export function CrowdForecast({ slug, standalone = false }: { slug: string; stan
 
         {/* Bars: the likely wait, a thin range line, and the minutes written above each bar. */}
         <div
-          className="mt-3 max-w-full overflow-x-auto pb-1"
+          className="relative mt-3 max-w-full overflow-x-auto pb-1"
           tabIndex={0}
           role="group"
           aria-label={t("crowd.fc.table", { date: longDay(selected.date) })}
@@ -179,7 +179,7 @@ export function CrowdForecast({ slug, standalone = false }: { slug: string; stan
               return (
                 <li
                   key={c.hour}
-                  className="flex w-9 shrink-0 flex-col items-center"
+                  className="relative flex w-9 shrink-0 flex-col items-center"
                   data-hour={c.hour}
                   data-vigilance={c.vigilance}
                 >

@@ -30,7 +30,7 @@ import {
   startHarness,
   uniqueEmail,
 } from "../../test-support/harness.js";
-import { CapturePushSender, PUSH_SENDER } from "../notifications/index.js";
+import { type CapturePushSender, PUSH_SENDER } from "../notifications/index.js";
 import { addDays, istToday } from "../scheduling/index.js";
 import { AlertService, SimulatorService } from "./index.js";
 
@@ -552,11 +552,15 @@ describe("crowd intelligence v2 (R3): forecasts, vigilance alerts, counter devic
       const { templeId, slug, admin, typeId } = await setupTemple();
       // Real time here: the forecaster reads the clock of this machine.
       await h.app.get(SimulatorService).backfill(templeId, null, 21);
-      execFileSync("uv", ["run", "python", "-m", "mds_intelligence.forecast.job", "--horizon-days", "7", "--temple", slug], {
-        cwd: INTELLIGENCE,
-        env: { ...process.env, DATABASE_URL },
-        stdio: "pipe",
-      });
+      execFileSync(
+        "uv",
+        ["run", "python", "-m", "mds_intelligence.forecast.job", "--horizon-days", "7", "--temple", slug],
+        {
+          cwd: INTELLIGENCE,
+          env: { ...process.env, DATABASE_URL },
+          stdio: "pipe",
+        },
+      );
       const fc = CrowdForecast.parse(
         (await request(h.app.getHttpServer()).get(`/v1/catalog/temples/${slug}/crowd/forecast`).expect(200))
           .body,

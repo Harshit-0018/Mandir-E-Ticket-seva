@@ -25,7 +25,7 @@ const en = {
   crowdLevel: (level: string) => `Crowd: ${level}.`,
   crowdWait: (min: number, max: number) =>
     min === max ? `Waiting time: about ${min} minutes.` : `Waiting time: about ${min} to ${max} minutes.`,
-  crowdReported: (ago: string) => `Reported by temple staff ${ago}.`,
+  crowdReported: (ago: string) => `Reported by the temple ${ago}.`,
   crowdEstimated: (ago: string, pct: number) =>
     `This is an estimate (${pct}% confidence), worked out ${ago}.`,
   crowdSimulated: "This is SIMULATED DEMO data, not a real temple.",
@@ -171,7 +171,7 @@ const hi: Phrases = {
   crowdTitle: "अभी की भीड़",
   crowdLevel: (level) => `भीड़: ${level}।`,
   crowdWait: (min, max) => (min === max ? `इंतज़ार: लगभग ${min} मिनट।` : `इंतज़ार: लगभग ${min} से ${max} मिनट।`),
-  crowdReported: (ago) => `मंदिर कर्मचारियों ने ${ago} बताया।`,
+  crowdReported: (ago) => `मंदिर ने ${ago} बताया।`,
   crowdEstimated: (ago, pct) => `यह अनुमान है (${pct}% भरोसा), ${ago} निकाला गया।`,
   crowdSimulated: "यह नकली प्रदर्शन (डेमो) डेटा है, असली मंदिर नहीं।",
   crowdStale: "यह जानकारी पुरानी है, भीड़ बदल चुकी हो सकती है।",
@@ -298,7 +298,7 @@ const ta: Phrases = {
   crowdLevel: (level) => `கூட்டம்: ${level}.`,
   crowdWait: (min, max) =>
     min === max ? `காத்திருப்பு: சுமார் ${min} நிமிடங்கள்.` : `காத்திருப்பு: சுமார் ${min} முதல் ${max} நிமிடங்கள்.`,
-  crowdReported: (ago) => `கோயில் ஊழியர்கள் ${ago} தெரிவித்தது.`,
+  crowdReported: (ago) => `கோயில் ${ago} தெரிவித்தது.`,
   crowdEstimated: (ago, pct) => `இது ஒரு மதிப்பீடு (${pct}% நம்பகத்தன்மை), ${ago} கணக்கிடப்பட்டது.`,
   crowdSimulated: "இது உருவகப்படுத்தப்பட்ட மாதிரி (டெமோ) தரவு; உண்மையான கோயில் அல்ல.",
   crowdStale: "இந்தத் தகவல் பழையது; கூட்டம் மாறியிருக்கலாம்.",
