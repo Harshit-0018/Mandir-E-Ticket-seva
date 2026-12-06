@@ -68,7 +68,15 @@ jobs:
         env:
           TARGET_DATABASE_URL: postgres://drill:drill@localhost:55432/drill
         run: |
+          # Same PostgreSQL major as production; PostGIS tag differs by major (e.g. 18-3.6, 17-3.5).
+          major="${{ steps.pg.outputs.major }}"
+          image=""
+          for tag in "$major-3.6" "$major-3.5" "$major-master"; do
+            if docker pull -q "postgis/postgis:$tag" >/dev/null 2>&1; then image="postgis/postgis:$tag"; break; fi
+          done
+          if [ -z "$image" ]; then echo "No PostGIS image for PostgreSQL $major" >&2; exit 1; fi
+          echo "Drill database: $image" >> "$GITHUB_STEP_SUMMARY"
           docker run -d --name drill -e POSTGRES_USER=drill -e POSTGRES_PASSWORD=drill -e POSTGRES_DB=drill \
-            -p 55432:5432 "postgis/postgis:${{ steps.pg.outputs.major }}-3.5" >/dev/null
+            -p 55432:5432 "$image" >/dev/null
           for _ in $(seq 1 60); do pg_isready -h localhost -p 55432 -U drill >/dev/null 2>&1 && break; sleep 2; done
           scripts/backup/restore-check.sh backup | tee -a "$GITHUB_STEP_SUMMARY"
