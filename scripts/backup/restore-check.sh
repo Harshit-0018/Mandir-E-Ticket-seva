@@ -11,6 +11,11 @@ set -euo pipefail
 dir="${1:?backup directory}"
 : "${TARGET_DATABASE_URL:?TARGET_DATABASE_URL is required}"
 : "${BACKUP_PASSPHRASE:?BACKUP_PASSPHRASE is required}"
+# gpg reads only the first line of a passphrase; a multi-line secret would silently be cut to its first line.
+case "$BACKUP_PASSPHRASE" in *$'\n'*|*$'\r'*)
+  echo "BACKUP_PASSPHRASE spans several lines; gpg would use only the first. Put all words on one line." >&2; exit 1;;
+esac
+if (( ${#BACKUP_PASSPHRASE} < 20 )); then echo "BACKUP_PASSPHRASE is too short (use 5+ words)." >&2; exit 1; fi
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
 
