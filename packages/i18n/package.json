@@ -5,7 +5,8 @@
   "type": "module",
   "description": "UI message catalogues (en; hi added with review in M7) and a typed translate helper.",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./runtime": "./src/runtime.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
@@ -15,5 +16,6 @@
   "devDependencies": {
     "typescript": "~6.0.3",
     "vitest": "^5.1.2"
-  }
+  },
+  "sideEffects": false
 }

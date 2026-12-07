@@ -1,22 +1,33 @@
 "use client";
 
 import { createContext, type ReactNode, useCallback, useContext, useMemo } from "react";
-import { createTranslator, type Locale, type Translator } from "@mds/i18n";
+import type { Locale } from "@mds/i18n";
+import { type Messages, type Translator, translatorFrom } from "@mds/i18n/runtime";
 import { localePath } from "./locale";
 
-const LocaleContext = createContext<Locale>("en");
+const LocaleContext = createContext<{ locale: Locale; messages: Messages }>({ locale: "en", messages: {} });
 
-export function LocaleProvider({ locale, children }: { locale: Locale; children: ReactNode }) {
-  return <LocaleContext.Provider value={locale}>{children}</LocaleContext.Provider>;
+/** The page language and its website messages (sent by the server, so no catalogue ships in JavaScript). */
+export function LocaleProvider({
+  locale,
+  messages,
+  children,
+}: {
+  locale: Locale;
+  messages: Messages;
+  children: ReactNode;
+}) {
+  const value = useMemo(() => ({ locale, messages }), [locale, messages]);
+  return <LocaleContext.Provider value={value}>{children}</LocaleContext.Provider>;
 }
 
 export function useLocale(): Locale {
-  return useContext(LocaleContext);
+  return useContext(LocaleContext).locale;
 }
 
 export function useT(): Translator {
-  const locale = useLocale();
-  return useMemo(() => createTranslator(locale), [locale]);
+  const { messages } = useContext(LocaleContext);
+  return useMemo(() => translatorFrom(messages), [messages]);
 }
 
 /** Builds website paths in the page's language. */

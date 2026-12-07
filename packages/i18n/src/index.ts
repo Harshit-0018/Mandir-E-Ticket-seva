@@ -5,6 +5,7 @@ import { ta } from "./ta";
 export type { MessageKey } from "./en";
 
 import type { Locale } from "./locales";
+import { interpolate, type Messages, type Translator } from "./runtime";
 
 export {
   DEFAULT_LOCALE,
@@ -51,17 +52,27 @@ export const WEBSITE_PREFIXES = [
   "scanner.",
   "festivals.",
   "narad.",
+  "trip.",
+  "bestTime.",
 ] as const;
 
 const catalogues: Record<Locale, Partial<Record<MessageKey, string>>> = { en, hi, ta };
 
 export function translate(locale: Locale, key: MessageKey, params?: Record<string, string | number>): string {
-  const template = catalogues[locale][key] ?? en[key];
-  if (!params) return template;
-  return template.replace(/\{(\w+)\}/g, (_, name: string) => String(params[name] ?? `{${name}}`));
+  return interpolate(catalogues[locale][key] ?? en[key], params);
 }
 
-export type Translator = (key: MessageKey, params?: Record<string, string | number>) => string;
+export type { Messages, Translator } from "./runtime";
+
+/** The website messages (and common ones) in a language, English where a translation is missing, for the browser. */
+export function clientMessages(locale: Locale): Messages {
+  const out: Messages = {};
+  for (const key of Object.keys(en) as MessageKey[]) {
+    if (key.startsWith("common.") || WEBSITE_PREFIXES.some((p) => key.startsWith(p)))
+      out[key] = catalogues[locale][key] ?? en[key];
+  }
+  return out;
+}
 
 export function createTranslator(locale: Locale = "en"): Translator {
   return (key, params) => translate(locale, key, params);

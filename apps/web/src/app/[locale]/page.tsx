@@ -222,6 +222,24 @@ export default async function HomePage() {
         )}
 
         <section
+          aria-labelledby="trip-heading"
+          className="flex flex-col gap-5 rounded-3xl bg-brand p-6 text-on-brand sm:flex-row sm:items-center sm:p-8"
+        >
+          <div className="flex flex-1 flex-col gap-2">
+            <h2 id="trip-heading" className="text-3xl font-bold">
+              {t("trip.homeTitle")}
+            </h2>
+            <p className="text-lg text-on-brand-muted">{t("trip.homeText")}</p>
+          </div>
+          <Link
+            href={lp("/trip-planner")}
+            className="inline-flex min-h-14 shrink-0 items-center justify-center rounded-xl bg-accent px-7 text-lg font-semibold text-on-accent hover:brightness-105 focus-visible:outline-accent"
+          >
+            {t("trip.submit")}
+          </Link>
+        </section>
+
+        <section
           aria-labelledby="narad-heading"
           className="flex flex-col gap-5 rounded-3xl bg-accent p-6 text-on-accent sm:flex-row sm:items-center sm:p-8"
         >

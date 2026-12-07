@@ -92,6 +92,21 @@ export default function NaradScreen() {
     if (!path.startsWith("/")) return void Linking.openURL(a.href);
     const m = /^\/temples\/([a-z0-9-]+)$/.exec(path);
     if (m) return router.push({ pathname: "/temples/[slug]", params: { slug: m[1]! } });
+    const best = /^\/temples\/([a-z0-9-]+)\/best-time-to-visit$/.exec(path);
+    if (best) return router.push({ pathname: "/best-time/[slug]", params: { slug: best[1]! } });
+    if (path === "/trip-planner") {
+      const qs = new URLSearchParams(a.href.split("?")[1] ?? "");
+      return router.push({
+        pathname: "/trip",
+        params: Object.fromEntries(
+          ["temples", "from", "to"].flatMap((k) => (qs.get(k) ? [[k, qs.get(k)!]] : [])),
+        ),
+      });
+    }
+    if (path === "/book") {
+      const slot = new URLSearchParams(a.href.split("?")[1] ?? "").get("slot");
+      if (slot) return router.push({ pathname: "/book", params: { slot } });
+    }
     if (path === "/festivals") return router.push("/festivals");
     if (path === "/bookings") return router.push("/bookings");
   };
@@ -249,7 +264,9 @@ export default function NaradScreen() {
                     <View style={{ flexDirection: "row", flexWrap: "wrap", gap: space.sm }}>
                       {turn.reply.actions
                         .filter(
-                          (a) => !a.href.startsWith("/") || /^\/(temples\/|festivals|bookings)/.test(a.href),
+                          (a) =>
+                            !a.href.startsWith("/") ||
+                            /^\/(temples\/|festivals|bookings|trip-planner|book\?)/.test(a.href),
                         )
                         .map((a) => (
                           <Pressable

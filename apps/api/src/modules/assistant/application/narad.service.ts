@@ -4,9 +4,17 @@ import { Clock } from "../../../common/clock.js";
 import { FestivalService } from "../../calendar/index.js";
 import { CatalogQueryService } from "../../catalog/index.js";
 import { AlertService, ForecastService, InsightsService, ObservationService } from "../../crowd/index.js";
+import { BestTimeService, TripPlannerService } from "../../planning/index.js";
 import { compose, type FestivalFacts, TEMPLE_INTENTS, type TempleFacts } from "../domain/compose.js";
-import { istDay } from "../domain/format.js";
-import { findTemple, mentionsFestival, understand } from "../domain/understand.js";
+import { daysBetween, istDay } from "../domain/format.js";
+import { tripAsk } from "../domain/trip.js";
+import {
+  findTemple,
+  findTemples,
+  mentionsFestival,
+  type Understood,
+  understand,
+} from "../domain/understand.js";
 
 const DIRECTORY_TTL_MS = 60_000;
 
@@ -29,6 +37,8 @@ export class NaradService {
     @Inject(FestivalService) private readonly festivals: FestivalService,
     @Inject(ForecastService) private readonly forecasts: ForecastService,
     @Inject(AlertService) private readonly alerts: AlertService,
+    @Inject(TripPlannerService) private readonly planner: TripPlannerService,
+    @Inject(BestTimeService) private readonly bestTime: BestTimeService,
   ) {}
 
   async ask(body: AskNaradBody): Promise<NaradReply> {
@@ -42,6 +52,13 @@ export class NaradService {
     for (const t of dir) names.set(t.slug, `${t.nameEn} ${t.nameHi ?? ""} ${t.nameTa ?? ""}`);
     const namedSlug = findTemple(u.normalized, names);
     const slug = namedSlug ?? (dir.some((t) => t.slug === body.temple) ? body.temple! : null);
+
+    // Trips: "plan a trip to Kashi and Ayodhya from 10 to 14 March", or simply two or more temples named.
+    const many = findTemples(u.normalized, names);
+    if (u.intents.includes("TRIP") || many.length >= 2) {
+      const slugs = many.length ? many : slug ? [slug] : [];
+      return this.trip(u, slugs, now);
+    }
 
     const named =
       u.intents.includes("FESTIVALS") || u.intents.length === 0
@@ -89,6 +106,13 @@ export class NaradService {
             .then((r) => r.items)
         : [],
     ]);
+    const bestTime =
+      slug && intents.includes("BEST_TIME")
+        ? await this.bestTime.forTemple(slug, locale).catch(() => null)
+        : null;
+    // No crowd data: the opening hours are the most useful thing to add to a "best time" answer.
+    if (bestTime && !bestTime.crowd && !bestTime.nextDays.length && !intents.includes("TIMINGS"))
+      intents.push("TIMINGS");
     const month =
       u.month && intents.includes("FESTIVALS") && !named.length
         ? await this.monthFestivals(u.month, u.year, today.date, locale, namedSlug)
@@ -121,7 +145,32 @@ export class NaradService {
       alerts,
       festivals,
       exampleTemples,
+      bestTime,
     });
+  }
+
+  /** Plans a trip for the temples named (or asks for them), using the dates in the question. */
+  private async trip(u: Understood, slugs: string[], now: Date): Promise<NaradReply> {
+    const locale = u.locale;
+    const today = istDay(now).date;
+    const base = {
+      u,
+      intents: ["TRIP"] as NaradIntent[],
+      today: istDay(now),
+      day: { ...istDay(now), offset: 0 },
+      nowMs: now.getTime(),
+      temple: null,
+      crowd: null,
+      pattern: null,
+      festivals: null,
+      exampleTemples: [],
+    };
+    if (!slugs.length) return compose({ ...base, tripAsk: tripAsk(locale) });
+    const { from, to } = tripDates(u, today);
+    const plan = await this.planner
+      .plan({ temples: slugs.slice(0, 5), from, ...(to ? { to } : {}), locale })
+      .catch(() => null);
+    return compose(plan ? { ...base, trip: plan } : { ...base, tripAsk: tripAsk(locale) });
   }
 
   /** Every festival in the month asked about (this year, or next year once that month has passed). */
@@ -158,4 +207,47 @@ export class NaradService {
     }
     return this.directory.items;
   }
+}
+
+/** Trip dates from the question: an explicit range or start, "tomorrow"/"next week", a month, or tomorrow. */
+export function tripDates(u: Understood, today: string): { from: string; to: string | null } {
+  const [ty] = today.split("-").map(Number) as [number];
+  const iso = (y: number, m: number, d: number) =>
+    `${y}-${String(m + 1).padStart(2, "0")}-${String(Math.min(d, 28 + 3)).padStart(2, "0")}`;
+  const next = (m: number, d: number) => {
+    let y = u.year ?? ty;
+    let s = iso(y, m, d);
+    if (!u.year && s < today) s = iso((y += 1), m, d);
+    return s;
+  };
+  const r = u.range;
+  let from: string;
+  if (r.from) from = next(r.from.month, r.from.day);
+  else if (r.startOffset !== null) from = addDays(today, r.startOffset);
+  else if (u.month && "index" in u.month) {
+    const first = next(u.month.index, 1);
+    from = first <= today ? addDays(today, 1) : first;
+  } else if (u.month && "offset" in u.month && u.month.offset === 1) {
+    const [y, m] = today.split("-").map(Number) as [number, number];
+    from = m === 12 ? `${y + 1}-01-01` : `${y}-${String(m + 1).padStart(2, "0")}-01`;
+  } else from = addDays(today, 1);
+  if (from < today) from = today;
+  // An invalid calendar date (31 February) falls back to the 1st of the next month.
+  if (
+    Number.isNaN(Date.parse(`${from}T00:00:00Z`)) ||
+    new Date(`${from}T00:00:00Z`).toISOString().slice(0, 10) !== from
+  )
+    from = addDays(from.slice(0, 8) + "28", 4).slice(0, 8) + "01";
+  let to: string | null = null;
+  if (r.to) {
+    to = iso(Number(from.slice(0, 4)), r.to.month, r.to.day);
+    if (to < from) to = iso(Number(from.slice(0, 4)) + 1, r.to.month, r.to.day);
+  } else if (r.days) to = addDays(from, r.days - 1);
+  if (to && (Number.isNaN(Date.parse(`${to}T00:00:00Z`)) || daysBetween(from, to) > 13))
+    to = addDays(from, 13);
+  return { from, to };
+}
+
+function addDays(date: string, n: number): string {
+  return new Date(Date.parse(`${date}T00:00:00Z`) + n * 86_400_000).toISOString().slice(0, 10);
 }

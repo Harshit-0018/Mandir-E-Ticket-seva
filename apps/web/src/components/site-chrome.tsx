@@ -60,6 +60,11 @@ export async function SiteFooter() {
               </Link>
             </li>
             <li>
+              <Link href={lp("/trip-planner")} className={link}>
+                {t("trip.nav")}
+              </Link>
+            </li>
+            <li>
               <Link href={lp("/narad")} className={link}>
                 {t("web.navNarad")}
               </Link>

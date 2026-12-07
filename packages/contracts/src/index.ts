@@ -18,3 +18,4 @@ export * from "./system.js";
 export * from "./calendar.js";
 export * from "./assistant.js";
 export * from "./push.js";
+export * from "./planning.js";

@@ -284,6 +284,20 @@ export default async function TemplePage({ params, searchParams }: Props) {
                 {t("temple.infoOnlyNote")}
               </p>
             )}
+            <div className="mt-1 flex flex-wrap gap-2">
+              <Link
+                href={lp(`/temples/${temple.slug}/best-time-to-visit`)}
+                className="inline-flex min-h-11 items-center rounded-xl border-2 border-on-brand/40 px-4 font-semibold text-on-brand hover:border-accent focus-visible:outline-accent"
+              >
+                {t("bestTime.link")}
+              </Link>
+              <Link
+                href={lp(`/trip-planner?temples=${temple.slug}`)}
+                className="inline-flex min-h-11 items-center rounded-xl border-2 border-on-brand/40 px-4 font-semibold text-on-brand hover:border-accent focus-visible:outline-accent"
+              >
+                {t("trip.addToTrip")}
+              </Link>
+            </div>
           </div>
 
           {image && (

@@ -28,6 +28,13 @@ const ICONS = {
       <path d="M3 10h18M8 3v4M16 3v4" />
     </>,
   ),
+  trip: icon(
+    <>
+      <circle cx="6" cy="18" r="2.5" />
+      <circle cx="18" cy="6" r="2.5" />
+      <path d="M8.5 18H15a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h6.5" />
+    </>,
+  ),
   bookings: icon(
     <path d="M4 7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-2a2 2 0 0 0 0-4z" />,
   ),
@@ -41,6 +48,7 @@ export function MainNav() {
   const items = [
     { key: "temples", href: "/temples", label: t("web.navTemples") },
     { key: "festivals", href: "/festivals", label: t("web.navFestivals") },
+    { key: "trip", href: "/trip-planner", label: t("trip.nav") },
     { key: "bookings", href: "/bookings", label: t("account.myBookings") },
   ] as const;
   return (

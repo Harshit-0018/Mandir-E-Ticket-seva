@@ -20,6 +20,7 @@ export const NaradIntent = z.enum([
   "ABOUT",
   "FESTIVALS",
   "MY_BOOKINGS",
+  "TRIP",
 ]);
 export type NaradIntent = z.infer<typeof NaradIntent>;
 
@@ -52,7 +53,17 @@ export const NaradSection = z.object({
 export type NaradSection = z.infer<typeof NaradSection>;
 
 export const NaradAction = z.object({
-  kind: z.enum(["temple", "book", "official", "directions", "festivals", "bookings", "website"]),
+  kind: z.enum([
+    "temple",
+    "book",
+    "official",
+    "directions",
+    "festivals",
+    "bookings",
+    "website",
+    "trip",
+    "best-time",
+  ]),
   label: z.string(),
   /** A path on our website (starting with /) or an https address. */
   href: z.string(),

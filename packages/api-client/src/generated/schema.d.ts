@@ -1487,6 +1487,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/trips/plan": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Plan a pilgrimage of 1–5 temples: travel order, days, calmer hours (with data class), festivals, booking links */
+        get: operations["PlanningController_plan"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/catalog/temples/{slug}/best-time": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Best time to visit a temple: opening hours, usual waits, festival days */
+        get: operations["PlanningController_best"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/health/live": {
         parameters: {
             query?: never;
@@ -7815,7 +7849,7 @@ export interface operations {
                         }[];
                         actions: {
                             /** @enum {string} */
-                            kind: "temple" | "book" | "official" | "directions" | "festivals" | "bookings" | "website";
+                            kind: "temple" | "book" | "official" | "directions" | "festivals" | "bookings" | "website" | "trip" | "best-time";
                             label: string;
                             href: string;
                         }[];
@@ -7824,11 +7858,223 @@ export interface operations {
                             slug: string;
                             name: string;
                         } | null;
-                        intents: ("GREETING" | "HELP" | "TIMINGS" | "CROWD" | "BEST_TIME" | "BOOKING" | "DRESS" | "RULES" | "ACCESSIBILITY" | "FACILITIES" | "DIRECTIONS" | "ABOUT" | "FESTIVALS" | "MY_BOOKINGS")[];
+                        intents: ("GREETING" | "HELP" | "TIMINGS" | "CROWD" | "BEST_TIME" | "BOOKING" | "DRESS" | "RULES" | "ACCESSIBILITY" | "FACILITIES" | "DIRECTIONS" | "ABOUT" | "FESTIVALS" | "MY_BOOKINGS" | "TRIP")[];
                         /** @enum {string} */
                         locale: "en" | "hi" | "ta";
                         /** @enum {string} */
                         understoodBy: "rules" | "none";
+                    };
+                };
+            };
+        };
+    };
+    PlanningController_plan: {
+        parameters: {
+            query: {
+                temples: string;
+                from: string;
+                to?: string;
+                locale?: "en" | "hi" | "ta";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: date */
+                        from: string;
+                        /** Format: date */
+                        to: string;
+                        /** Format: date */
+                        requestedTo: string | null;
+                        days: {
+                            /** Format: date */
+                            date: string;
+                            weekday: number;
+                            travel: {
+                                fromSlug: string;
+                                fromName: string;
+                                km: number;
+                                roadKmApprox: number;
+                                hoursApprox: number;
+                                long: boolean;
+                            } | null;
+                            stops: {
+                                temple: {
+                                    slug: string;
+                                    name: string;
+                                    city: string;
+                                    /** @enum {string} */
+                                    stateCode: "AN" | "AP" | "AR" | "AS" | "BR" | "CH" | "CG" | "DH" | "DL" | "GA" | "GJ" | "HR" | "HP" | "JK" | "JH" | "KA" | "KL" | "LA" | "LD" | "MP" | "MH" | "MN" | "ML" | "MZ" | "NL" | "OD" | "PY" | "PB" | "RJ" | "SK" | "TN" | "TS" | "TR" | "UP" | "UK" | "WB";
+                                    lat: number;
+                                    lng: number;
+                                    /** @enum {string} */
+                                    bookingMode: "NATIVE" | "EXTERNAL_OFFICIAL" | "INFO_ONLY" | "DEMO";
+                                };
+                                travel: {
+                                    fromSlug: string;
+                                    fromName: string;
+                                    km: number;
+                                    roadKmApprox: number;
+                                    hoursApprox: number;
+                                    long: boolean;
+                                } | null;
+                                opening: {
+                                    opens: string;
+                                    closes: string;
+                                    label: string;
+                                }[];
+                                timingsKnown: boolean;
+                                timingsNote: string | null;
+                                calmer: {
+                                    /** @enum {string} */
+                                    basis: "FORECAST" | "PATTERN" | "NONE";
+                                    /** @enum {string|null} */
+                                    dataClass: "OBSERVED" | "ESTIMATED" | "HISTORICAL" | "FORECAST" | "SIMULATED" | null;
+                                    /** Format: date-time */
+                                    asOf: string | null;
+                                    hours: {
+                                        hour: number;
+                                        lo: number;
+                                        hi: number;
+                                    }[];
+                                };
+                                festivals: {
+                                    key: string;
+                                    name: string;
+                                    busy: boolean;
+                                    atTemple: boolean;
+                                }[];
+                                booking: {
+                                    /** @enum {string} */
+                                    mode: "NATIVE" | "EXTERNAL_OFFICIAL" | "INFO_ONLY" | "DEMO";
+                                    officialUrl: string | null;
+                                    darshanType: string | null;
+                                    slots: {
+                                        /** Format: uuid */
+                                        slotId: string;
+                                        localStart: string;
+                                        localEnd: string;
+                                        /** @enum {string} */
+                                        state: "AVAILABLE" | "FILLING_FAST" | "FULL";
+                                    }[];
+                                };
+                            }[];
+                            beyondRequested: boolean;
+                        }[];
+                        daysNeeded: number;
+                        spareDays: number;
+                        totalKmApprox: number;
+                        warnings: {
+                            /** @enum {string} */
+                            code: "NOT_ENOUGH_DAYS" | "CLOSED_MOVED" | "BUSY_FESTIVAL" | "LONG_JOURNEY" | "DEMO_TEMPLE";
+                            temple: string | null;
+                            /** Format: date */
+                            date: string | null;
+                            detail: string | null;
+                        }[];
+                        unknown: string[];
+                        /** @enum {string} */
+                        locale: "en" | "hi" | "ta";
+                    };
+                };
+            };
+        };
+    };
+    PlanningController_best: {
+        parameters: {
+            query?: {
+                locale?: "en" | "hi" | "ta";
+            };
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        temple: {
+                            slug: string;
+                            name: string;
+                            city: string;
+                            /** @enum {string} */
+                            stateCode: "AN" | "AP" | "AR" | "AS" | "BR" | "CH" | "CG" | "DH" | "DL" | "GA" | "GJ" | "HR" | "HP" | "JK" | "JH" | "KA" | "KL" | "LA" | "LD" | "MP" | "MH" | "MN" | "ML" | "MZ" | "NL" | "OD" | "PY" | "PB" | "RJ" | "SK" | "TN" | "TS" | "TR" | "UP" | "UK" | "WB";
+                            /** @enum {string} */
+                            bookingMode: "NATIVE" | "EXTERNAL_OFFICIAL" | "INFO_ONLY" | "DEMO";
+                            officialWebsite: string | null;
+                        };
+                        timings: {
+                            days: number[];
+                            opens: string;
+                            closes: string;
+                            label: string;
+                        }[];
+                        timingsNote: string | null;
+                        visitingTips: string | null;
+                        crowd: {
+                            /** @enum {string} */
+                            dataClass: "OBSERVED" | "ESTIMATED" | "HISTORICAL" | "FORECAST" | "SIMULATED";
+                            weeks: number;
+                            /** Format: date-time */
+                            asOf: string;
+                            quietest: {
+                                weekday: number;
+                                hour: number;
+                                p50: number;
+                                p90: number;
+                            }[];
+                            busiest: {
+                                weekday: number;
+                                hour: number;
+                                p50: number;
+                                p90: number;
+                            }[];
+                            byWeekday: {
+                                weekday: number;
+                                p50: number;
+                            }[];
+                        } | null;
+                        nextDays: {
+                            /** Format: date */
+                            date: string;
+                            hours: {
+                                hour: number;
+                                lo: number;
+                                hi: number;
+                            }[];
+                            festival: string | null;
+                            /** @enum {string} */
+                            dataClass: "OBSERVED" | "ESTIMATED" | "HISTORICAL" | "FORECAST" | "SIMULATED";
+                        }[];
+                        festivals: {
+                            key: string;
+                            name: string;
+                            /** Format: date */
+                            startsOn: string;
+                            /** Format: date */
+                            endsOn: string;
+                            busy: boolean;
+                            note: string | null;
+                        }[];
+                        busyMonths: number[];
+                        /** @enum {string} */
+                        locale: "en" | "hi" | "ta";
+                        /** Format: date-time */
+                        generatedAt: string;
                     };
                 };
             };

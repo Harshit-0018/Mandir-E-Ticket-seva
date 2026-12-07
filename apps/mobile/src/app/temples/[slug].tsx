@@ -144,6 +144,23 @@ export default function TempleScreen() {
         </View>
       </View>
 
+      <View style={{ flexDirection: "row", gap: space.sm }}>
+        <View style={{ flex: 1 }}>
+          <Button
+            kind="secondary"
+            label={t("bestTime.link")}
+            onPress={() => router.push({ pathname: "/best-time/[slug]", params: { slug: temple.slug } })}
+          />
+        </View>
+        <View style={{ flex: 1 }}>
+          <Button
+            kind="secondary"
+            label={t("trip.addToTrip")}
+            onPress={() => router.push({ pathname: "/trip", params: { temples: temple.slug } })}
+          />
+        </View>
+      </View>
+
       <SegmentTabs label={t("temple.sections")} items={tabs} value={tab} onChange={setTab} />
 
       {tab === "about" && (
