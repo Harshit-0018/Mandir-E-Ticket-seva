@@ -67,7 +67,9 @@ test("R3: the temple page shows the crowd forecast with its warning colours, in 
   await page.goto(`${WEB}/hi/temples/${SLUG}`);
   const hi = page.getByTestId("crowd-forecast");
   await expect(hi.getByRole("heading", { name: "भीड़ का पूर्वानुमान" })).toBeVisible();
-  await expect(hi.getByText("लाल: अत्यधिक भीड़: दूसरा समय सोचें")).toBeVisible();
+  await expect(
+    hi.locator('[data-vigilance="RED"]', { hasText: "लाल: अत्यधिक भीड़: दूसरा समय सोचें" }).first(),
+  ).toBeVisible();
 });
 
 test("R3: a crowd report turns into a live Red alert for devotees, and staff see and acknowledge it", async ({

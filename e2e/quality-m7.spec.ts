@@ -6,15 +6,17 @@ import {
   API,
   CONSOLE,
   DATABASE_URL,
+  WEB,
   expectAccessible,
   freshPage,
   istDate,
   latestEmail,
+  openAccountMenu,
+  openLanguageMenu,
   pageErrors,
   publishContent,
   signInViaUi,
   uniq,
-  WEB,
 } from "./helpers";
 
 const hiChip = (iso: string) =>
@@ -89,6 +91,7 @@ test("M7 journey: Hindi booking → my data download → account deletion → te
   // 1. The devotee switches the website to Hindi; the address and the page language follow.
   const devotee = await freshPage(browser);
   await devotee.goto(WEB);
+  await openLanguageMenu(devotee);
   await devotee.getByRole("link", { name: "हिन्दी में पढ़ें (Read in Hindi)" }).click();
   await expect(devotee).toHaveURL(`${WEB}/hi`);
   await expect(devotee.locator("html")).toHaveAttribute("lang", "hi");
@@ -132,6 +135,7 @@ test("M7 journey: Hindi booking → my data download → account deletion → te
   await expectAccessible(devotee);
 
   // 4. Back to English on the same page.
+  await openLanguageMenu(devotee);
   await devotee.getByRole("link", { name: "Read in English" }).click();
   await expect(devotee).toHaveURL(new RegExp(`${WEB}/bookings/${ref}`));
   await expect(devotee.getByRole("heading", { name: `Booking ${ref}`, level: 1 })).toBeVisible();
@@ -151,6 +155,7 @@ test("M7 journey: Hindi booking → my data download → account deletion → te
   expect(csvText.split("\r\n")).toContain(`${tomorrow},4,80,1,2,0,0,0,0,,`);
 
   // 6. My account: download my data (contains the booking), then delete the account.
+  await openAccountMenu(devotee);
   await devotee.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Account" }).click();
   await expect(devotee.getByRole("heading", { name: "My account", level: 1 })).toBeVisible();
   await expect(devotee.getByText(devoteeEmail)).toBeVisible();

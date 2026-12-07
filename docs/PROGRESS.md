@@ -9,6 +9,11 @@
 - **Next:** Release 1 is feature-complete. Founder: switch on the review site (`DEPLOY_REVIEW.md`), run the demo (`DEMO_SCRIPT.md`) and sign it off; native-speaker review of Hindi. R2 done. Founder: native-speaker review of Hindi and Tamil; free Expo + Firebase setup so push reaches phones (`MOBILE.md`). R3 crowd intelligence v2 done. Production hardening done (ADR-043): row-level security, nonce CSP, error reporting, nightly encrypted backups with a recovery drill, calibrated forecast ranges, saved family members. Founder: `BACKUP_PASSPHRASE` secret, optional free Sentry DSN (`BACKUP_RESTORE.md`, report). Next: website UI and design pass.
 
 ## Log
+### 2026-12-07 — Full-width dashboard layout (founder's sketch)
+- Website header across the full width: name on the left; Temples, Festivals, My bookings (icons, current page marked); a globe **language menu** (English / हिन्दी / தமிழ்) and a round **account menu** (sign in, or account, my bookings, sign out). Sticky on scroll. Menus close on Escape/outside click and report their state to screen readers.
+- Pages use the full width (up to 1536 px) instead of a narrow centred column; home opens with a large rounded hero panel holding the search; temple lists show 4 columns on wide screens.
+- "Ask Narad ji" is a round button at the bottom-left of every page (opens Narad ji with the temple chosen on a temple page; hidden on Narad ji's page).
+- Tests: E2E updated for the menus (and two date/markup-sensitive locators made exact); full E2E 51 passed, lint, typecheck, format clean.
 ### 2026-12-07 — Design v1 "Warm & vibrant" (website + console)
 - Founder chose direction B of three mockups. New tokens (brand brown, saffron accent, cream; primary #B83D0B), Baloo 2 / Hind / Noto Sans Tamil fonts self-hosted, rounder cards and buttons with warm shadows (`DESIGN_SYSTEM.md` v1).
 - App (2026-12-07, later): brown headers, Baloo 2 / Hind fonts (only the 7 weights used are bundled), brand hero on the temples list and temple screens with saffron deity pills, rounder cards with warm shadows, larger buttons and inputs, temple placeholder art. Tests: app typecheck, lint, unit 7; Android bundle; full E2E 51 passed (incl. the app's booking, offline pass and scanner journeys).

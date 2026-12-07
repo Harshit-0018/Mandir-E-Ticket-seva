@@ -1,17 +1,17 @@
 import Link from "next/link";
 import { AccountNav } from "@/components/account-nav";
 import { LanguageSwitch } from "@/components/language-switch";
-import { NaradIcon } from "@/components/narad-icon";
+import { MainNav } from "@/components/main-nav";
 import { getI18n } from "@/lib/i18n";
 
 export async function SiteHeader() {
   const { t, lp } = await getI18n();
   return (
-    <header className="bg-brand text-on-brand">
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-4 gap-y-1 px-4 py-3 sm:px-6">
+    <header className="sticky top-0 z-40 bg-brand text-on-brand shadow-card">
+      <div className="mx-auto flex w-full max-w-[96rem] flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3 sm:px-6 lg:px-10">
         <Link
           href={lp("/")}
-          className="flex min-h-11 items-center gap-2.5 font-serif text-xl font-bold text-on-brand focus-visible:outline-accent"
+          className="mr-auto flex min-h-11 items-center gap-2.5 font-serif text-xl font-bold text-on-brand focus-visible:outline-accent"
         >
           <span
             aria-hidden="true"
@@ -23,38 +23,12 @@ export async function SiteHeader() {
           </span>
           {t("common.productName")}
         </Link>
-        <nav aria-label={t("web.mainNav")}>
-          <ul className="flex flex-wrap items-center gap-1">
-            <li>
-              <Link
-                href={lp("/temples")}
-                className="inline-flex min-h-11 items-center rounded-lg px-3 font-medium text-on-brand-muted hover:bg-white/10 hover:text-on-brand focus-visible:outline-accent"
-              >
-                {t("web.navTemples")}
-              </Link>
-            </li>
-            <li>
-              <Link
-                href={lp("/festivals")}
-                className="inline-flex min-h-11 items-center rounded-lg px-3 font-medium text-on-brand-muted hover:bg-white/10 hover:text-on-brand focus-visible:outline-accent"
-              >
-                {t("web.navFestivals")}
-              </Link>
-            </li>
-            <li>
-              <Link
-                href={lp("/narad")}
-                className="inline-flex min-h-11 items-center gap-1.5 rounded-lg px-3 font-semibold text-accent hover:bg-white/10 focus-visible:outline-accent"
-              >
-                <NaradIcon className="size-5" />
-                {t("web.navNarad")}
-              </Link>
-            </li>
+        <nav aria-label={t("web.mainNav")} className="flex flex-wrap items-center gap-x-3 gap-y-2">
+          <MainNav />
+          <div className="flex items-center gap-2">
+            <LanguageSwitch />
             <AccountNav />
-            <li>
-              <LanguageSwitch />
-            </li>
-          </ul>
+          </div>
         </nav>
       </div>
     </header>
@@ -69,7 +43,7 @@ export async function SiteFooter() {
   const link = "underline-offset-4 hover:text-on-brand hover:underline focus-visible:outline-accent";
   return (
     <footer className="mt-16 bg-brand text-on-brand-muted">
-      <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-8 text-sm sm:px-6">
+      <div className="mx-auto flex w-full max-w-[96rem] flex-col gap-3 px-4 py-8 text-sm sm:px-6 lg:px-10">
         <p className="font-serif text-xl font-bold text-on-brand">{t("web.footerRights")}</p>
         <p>{t("web.tagline")}</p>
         <p>{t("web.footerHonesty")}</p>

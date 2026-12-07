@@ -5,14 +5,16 @@ import {
   API,
   CONSOLE,
   DATABASE_URL,
+  WEB,
   expectAccessible,
   freshPage,
   latestEmail,
+  openAccountMenu,
+  openLanguageMenu,
   pageErrors,
   publishContent,
   signInViaUi,
   uniq,
-  WEB,
 } from "./helpers";
 
 test("M8: about/privacy/terms in both languages, security headers, clean console, status page, mobile temple page", async ({
@@ -37,6 +39,7 @@ test("M8: about/privacy/terms in both languages, security headers, clean console
   expect(scriptSrc(consoleHome)).toMatch(/'nonce-/);
   expect(scriptSrc(consoleHome)).not.toContain("unsafe-inline");
   expect(headers["x-frame-options"]).toBe("DENY");
+  await openAccountMenu(visitor);
   await expect(visitor.getByRole("link", { name: "Sign in" })).toBeVisible();
 
   // 2. Footer pages, English then Hindi.
@@ -52,6 +55,7 @@ test("M8: about/privacy/terms in both languages, security headers, clean console
   }
   await visitor.goto(`${WEB}/privacy`);
   await expect(visitor.getByText("We do not collect government ID numbers", { exact: false })).toBeVisible();
+  await openLanguageMenu(visitor);
   await visitor.getByRole("link", { name: "हिन्दी में पढ़ें (Read in Hindi)" }).click();
   await expect(visitor).toHaveURL(`${WEB}/hi/privacy`);
   await expect(visitor.getByRole("heading", { name: "गोपनीयता सूचना", level: 1 })).toBeVisible();

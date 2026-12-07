@@ -2,7 +2,6 @@ import Link from "next/link";
 import { Alert } from "@mds/ui-web";
 import { SearchForm } from "@/components/search-form";
 import { FestivalCard } from "@/components/festival-card";
-import { NaradFab } from "@/components/narad-fab";
 import { NaradIcon } from "@/components/narad-icon";
 import { TempleCard } from "@/components/temple-card";
 import { getUpcomingFestivals, istToday } from "@/lib/festivals";
@@ -33,33 +32,33 @@ export default async function HomePage() {
 
   return (
     <>
-      <section className="relative overflow-hidden bg-brand text-on-brand">
-        <svg
-          aria-hidden="true"
-          viewBox="0 0 1440 560"
-          preserveAspectRatio="xMidYMax slice"
-          className="pointer-events-none absolute inset-0 size-full text-on-brand/15"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-        >
-          <path d="M980 560V330l90-190 90 190v230M880 560V420l100-80M1260 560V420l-100-80M1070 140V90M0 560h1440" />
-          <circle cx="1070" cy="84" r="8" className="fill-accent" stroke="none" />
-        </svg>
-        <div className="relative mx-auto flex max-w-6xl flex-col gap-5 px-4 pb-28 pt-14 sm:px-6 sm:pb-32 sm:pt-20">
-          <h1 className="max-w-3xl text-4xl font-extrabold leading-[1.05] sm:text-6xl">
-            {t("web.heroTitle")}
-          </h1>
-          <p className="max-w-2xl text-lg text-on-brand-muted sm:text-xl">{t("web.heroSubtitle")}</p>
-        </div>
-      </section>
-      <div className="relative mx-auto -mt-16 max-w-6xl px-4 sm:px-6">
-        <div className="rounded-3xl bg-surface p-4 shadow-lift sm:p-6">
-          <SearchForm />
-        </div>
+      <div className="mx-auto w-full max-w-[96rem] px-4 pt-6 sm:px-6 lg:px-10">
+        <section className="relative overflow-hidden rounded-[2rem] bg-brand text-on-brand shadow-lift">
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 1440 560"
+            preserveAspectRatio="xMaxYMax slice"
+            className="pointer-events-none absolute inset-0 size-full text-on-brand/15"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+          >
+            <path d="M1060 560V330l90-190 90 190v230M960 560V420l100-80M1340 560V420l-100-80M1150 140V90M0 560h1440" />
+            <circle cx="1150" cy="84" r="8" className="fill-accent" stroke="none" />
+          </svg>
+          <div className="relative flex min-h-[26rem] flex-col justify-center gap-6 px-6 py-12 sm:px-12 lg:min-h-[30rem] lg:px-16">
+            <h1 className="max-w-4xl text-4xl font-extrabold leading-[1.05] sm:text-6xl">
+              {t("web.heroTitle")}
+            </h1>
+            <p className="max-w-2xl text-lg text-on-brand-muted sm:text-xl">{t("web.heroSubtitle")}</p>
+            <div className="max-w-3xl rounded-2xl bg-surface p-3 shadow-lift sm:p-4">
+              <SearchForm />
+            </div>
+          </div>
+        </section>
       </div>
 
-      <div className="mx-auto flex max-w-6xl flex-col gap-14 px-4 py-12 sm:px-6">
+      <div className="mx-auto flex w-full max-w-[96rem] lg:px-10 flex-col gap-14 px-4 py-12 sm:px-6">
         {unavailable && <Alert tone="error">{t("web.apiUnavailable")}</Alert>}
 
         {facets && facets.deities.length > 0 && (
@@ -122,7 +121,7 @@ export default async function HomePage() {
                 {t("web.viewAll")}
               </Link>
             </div>
-            <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
               {featured.items.map((temple) => (
                 <li key={temple.id}>
                   <TempleCard temple={temple} />
@@ -189,7 +188,6 @@ export default async function HomePage() {
           </ul>
         </section>
       </div>
-      <NaradFab label={t("narad.fab")} href={lp("/narad")} />
     </>
   );
 }

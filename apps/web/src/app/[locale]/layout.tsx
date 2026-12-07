@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import type { ReactNode } from "react";
 import { isLocale, LOCALES } from "@mds/i18n";
+import { NaradFab } from "@/components/narad-fab";
 import { OfflineBanner } from "@/components/offline-banner";
 import { SiteFooter, SiteHeader } from "@/components/site-chrome";
 import { getI18n } from "@/lib/i18n";
@@ -66,6 +67,7 @@ export default async function RootLayout({
             {children}
           </main>
           <SiteFooter />
+          <NaradFab />
         </LocaleProvider>
       </body>
     </html>
