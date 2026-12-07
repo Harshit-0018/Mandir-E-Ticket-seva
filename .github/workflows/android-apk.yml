@@ -1,0 +1,64 @@
+name: Android test app (APK)
+
+# Builds an installable Android app for testing on a phone, without an Expo account or a computer:
+# Actions → "Android test app (APK)" → Run workflow. The .apk is published as a pre-release on the
+# repository's Releases page, so it can be downloaded straight on the phone. Signed with the standard
+# debug key (for testing only — store builds go through EAS with the real key).
+on:
+  workflow_dispatch:
+    inputs:
+      api_url:
+        description: "API address the app talks to"
+        default: "https://mandir-darshan-seva-api.onrender.com"
+      web_url:
+        description: "Website address (for links from the app)"
+        default: "https://mandir-e-ticket-seva.vercel.app"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android-apk
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    name: Build the APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      EXPO_PUBLIC_API_URL: ${{ inputs.api_url }}
+      EXPO_PUBLIC_WEB_URL: ${{ inputs.web_url }}
+      EXPO_NO_TELEMETRY: "1"
+      NODE_ENV: production
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v4
+      - run: pnpm install --frozen-lockfile
+      # The app imports the shared packages' built output.
+      - run: pnpm turbo run build --filter="@mds/mobile^..."
+      - name: Generate the Android project
+        working-directory: apps/mobile
+        run: npx expo prebuild --platform android --no-install
+      - name: Build the release APK
+        working-directory: apps/mobile/android
+        run: ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=arm64-v8a,armeabi-v7a
+      - name: Publish for download
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          apk="mandir-darshan-seva-test-${GITHUB_RUN_NUMBER}.apk"
+          cp apps/mobile/android/app/build/outputs/apk/release/app-release.apk "$apk"
+          gh release create "android-test-${GITHUB_RUN_NUMBER}" "$apk" --prerelease \
+            --title "Android test app #${GITHUB_RUN_NUMBER}" \
+            --notes "Test build of the Mandir Darshan Seva app for Android phones (talks to ${EXPO_PUBLIC_API_URL}). Open this page on the phone, tap the .apk to download, then open it and allow installing from this source. Testing only, not a store release."
+          echo "Download: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/releases/tag/android-test-${GITHUB_RUN_NUMBER}" >> "$GITHUB_STEP_SUMMARY"
