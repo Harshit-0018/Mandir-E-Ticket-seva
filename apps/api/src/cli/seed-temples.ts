@@ -6,10 +6,11 @@ import { ContentService } from "../modules/catalog/index.js";
 import { TenancyService } from "../modules/tenancy/index.js";
 import { temples } from "../modules/tenancy/infra/schema.js";
 import { mediaFor } from "./real-temple-photos.js";
-import { REAL_TEMPLES } from "./real-temples.js";
+import { ALL_REAL_TEMPLES } from "./more-temples.js";
 
 /**
- * Publishes the founder-verified real temples through the normal workflow (create → draft → submit → approve),
+ * Publishes the real temples (the founder-verified 15, then the team-researched batch in more-temples.ts)
+ * through the normal workflow (create → draft → submit → approve),
  * so validation (provenance on every section, booking-mode link rules), audit and the public projection apply
  * exactly as for any temple. Idempotent: temples whose slug exists keep their content (edit them in the console),
  * except that a published temple with no photo gets one reviewed revision adding its Commons photo.
@@ -19,7 +20,7 @@ export async function seedRealTemples(app: INestApplicationContext, actor: Princ
   const tenancy = app.get(TenancyService);
   const content = app.get(ContentService);
   const created: string[] = [];
-  for (const t of REAL_TEMPLES) {
+  for (const t of ALL_REAL_TEMPLES) {
     const [existing] = await db.select({ id: temples.id }).from(temples).where(eq(temples.slug, t.slug));
     if (existing) {
       if (await addMissingPhoto(content, existing.id, actor, t.slug)) created.push(`${t.slug} (photo)`);
@@ -37,7 +38,7 @@ export async function seedRealTemples(app: INestApplicationContext, actor: Princ
     const state = await content.submit(temple.id, actor);
     await content.review(state.working!.id, actor, {
       decision: "approve",
-      comment: "Founder-verified content (15-temple sheet, 3 Dec 2026)",
+      comment: t.reviewComment ?? "Founder-verified content (15-temple sheet, 3 Dec 2026)",
     });
     created.push(t.slug);
   }

@@ -18,6 +18,8 @@ export interface RealTemple {
   name: string;
   bookingMode: Extract<BookingMode, "INFO_ONLY" | "EXTERNAL_OFFICIAL">;
   content: TempleContentInput;
+  /** Review comment recorded when the seeder approves it (defaults to the founder-verified note). */
+  reviewComment?: string;
 }
 
 function sources(official: { title: string; url: string }, extra: { title: string; url?: string }[] = []) {

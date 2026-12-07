@@ -1,6 +1,6 @@
 # Progress Log
 
-**Last updated:** 2026-12-06
+**Last updated:** 2026-12-07
 
 ## Current state
 - **Implementation:** M0–M8 complete (foundation; identity, tenancy & audit; catalog & content; scheduling; booking; ticketing & check-in; crowd intelligence & operations; quality pass with Hindi website, account rights, reports and performance budgets; staging release with monitoring, security review and demo script). R2 complete: temple photos, waitlist, the Expo mobile app (devotee flows, offline passes, offline-tolerant staff scanning), Tamil as the third language, and push notifications. R3 so far: festival calendar 2026–2028, Narad ji, and crowd intelligence v2 (hourly forecasts, Green/Yellow/Orange/Red crowd alerts with push, festival-peak warnings, counter devices, model monitoring). Live on free hosting (Render + Vercel + Neon + Upstash, `docs/DEPLOY_FREE.md`).
@@ -9,6 +9,14 @@
 - **Next:** Release 1 is feature-complete. Founder: switch on the review site (`DEPLOY_REVIEW.md`), run the demo (`DEMO_SCRIPT.md`) and sign it off; native-speaker review of Hindi. R2 done. Founder: native-speaker review of Hindi and Tamil; free Expo + Firebase setup so push reaches phones (`MOBILE.md`). R3 crowd intelligence v2 done. Production hardening done (ADR-043): row-level security, nonce CSP, error reporting, nightly encrypted backups with a recovery drill, calibrated forecast ranges, saved family members. Founder: `BACKUP_PASSPHRASE` secret, optional free Sentry DSN (`BACKUP_RESTORE.md`, report). Next: website UI and design pass.
 
 ## Log
+### 2026-12-07 — 18 more real temples (33 in total)
+- Chosen from the founder's footfall spreadsheets: the busiest and best-known temples not yet listed whose official website could be identified. Ram Janmabhoomi (Ayodhya), Baidyanath Dham, Kedarnath, Badrinath, Omkareshwar, Trimbakeshwar, Srisailam, Padmanabhaswamy, Srirangam, Kanaka Durga, Dakshineswar, Tulja Bhavani, Akshardham (Delhi), Ambaji, Shrinathji (Nathdwara), Vitthal Rukmini (Pandharpur), Yadadri, Palani (`apps/api/src/cli/more-temples.ts`).
+- **Not verified by the founder or the temples:** every page's sources say "Researched by the Mandir Darshan Seva team from public sources; not yet verified", and the review comment records it. Timings only where an official page states them (Akshardham; Omkareshwar note); otherwise the page points to the official website.
+- Link-out only: Ram Mandir, Omkareshwar and Srisailam are EXTERNAL_OFFICIAL (their own sites issue passes); the rest INFO_ONLY.
+- No photos yet for the new 18 (each needs a licensed photo checked by eye); cards show the Om placeholder.
+- Left out on purpose: Golden Temple (Sikh gurdwara) and Mahabodhi (Buddhist) — not Hindu mandirs; temples whose official website could not be confirmed (e.g. Khatu Shyam, Salasar Balaji, Krishna Janmabhoomi, Kalighat, Kollur Mookambika, where fake sites exist).
+- Seeds run on deploy, so they go live with the next Render deploy. Tests: seed integration (all 33 publish through the review workflow with provenance), full integration 112, unit, E2E 51 passed.
+
 ### 2026-12-07 — App matches the website (design, sections, booking, festivals, Narad ji)
 - **Photos now load in the Android app:** Wikimedia refuses image requests without a descriptive User-Agent; the app now sends one (`lib/images.ts`).
 - **Temple screen in sections:** Book darshan + Ask Narad ji buttons under the hero, then section tabs About · Book darshan · Crowd · Timings · Rules & dress code; About holds visiting tips and fold-open Getting there (with Google Maps and entry gates), Facilities, Accessibility, Sources.

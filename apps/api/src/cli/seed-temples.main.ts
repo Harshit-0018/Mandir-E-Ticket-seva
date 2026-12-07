@@ -1,6 +1,6 @@
 /**
  * Usage: DATABASE_URL=... node dist/cli/seed-temples.main.js
- * Publishes the founder-verified real temples (INFO_ONLY / EXTERNAL_OFFICIAL; link-out only, no bookings here).
+ * Publishes the real temples — founder-verified and team-researched (INFO_ONLY / EXTERNAL_OFFICIAL; link-out only, no bookings here).
  */
 import "reflect-metadata";
 import { NestFactory } from "@nestjs/core";
