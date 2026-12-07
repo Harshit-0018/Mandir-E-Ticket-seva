@@ -118,3 +118,11 @@ export async function openLanguageMenu(page: Page) {
 export async function openAccountMenu(page: Page) {
   await page.getByRole("button", { name: /^(Account|खाता|கணக்கு)$/ }).click();
 }
+
+/** Opens one section of a temple page (About, Book darshan, Crowd, Timings, Rules & dress code). */
+export async function openTempleTab(page: Page, name: string | RegExp) {
+  await page
+    .getByRole("navigation", { name: /^(Temple sections|मंदिर के अनुभाग|கோயில் பகுதிகள்)$/ })
+    .getByRole("link", { name, exact: typeof name === "string" })
+    .click();
+}

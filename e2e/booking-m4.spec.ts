@@ -87,7 +87,7 @@ test("M4 journey: devotee books a darshan slot → confirmation email → temple
   const tomorrow = istDate(1);
   const devotee = await freshPage(browser);
   await expect
-    .poll(async () => (await devotee.goto(`${WEB}/temples/${slug}`))?.status(), { timeout: 20_000 })
+    .poll(async () => (await devotee.goto(`${WEB}/temples/${slug}?tab=book`))?.status(), { timeout: 20_000 })
     .toBe(200);
   await devotee.getByRole("button", { name: new RegExp(chipLabel(tomorrow)) }).click();
   await devotee.getByRole("link", { name: "Book 6:00 AM – 6:30 AM" }).click();

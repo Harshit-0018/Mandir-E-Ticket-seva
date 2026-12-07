@@ -5,14 +5,15 @@ import {
   API,
   CONSOLE,
   DATABASE_URL,
+  WEB,
   expectAccessible,
   freshPage,
   latestEmail,
+  openTempleTab,
   pageErrors,
   publishContent,
   signInViaUi,
   uniq,
-  WEB,
 } from "./helpers";
 
 test("M6 journey: staff crowd reports reach devotees live with provenance → stale data marked → simulated patterns and suggestions → pause and announcement shown live", async ({
@@ -81,6 +82,7 @@ test("M6 journey: staff crowd reports reach devotees live with provenance → st
   // 1. Devotee page: no crowd data yet, and the page says so instead of guessing.
   const devotee = await freshPage(browser);
   await devotee.goto(`${WEB}/temples/${slug}`);
+  await openTempleTab(devotee, "Crowd");
   const crowd = devotee.getByRole("region", { name: "Crowd right now" });
   await expect(crowd.getByText("No recent crowd information from the temple. We never guess.")).toBeVisible();
   await expect(crowd.getByText("Updates automatically")).toBeVisible();
@@ -140,6 +142,7 @@ test("M6 journey: staff crowd reports reach devotees live with provenance → st
   const heatmap = devotee.getByRole("table", { name: "Usual waiting time by day and hour" });
   await expect(heatmap.getByRole("rowheader", { name: "Mon" })).toBeVisible();
   await expect(devotee.locator('[data-data-class="SIMULATED"]').first()).toBeVisible();
+  await openTempleTab(devotee, "Book darshan");
   const availability = devotee.getByRole("region", { name: "Darshan timings and availability" });
   await expect(availability.getByRole("heading", { name: "Suggested times on this day" })).toBeVisible();
   await expect(availability.getByText("Based on past crowd patterns (Simulated demo data).")).toBeVisible();

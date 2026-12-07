@@ -113,7 +113,7 @@ test("M8: about/privacy/terms in both languages, security headers, clean console
 
   const phone = await browser.newContext({ viewport: { width: 320, height: 700 } });
   const p = await phone.newPage();
-  for (const path of [`/temples/${slug}`, `/hi/temples/${slug}`]) {
+  for (const path of [`/temples/${slug}?tab=crowd`, `/hi/temples/${slug}?tab=crowd`]) {
     await expect.poll(async () => (await p.goto(`${WEB}${path}`))?.status(), { timeout: 20_000 }).toBe(200);
     await expect(p.getByRole("table").first()).toBeVisible();
     const overflow = await p.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);

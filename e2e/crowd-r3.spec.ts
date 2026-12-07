@@ -28,7 +28,7 @@ test("R3: the temple page shows the crowd forecast with its warning colours, in 
   browser,
 }) => {
   const page = await freshPage(browser);
-  await page.goto(`${WEB}/temples/${SLUG}`);
+  await page.goto(`${WEB}/temples/${SLUG}?tab=crowd`);
   const fc = page.getByTestId("crowd-forecast");
   await expect(fc.getByRole("heading", { name: "Crowd forecast" })).toBeVisible();
   // Demo data is labelled, everywhere.
@@ -64,7 +64,7 @@ test("R3: the temple page shows the crowd forecast with its warning colours, in 
   // Nothing in the forecast widens the page on a phone.
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
 
-  await page.goto(`${WEB}/hi/temples/${SLUG}`);
+  await page.goto(`${WEB}/hi/temples/${SLUG}?tab=crowd`);
   const hi = page.getByTestId("crowd-forecast");
   await expect(hi.getByRole("heading", { name: "भीड़ का पूर्वानुमान" })).toBeVisible();
   await expect(
@@ -99,7 +99,7 @@ test("R3: a crowd report turns into a live Red alert for devotees, and staff see
 
   // The worker raises the alert on its next pass; the devotee's page updates live.
   const web = await freshPage(browser);
-  await web.goto(`${WEB}/temples/${SLUG}`);
+  await web.goto(`${WEB}/temples/${SLUG}?tab=crowd`);
   const alert = web.locator('[data-alert-kind="CROWD_RISING"][data-vigilance="RED"]');
   await expect(alert).toBeVisible({ timeout: 100_000 });
   await expect(alert).toContainText("Red: Extremely crowded: consider another time");

@@ -9,6 +9,10 @@
 - **Next:** Release 1 is feature-complete. Founder: switch on the review site (`DEPLOY_REVIEW.md`), run the demo (`DEMO_SCRIPT.md`) and sign it off; native-speaker review of Hindi. R2 done. Founder: native-speaker review of Hindi and Tamil; free Expo + Firebase setup so push reaches phones (`MOBILE.md`). R3 crowd intelligence v2 done. Production hardening done (ADR-043): row-level security, nonce CSP, error reporting, nightly encrypted backups with a recovery drill, calibrated forecast ranges, saved family members. Founder: `BACKUP_PASSPHRASE` secret, optional free Sentry DSN (`BACKUP_RESTORE.md`, report). Next: website UI and design pass.
 
 ## Log
+### 2026-12-07 — Temple pages in sections (founder's blueprint)
+- Every temple page: hero (name, deities, quick buttons Book darshan / Crowd right now), then a section bar — **About · Book darshan (or Booking) · Crowd · Timings · Rules & dress code** — and only the chosen section shows (`?tab=…`, shareable, works without JavaScript, keeps scroll position). About also holds visiting tips, festivals at the temple and nearby temples.
+- Side column of fold-open cards (native `<details>`): Getting there (open), Facilities, Accessibility, Official links, Sources, Entry gates.
+- New strings in en/hi/ta. E2E updated to open sections (`openTempleTab`); full E2E 51 passed incl. axe.
 ### 2026-12-07 — Full-width dashboard layout (founder's sketch)
 - Website header across the full width: name on the left; Temples, Festivals, My bookings (icons, current page marked); a globe **language menu** (English / हिन्दी / தமிழ்) and a round **account menu** (sign in, or account, my bookings, sign out). Sticky on scroll. Menus close on Escape/outside click and report their state to screen readers.
 - Pages use the full width (up to 1536 px) instead of a narrow centred column; home opens with a large rounded hero panel holding the search; temple lists show 4 columns on wide screens.
