@@ -108,3 +108,13 @@ export async function publishContent(reviewer: Page, templeId: string, name: str
   });
   expect(approved.ok()).toBe(true);
 }
+
+/** Opens the header's language menu (globe button), in any of the site's languages. */
+export async function openLanguageMenu(page: Page) {
+  await page.getByRole("button", { name: /^(Languages|भाषाएँ|மொழிகள்):/ }).click();
+}
+
+/** Opens the header's round account menu. */
+export async function openAccountMenu(page: Page) {
+  await page.getByRole("button", { name: /^(Account|खाता|கணக்கு)$/ }).click();
+}

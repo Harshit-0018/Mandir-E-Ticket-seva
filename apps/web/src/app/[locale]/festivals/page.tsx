@@ -4,7 +4,6 @@ import type { Festival } from "@mds/contracts";
 import { INTL_LOCALE } from "@mds/i18n";
 import { Alert, EmptyState, cx } from "@mds/ui-web";
 import { FestivalCard, whenLabel } from "@/components/festival-card";
-import { NaradFab } from "@/components/narad-fab";
 import { CatalogUnavailableError } from "@/lib/catalog";
 import { FESTIVAL_YEARS, getFestivals, istToday } from "@/lib/festivals";
 import { getI18n } from "@/lib/i18n";
@@ -63,7 +62,7 @@ export default async function FestivalsPage({ searchParams }: { searchParams: SP
   return (
     <>
       <section className="border-b border-border bg-gradient-to-b from-primary/10 via-primary/5 to-transparent">
-        <div className="mx-auto flex max-w-6xl flex-col gap-5 px-4 py-12 sm:px-6 sm:py-16">
+        <div className="mx-auto flex w-full max-w-[96rem] lg:px-10 flex-col gap-5 px-4 py-12 sm:px-6 sm:py-16">
           <p className="text-sm font-semibold uppercase tracking-widest text-primary">
             {FESTIVAL_YEARS[0]}–{FESTIVAL_YEARS.at(-1)}
           </p>
@@ -92,7 +91,7 @@ export default async function FestivalsPage({ searchParams }: { searchParams: SP
         </div>
       </section>
 
-      <div className="mx-auto flex max-w-6xl flex-col gap-10 px-4 py-10 sm:px-6">
+      <div className="mx-auto flex w-full max-w-[96rem] lg:px-10 flex-col gap-10 px-4 py-10 sm:px-6">
         {unavailable && <Alert tone="error">{t("festivals.unavailable")}</Alert>}
 
         {next && (
@@ -132,7 +131,6 @@ export default async function FestivalsPage({ searchParams }: { searchParams: SP
           </section>
         ))}
       </div>
-      <NaradFab label={t("festivals.askNarad")} href={lp("/narad")} />
     </>
   );
 }

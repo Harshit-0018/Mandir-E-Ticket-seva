@@ -41,7 +41,7 @@ test.describe("console", () => {
     expect(res?.headers()["x-frame-options"]).toBe("DENY");
     await expect(page).toHaveURL(/\/sign-in/);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Sign in to the console");
-    await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
+    await expect(page.locator('meta[name="robots"]').first()).toHaveAttribute("content", /noindex/);
   });
 
   test("sign-in page has no WCAG 2.2 AA violations", async ({ page }) => {

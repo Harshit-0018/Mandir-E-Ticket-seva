@@ -84,7 +84,7 @@ export default async function TemplesPage({
     : t("search.title");
 
   return (
-    <div className="mx-auto flex max-w-6xl flex-col gap-8 px-4 py-10 sm:px-6">
+    <div className="mx-auto flex w-full max-w-[96rem] lg:px-10 flex-col gap-8 px-4 py-10 sm:px-6">
       <header className="flex flex-col gap-2">
         <h1 className="font-serif text-3xl font-bold sm:text-4xl">{heading}</h1>
         <p className="text-text-muted">{t("search.subtitle")}</p>
@@ -154,7 +154,7 @@ export default async function TemplesPage({
           {data.items.length === 0 ? (
             <EmptyState>{t("search.noResults")}</EmptyState>
           ) : (
-            <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
               {data.items.map((temple) => (
                 <li key={temple.id}>
                   <TempleCard temple={temple} />

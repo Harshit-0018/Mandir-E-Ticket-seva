@@ -11,7 +11,6 @@ import { CrowdAlerts } from "@/components/crowd-alerts";
 import { CrowdPanel } from "@/components/crowd-panel";
 import { DarshanAvailability } from "@/components/darshan-availability";
 import { FestivalCard } from "@/components/festival-card";
-import { NaradFab } from "@/components/narad-fab";
 import { TempleLiveProvider } from "@/components/temple-live";
 import { ProvenanceNote } from "@/components/provenance-note";
 import { TempleCard } from "@/components/temple-card";
@@ -135,7 +134,7 @@ export default async function TemplePage({ params }: Props) {
 
   return (
     <TempleLiveProvider slug={temple.slug}>
-      <article className="mx-auto flex max-w-6xl flex-col gap-8 px-4 py-8 sm:px-6 sm:py-10">
+      <article className="mx-auto flex w-full max-w-[96rem] lg:px-10 flex-col gap-8 px-4 py-8 sm:px-6 sm:py-10">
         {!isDemo && (
           <script
             type="application/ld+json"
@@ -463,7 +462,7 @@ export default async function TemplePage({ params }: Props) {
             <h2 id="nearby-heading" className="text-2xl font-semibold">
               {t("temple.nearby")}
             </h2>
-            <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
               {nearby.map((n) => (
                 <li key={n.id}>
                   <TempleCard temple={n} />
@@ -473,11 +472,6 @@ export default async function TemplePage({ params }: Props) {
           </section>
         )}
       </article>
-      <NaradFab
-        label={t("narad.fab")}
-        ariaLabel={t("narad.fabTemple")}
-        href={lp(`/narad?temple=${temple.slug}`)}
-      />
     </TempleLiveProvider>
   );
 }

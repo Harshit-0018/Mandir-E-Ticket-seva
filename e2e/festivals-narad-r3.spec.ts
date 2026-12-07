@@ -1,6 +1,6 @@
 import { execFileSync } from "node:child_process";
 import { expect, test } from "@playwright/test";
-import { DATABASE_URL, expectAccessible, freshPage, WEB } from "./helpers";
+import { DATABASE_URL, WEB, expectAccessible, freshPage, openLanguageMenu } from "./helpers";
 
 test.beforeAll(() => {
   // The festival calendar and the demo temples are loaded by the deploy scripts; load them here the same way.
@@ -57,7 +57,7 @@ test("R3: Narad ji answers from verified data, in large text, in English and Hin
   const page = await freshPage(browser);
   await page.goto(WEB);
   await expect(page.getByRole("heading", { name: "Meet Narad ji, your pilgrimage helper" })).toBeVisible();
-  await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Ask Narad ji" }).click();
+  await page.getByRole("link", { name: "Ask Narad ji", exact: true }).first().click();
   await expect(page.getByRole("heading", { name: "Narad ji", level: 1 })).toBeVisible();
   await expectAccessible(page);
 
@@ -113,6 +113,7 @@ test("R3: Narad ji answers from verified data, in large text, in English and Hin
 test("R2: the website in Tamil — language switch, festivals and Narad ji", async ({ browser }) => {
   const page = await freshPage(browser);
   await page.goto(WEB);
+  await openLanguageMenu(page);
   await page.getByRole("link", { name: "தமிழில் படிக்க (Read in Tamil)" }).click();
   await expect(page).toHaveURL(/\/ta$/);
   await expect(page.locator("html")).toHaveAttribute("lang", "ta");
@@ -134,6 +135,7 @@ test("R2: the website in Tamil — language switch, festivals and Narad ji", asy
   await expectAccessible(page);
 
   // Back to English from Tamil keeps the page.
+  await openLanguageMenu(page);
   await page.getByRole("link", { name: "Read in English" }).click();
   await expect(page).toHaveURL(/\/narad$/);
   await page.close();
