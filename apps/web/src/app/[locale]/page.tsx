@@ -5,7 +5,9 @@ import { FestivalCard } from "@/components/festival-card";
 import { NaradIcon } from "@/components/narad-icon";
 import { TempleCard } from "@/components/temple-card";
 import { getUpcomingFestivals, istToday } from "@/lib/festivals";
-import { CatalogUnavailableError, getFacets, searchTemples } from "@/lib/catalog";
+import { CrowdPill } from "@/components/crowd-pill";
+import { CatalogUnavailableError, getCurrentCrowd, getFacets, searchTemples } from "@/lib/catalog";
+import { formatDate } from "@/lib/format";
 import { getI18n } from "@/lib/i18n";
 import { stateName } from "@/lib/locale";
 
@@ -28,6 +30,21 @@ export default async function HomePage() {
     getUpcomingFestivals(locale, 4),
   ]);
   const today = istToday();
+  const weekEnd = new Date(Date.parse(`${today}T00:00:00Z`) + 7 * 86_400_000).toISOString().slice(0, 10);
+  const thisWeek = festivals.filter((f) => f.startsOn <= weekEnd);
+  // Temples with a fresh whole-temple crowd reading (the pills themselves say where each comes from).
+  const crowdNow = featured
+    ? (
+        await Promise.all(
+          featured.items.map(async (tm) => {
+            const c = await getCurrentCrowd(tm.slug);
+            const z = c?.zones.find((x) => x.gateId === null);
+            const v = z?.wait ?? z?.level;
+            return z?.vigilance && v && !v.stale ? tm : null;
+          }),
+        )
+      ).filter((x) => x !== null)
+    : [];
   const principles = [t("web.principleSources"), t("web.principleCrowd"), t("web.principleBooking")];
 
   return (
@@ -60,6 +77,79 @@ export default async function HomePage() {
 
       <div className="mx-auto flex w-full max-w-[96rem] lg:px-10 flex-col gap-14 px-4 py-12 sm:px-6">
         {unavailable && <Alert tone="error">{t("web.apiUnavailable")}</Alert>}
+
+        <section aria-labelledby="how-heading" className="flex flex-col gap-4">
+          <h2 id="how-heading" className="text-3xl font-bold">
+            {t("web.howTitle")}
+          </h2>
+          <ol className="grid gap-4 md:grid-cols-3">
+            {([1, 2, 3] as const).map((n) => (
+              <li key={n} className="flex gap-4 rounded-2xl bg-surface p-5 shadow-card">
+                <span
+                  aria-hidden="true"
+                  className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-accent font-serif text-2xl font-bold text-on-accent"
+                >
+                  {n}
+                </span>
+                <span className="flex flex-col gap-1">
+                  <span className="font-serif text-xl font-bold">{t(`web.how${n}Title`)}</span>
+                  <span className="text-text-muted">{t(`web.how${n}Body`)}</span>
+                </span>
+              </li>
+            ))}
+          </ol>
+        </section>
+
+        {crowdNow.length > 0 && (
+          <section aria-labelledby="crowdnow-heading" className="flex flex-col gap-4">
+            <div className="flex flex-col gap-1">
+              <h2 id="crowdnow-heading" className="text-3xl font-bold">
+                {t("web.crowdNowTitle")}
+              </h2>
+              <p className="text-text-muted">{t("web.crowdNowNote")}</p>
+            </div>
+            <ul className="-mx-1 flex gap-3 overflow-x-auto px-1 pb-2">
+              {crowdNow.map((tm) => (
+                <li
+                  key={tm.id}
+                  className="relative flex w-72 shrink-0 flex-col gap-2 rounded-2xl bg-surface p-4 shadow-card"
+                >
+                  <Link
+                    href={lp(`/temples/${tm.slug}?tab=crowd`)}
+                    lang={locale === "en" ? undefined : "en"}
+                    className="font-serif text-lg font-bold leading-snug after:absolute after:inset-0"
+                  >
+                    {tm.name}
+                  </Link>
+                  <span className="text-sm text-text-muted">{tm.city}</span>
+                  <CrowdPill slug={tm.slug} />
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
+        {thisWeek.length > 0 && (
+          <section
+            aria-labelledby="week-heading"
+            className="flex flex-col gap-4 rounded-3xl bg-accent p-6 text-on-accent sm:flex-row sm:items-center sm:p-8"
+          >
+            <div className="flex flex-1 flex-col gap-1">
+              <h2 id="week-heading" className="text-3xl font-bold">
+                {t("web.festivalWeekTitle")}
+              </h2>
+              <p>{t("web.festivalWeekBody")}</p>
+            </div>
+            <ul className="flex flex-wrap gap-2">
+              {thisWeek.map((f) => (
+                <li key={f.id} className="rounded-2xl bg-surface px-4 py-2 text-text shadow-card">
+                  <span className="font-serif text-lg font-bold">{f.name}</span>
+                  <span className="block text-sm text-text-muted">{formatDate(f.startsOn, locale)}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
 
         {facets && facets.deities.length > 0 && (
           <section aria-labelledby="deities-heading" className="flex flex-col gap-4">

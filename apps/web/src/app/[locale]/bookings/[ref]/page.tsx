@@ -6,7 +6,8 @@ import { Alert } from "@mds/ui-web";
 import Link from "next/link";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useRef, useState } from "react";
-import { bookingWhen, BookingStatusBadge, peopleLabel } from "@/components/booking-card";
+import { bookingWhen, peopleLabel, untilText } from "@/components/booking-card";
+import { BookingSteps } from "@/components/booking-steps";
 import { EntryPass } from "@/components/entry-pass";
 import { api, problemText, useAccount } from "@/lib/client";
 import { useLocale, useLocalePath, useT } from "@/lib/i18n-client";
@@ -73,6 +74,7 @@ function BookingDetail() {
 
   return (
     <>
+      {isNew && b.status === "CONFIRMED" && <BookingSteps current={3} />}
       <h1 className="font-serif text-3xl font-bold sm:text-4xl">
         {t("bookings.detailTitle", { ref: b.ref })}
       </h1>
@@ -82,46 +84,72 @@ function BookingDetail() {
       {notice && <Alert tone="success">{notice}</Alert>}
       {b.slot.temple.bookingMode === "DEMO" && <Alert tone="info">{t("book.demoNotice")}</Alert>}
 
-      {b.status === "CONFIRMED" && new Date(b.slot.endsAt).getTime() + 60 * 60_000 > Date.now() && (
-        <EntryPass bookingRef={b.ref} pax={b.pax} admitted={b.admitted} />
-      )}
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-start">
+        <section
+          aria-labelledby="booking-heading"
+          className="overflow-hidden rounded-3xl border border-border/70 bg-surface shadow-card"
+        >
+          <div className="flex flex-col gap-2 bg-brand p-6 text-on-brand">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="rounded-full bg-surface px-3 py-0.5 text-sm font-semibold text-text">
+                {t(`bookings.status.${b.status}` as MessageKey)}
+              </span>
+              {b.status === "CONFIRMED" && untilText(t, b.slot.startsAt, Date.now()) && (
+                <span className="rounded-full bg-accent px-3 py-0.5 text-sm font-semibold text-on-accent">
+                  {t("bookings.startsIn", { time: untilText(t, b.slot.startsAt, Date.now()) ?? "" })}
+                </span>
+              )}
+            </div>
+            <p className="text-on-brand-muted">{b.slot.temple.name}</p>
+            <h2 id="booking-heading" className="text-3xl font-bold">
+              {b.slot.darshanType.name}
+            </h2>
+            <p className="text-lg">{bookingWhen(t, locale, b)}</p>
+          </div>
+          <dl className="grid gap-x-6 gap-y-3 border-t-2 border-dashed border-border p-6 sm:grid-cols-[auto_1fr]">
+            <dt className="font-medium text-text-muted">{t("bookings.temple")}</dt>
+            <dd>
+              <Link
+                href={lp(`/temples/${b.slot.temple.slug}`)}
+                className="font-medium text-primary underline-offset-4 hover:underline"
+              >
+                {b.slot.temple.name}
+              </Link>
+            </dd>
+            <dt className="font-medium text-text-muted">{t("bookings.ref")}</dt>
+            <dd className="font-mono text-xl font-semibold tracking-wider">{b.ref}</dd>
+            <dt className="font-medium text-text-muted">{t("bookings.attendees")}</dt>
+            <dd>
+              {peopleLabel(t, b.pax)}
+              <ul className="mt-1 list-disc pl-5">
+                {b.attendees.map((a, i) => (
+                  <li key={i}>
+                    {a.displayName}{" "}
+                    <span className="text-text-muted">({t(`book.age.${a.ageBand}` as MessageKey)})</span>
+                  </li>
+                ))}
+              </ul>
+            </dd>
+          </dl>
+          {b.status === "CONFIRMED" && (
+            <div className="px-6 pb-6">
+              <a
+                href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(b.slot.temple.name)}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-12 items-center gap-2 rounded-xl border-2 border-border px-5 font-semibold hover:border-accent"
+              >
+                {t("bookings.directions")} <span aria-hidden="true">↗</span>
+                <span className="sr-only"> (opens in a new tab)</span>
+              </a>
+            </div>
+          )}
+        </section>
 
-      <section
-        aria-labelledby="booking-heading"
-        className="flex flex-col gap-3 rounded-2xl border border-border/70 bg-surface shadow-card p-5 sm:p-6"
-      >
-        <BookingStatusBadge status={b.status} />
-        <h2 id="booking-heading" className="text-xl font-semibold">
-          {b.slot.darshanType.name}
-        </h2>
-        <dl className="grid gap-x-6 gap-y-2 sm:grid-cols-[auto_1fr]">
-          <dt className="font-medium">{t("bookings.temple")}</dt>
-          <dd>
-            <Link
-              href={lp(`/temples/${b.slot.temple.slug}`)}
-              className="text-primary underline-offset-4 hover:underline"
-            >
-              {b.slot.temple.name}
-            </Link>
-          </dd>
-          <dt className="font-medium">{t("bookings.when")}</dt>
-          <dd>{bookingWhen(t, locale, b)}</dd>
-          <dt className="font-medium">{t("bookings.ref")}</dt>
-          <dd className="font-mono text-lg tracking-wider">{b.ref}</dd>
-          <dt className="font-medium">{t("bookings.attendees")}</dt>
-          <dd>
-            {peopleLabel(t, b.pax)}
-            <ul className="mt-1 list-disc pl-5">
-              {b.attendees.map((a, i) => (
-                <li key={i}>
-                  {a.displayName}{" "}
-                  <span className="text-text-muted">({t(`book.age.${a.ageBand}` as MessageKey)})</span>
-                </li>
-              ))}
-            </ul>
-          </dd>
-        </dl>
-      </section>
+        {b.status === "CONFIRMED" && new Date(b.slot.endsAt).getTime() + 60 * 60_000 > Date.now() && (
+          <EntryPass bookingRef={b.ref} pax={b.pax} admitted={b.admitted} />
+        )}
+      </div>
 
       {error && <Alert tone="error">{error}</Alert>}
 
@@ -190,7 +218,7 @@ function BookingDetail() {
 
 export default function BookingPage() {
   return (
-    <div className="mx-auto flex max-w-2xl flex-col gap-6 px-4 py-10 sm:px-6">
+    <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-10 sm:px-6">
       <Suspense>
         <BookingDetail />
       </Suspense>

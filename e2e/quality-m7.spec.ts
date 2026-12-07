@@ -124,7 +124,7 @@ test("M7 journey: Hindi booking → my data download → account deletion → te
   await devotee.getByRole("button", { name: "साइन इन" }).click();
   await expect(devotee).toHaveURL(/\/hi\/book\?slot=/);
   await expect(devotee.getByRole("heading", { name: "दर्शन बुक करें", level: 1 })).toBeVisible();
-  await devotee.getByLabel("लोगों की संख्या").selectOption("2");
+  await devotee.getByLabel("लोगों की संख्या").fill("2");
   await devotee.getByRole("button", { name: "जगह रोकें" }).click();
   await expect(devotee.getByRole("timer")).toBeVisible();
   await devotee.getByLabel("व्यक्ति 1: नाम").fill("आशा देवी");

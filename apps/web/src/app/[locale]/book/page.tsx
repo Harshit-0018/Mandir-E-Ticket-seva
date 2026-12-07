@@ -6,6 +6,7 @@ import { Alert } from "@mds/ui-web";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { type FormEvent, Suspense, useCallback, useEffect, useRef, useState } from "react";
+import { BookingSteps, PaxStepper } from "@/components/booking-steps";
 import { useFamily } from "@/components/family-members";
 import { api, problemText, useAccount } from "@/lib/client";
 import { formatTime } from "@/lib/format";
@@ -20,7 +21,7 @@ const dateFmt = new Intl.DateTimeFormat("en-IN", {
 const field =
   "min-h-12 w-full rounded-xl border-2 border-border bg-surface px-3 text-base text-text focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30 disabled:opacity-60";
 const primary =
-  "min-h-12 rounded-xl bg-primary px-6 font-medium text-on-primary hover:brightness-95 disabled:opacity-60";
+  "min-h-14 rounded-xl bg-primary px-8 text-lg font-semibold text-on-primary shadow-card hover:brightness-95 disabled:opacity-60";
 const secondary =
   "min-h-12 rounded-xl border-2 border-border bg-surface px-5 font-medium hover:bg-surface-muted disabled:opacity-60";
 const HOLD_KEY = "mds.hold";
@@ -278,19 +279,20 @@ function Book() {
 
   return (
     <div className="flex flex-col gap-6">
+      {!waiting && !full && <BookingSteps current={hold && !expired ? 2 : 1} />}
       {slot.temple.bookingMode === "DEMO" && <Alert tone="info">{t("book.demoNotice")}</Alert>}
 
       <section
         aria-labelledby="slot-heading"
-        className="rounded-2xl border border-border/70 bg-surface shadow-card p-5 sm:p-6"
+        className="rounded-3xl bg-brand p-6 text-on-brand shadow-lift sm:p-8"
       >
-        <p className="text-sm text-text-muted">{slot.temple.name}</p>
-        <h2 id="slot-heading" className="text-xl font-semibold">
+        <p className="text-sm font-medium text-on-brand-muted">{slot.temple.name}</p>
+        <h2 id="slot-heading" className="text-3xl font-bold">
           {slot.darshanType.name}
         </h2>
-        <p className="mt-1">{when}</p>
+        <p className="mt-2 text-lg">{when}</p>
         {slot.darshanType.description && <p className="mt-2 text-sm">{slot.darshanType.description}</p>}
-        <p className="mt-2 text-sm text-text-muted">
+        <p className="mt-2 text-sm text-on-brand-muted">
           {t("avail.duration", { minutes: slot.darshanType.durationMinutes })}
         </p>
       </section>
@@ -337,23 +339,13 @@ function Book() {
             {t("waitlist.fullTitle")}
           </h2>
           <p className="text-sm">{t("waitlist.howItWorks")}</p>
-          <div className="flex max-w-xs flex-col gap-1">
-            <label htmlFor="wait-pax" className="font-medium">
-              {t("book.people")}
-            </label>
-            <select
-              id="wait-pax"
-              value={pax}
-              onChange={(e) => setPax(Number(e.target.value))}
-              className={field}
-            >
-              {Array.from({ length: slot.darshanType.maxGroupSize }, (_, i) => i + 1).map((n) => (
-                <option key={n} value={n}>
-                  {n}
-                </option>
-              ))}
-            </select>
-          </div>
+          <PaxStepper
+            id="wait-pax"
+            label={t("book.people")}
+            value={pax}
+            max={slot.darshanType.maxGroupSize}
+            onChange={setPax}
+          />
           <button type="submit" disabled={busy !== null} className={`${primary} self-start`}>
             {busy === "hold" ? t("waitlist.joining") : t("waitlist.join")}
           </button>
@@ -363,27 +355,14 @@ function Book() {
           onSubmit={takeHold}
           className="flex flex-col gap-4 rounded-2xl border border-border/70 bg-surface shadow-card p-5 sm:p-6"
         >
-          <div className="flex max-w-xs flex-col gap-1">
-            <label htmlFor="pax" className="font-medium">
-              {t("book.people")}
-            </label>
-            <select
-              id="pax"
-              value={pax}
-              onChange={(e) => setPax(Number(e.target.value))}
-              className={field}
-              aria-describedby="pax-help"
-            >
-              {Array.from({ length: slot.darshanType.maxGroupSize }, (_, i) => i + 1).map((n) => (
-                <option key={n} value={n}>
-                  {n}
-                </option>
-              ))}
-            </select>
-            <p id="pax-help" className="text-sm text-text-muted">
-              {t("book.peopleHelp", { count: slot.darshanType.maxGroupSize })}
-            </p>
-          </div>
+          <PaxStepper
+            id="pax"
+            label={t("book.people")}
+            help={t("book.peopleHelp", { count: slot.darshanType.maxGroupSize })}
+            value={pax}
+            max={slot.darshanType.maxGroupSize}
+            onChange={setPax}
+          />
           <button type="submit" disabled={busy !== null} className={`${primary} self-start`}>
             {busy === "hold" ? t("book.holding") : t("book.hold")}
           </button>
@@ -409,8 +388,16 @@ function Book() {
           onSubmit={confirm}
           className="flex flex-col gap-5 rounded-2xl border border-border/70 bg-surface shadow-card p-5 sm:p-6"
         >
-          <div role="timer" aria-live="off" className="rounded-md border border-warning/50 bg-warning/10 p-3">
-            <p className="font-semibold tabular-nums">{t("book.heldFor", { time: mmss(left) })}</p>
+          <div role="timer" aria-live="off" className="flex flex-col gap-2 rounded-2xl bg-accent-soft p-4">
+            <p className="font-serif text-2xl font-bold tabular-nums">
+              {t("book.heldFor", { time: mmss(left) })}
+            </p>
+            <span aria-hidden="true" className="h-2 overflow-hidden rounded-full bg-surface">
+              <span
+                className="block h-full rounded-full bg-primary transition-[width] duration-1000"
+                style={{ width: `${Math.min(100, Math.max(0, (left / 600) * 100))}%` }}
+              />
+            </span>
             <p className="text-sm">{t("book.heldHelp")}</p>
           </div>
           <fieldset className="flex min-w-0 flex-col gap-4">
@@ -452,7 +439,10 @@ function Book() {
               </div>
             )}
             {people.map((p, i) => (
-              <div key={i} className="grid gap-3 rounded-md border border-border p-3 sm:grid-cols-[2fr_1fr]">
+              <div
+                key={i}
+                className="grid gap-3 rounded-2xl border border-border bg-background p-4 sm:grid-cols-[2fr_1fr]"
+              >
                 <div className="flex flex-col gap-1">
                   <label htmlFor={`name-${i}`} className="text-sm font-medium">
                     {t("book.attendee", { n: i + 1 })}: {t("book.name")}
@@ -541,7 +531,7 @@ function Book() {
 export default function BookPage() {
   const t = useT();
   return (
-    <div className="mx-auto flex max-w-2xl flex-col gap-6 px-4 py-10 sm:px-6">
+    <div className="mx-auto flex max-w-3xl flex-col gap-6 px-4 py-10 sm:px-6">
       <h1 className="font-serif text-3xl font-bold sm:text-4xl">{t("book.title")}</h1>
       <Suspense>
         <Book />
