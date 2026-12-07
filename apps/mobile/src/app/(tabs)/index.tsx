@@ -2,7 +2,19 @@ import type { TempleSummary } from "@mds/contracts";
 import { Link } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
 import { Image, Pressable, View } from "react-native";
-import { Badge, Body, Card, Field, Heading, Loading, Notice, Screen, Small } from "@/components/ui";
+import {
+  Badge,
+  Body,
+  Card,
+  Field,
+  Heading,
+  Hero,
+  Loading,
+  Notice,
+  Screen,
+  Small,
+  Text,
+} from "@/components/ui";
 import { commonsThumb, stateName } from "@/lib/format";
 import { useI18n } from "@/lib/i18n";
 import { api } from "@/lib/session";
@@ -47,7 +59,7 @@ export default function TemplesScreen() {
         setRefreshing(false);
       }}
     >
-      <Small>{t("search.subtitle")}</Small>
+      <Hero title={t("web.heroTitle")} subtitle={t("search.subtitle")} />
       <Field
         label={t("web.searchLabel")}
         placeholder={t("web.searchPlaceholder")}
@@ -68,13 +80,27 @@ export default function TemplesScreen() {
         <Link key={temple.id} href={{ pathname: "/temples/[slug]", params: { slug: temple.slug } }} asChild>
           <Pressable accessibilityRole="link" accessibilityLabel={temple.name}>
             <Card style={{ padding: 0, overflow: "hidden" }}>
-              {temple.image && (
+              {temple.image ? (
                 <Image
                   source={{ uri: commonsThumb(temple.image.url, 500) }}
                   accessibilityIgnoresInvertColors
                   alt={temple.image.alt}
                   style={{ width: "100%", aspectRatio: 16 / 9, backgroundColor: c.surfaceMuted }}
                 />
+              ) : (
+                <View
+                  accessibilityElementsHidden
+                  importantForAccessibility="no-hide-descendants"
+                  style={{
+                    width: "100%",
+                    aspectRatio: 16 / 9,
+                    backgroundColor: c.brand,
+                    alignItems: "center",
+                    justifyContent: "center",
+                  }}
+                >
+                  <Text style={{ color: c.accent, fontSize: 48 }}>ॐ</Text>
+                </View>
               )}
               <View style={{ padding: space.lg, gap: space.xs }}>
                 {temple.bookingMode === "DEMO" && <Badge label={t("search.demoBadge")} tone="warning" />}

@@ -11,6 +11,7 @@
 ## Log
 ### 2026-12-07 — Design v1 "Warm & vibrant" (website + console)
 - Founder chose direction B of three mockups. New tokens (brand brown, saffron accent, cream; primary #B83D0B), Baloo 2 / Hind / Noto Sans Tamil fonts self-hosted, rounder cards and buttons with warm shadows (`DESIGN_SYSTEM.md` v1).
+- App (2026-12-07, later): brown headers, Baloo 2 / Hind fonts (only the 7 weights used are bundled), brand hero on the temples list and temple screens with saffron deity pills, rounder cards with warm shadows, larger buttons and inputs, temple placeholder art. Tests: app typecheck, lint, unit 7; Android bundle; full E2E 51 passed (incl. the app's booking, offline pass and scanner journeys).
 - Website: brown header and footer, new home hero with overlapping search card, "Browse by deity" tiles (en/hi/ta), saffron Narad ji band, restyled temple cards, temple page hero card; every page picks up the new cards, buttons, inputs and headings. Console shares the tokens and fonts.
 ### 2026-12-06 — Backup drill green; production migration fix
 - First nightly backup runs exposed three drill bugs (missing PostGIS 18 image tag, PostGIS's own `spatial_ref_sys` counted as "not empty", `tee` hiding failures) and a weak RLS check. Fixed in PRs #28–#30: the manifest now records RLS policies/tables at backup time and the drill requires exactly those back; `pg_restore` no longer stops at the first harmless error. Drill passed on production data (41 tables, 18,803 rows).

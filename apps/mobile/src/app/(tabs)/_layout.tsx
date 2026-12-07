@@ -1,7 +1,7 @@
 import { Tabs } from "expo-router";
 import { CalendarIcon, PersonIcon, TempleIcon, TicketIcon, VeenaIcon } from "@/components/icons";
 import { useI18n } from "@/lib/i18n";
-import { useColors } from "@/lib/theme";
+import { useColors, withFont } from "@/lib/theme";
 
 export default function TabsLayout() {
   const c = useColors();
@@ -9,12 +9,13 @@ export default function TabsLayout() {
   return (
     <Tabs
       screenOptions={{
-        headerStyle: { backgroundColor: c.surface },
-        headerTintColor: c.text,
+        headerStyle: { backgroundColor: c.brand },
+        headerTintColor: c.onBrand,
+        headerTitleStyle: withFont({ fontWeight: "700", fontSize: 21 }, "display"),
         tabBarActiveTintColor: c.primary,
         tabBarInactiveTintColor: c.textMuted,
         tabBarStyle: { backgroundColor: c.surface, borderTopColor: c.border },
-        tabBarLabelStyle: { fontSize: 13 },
+        tabBarLabelStyle: withFont({ fontSize: 12, fontWeight: "600" }),
       }}
     >
       <Tabs.Screen

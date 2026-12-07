@@ -6,12 +6,24 @@ import { Image, Linking, Pressable, View } from "react-native";
 import { Availability } from "@/components/availability";
 import { CrowdCard } from "@/components/crowd-card";
 import { CrowdAlerts, ForecastCard } from "@/components/crowd-outlook";
-import { Badge, Body, Button, Card, Heading, Loading, Notice, Screen, Small } from "@/components/ui";
+import {
+  Badge,
+  Body,
+  Button,
+  Card,
+  Heading,
+  Hero,
+  Loading,
+  Notice,
+  Screen,
+  Small,
+  Text,
+} from "@/components/ui";
 import { WEB_URL } from "@/lib/config";
 import { commonsThumb, formatTime, stateName } from "@/lib/format";
 import { useI18n } from "@/lib/i18n";
 import { api } from "@/lib/session";
-import { space, useColors } from "@/lib/theme";
+import { radius, space, useColors } from "@/lib/theme";
 
 function daysLabel(t: ReturnType<typeof useI18n>["t"], days: number[]): string {
   return days.length === 7 ? t("day.everyDay") : days.map((d) => t(`day.${d}` as MessageKey)).join(", ");
@@ -60,7 +72,12 @@ export default function TempleScreen() {
             source={{ uri: commonsThumb(photo.url, 960) }}
             alt={photo.alt}
             accessibilityIgnoresInvertColors
-            style={{ width: "100%", aspectRatio: 4 / 3, borderRadius: 12, backgroundColor: c.surfaceMuted }}
+            style={{
+              width: "100%",
+              aspectRatio: 4 / 3,
+              borderRadius: radius.lg,
+              backgroundColor: c.surfaceMuted,
+            }}
           />
           <Pressable accessibilityRole="link" onPress={() => open(photo.sourcePageUrl)}>
             <Small>{t("temple.photoCredit", { credit: photo.credit, licence: photo.licence })}</Small>
@@ -68,15 +85,34 @@ export default function TempleScreen() {
         </View>
       )}
       {mode === "DEMO" && <Notice>{t("temple.demoBanner")}</Notice>}
-      <View style={{ gap: space.xs }}>
-        {mode === "DEMO" && <Badge label={t("search.demoBadge")} tone="warning" />}
-        <Heading>{texts.name}</Heading>
-        <Small>
-          {d.location.city}, {stateName(d.location.stateCode, locale)}
-        </Small>
-        <Body>{texts.shortDescription}</Body>
-        {temple.textsLocale !== locale && <Small>{t("web.contentLanguageNote")}</Small>}
-      </View>
+      {mode === "DEMO" && <Badge label={t("search.demoBadge")} tone="warning" />}
+      <Hero title={texts.name} subtitle={`${d.location.city}, ${stateName(d.location.stateCode, locale)}`}>
+        <Text style={{ color: c.onBrand, fontSize: 16, lineHeight: 23 }}>{texts.shortDescription}</Text>
+        {d.deities.length > 0 && (
+          <View style={{ flexDirection: "row", flexWrap: "wrap", gap: space.xs }}>
+            {d.deities.map((deity) => (
+              <Text
+                key={deity}
+                style={{
+                  backgroundColor: c.accent,
+                  color: c.onAccent,
+                  fontWeight: "600",
+                  fontSize: 14,
+                  paddingHorizontal: space.md,
+                  paddingVertical: 2,
+                  borderRadius: 999,
+                  overflow: "hidden",
+                }}
+              >
+                {deity}
+              </Text>
+            ))}
+          </View>
+        )}
+        {temple.textsLocale !== locale && (
+          <Text style={{ color: c.onBrandMuted, fontSize: 14 }}>{t("web.contentLanguageNote")}</Text>
+        )}
+      </Hero>
 
       <Button
         kind="secondary"
