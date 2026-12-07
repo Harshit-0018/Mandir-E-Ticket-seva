@@ -27,6 +27,7 @@ export const hi: Partial<Record<MessageKey, string>> = {
   "web.searchPlaceholder": "मंदिर, शहर या देवता",
   "web.search": "खोजें",
   "web.browseByState": "राज्य के अनुसार देखें",
+  "web.browseByDeity": "देवता के अनुसार देखें",
   "web.featured": "मंदिर दर्शन सेवा पर मंदिर",
   "web.viewAll": "सभी मंदिर देखें",
   "web.principlesTitle": "हम जानकारी को भरोसेमंद कैसे रखते हैं",

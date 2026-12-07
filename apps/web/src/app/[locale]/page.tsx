@@ -33,22 +33,64 @@ export default async function HomePage() {
 
   return (
     <>
-      <section className="border-b border-border bg-gradient-to-b from-primary/5 to-transparent">
-        <div className="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-14 sm:px-6 sm:py-20">
-          <h1 className="max-w-3xl font-serif text-3xl leading-tight sm:text-5xl">{t("web.heroTitle")}</h1>
-          <p className="max-w-2xl text-lg text-text-muted">{t("web.heroSubtitle")}</p>
-          <div className="max-w-2xl">
-            <SearchForm />
-          </div>
+      <section className="relative overflow-hidden bg-brand text-on-brand">
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 1440 560"
+          preserveAspectRatio="xMidYMax slice"
+          className="pointer-events-none absolute inset-0 size-full text-on-brand/15"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+        >
+          <path d="M980 560V330l90-190 90 190v230M880 560V420l100-80M1260 560V420l-100-80M1070 140V90M0 560h1440" />
+          <circle cx="1070" cy="84" r="8" className="fill-accent" stroke="none" />
+        </svg>
+        <div className="relative mx-auto flex max-w-6xl flex-col gap-5 px-4 pb-28 pt-14 sm:px-6 sm:pb-32 sm:pt-20">
+          <h1 className="max-w-3xl text-4xl font-extrabold leading-[1.05] sm:text-6xl">
+            {t("web.heroTitle")}
+          </h1>
+          <p className="max-w-2xl text-lg text-on-brand-muted sm:text-xl">{t("web.heroSubtitle")}</p>
         </div>
       </section>
+      <div className="relative mx-auto -mt-16 max-w-6xl px-4 sm:px-6">
+        <div className="rounded-3xl bg-surface p-4 shadow-lift sm:p-6">
+          <SearchForm />
+        </div>
+      </div>
 
       <div className="mx-auto flex max-w-6xl flex-col gap-14 px-4 py-12 sm:px-6">
         {unavailable && <Alert tone="error">{t("web.apiUnavailable")}</Alert>}
 
+        {facets && facets.deities.length > 0 && (
+          <section aria-labelledby="deities-heading" className="flex flex-col gap-4">
+            <h2 id="deities-heading" className="text-3xl font-bold">
+              {t("web.browseByDeity")}
+            </h2>
+            <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+              {facets.deities.slice(0, 8).map((d) => (
+                <li key={d.name}>
+                  <Link
+                    href={lp(`/temples?deity=${encodeURIComponent(d.name)}`)}
+                    className="flex min-h-20 flex-col justify-center rounded-2xl bg-accent-soft px-5 py-4 transition-shadow hover:shadow-card"
+                  >
+                    <span
+                      className="font-serif text-xl font-bold leading-tight"
+                      lang={locale === "en" ? undefined : "en"}
+                    >
+                      {d.name}
+                    </span>
+                    <span className="text-sm text-text-muted">{d.count}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
         {facets && facets.states.length > 0 && (
           <section aria-labelledby="states-heading" className="flex flex-col gap-4">
-            <h2 id="states-heading" className="text-2xl font-semibold">
+            <h2 id="states-heading" className="text-3xl font-bold">
               {t("web.browseByState")}
             </h2>
             <ul className="flex flex-wrap gap-2">
@@ -56,7 +98,7 @@ export default async function HomePage() {
                 <li key={s.code}>
                   <Link
                     href={lp(`/temples?state=${s.code}`)}
-                    className="inline-flex min-h-11 items-center gap-2 rounded-full border border-border bg-surface px-4 hover:border-primary"
+                    className="inline-flex min-h-11 items-center gap-2 rounded-full border-2 border-border bg-surface px-4 font-medium hover:border-accent"
                   >
                     {stateName(s.code, locale)}
                     <span className="text-sm text-text-muted">({s.count})</span>
@@ -70,7 +112,7 @@ export default async function HomePage() {
         {featured && featured.items.length > 0 && (
           <section aria-labelledby="featured-heading" className="flex flex-col gap-4">
             <div className="flex items-end justify-between gap-4">
-              <h2 id="featured-heading" className="text-2xl font-semibold">
+              <h2 id="featured-heading" className="text-3xl font-bold">
                 {t("web.featured")}
               </h2>
               <Link
@@ -92,20 +134,20 @@ export default async function HomePage() {
 
         <section
           aria-labelledby="narad-heading"
-          className="flex flex-col gap-5 rounded-2xl border border-primary/25 bg-gradient-to-br from-primary/10 to-transparent p-6 sm:flex-row sm:items-center sm:p-8"
+          className="flex flex-col gap-5 rounded-3xl bg-accent p-6 text-on-accent sm:flex-row sm:items-center sm:p-8"
         >
-          <span className="flex size-20 shrink-0 items-center justify-center rounded-full bg-surface text-primary shadow-sm ring-1 ring-primary/20">
+          <span className="flex size-20 shrink-0 items-center justify-center rounded-full bg-brand text-accent">
             <NaradIcon className="size-14" />
           </span>
           <div className="flex flex-1 flex-col gap-2">
-            <h2 id="narad-heading" className="font-serif text-2xl font-semibold sm:text-3xl">
+            <h2 id="narad-heading" className="text-3xl font-bold">
               {t("narad.promoTitle")}
             </h2>
-            <p className="text-lg text-text-muted">{t("narad.promoBody")}</p>
+            <p className="text-lg">{t("narad.promoBody")}</p>
           </div>
           <Link
             href={lp("/narad")}
-            className="inline-flex min-h-14 shrink-0 items-center justify-center rounded-lg bg-primary px-7 text-lg font-semibold text-on-primary hover:brightness-95"
+            className="inline-flex min-h-14 shrink-0 items-center justify-center rounded-xl bg-brand px-7 text-lg font-semibold text-on-brand hover:brightness-110 focus-visible:outline-brand"
           >
             {t("narad.promoCta")}
           </Link>
@@ -114,7 +156,7 @@ export default async function HomePage() {
         {festivals.length > 0 && (
           <section aria-labelledby="festivals-heading" className="flex flex-col gap-4">
             <div className="flex items-end justify-between gap-4">
-              <h2 id="festivals-heading" className="text-2xl font-semibold">
+              <h2 id="festivals-heading" className="text-3xl font-bold">
                 {t("festivals.upcomingTitle")}
               </h2>
               <Link
@@ -135,12 +177,12 @@ export default async function HomePage() {
         )}
 
         <section aria-labelledby="principles-heading" className="flex flex-col gap-4">
-          <h2 id="principles-heading" className="text-2xl font-semibold">
+          <h2 id="principles-heading" className="text-3xl font-bold">
             {t("web.principlesTitle")}
           </h2>
           <ul className="grid gap-4 sm:grid-cols-3">
             {principles.map((p) => (
-              <li key={p} className="rounded-lg border border-border bg-surface p-5 text-sm">
+              <li key={p} className="rounded-2xl border-t-4 border-accent bg-surface p-5 shadow-card">
                 {p}
               </li>
             ))}

@@ -1,7 +1,24 @@
+/* Self-hosted fonts (no third-party requests; CSP font-src 'self'). Each file declares unicode ranges,
+   so a browser only downloads the scripts a page actually uses (Latin, Devanagari, Tamil). */
+@import "@fontsource/hind/400.css";
+@import "@fontsource/hind/500.css";
+@import "@fontsource/hind/600.css";
+@import "@fontsource/baloo-2/600.css";
+@import "@fontsource/baloo-2/700.css";
+@import "@fontsource/baloo-2/800.css";
+@import "@fontsource/baloo-thambi-2/600.css";
+@import "@fontsource/baloo-thambi-2/700.css";
+@import "@fontsource/noto-sans-tamil/400.css";
+@import "@fontsource/noto-sans-tamil/600.css";
 @import "tailwindcss";
 @import "@mds/design-tokens/tokens.css";
 @import "@mds/design-tokens/theme.css";
 @source "../../../../packages/ui-web/src";
+
+@theme {
+  --shadow-card: 0 6px 20px rgb(58 20 8 / 0.07);
+  --shadow-lift: 0 18px 40px rgb(58 20 8 / 0.16);
+}
 
 @layer base {
   html {
@@ -13,6 +30,13 @@
   body {
     font-size: var(--text-base);
     line-height: 1.55;
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--mds-font-serif);
+    font-weight: 700;
+    letter-spacing: -0.005em;
   }
   :focus-visible {
     outline: 3px solid var(--mds-color-focus-ring);

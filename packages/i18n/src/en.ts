@@ -128,6 +128,7 @@ export const en = {
   "web.searchPlaceholder": "Temple, city or deity",
   "web.search": "Search",
   "web.browseByState": "Browse by state",
+  "web.browseByDeity": "Browse by deity",
   "web.featured": "Temples on Mandir Darshan Seva",
   "web.viewAll": "View all temples",
   "web.principlesTitle": "How we keep information trustworthy",

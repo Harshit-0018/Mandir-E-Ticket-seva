@@ -1,6 +1,7 @@
 /**
  * Design tokens: single source of truth for web, console and mobile (ADR-025).
- * Version 0 — direction from DESIGN_SYSTEM.md; refined with the founder in Stage 7.
+ * Version 1 — "Warm & vibrant" direction chosen by the founder (2026-12-07): deep temple brown, saffron,
+ * cream; Baloo 2 headings, Hind body (Devanagari), Baloo Thambi 2 / Noto Sans Tamil for Tamil.
  * Colours are semantic. Components never reference raw hex values.
  */
 
@@ -17,6 +18,14 @@ export interface ColorTokens {
   onPrimary: string;
   info: string; // deep indigo/teal for information
   onInfo: string;
+  // Brand bands (header, hero, footer): deep temple brown with cream text.
+  brand: string;
+  onBrand: string;
+  onBrandMuted: string;
+  // Saffron accent for highlights and secondary calls to action; accentSoft for tinted tiles.
+  accent: string;
+  onAccent: string;
+  accentSoft: string;
   success: string;
   warning: string;
   danger: string;
@@ -46,16 +55,22 @@ export interface ColorTokens {
 
 export const colors: Record<ThemeName, ColorTokens> = {
   light: {
-    background: "#FBF8F3",
+    background: "#FFF9F2",
     surface: "#FFFFFF",
-    surfaceMuted: "#F3EDE3",
-    border: "#E2D8C9",
-    text: "#1F1B16",
-    textMuted: "#5C5247",
-    primary: "#B4410F",
+    surfaceMuted: "#FFF1E2",
+    border: "#F0DCC6",
+    text: "#2B1608",
+    textMuted: "#66452F",
+    primary: "#B83D0B",
     onPrimary: "#FFFFFF",
     info: "#24407A",
     onInfo: "#FFFFFF",
+    brand: "#3A1408",
+    onBrand: "#FFF4E6",
+    onBrandMuted: "#FFD9B0",
+    accent: "#F29A2E",
+    onAccent: "#3A1408",
+    accentSoft: "#FFE7CC",
     success: "#1E6B3A",
     warning: "#8A5A00",
     danger: "#A3201F",
@@ -89,6 +104,12 @@ export const colors: Record<ThemeName, ColorTokens> = {
     onPrimary: "#1F1B16",
     info: "#9DB6F0",
     onInfo: "#15120F",
+    brand: "#2A160C",
+    onBrand: "#F5EFE6",
+    onBrandMuted: "#E6C9A8",
+    accent: "#F29A2E",
+    onAccent: "#1F1B16",
+    accentSoft: "#3A2616",
     success: "#7BC894",
     warning: "#E9B949",
     danger: "#F28B82",
@@ -122,6 +143,12 @@ export const colors: Record<ThemeName, ColorTokens> = {
     onPrimary: "#FFFFFF",
     info: "#002A73",
     onInfo: "#FFFFFF",
+    brand: "#000000",
+    onBrand: "#FFFFFF",
+    onBrandMuted: "#FFFFFF",
+    accent: "#FFB000",
+    onAccent: "#000000",
+    accentSoft: "#F2F2F2",
     success: "#004D1F",
     warning: "#5C3B00",
     danger: "#7A0000",
@@ -148,8 +175,9 @@ export const colors: Record<ThemeName, ColorTokens> = {
 
 export const typography = {
   fontSans:
-    '"Noto Sans", "Noto Sans Devanagari", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
-  fontSerif: '"Noto Serif", "Noto Serif Devanagari", Georgia, serif',
+    'Hind, "Noto Sans Tamil", "Noto Sans", "Noto Sans Devanagari", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif',
+  // Display face for headings (kept under the historical name fontSerif, which components use for headings).
+  fontSerif: '"Baloo 2", "Baloo Thambi 2", Hind, "Noto Sans Devanagari", system-ui, sans-serif',
   // Base 17px for legibility (elderly users); scale ratio ~1.2.
   size: {
     xs: "0.8125rem",
@@ -179,7 +207,13 @@ export const spacing = {
   20: "5rem",
 } as const;
 
-export const radius = { sm: "0.375rem", md: "0.625rem", lg: "1rem", xl: "1.5rem", full: "9999px" } as const;
+export const radius = {
+  sm: "0.5rem",
+  md: "0.75rem",
+  lg: "1.125rem",
+  xl: "1.375rem",
+  full: "9999px",
+} as const;
 
 export const motion = {
   fast: "150ms",

@@ -9,9 +9,9 @@ import { splitLocale } from "@/lib/locale";
 import { useLocalePath, useT } from "@/lib/i18n-client";
 
 const field =
-  "min-h-12 w-full rounded-md border border-border bg-surface px-4 text-base text-text focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30";
+  "min-h-12 w-full rounded-xl border-2 border-border bg-surface px-4 text-base text-text focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30";
 const primary =
-  "min-h-12 rounded-md bg-primary px-6 font-medium text-on-primary hover:brightness-95 disabled:opacity-60";
+  "min-h-12 rounded-xl bg-primary px-6 font-medium text-on-primary hover:brightness-95 disabled:opacity-60";
 
 function SignIn() {
   const t = useT();
@@ -56,7 +56,7 @@ function SignIn() {
   return (
     <div className="mx-auto flex max-w-md flex-col gap-6 px-4 py-14 sm:px-6">
       <header className="flex flex-col gap-2">
-        <h1 className="font-serif text-3xl">{t("signin.title")}</h1>
+        <h1 className="font-serif text-3xl font-bold sm:text-4xl">{t("signin.title")}</h1>
         <p className="text-text-muted">{t("signin.subtitle")}</p>
       </header>
       {error && <Alert tone="error">{error}</Alert>}

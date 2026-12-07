@@ -78,7 +78,7 @@ export function CrowdForecast({ slug, standalone = false }: { slug: string; stan
     <div
       className={
         standalone
-          ? "min-w-0 rounded-lg border border-border bg-surface p-5 sm:p-6"
+          ? "min-w-0 rounded-2xl border border-border/70 bg-surface shadow-card p-5 sm:p-6"
           : "mt-6 min-w-0 border-t border-border pt-5"
       }
       data-testid="crowd-forecast"

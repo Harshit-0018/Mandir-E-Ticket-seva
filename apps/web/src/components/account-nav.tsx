@@ -6,7 +6,7 @@ import { signOut, useAccount } from "@/lib/client";
 import { useLocalePath, useT } from "@/lib/i18n-client";
 
 const linkCls =
-  "inline-flex min-h-11 items-center rounded-md px-3 font-medium text-text hover:bg-surface-muted";
+  "inline-flex min-h-11 items-center rounded-lg px-3 font-medium text-on-brand-muted hover:bg-white/10 hover:text-on-brand focus-visible:outline-accent";
 
 export function AccountNav() {
   const t = useT();

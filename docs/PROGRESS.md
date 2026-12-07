@@ -9,6 +9,9 @@
 - **Next:** Release 1 is feature-complete. Founder: switch on the review site (`DEPLOY_REVIEW.md`), run the demo (`DEMO_SCRIPT.md`) and sign it off; native-speaker review of Hindi. R2 done. Founder: native-speaker review of Hindi and Tamil; free Expo + Firebase setup so push reaches phones (`MOBILE.md`). R3 crowd intelligence v2 done. Production hardening done (ADR-043): row-level security, nonce CSP, error reporting, nightly encrypted backups with a recovery drill, calibrated forecast ranges, saved family members. Founder: `BACKUP_PASSPHRASE` secret, optional free Sentry DSN (`BACKUP_RESTORE.md`, report). Next: website UI and design pass.
 
 ## Log
+### 2026-12-07 — Design v1 "Warm & vibrant" (website + console)
+- Founder chose direction B of three mockups. New tokens (brand brown, saffron accent, cream; primary #B83D0B), Baloo 2 / Hind / Noto Sans Tamil fonts self-hosted, rounder cards and buttons with warm shadows (`DESIGN_SYSTEM.md` v1).
+- Website: brown header and footer, new home hero with overlapping search card, "Browse by deity" tiles (en/hi/ta), saffron Narad ji band, restyled temple cards, temple page hero card; every page picks up the new cards, buttons, inputs and headings. Console shares the tokens and fonts.
 ### 2026-12-06 — Backup drill green; production migration fix
 - First nightly backup runs exposed three drill bugs (missing PostGIS 18 image tag, PostGIS's own `spatial_ref_sys` counted as "not empty", `tee` hiding failures) and a weak RLS check. Fixed in PRs #28–#30: the manifest now records RLS policies/tables at backup time and the drill requires exactly those back; `pg_restore` no longer stops at the first harmless error. Drill passed on production data (41 tables, 18,803 rows).
 - Passphrase guard: gpg reads only the first line of a passphrase, so the scripts now refuse a multi-line or short (<20 chars) `BACKUP_PASSPHRASE`.

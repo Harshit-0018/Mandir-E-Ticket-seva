@@ -9,7 +9,7 @@ import { useT } from "@/lib/i18n-client";
 
 const AGES: AgeBand[] = ["ADULT", "SENIOR", "CHILD"];
 const field =
-  "min-h-12 w-full rounded-md border border-border bg-surface px-3 text-base focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
+  "min-h-12 w-full rounded-xl border-2 border-border bg-surface px-3 text-base focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
 
 /** Loads the signed-in person's saved family members (empty when signed out or unavailable). */
 export function useFamily(enabled = true) {

@@ -1,7 +1,15 @@
-# Design System — Direction (v0.1)
+# Design System (v1 — "Warm & vibrant")
 
-**Status:** Direction only. Full token values, component specs and screen designs are produced in Stage 7 and reviewed with the founder before UI implementation.
-**Last updated:** 2026-11-28
+**Status:** v1 chosen by the founder on 2026-12-07 from three mockups (calm & premium, warm & vibrant, modern & minimal) and applied to the website and console; the app picks up the colours through the shared tokens.
+**Last updated:** 2026-12-07
+
+## v1 at a glance
+- **Colours (light):** deep temple brown `brand` #3A1408 for the header, hero and footer bands with cream text (`onBrand` #FFF4E6, `onBrandMuted` #FFD9B0); saffron `accent` #F29A2E with brown text for highlights, the Narad ji band and secondary actions; `accentSoft` #FFE7CC tiles; cream page #FFF9F2, white cards; vermilion `primary` #B83D0B for main buttons (5.7:1 with white). Dark and high-contrast themes have matching values. Every text pairing is checked for WCAG AA in `tokens.test.ts`.
+- **Type:** Baloo 2 headings (Baloo Thambi 2 for Tamil), Hind body (Latin + Devanagari), Noto Sans Tamil body for Tamil. Self-hosted through Fontsource (no third-party requests; each file loads only for the scripts on the page).
+- **Shape:** rounded cards (`rounded-2xl`, soft warm `shadow-card`, `shadow-lift` on hover), `rounded-xl` buttons and inputs with 2 px borders, pill chips.
+- **Pages:** brown band header and footer; home hero band with a temple outline, the search card overlapping it, "Browse by deity" tiles, a saffron Narad ji band; temple pages open with a brown hero card (name, deities as saffron pills, official-booking button in saffron).
+- **Unchanged rules:** crowd colours always with words and a shape; provenance on every figure; touch targets ≥ 44–48 px.
+- Mockups: the "Mandir Darshan Seva — three design directions" design canvas (temple page and phone booking flow in v1).
 
 ---
 

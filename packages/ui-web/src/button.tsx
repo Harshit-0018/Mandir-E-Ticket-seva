@@ -32,7 +32,7 @@ export function Button({
       disabled={disabled || loading}
       aria-busy={loading || undefined}
       className={cx(
-        "inline-flex items-center justify-center gap-2 rounded-md font-medium transition-[filter,background-color] duration-150",
+        "inline-flex items-center justify-center gap-2 rounded-xl font-semibold transition-[filter,background-color] duration-150",
         "disabled:cursor-not-allowed disabled:opacity-60",
         size === "md" ? "min-h-12 px-5 text-base" : "min-h-10 px-3 text-sm",
         styles[variant],

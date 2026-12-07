@@ -8,7 +8,7 @@ import { useLocale, useT } from "@/lib/i18n-client";
 import { localePath, splitLocale } from "@/lib/locale";
 
 const cls =
-  "inline-flex min-h-11 items-center rounded-md px-2.5 font-medium text-text hover:bg-surface-muted";
+  "inline-flex min-h-11 items-center rounded-lg px-2.5 font-medium text-on-brand-muted hover:bg-white/10 hover:text-on-brand focus-visible:outline-accent";
 
 function Links({ query }: { query: string }) {
   const t = useT();
