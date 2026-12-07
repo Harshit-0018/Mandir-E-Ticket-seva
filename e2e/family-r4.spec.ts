@@ -64,7 +64,7 @@ test("saved family members fill a booking in one tap, and new names are saved fo
 
   // Booking: one tap fills Amma in; tap again takes her off; tap once more to keep her.
   await page.goto(`${WEB}/book?slot=${slotId}`);
-  await page.getByLabel("Number of people").selectOption("2");
+  await page.getByLabel("Number of people").fill("2");
   await page.getByRole("button", { name: "Hold places" }).click();
   await expect(page.getByRole("timer")).toBeVisible();
   const chip = page.getByRole("button", { name: /Amma/ });

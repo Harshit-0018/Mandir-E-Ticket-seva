@@ -1,25 +1,32 @@
 import Image from "next/image";
 import Link from "next/link";
+import { Suspense } from "react";
 import type { TempleSummary } from "@mds/contracts";
 import { Badge } from "@mds/ui-web";
+import { CrowdPill } from "@/components/crowd-pill";
 import { getI18n } from "@/lib/i18n";
 import { stateName } from "@/lib/locale";
 
 export async function TempleCard({
   temple,
   headingLevel = 3,
+  layout = "grid",
 }: {
   temple: TempleSummary;
   headingLevel?: 2 | 3;
+  layout?: "grid" | "list";
 }) {
+  const list = layout === "list";
   const Heading = headingLevel === 2 ? "h2" : "h3";
   const { t, lp, locale } = await getI18n();
   // Temple content is English-only for now; mark it so screen readers pronounce it correctly.
   const contentLang = locale === "en" ? undefined : "en";
   return (
-    <article className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-border/70 bg-surface shadow-card transition-shadow hover:shadow-lift focus-within:shadow-lift">
+    <article
+      className={`group relative flex h-full overflow-hidden ${list ? "flex-col sm:flex-row" : "flex-col"} rounded-2xl border border-border/70 bg-surface shadow-card transition-[box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:shadow-lift focus-within:shadow-lift motion-reduce:transform-none`}
+    >
       {temple.image ? (
-        <div className="relative aspect-[16/10] bg-surface-muted">
+        <div className={`relative aspect-[16/10] shrink-0 bg-surface-muted ${list ? "sm:w-72" : ""}`}>
           <Image
             src={temple.image.url}
             alt={temple.image.alt}
@@ -31,7 +38,7 @@ export async function TempleCard({
       ) : (
         <div
           aria-hidden="true"
-          className="flex aspect-[16/10] items-center justify-center bg-brand font-serif text-5xl text-accent"
+          className={`flex aspect-[16/10] shrink-0 items-center justify-center bg-brand font-serif text-5xl text-accent ${list ? "sm:w-72" : ""}`}
         >
           ॐ
         </div>
@@ -58,6 +65,11 @@ export async function TempleCard({
         <p className="line-clamp-3 text-sm" lang={contentLang}>
           {temple.shortDescription}
         </p>
+        <div className="mt-auto pt-1">
+          <Suspense fallback={null}>
+            <CrowdPill slug={temple.slug} />
+          </Suspense>
+        </div>
       </div>
     </article>
   );

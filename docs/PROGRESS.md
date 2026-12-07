@@ -9,6 +9,14 @@
 - **Next:** Release 1 is feature-complete. Founder: switch on the review site (`DEPLOY_REVIEW.md`), run the demo (`DEMO_SCRIPT.md`) and sign it off; native-speaker review of Hindi. R2 done. Founder: native-speaker review of Hindi and Tamil; free Expo + Firebase setup so push reaches phones (`MOBILE.md`). R3 crowd intelligence v2 done. Production hardening done (ADR-043): row-level security, nonce CSP, error reporting, nightly encrypted backups with a recovery drill, calibrated forecast ranges, saved family members. Founder: `BACKUP_PASSPHRASE` secret, optional free Sentry DSN (`BACKUP_RESTORE.md`, report). Next: website UI and design pass.
 
 ## Log
+### 2026-12-07 — Journeys and polish (booking, my bookings, temples list, home)
+- **Booking:** step bar (People → Names → Your pass), brown slot card, large − / + people counter (still a number field), hold countdown with a draining bar, bigger confirm button; the booking page after confirming shows step 3.
+- **Booking page and My bookings:** ticket-style cards (date block, dashed tear line, "Starts in …", View pass), Upcoming/Past switch, loading skeleton, friendly empty state; booking page as a ticket (brown header, reference, people, Get directions) beside the QR pass.
+- **Temples list:** deity quick-filter chips, Grid/List switch, Clear filters, crowd pill on every card (warning colour in words + where it comes from + age; shown only for a fresh reading, cached 1 min), cards lift on hover (not with reduced motion), illustrated empty state.
+- "Ask Narad ji" button moved to the bottom-right (founder).
+- **Home:** How it works (3 steps), Crowd now at temples (only fresh readings), Festivals this week band.
+- New strings in en/hi/ta.
+
 ### 2026-12-07 — Temple pages in sections (founder's blueprint)
 - Every temple page: hero (name, deities, quick buttons Book darshan / Crowd right now), then a section bar — **About · Book darshan (or Booking) · Crowd · Timings · Rules & dress code** — and only the chosen section shows (`?tab=…`, shareable, works without JavaScript, keeps scroll position). About also holds visiting tips, festivals at the temple and nearby temples.
 - Side column of fold-open cards (native `<details>`): Getting there (open), Facilities, Accessibility, Official links, Sources, Entry gates.

@@ -107,7 +107,8 @@ test("M4 journey: devotee books a darshan slot → confirmation email → temple
   await expectAccessible(devotee);
 
   // 2. Hold two places, see the countdown, enter attendees, confirm.
-  await devotee.getByLabel("Number of people").selectOption("2");
+  await devotee.getByRole("button", { name: "One person more" }).click();
+  await expect(devotee.getByLabel("Number of people")).toHaveValue("2");
   await devotee.getByRole("button", { name: "Hold places" }).click();
   await expect(devotee.getByRole("timer")).toContainText(/Places held for (9:\d\d|10:00)/);
   await devotee.getByLabel("Person 1: Name").fill("Asha Devi");
