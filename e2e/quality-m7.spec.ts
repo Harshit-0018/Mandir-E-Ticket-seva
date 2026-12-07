@@ -102,7 +102,9 @@ test("M7 journey: Hindi booking → my data download → account deletion → te
 
   // 2. Temple page in Hindi: UI translated, temple content marked as English.
   await expect
-    .poll(async () => (await devotee.goto(`${WEB}/hi/temples/${slug}`))?.status(), { timeout: 20_000 })
+    .poll(async () => (await devotee.goto(`${WEB}/hi/temples/${slug}?tab=book`))?.status(), {
+      timeout: 20_000,
+    })
     .toBe(200);
   await expect(devotee.getByRole("heading", { name: templeName, level: 1 })).toHaveAttribute("lang", "en");
   await expect(devotee.getByText("मंदिर का विवरण अभी अंग्रेज़ी में है।", { exact: false })).toBeVisible();

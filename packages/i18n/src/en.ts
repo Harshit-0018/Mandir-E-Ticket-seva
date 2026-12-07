@@ -163,6 +163,12 @@ export const en = {
   "temple.demoBanner":
     "Demonstration temple: this temple and its details are fictional and shown only to demonstrate the platform.",
   "temple.about": "About",
+  "temple.sections": "Temple sections",
+  "temple.tabBook": "Book darshan",
+  "temple.tabBooking": "Booking",
+  "temple.tabCrowd": "Crowd",
+  "temple.tabRules": "Rules & dress code",
+  "temple.atAGlance": "At a glance",
   "temple.timings": "Timings",
   "temple.timingsHint":
     "Timings can change on festivals and special days. Check announcements before you travel.",

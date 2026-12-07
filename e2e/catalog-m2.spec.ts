@@ -4,13 +4,14 @@ import { expect, type Page, test } from "@playwright/test";
 import {
   CONSOLE,
   DATABASE_URL,
+  WEB,
   expectAccessible,
   freshPage,
   latestEmail,
+  openTempleTab,
   pageErrors,
   signInViaUi,
   uniq,
-  WEB,
 } from "./helpers";
 
 const OFFICIAL_BOOKING = "https://booking.example.org/darshan";
@@ -129,6 +130,7 @@ test("M2 journey: temple admin drafts content → reviewer approves → public p
   await expect(book).toHaveAttribute("href", OFFICIAL_BOOKING);
   await expect(book).toHaveAttribute("rel", /noopener/);
   await expect(visitor.getByText("Source: Official temple website").first()).toBeVisible();
+  await openTempleTab(visitor, "Timings");
   await expect(visitor.getByRole("cell", { name: "5:30 AM – 11:30 AM" })).toBeVisible();
   await expect(visitor.locator('script[type="application/ld+json"]')).toHaveCount(1);
   await expectAccessible(visitor);

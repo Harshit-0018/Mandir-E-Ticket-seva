@@ -106,7 +106,7 @@ test("M3 journey: temple admin builds a darshan schedule → slots generated →
   // 6. Devotees see availability on the public temple page.
   const visitor = await freshPage(browser);
   await expect
-    .poll(async () => (await visitor.goto(`${WEB}/temples/${slug}`))?.status(), { timeout: 20_000 })
+    .poll(async () => (await visitor.goto(`${WEB}/temples/${slug}?tab=book`))?.status(), { timeout: 20_000 })
     .toBe(200);
   await expect(visitor.getByRole("heading", { name: "Darshan timings and availability" })).toBeVisible();
   await expect(visitor.getByText("Demonstration schedule")).toBeVisible();

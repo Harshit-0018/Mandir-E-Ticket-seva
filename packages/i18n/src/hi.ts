@@ -74,6 +74,12 @@ export const hi: Partial<Record<MessageKey, string>> = {
 
   "temple.demoBanner": "डेमो मंदिर: यह मंदिर और इसका विवरण काल्पनिक है और केवल प्लेटफ़ॉर्म दिखाने के लिए है।",
   "temple.about": "परिचय",
+  "temple.sections": "मंदिर के अनुभाग",
+  "temple.tabBook": "दर्शन बुक करें",
+  "temple.tabBooking": "बुकिंग",
+  "temple.tabCrowd": "भीड़",
+  "temple.tabRules": "नियम और वेशभूषा",
+  "temple.atAGlance": "एक नज़र में",
   "temple.timings": "समय",
   "temple.timingsHint": "त्योहारों और विशेष दिनों पर समय बदल सकता है। यात्रा से पहले सूचनाएँ देख लें।",
   "temple.rules": "नियम और पहनावा",
