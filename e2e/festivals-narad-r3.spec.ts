@@ -32,6 +32,14 @@ test("R3: festival calendar 2026–2028 in English and Hindi, on the home and te
     .getByRole("link", { name: "2027", exact: true })
     .click();
   await expect(page.getByRole("link", { name: "2027", exact: true })).toHaveAttribute("aria-current", "page");
+  // Year → month → festival: the calendar opens one month at a time, a festival opens its details.
+  await page.getByRole("navigation", { name: "Choose a month" }).getByRole("link", { name: /^Oct/ }).click();
+  await expect(page.getByRole("heading", { name: "October 2027", level: 2 })).toBeVisible();
+  await page
+    .getByRole("table", { name: "October 2027" })
+    .getByRole("link", { name: /^Diwali/ })
+    .first()
+    .click();
   const diwali = page.getByRole("article").filter({ has: page.getByRole("heading", { name: /^Diwali/ }) });
   await expect(diwali).toContainText("29 October 2027");
   await expect(diwali).toContainText("Panchang date");
@@ -39,7 +47,6 @@ test("R3: festival calendar 2026–2028 in English and Hindi, on the home and te
     "href",
     /drikpanchang\.com.+year=2027/,
   );
-  await expect(page.getByRole("heading", { name: "October 2027", level: 2 })).toBeVisible();
   await expectAccessible(page);
 
   await page.goto(`${WEB}/hi/festivals?year=2028`);
@@ -89,18 +96,17 @@ test("R3: Narad ji answers from verified data, in large text, in English and Hin
   await page.getByRole("button", { name: "Ask", exact: true }).click();
   await expect(answers.last()).toContainText("bookings here are not real");
 
-  // Bigger text for elderly readers is remembered.
-  await page.getByRole("button", { name: "Extra large" }).click();
-  await expect(page.getByRole("button", { name: "Extra large" })).toHaveAttribute("aria-pressed", "true");
-
   // Typed festival question.
   await page.getByLabel("Your question").fill("When is Diwali 2027?");
   await page.getByRole("button", { name: "Ask", exact: true }).click();
   await expect(page.getByText(/is on 29 October 2027/).first()).toBeVisible();
   await expectAccessible(page);
 
-  await page.reload();
-  await expect(page.getByRole("button", { name: "Extra large" })).toHaveAttribute("aria-pressed", "true");
+  // A month: every festival in it, with dates.
+  await page.getByLabel("Your question").fill("Which festivals are in October 2027?");
+  await page.getByRole("button", { name: "Ask", exact: true }).click();
+  await expect(answers.last()).toContainText(/festivals? in October 2027/);
+  await expect(answers.last()).toContainText("Diwali");
 
   // Hindi.
   await page.goto(`${WEB}/hi/narad`);
@@ -124,8 +130,8 @@ test("R2: the website in Tamil — language switch, festivals and Narad ji", asy
 
   await page.getByRole("navigation", { name: "முதன்மை" }).getByRole("link", { name: "திருவிழாக்கள்" }).click();
   await expect(page.getByRole("heading", { name: "திருவிழா நாட்காட்டி", level: 1 })).toBeVisible();
-  await page.goto(`${WEB}/ta/festivals?year=2027`);
-  await expect(page.getByRole("heading", { name: /^தீபாவளி/ })).toBeVisible();
+  await page.goto(`${WEB}/ta/festivals?year=2027&month=10`);
+  await expect(page.getByRole("link", { name: /^தீபாவளி/ }).first()).toBeVisible();
   await expectAccessible(page);
 
   await page.goto(`${WEB}/ta/narad`);

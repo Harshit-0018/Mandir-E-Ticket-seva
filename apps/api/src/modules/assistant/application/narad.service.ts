@@ -6,7 +6,7 @@ import { CatalogQueryService } from "../../catalog/index.js";
 import { AlertService, ForecastService, InsightsService, ObservationService } from "../../crowd/index.js";
 import { compose, type FestivalFacts, TEMPLE_INTENTS, type TempleFacts } from "../domain/compose.js";
 import { istDay } from "../domain/format.js";
-import { findTemple, understand } from "../domain/understand.js";
+import { findTemple, mentionsFestival, understand } from "../domain/understand.js";
 
 const DIRECTORY_TTL_MS = 60_000;
 
@@ -40,15 +40,27 @@ export class NaradService {
     // A temple named in the question wins over the page the person is on.
     const names = new Map<string, string>();
     for (const t of dir) names.set(t.slug, `${t.nameEn} ${t.nameHi ?? ""} ${t.nameTa ?? ""}`);
-    const slug =
-      findTemple(u.normalized, names) ?? (dir.some((t) => t.slug === body.temple) ? body.temple! : null);
+    const namedSlug = findTemple(u.normalized, names);
+    const slug = namedSlug ?? (dir.some((t) => t.slug === body.temple) ? body.temple! : null);
 
     const named =
       u.intents.includes("FESTIVALS") || u.intents.length === 0
         ? await this.festivals.findByName(u.normalized, locale)
         : [];
     let intents: NaradIntent[] = [...u.intents];
+    // "Demo Ganesh Mandir timings": "Ganesh" is the temple's name here, not Ganesh Chaturthi.
+    if (slug && intents.includes("FESTIVALS") && !named.length && !u.month) {
+      const own = dir.find((t) => t.slug === slug);
+      let rest = u.normalized;
+      for (const n of [own?.nameEn, own?.nameHi, own?.nameTa])
+        for (const w of (n ?? "").toLowerCase().split(/\s+/))
+          if (w.length > 2) rest = rest.split(w).join(" ");
+      if (!mentionsFestival(rest)) intents = intents.filter((i) => i !== "FESTIVALS");
+    }
     if (named.length && !intents.includes("FESTIVALS")) intents.push("FESTIVALS");
+    // "What is in January?" / "festivals next month": a month with nothing else asked means festivals.
+    if (u.month && !intents.includes("FESTIVALS") && !intents.some((i) => i !== "GREETING"))
+      intents.push("FESTIVALS");
     // Just a temple's name ("Somnath"): give the essentials an elderly visitor needs first.
     if (slug && intents.filter((i) => i !== "GREETING").length === 0) {
       intents = intents.concat(["TIMINGS", "CROWD", "BOOKING"]);
@@ -77,7 +89,13 @@ export class NaradService {
             .then((r) => r.items)
         : [],
     ]);
-    const festivals: FestivalFacts | null = intents.includes("FESTIVALS") ? { named, upcoming } : null;
+    const month =
+      u.month && intents.includes("FESTIVALS") && !named.length
+        ? await this.monthFestivals(u.month, u.year, today.date, locale, namedSlug)
+        : undefined;
+    const festivals: FestivalFacts | null = intents.includes("FESTIVALS")
+      ? { named, upcoming, ...(month ? { month } : {}) }
+      : null;
 
     const needsTemple = intents.some((i) => TEMPLE_INTENTS.includes(i));
     const exampleTemples =
@@ -104,6 +122,34 @@ export class NaradService {
       festivals,
       exampleTemples,
     });
+  }
+
+  /** Every festival in the month asked about (this year, or next year once that month has passed). */
+  private async monthFestivals(
+    m: { index: number } | { offset: 0 | 1 },
+    year: number | null,
+    today: string,
+    locale: AskNaradBody["locale"],
+    temple: string | null,
+  ) {
+    const [ty, tm] = today.split("-").map(Number) as [number, number];
+    let y: number;
+    let mi: number;
+    if ("offset" in m) {
+      mi = (tm - 1 + m.offset) % 12;
+      y = ty + (tm - 1 + m.offset >= 12 ? 1 : 0);
+    } else {
+      mi = m.index;
+      y = year ?? (mi < tm - 1 ? ty + 1 : ty);
+    }
+    const from = `${y}-${String(mi + 1).padStart(2, "0")}-01`;
+    const to = new Date(Date.UTC(y, mi + 1, 0)).toISOString().slice(0, 10);
+    const tag = locale === "hi" ? "hi-IN" : locale === "ta" ? "ta-IN" : "en-IN";
+    const label = new Intl.DateTimeFormat(tag, { month: "long", year: "numeric", timeZone: "UTC" }).format(
+      new Date(`${from}T00:00:00Z`),
+    );
+    const { items } = await this.festivals.list({ from, to, temple: temple ?? undefined, locale, limit: 50 });
+    return { label, items };
   }
 
   private async templeDirectory(nowMs: number) {

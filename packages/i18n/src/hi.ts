@@ -599,8 +599,12 @@ export const hi: Partial<Record<MessageKey, string>> = {
   "festivals.calcNote":
     "तारीखें नई दिल्ली के लिए गणना किए गए हिंदू पंचांग के अनुसार हैं। कुछ क्षेत्रों में त्योहार एक दिन पहले या बाद में हो सकता है, और मंदिर अपने कार्यक्रम स्वयं घोषित करते हैं।",
   "festivals.yearTabs": "वर्ष चुनें",
-  "festivals.next": "अगला त्योहार",
+  "festivals.monthTabs": "महीना चुनें",
+  "festivals.monthList": "इस महीने के त्योहार",
+  "festivals.selectHint": "तारीख, महत्व, भीड़ वाले मंदिर और स्रोत देखने के लिए कैलेंडर में कोई त्योहार चुनें।",
   "festivals.today": "आज",
+  "festivals.backToMonth": "इस महीने के सभी त्योहार",
+  "festivals.next": "अगला त्योहार",
   "festivals.tomorrow": "कल",
   "festivals.inDays": "{days} दिन बाद",
   "festivals.past": "बीत चुका है",
@@ -624,6 +628,7 @@ export const hi: Partial<Record<MessageKey, string>> = {
   "festivals.viewCalendar": "पूरा त्योहार कैलेंडर",
   "festivals.templeTitle": "इस मंदिर के त्योहार",
   "festivals.monthCount": "{count} त्योहार",
+  "festivals.monthCountOne": "1 त्योहार",
   "narad.metaTitle": "नारद जी — आपके तीर्थ यात्रा सहायक",
   "narad.metaDescription":
     "मंदिर के दर्शन समय, भीड़, बुकिंग, ड्रेस कोड, बुज़ुर्गों के लिए सुविधा और त्योहारों की तारीखों के बारे में नारद जी से पूछें — हिंदी, अंग्रेज़ी या तमिल में, लिखकर या बोलकर।",

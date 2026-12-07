@@ -108,6 +108,10 @@ const en = {
   festivalBusy: "Temples are usually much busier on this day. Please plan early.",
   festivalTempleUpcoming: (temple: string) => `Upcoming festivals at ${temple}:`,
   festivalUpcoming: "Coming festivals:",
+  festivalMonth: (label: string) => `Festivals in ${label}`,
+  festivalMonthCount: (label: string, n: number) =>
+    n === 1 ? `There is 1 festival in ${label}.` : `There are ${n} festivals in ${label}.`,
+  festivalMonthNone: (label: string) => `I have no festivals listed for ${label}.`,
   festivalDateNote:
     "Dates are calculated for New Delhi; in some regions a festival can fall a day earlier or later.",
   // my bookings
@@ -242,6 +246,9 @@ const hi: Phrases = {
   festivalBusy: "इस दिन मंदिरों में आम तौर पर बहुत भीड़ होती है। पहले से योजना बनाएं।",
   festivalTempleUpcoming: (temple) => `${temple} के आने वाले त्योहार:`,
   festivalUpcoming: "आने वाले त्योहार:",
+  festivalMonth: (label) => `${label} के त्योहार`,
+  festivalMonthCount: (label, n) => `${label} में ${n} त्योहार हैं।`,
+  festivalMonthNone: (label) => `${label} के लिए मेरे पास कोई त्योहार नहीं है।`,
   festivalDateNote: "तारीखें नई दिल्ली के लिए गणना की गई हैं; कुछ क्षेत्रों में त्योहार एक दिन पहले या बाद में हो सकता है।",
   myBookings: "आपकी बुकिंग और प्रवेश पास “मेरी बुकिंग” में हैं। साइन इन करना पड़ सकता है।",
   actTemple: (temple) => `${temple} खोलें`,
@@ -373,6 +380,9 @@ const ta: Phrases = {
   festivalBusy: "இந்நாளில் கோயில்களில் வழக்கமாக மிகுந்த கூட்டம் இருக்கும். முன்கூட்டியே திட்டமிடுங்கள்.",
   festivalTempleUpcoming: (temple) => `${temple} கோயிலின் வரவிருக்கும் திருவிழாக்கள்:`,
   festivalUpcoming: "வரவிருக்கும் திருவிழாக்கள்:",
+  festivalMonth: (label) => `${label} திருவிழாக்கள்`,
+  festivalMonthCount: (label, n) => `${label} இல் ${n} திருவிழாக்கள் உள்ளன.`,
+  festivalMonthNone: (label) => `${label} க்கான திருவிழாக்கள் என்னிடம் இல்லை.`,
   festivalDateNote:
     "தேதிகள் புது டெல்லிக்குக் கணக்கிடப்பட்டவை; சில பகுதிகளில் திருவிழா ஒரு நாள் முன்னதாகவோ பின்னதாகவோ வரலாம்.",
   myBookings: "உங்கள் முன்பதிவுகளும் நுழைவுச் சீட்டுகளும் “என் முன்பதிவுகள்” பகுதியில் உள்ளன. உள்நுழைய வேண்டியிருக்கலாம்.",

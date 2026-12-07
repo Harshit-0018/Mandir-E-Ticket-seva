@@ -34,6 +34,19 @@ describe("understand", () => {
     );
   });
 
+  it("finds a month in the question (English, Hindi, Tamil), but not the word 'may'", () => {
+    expect(understand("festivals in January 2027", "en")).toMatchObject({
+      intents: ["FESTIVALS"],
+      month: { index: 0 },
+      year: 2027,
+    });
+    expect(understand("अगले महीने के त्योहार", "en").month).toEqual({ offset: 1 });
+    expect(understand("இந்த மாதம் திருவிழாக்கள்", "en").month).toEqual({ offset: 0 });
+    expect(understand("what is in october", "en").month).toEqual({ index: 9 });
+    expect(understand("may I take my phone inside", "en").month).toBeNull();
+    expect(understand("festivals in may", "en").month).toEqual({ index: 4 });
+  });
+
   it("treats 'best time' as one question, not crowd + timings", () => {
     expect(understand("best time to visit Somnath", "en").intents).toEqual(["BEST_TIME"]);
     expect(understand("When is Diwali 2027?", "en")).toMatchObject({ intents: ["FESTIVALS"], year: 2027 });

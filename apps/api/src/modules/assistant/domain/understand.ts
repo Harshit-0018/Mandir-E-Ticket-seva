@@ -60,13 +60,43 @@ const RULES: [NaradIntent, RegExp][] = [
   ],
 ];
 
+/** True if the text mentions a festival (used to ignore festival words that are part of a temple's name). */
+export function mentionsFestival(text: string): boolean {
+  return RULES.find(([i]) => i === "FESTIVALS")![1].test(text);
+}
+
 export interface Understood {
   intents: NaradIntent[];
   locale: SupportedLocale;
   /** 0 = today, 1 = tomorrow, or null when no day was mentioned. */
   dayOffset: number | null;
   year: number | null;
+  /** A month named in the question: a calendar month (0 = January) or this/next month. */
+  month: { index: number } | { offset: 0 | 1 } | null;
   normalized: string;
+}
+
+const MONTHS: RegExp[] = [
+  /\b(january|jan)\b|जनवरी|ஜனவரி/,
+  /\b(february|feb)\b|फ़रवरी|फरवरी|பிப்ரவரி/,
+  /\b(march|mar)\b|मार्च|மார்ச்/,
+  /\b(april|apr)\b|अप्रैल|ஏப்ரல்/,
+  // "May" only with "in"/"of"/a year: "may I…" is not a month.
+  /\b(in|of|during)\s+may\b|\bmay\s+20\d\d\b|मई|மே மாத/,
+  /\b(june|jun)\b|जून|ஜூன்/,
+  /\b(july|jul)\b|जुलाई|ஜூலை/,
+  /\b(august|aug)\b|अगस्त|ஆகஸ்ட்/,
+  /\b(september|sept|sep)\b|सितंबर|सितम्बर|செப்டம்பர்/,
+  /\b(october|oct)\b|अक्टूबर|अक्तूबर|அக்டோபர்/,
+  /\b(november|nov)\b|नवंबर|नवम्बर|நவம்பர்/,
+  /\b(december|dec)\b|दिसंबर|दिसम्बर|டிசம்பர்/,
+];
+
+function monthOf(text: string): Understood["month"] {
+  if (/\bnext\s+month\b|agle\s+mahine|अगले महीने|अगला महीना|அடுத்த மாத/.test(text)) return { offset: 1 };
+  if (/\bthis\s+month\b|is\s+mahine|इस महीने|इस माह|இந்த மாத/.test(text)) return { offset: 0 };
+  const i = MONTHS.findIndex((re) => re.test(text));
+  return i >= 0 ? { index: i } : null;
 }
 
 const DEVANAGARI = /[ऀ-ॿ]/;
@@ -104,6 +134,7 @@ export function understand(question: string, preferred: SupportedLocale): Unders
     locale: DEVANAGARI.test(question) ? "hi" : TAMIL.test(question) ? "ta" : preferred,
     dayOffset,
     year: y ? Number(y[1]) : null,
+    month: monthOf(normalized),
     normalized,
   };
 }
