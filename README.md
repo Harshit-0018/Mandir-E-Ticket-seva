@@ -1,8 +1,8 @@
 # Mandir Darshan Seva
 
-Smart pilgrimage platform: temple discovery with verified guidance, authorised darshan booking with QR passes, a temple operations console, and honest crowd intelligence.
+Smart pilgrimage platform: temple discovery with verified guidance, authorised darshan booking with QR passes, a temple operations console, and honest crowd intelligence
 
-> **Status:** Milestone M0 (foundation) is complete. Product features arrive milestone by milestone; see [`docs/PROGRESS.md`](docs/PROGRESS.md) and [`docs/IMPLEMENTATION_ROADMAP.md`](docs/IMPLEMENTATION_ROADMAP.md).
+> **Status:** Milestone M0 (foundation) is complete. Product features arrive milestone by milestone; see [`docs/PROGRESS.md`](docs/PROGRESS.md) and [`docs/IMPLEMENTATION_ROADMAP.md`](docs/IMPLEMENTATION_ROADMAP.md)
 
 ## Repository layout
 
