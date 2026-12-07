@@ -1,10 +1,12 @@
 import type {
+  BestTimeToVisit,
   BookingMode,
   ContentSection,
   CrowdForecast,
   CrowdPattern,
   CurrentCrowd,
   Festival,
+  TripPlan,
   NaradAction,
   NaradIntent,
   NaradReply,
@@ -15,6 +17,7 @@ import type {
 } from "@mds/contracts";
 import { daysBetween, friendlyHour, friendlyTime, joinList, longDate } from "./format.js";
 import { PHRASES, type Phrases } from "./phrases.js";
+import { bestTimeExtras, tripReply } from "./trip.js";
 import type { Understood } from "./understand.js";
 
 /** Intents that need a temple to answer. */
@@ -66,6 +69,11 @@ export interface ComposeInput {
   festivals: FestivalFacts | null;
   /** Temple names to offer when Narad ji has to ask which temple. */
   exampleTemples: string[];
+  /** "Best time to visit" facts (busy festival days, the temple's tip) for BEST_TIME questions. */
+  bestTime?: BestTimeToVisit | null;
+  /** A planned trip (TRIP), or `tripAsk` when Narad ji needs the temples first. */
+  trip?: TripPlan | null;
+  tripAsk?: { answer: string; action: NaradAction } | null;
 }
 
 /**
@@ -85,6 +93,15 @@ export function compose(input: ComposeInput): NaradReply {
   for (const intent of input.intents) {
     if (TEMPLE_INTENTS.includes(intent)) continue;
     if (intent === "FESTIVALS") festivalsAnswer(input, P, locale, sections, answers, actions);
+    if (intent === "TRIP" && input.trip) {
+      const r = tripReply(input.trip, locale);
+      answers.push(...r.answers);
+      sections.push(...r.sections);
+      actions.push(...r.actions);
+    } else if (intent === "TRIP" && input.tripAsk) {
+      answers.push(input.tripAsk.answer);
+      actions.push(input.tripAsk.action);
+    }
     if (intent === "MY_BOOKINGS") {
       answers.push(P.myBookings);
       actions.push({ kind: "bookings", label: P.actBookings, href: "/bookings" });
@@ -205,41 +222,18 @@ function templeAnswer(
       break;
     }
     case "BEST_TIME": {
-      if (bestFromForecast(input, P, locale, t.name, answers, add)) break;
-      const pat = input.pattern?.pattern;
-      if (!pat) {
+      const had =
+        bestFromForecast(input, P, locale, t.name, answers, add) ||
+        bestFromPattern(input, P, locale, t, answers, add);
+      if (input.bestTime) {
+        const x = bestTimeExtras(input.bestTime, locale, had);
+        if (x.answer) answers.push(x.answer);
+        sections.push(...x.sections);
+        actions.push(x.action);
+      } else if (!had) {
         answers.push(P.bestNone(t.name));
         add(P.bestTitle, [P.bestNone(t.name)], null);
-        break;
       }
-      const restrict = input.u.dayOffset !== null ? input.day.weekday : null;
-      const cells = pat.value.cells
-        .filter((cell) => restrict === null || cell.weekday === restrict)
-        .sort((a, b) => a.p50 - b.p50 || a.weekday - b.weekday || a.hour - b.hour)
-        .slice(0, 3);
-      if (!cells.length) {
-        answers.push(P.bestNone(t.name));
-        add(P.bestTitle, [P.bestNone(t.name)], null);
-        break;
-      }
-      const times = joinList(
-        cells.map((cell) => P.weekdayHour(P.weekdays[cell.weekday]!, friendlyHour(cell.hour, locale))),
-        locale,
-      );
-      const simulated = pat.dataClass === "SIMULATED";
-      answers.push(P.bestFromPattern(t.name, times));
-      add(
-        P.bestTitle,
-        [
-          ...cells.map(
-            (cell) =>
-              `${P.weekdayHour(P.weekdays[cell.weekday]!, friendlyHour(cell.hour, locale))}: ${P.crowdWait(Math.round(cell.p50), Math.round(cell.p90))}`,
-          ),
-          P.bestPatternBasis(pat.value.weeks, simulated),
-        ],
-        null,
-        simulated ? "notice" : "normal",
-      );
       break;
     }
     case "BOOKING": {
@@ -538,6 +532,45 @@ function bestFromForecast(
     ],
     null,
     simulated || festival ? "notice" : "normal",
+  );
+  return true;
+}
+
+/** "Best time" from the usual weekday × hour pattern. False when there is no usable pattern. */
+function bestFromPattern(
+  input: ComposeInput,
+  P: Phrases,
+  locale: SupportedLocale,
+  t: TempleFacts,
+  answers: string[],
+  add: AddSection,
+): boolean {
+  const pat = input.pattern?.pattern;
+  if (!pat) return false;
+
+  const restrict = input.u.dayOffset !== null ? input.day.weekday : null;
+  const cells = pat.value.cells
+    .filter((cell) => restrict === null || cell.weekday === restrict)
+    .sort((a, b) => a.p50 - b.p50 || a.weekday - b.weekday || a.hour - b.hour)
+    .slice(0, 3);
+  if (!cells.length) return false;
+  const times = joinList(
+    cells.map((cell) => P.weekdayHour(P.weekdays[cell.weekday]!, friendlyHour(cell.hour, locale))),
+    locale,
+  );
+  const simulated = pat.dataClass === "SIMULATED";
+  answers.push(P.bestFromPattern(t.name, times));
+  add(
+    P.bestTitle,
+    [
+      ...cells.map(
+        (cell) =>
+          `${P.weekdayHour(P.weekdays[cell.weekday]!, friendlyHour(cell.hour, locale))}: ${P.crowdWait(Math.round(cell.p50), Math.round(cell.p90))}`,
+      ),
+      P.bestPatternBasis(pat.value.weeks, simulated),
+    ],
+    null,
+    simulated ? "notice" : "normal",
   );
   return true;
 }

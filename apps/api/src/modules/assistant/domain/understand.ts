@@ -6,6 +6,10 @@ import type { NaradIntent, SupportedLocale } from "@mds/contracts";
  */
 const RULES: [NaradIntent, RegExp][] = [
   [
+    "TRIP",
+    /\b(trip|tour|itinerary|plan|planning|planner|yatra|pilgrimage|journey|route\s+for|visit\s+both)\b|यात्रा|योजना|प्लान|टूर|तीर्थ|பயண|சுற்றுலா|திட்ட|யாத்திரை/,
+  ],
+  [
     "MY_BOOKINGS",
     /\b(my|meri|mera)\s+(booking|bookings|ticket|tickets|pass)\b|मेरी बुकिंग|मेरा टिकट|मेरी टिकट|என் முன்பதிவு|எனது முன்பதிவு|என் டிக்கெட்|எனது டிக்கெட்/,
   ],
@@ -73,7 +77,110 @@ export interface Understood {
   year: number | null;
   /** A month named in the question: a calendar month (0 = January) or this/next month. */
   month: { index: number } | { offset: 0 | 1 } | null;
+  /** Dates for a trip: "10 to 14 March", "March 10-14", "15 Dec", "for 4 days", "next week". */
+  range: TripRange;
   normalized: string;
+}
+
+export interface TripRange {
+  from: { month: number; day: number } | null;
+  to: { month: number; day: number } | null;
+  days: number | null;
+  /** Days from today when the start was given relatively ("tomorrow", "next week"). */
+  startOffset: number | null;
+}
+
+const MONTH_WORDS: [string, number][] = [
+  ["january", 0],
+  ["jan", 0],
+  ["जनवरी", 0],
+  ["ஜனவரி", 0],
+  ["february", 1],
+  ["feb", 1],
+  ["फ़रवरी", 1],
+  ["फरवरी", 1],
+  ["பிப்ரவரி", 1],
+  ["march", 2],
+  ["mar", 2],
+  ["मार्च", 2],
+  ["மார்ச்", 2],
+  ["april", 3],
+  ["apr", 3],
+  ["अप्रैल", 3],
+  ["ஏப்ரல்", 3],
+  ["may", 4],
+  ["मई", 4],
+  ["மே", 4],
+  ["june", 5],
+  ["jun", 5],
+  ["जून", 5],
+  ["ஜூன்", 5],
+  ["july", 6],
+  ["jul", 6],
+  ["जुलाई", 6],
+  ["ஜூலை", 6],
+  ["august", 7],
+  ["aug", 7],
+  ["अगस्त", 7],
+  ["ஆகஸ்ட்", 7],
+  ["september", 8],
+  ["sept", 8],
+  ["sep", 8],
+  ["सितंबर", 8],
+  ["सितम्बर", 8],
+  ["செப்டம்பர்", 8],
+  ["october", 9],
+  ["oct", 9],
+  ["अक्टूबर", 9],
+  ["अक्तूबर", 9],
+  ["அக்டோபர்", 9],
+  ["november", 10],
+  ["nov", 10],
+  ["नवंबर", 10],
+  ["नवम्बर", 10],
+  ["நவம்பர்", 10],
+  ["december", 11],
+  ["dec", 11],
+  ["दिसंबर", 11],
+  ["दिसम्बर", 11],
+  ["டிசம்பர்", 11],
+];
+const M = `(${[...MONTH_WORDS]
+  .sort((a, b) => b[0].length - a[0].length)
+  .map(([w]) => w)
+  .join("|")})`;
+const D = String.raw`(\d{1,2})(?:st|nd|rd|th)?`;
+const SEP = String.raw`\s*(?:-|–|to|till|until|and|से|तक|முதல்|வரை)\s*`;
+const monthIndex = (w: string) => MONTH_WORDS.find(([x]) => x === w)?.[1] ?? 0;
+const validDay = (d: number) => d >= 1 && d <= 31;
+
+export function rangeOf(text: string): TripRange {
+  const r: TripRange = { from: null, to: null, days: null, startOffset: null };
+  let m: RegExpExecArray | null;
+  if ((m = new RegExp(`${D}\\s+(?:of\\s+)?${M}${SEP}${D}\\s+(?:of\\s+)?${M}`).exec(text))) {
+    r.from = { day: Number(m[1]), month: monthIndex(m[2]!) };
+    r.to = { day: Number(m[3]), month: monthIndex(m[4]!) };
+  } else if ((m = new RegExp(`${D}${SEP}${D}\\s+(?:of\\s+)?${M}`).exec(text))) {
+    r.from = { day: Number(m[1]), month: monthIndex(m[3]!) };
+    r.to = { day: Number(m[2]), month: monthIndex(m[3]!) };
+  } else if ((m = new RegExp(`${M}\\s+${D}${SEP}${D}(?!\\d)`).exec(text))) {
+    r.from = { day: Number(m[2]), month: monthIndex(m[1]!) };
+    r.to = { day: Number(m[3]), month: monthIndex(m[1]!) };
+  } else if ((m = new RegExp(`${D}\\s+(?:of\\s+)?${M}(?![a-z])`).exec(text))) {
+    r.from = { day: Number(m[1]), month: monthIndex(m[2]!) };
+  } else if ((m = new RegExp(`${M}\\s+${D}(?!\\d)`).exec(text))) {
+    r.from = { day: Number(m[2]), month: monthIndex(m[1]!) };
+  }
+  if (r.from && !validDay(r.from.day)) r.from = null;
+  if (r.to && !validDay(r.to.day)) r.to = null;
+  const days = /(\d{1,2})\s*(?:days?|din|दिन|நாள்|நாட்கள்)/.exec(text);
+  if (days) r.days = Math.min(14, Math.max(1, Number(days[1])));
+  if (!r.from) {
+    if (/\bnext\s+week\b|agle\s+hafte|अगले हफ्ते|अगले सप्ताह|அடுத்த வாரம்/.test(text)) r.startOffset = 7;
+    else if (/\b(tomorrow|kal)\b|कल|நாளை/.test(text)) r.startOffset = 1;
+    else if (/\b(today|aaj)\b|आज|இன்று/.test(text)) r.startOffset = 0;
+  }
+  return r;
 }
 
 const MONTHS: RegExp[] = [
@@ -135,6 +242,7 @@ export function understand(question: string, preferred: SupportedLocale): Unders
     dayOffset,
     year: y ? Number(y[1]) : null,
     month: monthOf(normalized),
+    range: rangeOf(normalized),
     normalized,
   };
 }
@@ -254,19 +362,168 @@ export const TEMPLE_ALIASES: Record<string, string[]> = {
     "वृंदावन",
     "பிருந்தாவ",
   ],
+  "shri-ram-janmabhoomi-mandir-ayodhya": [
+    "ayodhya",
+    "ram mandir",
+    "ram lalla",
+    "ramlalla",
+    "janmabhoomi",
+    "अयोध्या",
+    "राम मंदिर",
+    "रामलला",
+    "राम लला",
+    "அயோத்தி",
+    "ராமர் கோயில்",
+  ],
+  "baba-baidyanath-dham-deoghar": [
+    "baidyanath",
+    "baidhyanath",
+    "vaidyanath",
+    "baba dham",
+    "babadham",
+    "deoghar",
+    "बैद्यनाथ",
+    "वैद्यनाथ",
+    "बाबा धाम",
+    "देवघर",
+    "வைத்தியநாத",
+    "தேவ்கர்",
+  ],
+  "kedarnath-temple": ["kedarnath", "kedar", "केदारनाथ", "केदार", "கேதார்நாத"],
+  "badrinath-temple": ["badrinath", "badri", "badrinarayan", "बद्रीनाथ", "बदरीनाथ", "बद्री", "பத்ரிநாத"],
+  "omkareshwar-jyotirlinga": [
+    "omkareshwar",
+    "onkareshwar",
+    "omkar",
+    "ओंकारेश्वर",
+    "ओमकारेश्वर",
+    "ஓம்காரேஷ்வர",
+    "ஓம்காரேஸ்வர",
+  ],
+  "trimbakeshwar-jyotirlinga-nashik": [
+    "trimbakeshwar",
+    "trimbak",
+    "tryambakeshwar",
+    "त्र्यंबकेश्वर",
+    "त्र्यम्बकेश्वर",
+    "त्रयंबकेश्वर",
+    "திரிம்பகேஷ்வர",
+    "திரியம்பகேஸ்வர",
+  ],
+  "srisailam-mallikarjuna-temple": [
+    "srisailam",
+    "srisaila",
+    "mallikarjun",
+    "श्रीशैलम",
+    "मल्लिकार्जुन",
+    "ஸ்ரீசைலம்",
+    "மல்லிகார்ஜுன",
+  ],
+  "sree-padmanabhaswamy-temple-thiruvananthapuram": [
+    "padmanabha",
+    "padmanabhaswamy",
+    "trivandrum",
+    "thiruvananthapuram",
+    "पद्मनाभ",
+    "तिरुवनंतपुरम",
+    "பத்மநாப",
+    "திருவனந்தபுர",
+  ],
+  "sri-ranganathaswamy-temple-srirangam": [
+    "srirangam",
+    "ranganatha",
+    "ranganathaswamy",
+    "रंगनाथ",
+    "श्रीरंगम",
+    "ஸ்ரீரங்க",
+    "திருவரங்க",
+    "ரங்கநாத",
+  ],
+  "kanaka-durga-temple-vijayawada": [
+    "kanaka durga",
+    "kanakadurga",
+    "vijayawada",
+    "indrakeeladri",
+    "कनक दुर्गा",
+    "विजयवाड़ा",
+    "கனக துர்கா",
+    "கனகதுர்கா",
+    "விஜயவாடா",
+  ],
+  "dakshineswar-kali-temple-kolkata": ["dakshineswar", "dakshineshwar", "दक्षिणेश्वर", "தட்சிணேஸ்வர"],
+  "tulja-bhavani-temple-tuljapur": [
+    "tulja bhavani",
+    "tuljabhavani",
+    "tuljapur",
+    "तुलजा भवानी",
+    "तुळजा भवानी",
+    "तुलजापुर",
+    "துல்ஜா பவானி",
+  ],
+  "swaminarayan-akshardham-delhi": ["akshardham", "अक्षरधाम", "அக்ஷர்தாம்"],
+  "ambaji-mata-temple": ["ambaji", "amba ji", "arasuri", "अंबाजी", "अम्बाजी", "அம்பாஜி"],
+  "shrinathji-temple-nathdwara": [
+    "shrinathji",
+    "shreenathji",
+    "nathdwara",
+    "श्रीनाथजी",
+    "नाथद्वारा",
+    "ஸ்ரீநாத்ஜி",
+    "நாத்துவாரா",
+  ],
+  "vitthal-rukmini-mandir-pandharpur": [
+    "pandharpur",
+    "vitthal",
+    "vithoba",
+    "vitthala",
+    "पंढरपुर",
+    "विट्ठल",
+    "विठोबा",
+    "பண்டரிபுர",
+    "விட்டல",
+  ],
+  "yadadri-lakshmi-narasimha-temple": [
+    "yadadri",
+    "yadagirigutta",
+    "yadagiri",
+    "यादाद्री",
+    "यादगिरिगुट्टा",
+    "யாதாத்ரி",
+    "யாதகிரி",
+  ],
+  "palani-murugan-temple": ["palani", "pazhani", "dhandayuthapani", "पलनी", "पळनी", "பழனி", "தண்டாயுதபாணி"],
 };
+
+/** Every temple named in a question, in the order they are mentioned (for trips). */
+export function findTemples(normalized: string, names: Map<string, string>): string[] {
+  const found: { slug: string; at: number }[] = [];
+  for (const [slug, name] of names) {
+    const words = templeWords(slug, name);
+    let at = -1;
+    for (const w of words) {
+      const i = normalized.indexOf(w.toLowerCase());
+      if (i >= 0 && (at < 0 || i < at)) at = i;
+    }
+    if (at >= 0) found.push({ slug, at });
+  }
+  return found.sort((a, b) => a.at - b.at).map((f) => f.slug);
+}
+
+function templeWords(slug: string, name: string): string[] {
+  return [
+    ...(TEMPLE_ALIASES[slug] ?? []),
+    ...name
+      .toLowerCase()
+      .split(/[\s,()-]+/)
+      .filter((w) => w.length >= 5 && !GENERIC.has(w)),
+  ];
+}
 
 /** Finds the temple a question is about; `names` are the published temples (slug → name). */
 export function findTemple(normalized: string, names: Map<string, string>): string | null {
   let best: { slug: string; score: number } | null = null;
   for (const [slug, name] of names) {
-    const words = [
-      ...(TEMPLE_ALIASES[slug] ?? []),
-      ...name
-        .toLowerCase()
-        .split(/[\s,()-]+/)
-        .filter((w) => w.length >= 5 && !GENERIC.has(w)),
-    ];
+    const words = templeWords(slug, name);
     const score = words.reduce((s, w) => (normalized.includes(w.toLowerCase()) ? s + w.length : s), 0);
     if (score > 0 && (!best || score > best.score)) best = { slug, score };
   }
@@ -282,4 +539,5 @@ const GENERIC = new Set([
   "swamy",
   "devasthanam",
   "jyotirlinga",
+  "arulmigu",
 ]);

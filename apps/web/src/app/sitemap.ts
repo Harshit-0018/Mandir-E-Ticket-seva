@@ -22,6 +22,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     entry("/", { changeFrequency: "weekly", priority: 1 }),
     entry("/temples", { changeFrequency: "daily", priority: 0.8 }),
     entry("/festivals", { changeFrequency: "monthly", priority: 0.7 }),
+    entry("/trip-planner", { changeFrequency: "monthly", priority: 0.7 }),
     entry("/narad", { changeFrequency: "monthly", priority: 0.6 }),
     entry("/about", { changeFrequency: "monthly", priority: 0.4 }),
     entry("/privacy", { changeFrequency: "yearly", priority: 0.2 }),
@@ -31,6 +32,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         lastModified: new Date(t.publishedAt),
         changeFrequency: "weekly",
         priority: 0.7,
+      }),
+    ),
+    ...temples.map((t) =>
+      entry(`/temples/${t.slug}/best-time-to-visit`, {
+        lastModified: new Date(t.publishedAt),
+        changeFrequency: "weekly",
+        priority: 0.6,
       }),
     ),
   ];

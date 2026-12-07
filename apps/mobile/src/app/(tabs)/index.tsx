@@ -72,6 +72,15 @@ export default function TemplesScreen() {
       }}
     >
       <Hero title={t("web.heroTitle")} subtitle={t("search.subtitle")} />
+      <Link href="/trip" asChild>
+        <Pressable
+          accessibilityRole="link"
+          style={{ backgroundColor: c.accent, borderRadius: 18, padding: space.md, gap: 2 }}
+        >
+          <Text style={{ color: c.onAccent, fontWeight: "800", fontSize: 18 }}>{t("trip.homeTitle")} →</Text>
+          <Text style={{ color: c.onAccent }}>{t("trip.homeText")}</Text>
+        </Pressable>
+      </Link>
       <Field
         label={t("web.searchLabel")}
         placeholder={t("web.searchPlaceholder")}

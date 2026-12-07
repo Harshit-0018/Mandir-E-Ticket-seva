@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import type { ReactNode } from "react";
-import { isLocale, LOCALES } from "@mds/i18n";
+import { clientMessages, isLocale, LOCALES } from "@mds/i18n";
 import { NaradFab } from "@/components/narad-fab";
 import { OfflineBanner } from "@/components/offline-banner";
 import { SiteFooter, SiteHeader } from "@/components/site-chrome";
@@ -54,7 +54,7 @@ export default async function RootLayout({
   return (
     <html lang={raw}>
       <body className="flex min-h-dvh flex-col">
-        <LocaleProvider locale={raw}>
+        <LocaleProvider locale={raw} messages={clientMessages(raw)}>
           <a
             href="#main"
             className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-surface focus:px-4 focus:py-2 focus:shadow"

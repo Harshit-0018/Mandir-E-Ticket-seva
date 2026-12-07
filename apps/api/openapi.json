@@ -19364,7 +19364,9 @@
                               "directions",
                               "festivals",
                               "bookings",
-                              "website"
+                              "website",
+                              "trip",
+                              "best-time"
                             ]
                           },
                           "label": {
@@ -19423,7 +19425,8 @@
                           "DIRECTIONS",
                           "ABOUT",
                           "FESTIVALS",
-                          "MY_BOOKINGS"
+                          "MY_BOOKINGS",
+                          "TRIP"
                         ]
                       }
                     },
@@ -19462,6 +19465,976 @@
         "summary": "Ask Narad ji, the pilgrimage assistant (answers only from verified temple, crowd and festival data)",
         "tags": [
           "assistant"
+        ]
+      }
+    },
+    "/v1/trips/plan": {
+      "get": {
+        "operationId": "PlanningController_plan",
+        "parameters": [
+          {
+            "name": "temples",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "from",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+            }
+          },
+          {
+            "name": "to",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+            }
+          },
+          {
+            "name": "locale",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": "en",
+              "type": "string",
+              "enum": [
+                "en",
+                "hi",
+                "ta"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "from": {
+                      "type": "string",
+                      "format": "date",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                    },
+                    "to": {
+                      "type": "string",
+                      "format": "date",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                    },
+                    "requestedTo": {
+                      "nullable": true,
+                      "type": "string",
+                      "format": "date",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                    },
+                    "days": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "date": {
+                            "type": "string",
+                            "format": "date",
+                            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                          },
+                          "weekday": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 6
+                          },
+                          "travel": {
+                            "nullable": true,
+                            "type": "object",
+                            "properties": {
+                              "fromSlug": {
+                                "type": "string"
+                              },
+                              "fromName": {
+                                "type": "string"
+                              },
+                              "km": {
+                                "type": "number",
+                                "minimum": 0
+                              },
+                              "roadKmApprox": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 9007199254740991
+                              },
+                              "hoursApprox": {
+                                "type": "number",
+                                "minimum": 0
+                              },
+                              "long": {
+                                "type": "boolean"
+                              }
+                            },
+                            "required": [
+                              "fromSlug",
+                              "fromName",
+                              "km",
+                              "roadKmApprox",
+                              "hoursApprox",
+                              "long"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "stops": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "temple": {
+                                  "type": "object",
+                                  "properties": {
+                                    "slug": {
+                                      "type": "string"
+                                    },
+                                    "name": {
+                                      "type": "string"
+                                    },
+                                    "city": {
+                                      "type": "string"
+                                    },
+                                    "stateCode": {
+                                      "type": "string",
+                                      "enum": [
+                                        "AN",
+                                        "AP",
+                                        "AR",
+                                        "AS",
+                                        "BR",
+                                        "CH",
+                                        "CG",
+                                        "DH",
+                                        "DL",
+                                        "GA",
+                                        "GJ",
+                                        "HR",
+                                        "HP",
+                                        "JK",
+                                        "JH",
+                                        "KA",
+                                        "KL",
+                                        "LA",
+                                        "LD",
+                                        "MP",
+                                        "MH",
+                                        "MN",
+                                        "ML",
+                                        "MZ",
+                                        "NL",
+                                        "OD",
+                                        "PY",
+                                        "PB",
+                                        "RJ",
+                                        "SK",
+                                        "TN",
+                                        "TS",
+                                        "TR",
+                                        "UP",
+                                        "UK",
+                                        "WB"
+                                      ]
+                                    },
+                                    "lat": {
+                                      "type": "number"
+                                    },
+                                    "lng": {
+                                      "type": "number"
+                                    },
+                                    "bookingMode": {
+                                      "type": "string",
+                                      "enum": [
+                                        "NATIVE",
+                                        "EXTERNAL_OFFICIAL",
+                                        "INFO_ONLY",
+                                        "DEMO"
+                                      ]
+                                    }
+                                  },
+                                  "required": [
+                                    "slug",
+                                    "name",
+                                    "city",
+                                    "stateCode",
+                                    "lat",
+                                    "lng",
+                                    "bookingMode"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                "travel": {
+                                  "nullable": true,
+                                  "type": "object",
+                                  "properties": {
+                                    "fromSlug": {
+                                      "type": "string"
+                                    },
+                                    "fromName": {
+                                      "type": "string"
+                                    },
+                                    "km": {
+                                      "type": "number",
+                                      "minimum": 0
+                                    },
+                                    "roadKmApprox": {
+                                      "type": "integer",
+                                      "minimum": 0,
+                                      "maximum": 9007199254740991
+                                    },
+                                    "hoursApprox": {
+                                      "type": "number",
+                                      "minimum": 0
+                                    },
+                                    "long": {
+                                      "type": "boolean"
+                                    }
+                                  },
+                                  "required": [
+                                    "fromSlug",
+                                    "fromName",
+                                    "km",
+                                    "roadKmApprox",
+                                    "hoursApprox",
+                                    "long"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                "opening": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "properties": {
+                                      "opens": {
+                                        "type": "string"
+                                      },
+                                      "closes": {
+                                        "type": "string"
+                                      },
+                                      "label": {
+                                        "type": "string"
+                                      }
+                                    },
+                                    "required": [
+                                      "opens",
+                                      "closes",
+                                      "label"
+                                    ],
+                                    "additionalProperties": false
+                                  }
+                                },
+                                "timingsKnown": {
+                                  "type": "boolean"
+                                },
+                                "timingsNote": {
+                                  "nullable": true,
+                                  "type": "string"
+                                },
+                                "calmer": {
+                                  "type": "object",
+                                  "properties": {
+                                    "basis": {
+                                      "type": "string",
+                                      "enum": [
+                                        "FORECAST",
+                                        "PATTERN",
+                                        "NONE"
+                                      ]
+                                    },
+                                    "dataClass": {
+                                      "nullable": true,
+                                      "type": "string",
+                                      "enum": [
+                                        "OBSERVED",
+                                        "ESTIMATED",
+                                        "HISTORICAL",
+                                        "FORECAST",
+                                        "SIMULATED"
+                                      ]
+                                    },
+                                    "asOf": {
+                                      "nullable": true,
+                                      "type": "string",
+                                      "format": "date-time",
+                                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                                    },
+                                    "hours": {
+                                      "maxItems": 3,
+                                      "type": "array",
+                                      "items": {
+                                        "type": "object",
+                                        "properties": {
+                                          "hour": {
+                                            "type": "integer",
+                                            "minimum": 0,
+                                            "maximum": 23
+                                          },
+                                          "lo": {
+                                            "type": "number",
+                                            "minimum": 0
+                                          },
+                                          "hi": {
+                                            "type": "number",
+                                            "minimum": 0
+                                          }
+                                        },
+                                        "required": [
+                                          "hour",
+                                          "lo",
+                                          "hi"
+                                        ],
+                                        "additionalProperties": false
+                                      }
+                                    }
+                                  },
+                                  "required": [
+                                    "basis",
+                                    "dataClass",
+                                    "asOf",
+                                    "hours"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                "festivals": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "properties": {
+                                      "key": {
+                                        "type": "string"
+                                      },
+                                      "name": {
+                                        "type": "string"
+                                      },
+                                      "busy": {
+                                        "type": "boolean"
+                                      },
+                                      "atTemple": {
+                                        "type": "boolean"
+                                      }
+                                    },
+                                    "required": [
+                                      "key",
+                                      "name",
+                                      "busy",
+                                      "atTemple"
+                                    ],
+                                    "additionalProperties": false
+                                  }
+                                },
+                                "booking": {
+                                  "type": "object",
+                                  "properties": {
+                                    "mode": {
+                                      "type": "string",
+                                      "enum": [
+                                        "NATIVE",
+                                        "EXTERNAL_OFFICIAL",
+                                        "INFO_ONLY",
+                                        "DEMO"
+                                      ]
+                                    },
+                                    "officialUrl": {
+                                      "nullable": true,
+                                      "type": "string"
+                                    },
+                                    "darshanType": {
+                                      "nullable": true,
+                                      "type": "string"
+                                    },
+                                    "slots": {
+                                      "maxItems": 3,
+                                      "type": "array",
+                                      "items": {
+                                        "type": "object",
+                                        "properties": {
+                                          "slotId": {
+                                            "type": "string",
+                                            "format": "uuid",
+                                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                          },
+                                          "localStart": {
+                                            "type": "string"
+                                          },
+                                          "localEnd": {
+                                            "type": "string"
+                                          },
+                                          "state": {
+                                            "type": "string",
+                                            "enum": [
+                                              "AVAILABLE",
+                                              "FILLING_FAST",
+                                              "FULL"
+                                            ]
+                                          }
+                                        },
+                                        "required": [
+                                          "slotId",
+                                          "localStart",
+                                          "localEnd",
+                                          "state"
+                                        ],
+                                        "additionalProperties": false
+                                      }
+                                    }
+                                  },
+                                  "required": [
+                                    "mode",
+                                    "officialUrl",
+                                    "darshanType",
+                                    "slots"
+                                  ],
+                                  "additionalProperties": false
+                                }
+                              },
+                              "required": [
+                                "temple",
+                                "travel",
+                                "opening",
+                                "timingsKnown",
+                                "timingsNote",
+                                "calmer",
+                                "festivals",
+                                "booking"
+                              ],
+                              "additionalProperties": false
+                            }
+                          },
+                          "beyondRequested": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "date",
+                          "weekday",
+                          "travel",
+                          "stops",
+                          "beyondRequested"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "daysNeeded": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "spareDays": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "totalKmApprox": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "warnings": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "code": {
+                            "type": "string",
+                            "enum": [
+                              "NOT_ENOUGH_DAYS",
+                              "CLOSED_MOVED",
+                              "BUSY_FESTIVAL",
+                              "LONG_JOURNEY",
+                              "DEMO_TEMPLE"
+                            ]
+                          },
+                          "temple": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "date": {
+                            "nullable": true,
+                            "type": "string",
+                            "format": "date",
+                            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                          },
+                          "detail": {
+                            "nullable": true,
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "code",
+                          "temple",
+                          "date",
+                          "detail"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "unknown": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "locale": {
+                      "type": "string",
+                      "enum": [
+                        "en",
+                        "hi",
+                        "ta"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "from",
+                    "to",
+                    "requestedTo",
+                    "days",
+                    "daysNeeded",
+                    "spareDays",
+                    "totalKmApprox",
+                    "warnings",
+                    "unknown",
+                    "locale"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "summary": "Plan a pilgrimage of 1–5 temples: travel order, days, calmer hours (with data class), festivals, booking links",
+        "tags": [
+          "planning"
+        ]
+      }
+    },
+    "/v1/catalog/temples/{slug}/best-time": {
+      "get": {
+        "operationId": "PlanningController_best",
+        "parameters": [
+          {
+            "name": "slug",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "locale",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": "en",
+              "type": "string",
+              "enum": [
+                "en",
+                "hi",
+                "ta"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "temple": {
+                      "type": "object",
+                      "properties": {
+                        "slug": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "city": {
+                          "type": "string"
+                        },
+                        "stateCode": {
+                          "type": "string",
+                          "enum": [
+                            "AN",
+                            "AP",
+                            "AR",
+                            "AS",
+                            "BR",
+                            "CH",
+                            "CG",
+                            "DH",
+                            "DL",
+                            "GA",
+                            "GJ",
+                            "HR",
+                            "HP",
+                            "JK",
+                            "JH",
+                            "KA",
+                            "KL",
+                            "LA",
+                            "LD",
+                            "MP",
+                            "MH",
+                            "MN",
+                            "ML",
+                            "MZ",
+                            "NL",
+                            "OD",
+                            "PY",
+                            "PB",
+                            "RJ",
+                            "SK",
+                            "TN",
+                            "TS",
+                            "TR",
+                            "UP",
+                            "UK",
+                            "WB"
+                          ]
+                        },
+                        "bookingMode": {
+                          "type": "string",
+                          "enum": [
+                            "NATIVE",
+                            "EXTERNAL_OFFICIAL",
+                            "INFO_ONLY",
+                            "DEMO"
+                          ]
+                        },
+                        "officialWebsite": {
+                          "nullable": true,
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "slug",
+                        "name",
+                        "city",
+                        "stateCode",
+                        "bookingMode",
+                        "officialWebsite"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "timings": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "days": {
+                            "type": "array",
+                            "items": {
+                              "type": "integer",
+                              "minimum": -9007199254740991,
+                              "maximum": 9007199254740991
+                            }
+                          },
+                          "opens": {
+                            "type": "string"
+                          },
+                          "closes": {
+                            "type": "string"
+                          },
+                          "label": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "days",
+                          "opens",
+                          "closes",
+                          "label"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "timingsNote": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "visitingTips": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "crowd": {
+                      "nullable": true,
+                      "type": "object",
+                      "properties": {
+                        "dataClass": {
+                          "type": "string",
+                          "enum": [
+                            "OBSERVED",
+                            "ESTIMATED",
+                            "HISTORICAL",
+                            "FORECAST",
+                            "SIMULATED"
+                          ]
+                        },
+                        "weeks": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        "asOf": {
+                          "type": "string",
+                          "format": "date-time",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                        },
+                        "quietest": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "weekday": {
+                                "type": "integer",
+                                "minimum": -9007199254740991,
+                                "maximum": 9007199254740991
+                              },
+                              "hour": {
+                                "type": "integer",
+                                "minimum": -9007199254740991,
+                                "maximum": 9007199254740991
+                              },
+                              "p50": {
+                                "type": "number"
+                              },
+                              "p90": {
+                                "type": "number"
+                              }
+                            },
+                            "required": [
+                              "weekday",
+                              "hour",
+                              "p50",
+                              "p90"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "busiest": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "weekday": {
+                                "type": "integer",
+                                "minimum": -9007199254740991,
+                                "maximum": 9007199254740991
+                              },
+                              "hour": {
+                                "type": "integer",
+                                "minimum": -9007199254740991,
+                                "maximum": 9007199254740991
+                              },
+                              "p50": {
+                                "type": "number"
+                              },
+                              "p90": {
+                                "type": "number"
+                              }
+                            },
+                            "required": [
+                              "weekday",
+                              "hour",
+                              "p50",
+                              "p90"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "byWeekday": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "weekday": {
+                                "type": "integer",
+                                "minimum": -9007199254740991,
+                                "maximum": 9007199254740991
+                              },
+                              "p50": {
+                                "type": "number"
+                              }
+                            },
+                            "required": [
+                              "weekday",
+                              "p50"
+                            ],
+                            "additionalProperties": false
+                          }
+                        }
+                      },
+                      "required": [
+                        "dataClass",
+                        "weeks",
+                        "asOf",
+                        "quietest",
+                        "busiest",
+                        "byWeekday"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "nextDays": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "date": {
+                            "type": "string",
+                            "format": "date",
+                            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                          },
+                          "hours": {
+                            "maxItems": 3,
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "hour": {
+                                  "type": "integer",
+                                  "minimum": 0,
+                                  "maximum": 23
+                                },
+                                "lo": {
+                                  "type": "number",
+                                  "minimum": 0
+                                },
+                                "hi": {
+                                  "type": "number",
+                                  "minimum": 0
+                                }
+                              },
+                              "required": [
+                                "hour",
+                                "lo",
+                                "hi"
+                              ],
+                              "additionalProperties": false
+                            }
+                          },
+                          "festival": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "dataClass": {
+                            "type": "string",
+                            "enum": [
+                              "OBSERVED",
+                              "ESTIMATED",
+                              "HISTORICAL",
+                              "FORECAST",
+                              "SIMULATED"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "date",
+                          "hours",
+                          "festival",
+                          "dataClass"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "festivals": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "key": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "startsOn": {
+                            "type": "string",
+                            "format": "date",
+                            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                          },
+                          "endsOn": {
+                            "type": "string",
+                            "format": "date",
+                            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                          },
+                          "busy": {
+                            "type": "boolean"
+                          },
+                          "note": {
+                            "nullable": true,
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "key",
+                          "name",
+                          "startsOn",
+                          "endsOn",
+                          "busy",
+                          "note"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "busyMonths": {
+                      "type": "array",
+                      "items": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 12
+                      }
+                    },
+                    "locale": {
+                      "type": "string",
+                      "enum": [
+                        "en",
+                        "hi",
+                        "ta"
+                      ]
+                    },
+                    "generatedAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                    }
+                  },
+                  "required": [
+                    "temple",
+                    "timings",
+                    "timingsNote",
+                    "visitingTips",
+                    "crowd",
+                    "nextDays",
+                    "festivals",
+                    "busyMonths",
+                    "locale",
+                    "generatedAt"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "summary": "Best time to visit a temple: opening hours, usual waits, festival days",
+        "tags": [
+          "planning"
         ]
       }
     },
