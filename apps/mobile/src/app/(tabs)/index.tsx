@@ -12,10 +12,13 @@ import {
   Loading,
   Notice,
   Screen,
+  SegmentTabs,
   Small,
   Text,
 } from "@/components/ui";
-import { commonsThumb, stateName } from "@/lib/format";
+import { CrowdPill } from "@/components/crowd-pill";
+import { stateName } from "@/lib/format";
+import { commonsSource } from "@/lib/images";
 import { useI18n } from "@/lib/i18n";
 import { api } from "@/lib/session";
 import { space, useColors } from "@/lib/theme";
@@ -27,13 +30,22 @@ export default function TemplesScreen() {
   const [items, setItems] = useState<TempleSummary[] | null>(null);
   const [error, setError] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
+  const [deity, setDeity] = useState("");
+  const [deities, setDeities] = useState<string[]>([]);
+
+  useEffect(() => {
+    api
+      .GET("/v1/catalog/facets")
+      .then(({ data }) => data && setDeities(data.deities.slice(0, 10).map((d) => d.name)))
+      .catch(() => undefined);
+  }, []);
 
   const load = useCallback(
     async (query: string) => {
       setError(false);
       try {
         const { data } = await api.GET("/v1/catalog/temples", {
-          params: { query: { q: query || undefined, locale, pageSize: 50 } },
+          params: { query: { q: query || undefined, deity: deity || undefined, locale, pageSize: 50 } },
         });
         if (data) setItems(data.items);
         else setError(true);
@@ -41,7 +53,7 @@ export default function TemplesScreen() {
         setError(true);
       }
     },
-    [locale],
+    [locale, deity],
   );
 
   useEffect(() => {
@@ -68,6 +80,14 @@ export default function TemplesScreen() {
         returnKeyType="search"
         autoCorrect={false}
       />
+      {deities.length > 0 && (
+        <SegmentTabs
+          label={t("search.byDeity")}
+          items={[{ key: "", label: t("search.allDeities") }, ...deities.map((d) => ({ key: d, label: d }))]}
+          value={deity}
+          onChange={setDeity}
+        />
+      )}
       {error && <Notice tone="error">{t("web.apiUnavailable")}</Notice>}
       {!items && !error && <Loading label={t("bookings.loading")} />}
       {items && (
@@ -82,7 +102,7 @@ export default function TemplesScreen() {
             <Card style={{ padding: 0, overflow: "hidden" }}>
               {temple.image ? (
                 <Image
-                  source={{ uri: commonsThumb(temple.image.url, 500) }}
+                  source={commonsSource(temple.image.url, 500)}
                   accessibilityIgnoresInvertColors
                   alt={temple.image.alt}
                   style={{ width: "100%", aspectRatio: 16 / 9, backgroundColor: c.surfaceMuted }}
@@ -109,6 +129,7 @@ export default function TemplesScreen() {
                   {temple.city}, {stateName(temple.stateCode, locale)}
                 </Small>
                 <Body numberOfLines={2}>{temple.shortDescription}</Body>
+                <CrowdPill slug={temple.slug} />
               </View>
             </Card>
           </Pressable>

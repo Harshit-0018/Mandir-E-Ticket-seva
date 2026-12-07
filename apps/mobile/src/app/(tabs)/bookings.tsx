@@ -3,16 +3,31 @@ import type { MessageKey } from "@mds/i18n";
 import { router, useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
 import { Pressable, View } from "react-native";
-import { Badge, Body, Button, Card, Choices, Heading, Loading, Notice, Screen, Small } from "@/components/ui";
+import {
+  Badge,
+  Body,
+  Button,
+  Card,
+  DateBlock,
+  Heading,
+  Loading,
+  Notice,
+  Screen,
+  SegmentTabs,
+  Small,
+  Text,
+  untilText,
+} from "@/components/ui";
 import { formatClock, formatDate, formatTime } from "@/lib/format";
 import { useI18n } from "@/lib/i18n";
 import { savedPasses } from "@/lib/passes";
 import { api, problemText, useSession } from "@/lib/session";
-import { space } from "@/lib/theme";
+import { cardShadow, radius, space, useColors } from "@/lib/theme";
 
 type When = "upcoming" | "past";
 
 export default function BookingsScreen() {
+  const c = useColors();
   const { t, locale } = useI18n();
   const { session } = useSession();
   const [when, setWhen] = useState<When>("upcoming");
@@ -81,15 +96,17 @@ export default function BookingsScreen() {
         setRefreshing(false);
       }}
     >
-      <Choices
+      <SegmentTabs
         label={t("app.show")}
-        options={["upcoming", "past"] as const}
+        items={[
+          { key: "upcoming" as const, label: t("bookings.upcoming") },
+          { key: "past" as const, label: t("bookings.past") },
+        ]}
         value={when}
         onChange={(w) => {
           setItems(null);
           setWhen(w);
         }}
-        render={(w) => t(`bookings.${w}`)}
       />
       {offline && <Notice>{t("app.offlineBookings")}</Notice>}
       {error && <Notice tone="error">{error}</Notice>}
@@ -149,32 +166,62 @@ export default function BookingsScreen() {
           <Button kind="secondary" label={t("bookings.findTemple")} onPress={() => router.navigate("/")} />
         </Card>
       )}
-      {items?.map((b) => (
-        <Pressable
-          key={b.ref}
-          accessibilityRole="link"
-          accessibilityLabel={`${b.slot.darshanType.name} · ${b.slot.temple.name}`}
-          onPress={() => router.push({ pathname: "/bookings/[ref]", params: { ref: b.ref } })}
-        >
-          <Card>
-            <View style={{ flexDirection: "row", gap: space.sm, flexWrap: "wrap" }}>
-              <Badge
-                label={t(`bookings.status.${b.status}` as MessageKey)}
-                tone={b.status === "CONFIRMED" ? "success" : "neutral"}
-              />
-              {b.slot.temple.bookingMode === "DEMO" && <Badge label={t("search.demoBadge")} tone="warning" />}
+      {items?.map((b) => {
+        const starts =
+          b.status === "CONFIRMED" && when === "upcoming" ? untilText(t, b.slot.startsAt, Date.now()) : null;
+        return (
+          <Pressable
+            key={b.ref}
+            accessibilityRole="link"
+            accessibilityLabel={`${b.slot.darshanType.name} · ${b.slot.temple.name}`}
+            onPress={() => router.push({ pathname: "/bookings/[ref]", params: { ref: b.ref } })}
+            style={[
+              {
+                flexDirection: "row",
+                gap: space.md,
+                backgroundColor: c.surface,
+                borderRadius: radius.lg,
+                padding: space.md,
+              },
+              cardShadow,
+            ]}
+          >
+            <DateBlock localDate={b.slot.localDate} locale={locale} />
+            <View
+              style={{
+                flex: 1,
+                gap: 4,
+                borderLeftWidth: 2,
+                borderStyle: "dashed",
+                borderColor: c.border,
+                paddingLeft: space.md,
+              }}
+            >
+              <View style={{ flexDirection: "row", gap: space.sm, flexWrap: "wrap", alignItems: "center" }}>
+                <Badge
+                  label={t(`bookings.status.${b.status}` as MessageKey)}
+                  tone={b.status === "CONFIRMED" ? "success" : "neutral"}
+                />
+                {b.slot.temple.bookingMode === "DEMO" && (
+                  <Badge label={t("search.demoBadge")} tone="warning" />
+                )}
+              </View>
+              {starts && (
+                <Text style={{ color: c.primary, fontWeight: "700", fontSize: 14 }}>
+                  {t("bookings.startsIn", { time: starts })}
+                </Text>
+              )}
+              <Heading level={3}>
+                {b.slot.darshanType.name} · {b.slot.temple.name}
+              </Heading>
+              <Body>{slotWhen(b.slot)}</Body>
+              <Small>
+                {b.pax === 1 ? t("bookings.person") : t("bookings.people", { count: b.pax })} · {b.ref}
+              </Small>
             </View>
-            <Heading level={3}>
-              {b.slot.darshanType.name} · {b.slot.temple.name}
-            </Heading>
-            <Body>{slotWhen(b.slot)}</Body>
-            <Small>
-              {b.pax === 1 ? t("bookings.person") : t("bookings.people", { count: b.pax })} ·{" "}
-              {t("bookings.ref")}: {b.ref}
-            </Small>
-          </Card>
-        </Pressable>
-      ))}
+          </Pressable>
+        );
+      })}
     </Screen>
   );
 }

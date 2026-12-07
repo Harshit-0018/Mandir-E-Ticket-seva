@@ -2,20 +2,35 @@ import type { Booking, BookingPass } from "@mds/contracts";
 import type { MessageKey } from "@mds/i18n";
 import { useLocalSearchParams } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
-import { View } from "react-native";
+import { Linking, View } from "react-native";
 import { QrCode } from "@/components/qr";
-import { Badge, Body, Button, Card, Heading, Loading, Notice, Screen, Small } from "@/components/ui";
+import {
+  Badge,
+  Body,
+  Button,
+  Card,
+  Heading,
+  Hero,
+  Loading,
+  Notice,
+  Screen,
+  Small,
+  StepBar,
+  Text,
+  untilText,
+} from "@/components/ui";
 import { formatDate, formatDateTime, formatTime } from "@/lib/format";
 import { useI18n } from "@/lib/i18n";
 import { cachePass, forgetPass, savedPass } from "@/lib/passes";
 import { api, problemText } from "@/lib/session";
-import { space } from "@/lib/theme";
+import { space, useColors } from "@/lib/theme";
 
 const newKey = () =>
   globalThis.crypto?.randomUUID?.() ??
   `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}`;
 
 export default function BookingScreen() {
+  const c = useColors();
   const { ref, new: isNew } = useLocalSearchParams<{ ref: string; new?: string }>();
   const { t, locale } = useI18n();
   const [booking, setBooking] = useState<Booking | null>(null);
@@ -84,11 +99,28 @@ export default function BookingScreen() {
 
   return (
     <Screen testID="booking-screen">
+      {isNew === "1" && confirmed && (
+        <StepBar current={3} labels={[t("book.step.people"), t("book.step.names"), t("book.step.pass")]} />
+      )}
       {isNew === "1" && !notice && <Notice>{t("bookings.confirmedNotice")}</Notice>}
       {notice && <Notice>{notice}</Notice>}
       {offline && <Notice>{t("app.offlinePass")}</Notice>}
       {error && <Notice tone="error">{error}</Notice>}
       <Heading>{t("bookings.detailTitle", { ref: booking.ref })}</Heading>
+      <Hero
+        title={s.darshanType.name}
+        subtitle={`${s.temple.name} · ${t("book.when", {
+          date: formatDate(s.localDate, locale),
+          start: formatTime(s.localStart),
+          end: formatTime(s.localEnd === "24:00" ? "00:00" : s.localEnd),
+        })}`}
+      >
+        {confirmed && untilText(t, s.startsAt, Date.now()) && (
+          <Text style={{ color: c.accent, fontWeight: "700", fontSize: 15 }}>
+            {t("bookings.startsIn", { time: untilText(t, s.startsAt, Date.now()) ?? "" })}
+          </Text>
+        )}
+      </Hero>
       <View style={{ flexDirection: "row", gap: space.sm, flexWrap: "wrap" }}>
         <Badge
           label={t(`bookings.status.${booking.status}` as MessageKey)}
@@ -117,6 +149,17 @@ export default function BookingScreen() {
         </Card>
       )}
       {confirmed && !pass && <Notice>{t("pass.unavailable")}</Notice>}
+      {confirmed && (
+        <Button
+          kind="secondary"
+          label={t("bookings.directions")}
+          onPress={() =>
+            void Linking.openURL(
+              `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(s.temple.name)}`,
+            )
+          }
+        />
+      )}
 
       <Card>
         <Small>{t("bookings.temple")}</Small>

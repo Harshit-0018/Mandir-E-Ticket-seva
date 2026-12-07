@@ -11,16 +11,19 @@ import {
   Body,
   Button,
   Card,
+  Collapsible,
   Heading,
   Hero,
   Loading,
   Notice,
   Screen,
+  SegmentTabs,
   Small,
   Text,
 } from "@/components/ui";
 import { WEB_URL } from "@/lib/config";
-import { commonsThumb, formatTime, stateName } from "@/lib/format";
+import { formatDate, formatTime, stateName } from "@/lib/format";
+import { commonsSource } from "@/lib/images";
 import { useI18n } from "@/lib/i18n";
 import { api } from "@/lib/session";
 import { radius, space, useColors } from "@/lib/theme";
@@ -35,6 +38,7 @@ export default function TempleScreen() {
   const c = useColors();
   const [temple, setTemple] = useState<PublicTempleProfile | null>(null);
   const [state, setState] = useState<"loading" | "ok" | "missing" | "error">("loading");
+  const [tab, setTab] = useState<"about" | "book" | "crowd" | "timings" | "rules">("about");
 
   useEffect(() => {
     api
@@ -60,6 +64,14 @@ export default function TempleScreen() {
 
   const d = temple.content;
   const texts = d.texts[temple.textsLocale] ?? d.texts.en;
+  const bookable = temple.bookingMode === "NATIVE" || temple.bookingMode === "DEMO";
+  const tabs = [
+    { key: "about" as const, label: t("temple.about") },
+    { key: "book" as const, label: bookable ? t("temple.tabBook") : t("temple.tabBooking") },
+    { key: "crowd" as const, label: t("temple.tabCrowd") },
+    ...(d.timings.length ? [{ key: "timings" as const, label: t("temple.timings") }] : []),
+    ...(texts.rules || texts.dressCode ? [{ key: "rules" as const, label: t("temple.tabRules") }] : []),
+  ];
   const photo = d.media.find((m) => m.primary) ?? d.media[0];
   const mode = temple.bookingMode;
   const open = (url: string) => void Linking.openURL(url);
@@ -69,7 +81,7 @@ export default function TempleScreen() {
       {photo && (
         <View style={{ gap: space.xs }}>
           <Image
-            source={{ uri: commonsThumb(photo.url, 960) }}
+            source={commonsSource(photo.url, 960)}
             alt={photo.alt}
             accessibilityIgnoresInvertColors
             style={{
@@ -114,32 +126,120 @@ export default function TempleScreen() {
         )}
       </Hero>
 
-      <Button
-        kind="secondary"
-        label={t("narad.fabTemple")}
-        onPress={() =>
-          router.push({ pathname: "/narad", params: { temple: temple.slug, templeName: texts.name } })
-        }
-      />
-      <CrowdAlerts slug={temple.slug} />
-      <CrowdCard slug={temple.slug} />
-      <ForecastCard slug={temple.slug} />
+      <View style={{ flexDirection: "row", gap: space.sm }}>
+        {(mode === "NATIVE" || mode === "DEMO") && (
+          <View style={{ flex: 1 }}>
+            <Button label={t("temple.tabBook")} onPress={() => setTab("book")} />
+          </View>
+        )}
+        <View style={{ flex: 1 }}>
+          <Button
+            kind="secondary"
+            label={t("narad.fab")}
+            accessibilityHint={t("narad.fabTemple")}
+            onPress={() =>
+              router.push({ pathname: "/narad", params: { temple: temple.slug, templeName: texts.name } })
+            }
+          />
+        </View>
+      </View>
 
-      {(mode === "NATIVE" || mode === "DEMO") && <Availability slug={temple.slug} demo={mode === "DEMO"} />}
-      {mode === "EXTERNAL_OFFICIAL" && d.links.officialBookingUrl && (
-        <Card>
-          <Body>{t("temple.bookOfficialNote")}</Body>
-          <Button label={t("temple.bookOfficial")} onPress={() => open(d.links.officialBookingUrl!)} />
-        </Card>
+      <SegmentTabs label={t("temple.sections")} items={tabs} value={tab} onChange={setTab} />
+
+      {tab === "about" && (
+        <>
+          <Card>
+            <Heading level={2}>{t("temple.about")}</Heading>
+            <Body>{texts.about}</Body>
+          </Card>
+          {texts.visitingTips && (
+            <Card>
+              <Heading level={2}>{t("temple.visitingTips")}</Heading>
+              <Body>{texts.visitingTips}</Body>
+            </Card>
+          )}
+          <Collapsible title={t("temple.gettingThere")} initiallyOpen>
+            <Body>
+              {d.location.addressLine}
+              {"\n"}
+              {d.location.city} {d.location.pincode}
+            </Body>
+            <Button
+              kind="secondary"
+              label={t("temple.openGoogleMaps")}
+              onPress={() =>
+                open(`https://www.google.com/maps/dir/?api=1&destination=${d.location.lat},${d.location.lng}`)
+              }
+            />
+            {d.gates.length > 0 && (
+              <View style={{ gap: space.xs, marginTop: space.sm }}>
+                <Heading level={3}>{t("temple.gates")}</Heading>
+                {d.gates.map((g) => (
+                  <View
+                    key={g.key}
+                    style={{ flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: space.sm }}
+                  >
+                    <Body style={{ fontWeight: "600" }}>{g.name}</Body>
+                    <Badge
+                      label={g.accessible ? t("temple.stepFree") : t("temple.hasSteps")}
+                      tone={g.accessible ? "success" : "neutral"}
+                    />
+                  </View>
+                ))}
+              </View>
+            )}
+          </Collapsible>
+          {d.facilities.length > 0 && (
+            <Collapsible title={t("temple.facilities")}>
+              {d.facilities.map((f) => (
+                <Body key={f.type}>
+                  {f.available ? "✓ " : "✕ "}
+                  {t(`facility.${f.type}` as MessageKey)}
+                  {!f.available ? ` (${t("temple.notAvailable")})` : ""}
+                  {f.note ? ` — ${f.note}` : ""}
+                </Body>
+              ))}
+            </Collapsible>
+          )}
+          {texts.accessibility && (
+            <Collapsible title={t("temple.accessibility")}>
+              <Body>{texts.accessibility}</Body>
+            </Collapsible>
+          )}
+          <Collapsible title={t("temple.sources")}>
+            {d.sources.map((src) => (
+              <View key={src.key}>
+                <Body>{src.title}</Body>
+                <Small>
+                  {t(`sourceType.${src.type}` as MessageKey)} · {formatDate(src.capturedAt, locale)}
+                </Small>
+              </View>
+            ))}
+          </Collapsible>
+        </>
       )}
-      {mode === "INFO_ONLY" && <Notice>{t("temple.infoOnlyNote")}</Notice>}
 
-      <Card>
-        <Heading level={2}>{t("temple.about")}</Heading>
-        <Body>{texts.about}</Body>
-      </Card>
+      {tab === "book" &&
+        (mode === "NATIVE" || mode === "DEMO" ? (
+          <Availability slug={temple.slug} demo={mode === "DEMO"} />
+        ) : mode === "EXTERNAL_OFFICIAL" && d.links.officialBookingUrl ? (
+          <Card>
+            <Body>{t("temple.bookOfficialNote")}</Body>
+            <Button label={t("temple.bookOfficial")} onPress={() => open(d.links.officialBookingUrl!)} />
+          </Card>
+        ) : (
+          <Notice>{t("temple.infoOnlyNote")}</Notice>
+        ))}
 
-      {d.timings.length > 0 && (
+      {tab === "crowd" && (
+        <>
+          <CrowdAlerts slug={temple.slug} />
+          <CrowdCard slug={temple.slug} />
+          <ForecastCard slug={temple.slug} />
+        </>
+      )}
+
+      {tab === "timings" && (
         <Card>
           <Heading level={2}>{t("temple.timings")}</Heading>
           {d.timings.map((r: TimingRow, i) => (
@@ -154,7 +254,7 @@ export default function TempleScreen() {
         </Card>
       )}
 
-      {(texts.rules || texts.dressCode) && (
+      {tab === "rules" && (
         <Card>
           <Heading level={2}>{t("temple.rules")}</Heading>
           {texts.rules && <Body>{texts.rules}</Body>}
@@ -163,13 +263,6 @@ export default function TempleScreen() {
               {t("temple.dressCode")}: {texts.dressCode}
             </Body>
           )}
-        </Card>
-      )}
-
-      {texts.visitingTips && (
-        <Card>
-          <Heading level={2}>{t("temple.visitingTips")}</Heading>
-          <Body>{texts.visitingTips}</Body>
         </Card>
       )}
 

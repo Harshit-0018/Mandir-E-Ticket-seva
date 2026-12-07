@@ -1,4 +1,5 @@
-import type { ReactNode } from "react";
+import type { MessageKey } from "@mds/i18n";
+import { type ComponentRef, type ReactNode, useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
   Pressable,
@@ -34,10 +35,10 @@ export function Hero({
 }) {
   const c = useColors();
   return (
-    <View style={{ backgroundColor: c.brand, borderRadius: radius.lg, padding: space.xl, gap: space.sm }}>
+    <View style={{ backgroundColor: c.brand, borderRadius: radius.lg, padding: space.lg + 4, gap: space.sm }}>
       <RNText
         accessibilityRole="header"
-        style={withFont({ color: c.onBrand, fontSize: 30, lineHeight: 34, fontWeight: "800" }, "display")}
+        style={withFont({ color: c.onBrand, fontSize: 25, lineHeight: 30, fontWeight: "800" }, "display")}
       >
         {title}
       </RNText>
@@ -80,7 +81,7 @@ export function Screen({
 
 export function Heading({ children, level = 1, ...rest }: TextProps & { level?: 1 | 2 | 3 }) {
   const c = useColors();
-  const size = level === 1 ? 28 : level === 2 ? 21 : 18;
+  const size = level === 1 ? 24 : level === 2 ? 19 : 17;
   return (
     <RNText
       accessibilityRole="header"
@@ -326,3 +327,270 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
 });
+
+/** A row of section buttons that scrolls sideways (temple sections, months); the chosen one is filled. */
+export function SegmentTabs<T extends string | number>({
+  label,
+  items,
+  value,
+  onChange,
+}: {
+  label: string;
+  items: readonly { key: T; label: string; hint?: string }[];
+  value: T;
+  onChange: (v: T) => void;
+}) {
+  const c = useColors();
+  const ref = useRef<ComponentRef<typeof ScrollView>>(null);
+  const xs = useRef(new Map<string, number>());
+  // Keep the chosen item in view (e.g. December when the year opens on the current month).
+  useEffect(() => {
+    const x = xs.current.get(String(value));
+    if (x !== undefined) ref.current?.scrollTo({ x: Math.max(0, x - 24), animated: true });
+  }, [value]);
+  return (
+    <ScrollView
+      ref={ref}
+      horizontal
+      showsHorizontalScrollIndicator={false}
+      accessibilityRole="tablist"
+      accessibilityLabel={label}
+      contentContainerStyle={{ gap: space.sm, paddingVertical: 2 }}
+    >
+      {items.map((it) => {
+        const on = it.key === value;
+        return (
+          <Pressable
+            key={String(it.key)}
+            accessibilityRole="tab"
+            accessibilityState={{ selected: on }}
+            onPress={() => onChange(it.key)}
+            onLayout={(e) => {
+              xs.current.set(String(it.key), e.nativeEvent.layout.x);
+              if (it.key === value)
+                ref.current?.scrollTo({ x: Math.max(0, e.nativeEvent.layout.x - 24), animated: false });
+            }}
+            style={{
+              minHeight: 44,
+              paddingHorizontal: space.lg,
+              borderRadius: radius.md,
+              alignItems: "center",
+              justifyContent: "center",
+              backgroundColor: on ? c.primary : c.surface,
+              borderWidth: on ? 0 : 1,
+              borderColor: c.border,
+            }}
+          >
+            <Text style={{ color: on ? c.onPrimary : c.text, fontWeight: "600", fontSize: 15 }}>
+              {it.label}
+            </Text>
+            {it.hint ? (
+              <Text style={{ color: on ? c.onPrimary : c.textMuted, fontSize: 12 }}>{it.hint}</Text>
+            ) : null}
+          </Pressable>
+        );
+      })}
+    </ScrollView>
+  );
+}
+
+/** A card that folds open when tapped, so long pages stay short. */
+export function Collapsible({
+  title,
+  initiallyOpen = false,
+  children,
+}: {
+  title: string;
+  initiallyOpen?: boolean;
+  children: ReactNode;
+}) {
+  const c = useColors();
+  const [open, setOpen] = useState(initiallyOpen);
+  return (
+    <View
+      style={[
+        {
+          backgroundColor: c.surface,
+          borderRadius: radius.lg,
+          borderWidth: StyleSheet.hairlineWidth,
+          borderColor: c.border,
+        },
+        cardShadow,
+      ]}
+    >
+      <Pressable
+        accessibilityRole="button"
+        accessibilityState={{ expanded: open }}
+        onPress={() => setOpen((o) => !o)}
+        style={{
+          minHeight: 56,
+          paddingHorizontal: space.lg,
+          flexDirection: "row",
+          alignItems: "center",
+          justifyContent: "space-between",
+        }}
+      >
+        <RNText style={withFont({ color: c.text, fontSize: 18, fontWeight: "700" }, "display")}>
+          {title}
+        </RNText>
+        <Text style={{ color: c.textMuted, fontSize: 18 }}>{open ? "▴" : "▾"}</Text>
+      </Pressable>
+      {open ? (
+        <View style={{ paddingHorizontal: space.lg, paddingBottom: space.lg, gap: space.sm }}>
+          {children}
+        </View>
+      ) : null}
+    </View>
+  );
+}
+
+/** People → Names → Your pass. */
+export function StepBar({ current, labels }: { current: 1 | 2 | 3; labels: [string, string, string] }) {
+  const c = useColors();
+  return (
+    <View
+      accessibilityRole="progressbar"
+      accessibilityValue={{ min: 1, max: 3, now: current }}
+      style={{ flexDirection: "row", gap: space.sm }}
+    >
+      {labels.map((l, i) => {
+        const n = i + 1;
+        const reached = n <= current;
+        return (
+          <View key={l} style={{ flex: 1, gap: 6 }}>
+            <View style={{ height: 6, borderRadius: 3, backgroundColor: reached ? c.primary : c.border }} />
+            <Text
+              style={{
+                fontSize: 13,
+                fontWeight: n === current ? "700" : "500",
+                color: n === current ? c.text : c.textMuted,
+              }}
+            >
+              {n < current ? "✓ " : `${n}. `}
+              {l}
+            </Text>
+          </View>
+        );
+      })}
+    </View>
+  );
+}
+
+/** Number of people with big − / + buttons. */
+export function Stepper({
+  label,
+  value,
+  min = 1,
+  max,
+  onChange,
+  fewerLabel,
+  moreLabel,
+}: {
+  label: string;
+  value: number;
+  min?: number;
+  max: number;
+  onChange: (n: number) => void;
+  fewerLabel: string;
+  moreLabel: string;
+}) {
+  const c = useColors();
+  const btn = (txt: string, a11y: string, next: number, filled: boolean) => (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={a11y}
+      accessibilityState={{ disabled: next < min || next > max }}
+      disabled={next < min || next > max}
+      onPress={() => onChange(next)}
+      style={{
+        width: 56,
+        height: 56,
+        borderRadius: radius.md,
+        alignItems: "center",
+        justifyContent: "center",
+        backgroundColor: filled ? c.accent : c.surface,
+        borderWidth: filled ? 0 : 2,
+        borderColor: c.border,
+        opacity: next < min || next > max ? 0.4 : 1,
+      }}
+    >
+      <Text style={{ fontSize: 26, fontWeight: "600", color: filled ? c.onAccent : c.text }}>{txt}</Text>
+    </Pressable>
+  );
+  return (
+    <View style={{ gap: space.xs }}>
+      <Text style={{ color: c.text, fontSize: 15, fontWeight: "600" }}>{label}</Text>
+      <View
+        style={[
+          {
+            flexDirection: "row",
+            alignItems: "center",
+            gap: space.md,
+            backgroundColor: c.surface,
+            borderRadius: radius.lg,
+            padding: space.sm,
+          },
+          cardShadow,
+        ]}
+      >
+        {btn("−", fewerLabel, value - 1, false)}
+        <RNText
+          accessibilityLiveRegion="polite"
+          accessibilityLabel={`${label}: ${value}`}
+          style={withFont(
+            { flex: 1, textAlign: "center", fontSize: 34, fontWeight: "800", color: c.text },
+            "display",
+          )}
+        >
+          {value}
+        </RNText>
+        {btn("+", moreLabel, value + 1, true)}
+      </View>
+    </View>
+  );
+}
+
+/** "2 d 3 h", "1 h 20 min", "45 min" until a time; null once it has passed. */
+export function untilText(
+  t: (k: MessageKey, p?: Record<string, string | number>) => string,
+  iso: string,
+  now: number,
+) {
+  const mins = Math.floor((new Date(iso).getTime() - now) / 60_000);
+  if (mins < 0) return null;
+  if (mins >= 1440)
+    return t("bookings.dur.days", { days: Math.floor(mins / 1440), hours: Math.floor((mins % 1440) / 60) });
+  if (mins >= 60) return t("bookings.dur.hours", { hours: Math.floor(mins / 60), minutes: mins % 60 });
+  return t("bookings.dur.minutes", { minutes: mins });
+}
+
+/** Calendar block for a ticket: month, day number, weekday. */
+export function DateBlock({ localDate, locale }: { localDate: string; locale: string }) {
+  const c = useColors();
+  const d = new Date(`${localDate}T00:00:00Z`);
+  const tag = locale === "hi" ? "hi-IN" : locale === "ta" ? "ta-IN" : "en-IN";
+  const part = (o: Intl.DateTimeFormatOptions) =>
+    new Intl.DateTimeFormat(tag, { ...o, timeZone: "UTC" }).format(d);
+  return (
+    <View
+      importantForAccessibility="no-hide-descendants"
+      accessibilityElementsHidden
+      style={{
+        width: 68,
+        borderRadius: radius.md,
+        backgroundColor: c.brand,
+        alignItems: "center",
+        justifyContent: "center",
+        paddingVertical: space.sm,
+      }}
+    >
+      <Text style={{ color: c.accent, fontSize: 12, fontWeight: "700" }}>{part({ month: "short" })}</Text>
+      <RNText
+        style={withFont({ color: c.onBrand, fontSize: 28, lineHeight: 32, fontWeight: "800" }, "display")}
+      >
+        {part({ day: "numeric" })}
+      </RNText>
+      <Text style={{ color: c.onBrandMuted, fontSize: 12 }}>{part({ weekday: "short" })}</Text>
+    </View>
+  );
+}
