@@ -1,8 +1,8 @@
 import type { AgeBand, SavedAttendee } from "@mds/contracts";
 import type { MessageKey } from "@mds/i18n";
 import { useCallback, useEffect, useState } from "react";
-import { Pressable, Text, View } from "react-native";
-import { Body, Button, Card, Choices, Field, Heading, Notice, Small } from "@/components/ui";
+import { Pressable, View } from "react-native";
+import { Body, Button, Card, Choices, Field, Heading, Notice, Small, Text } from "@/components/ui";
 import { useI18n } from "@/lib/i18n";
 import { api } from "@/lib/session";
 import { radius, space, useColors } from "@/lib/theme";

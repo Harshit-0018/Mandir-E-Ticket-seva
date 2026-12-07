@@ -1,6 +1,6 @@
 # Design System (v1 — "Warm & vibrant")
 
-**Status:** v1 chosen by the founder on 2026-12-07 from three mockups (calm & premium, warm & vibrant, modern & minimal) and applied to the website and console; the app picks up the colours through the shared tokens.
+**Status:** v1 chosen by the founder on 2026-12-07 from three mockups (calm & premium, warm & vibrant, modern & minimal) and applied to the website, console and mobile app (app fonts via expo-font: Baloo 2 + Hind).
 **Last updated:** 2026-12-07
 
 ## v1 at a glance

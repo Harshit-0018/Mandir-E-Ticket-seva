@@ -6,15 +6,48 @@ import {
   RefreshControl,
   ScrollView,
   StyleSheet,
-  Text,
+  Text as RNText,
   type TextProps,
+  type TextStyle,
   TextInput,
   type TextInputProps,
   View,
   type ViewProps,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { radius, space, TOUCH, useColors } from "@/lib/theme";
+import { cardShadow, radius, space, useColors, withFont } from "@/lib/theme";
+
+/** Text in the app's body font (Hind), with the weight picked from the style. */
+export function Text({ style, ...rest }: TextProps) {
+  return <RNText {...rest} style={withFont(style as TextStyle)} />;
+}
+
+/** Brand band (deep brown, cream text) that opens a screen, as on the website. */
+export function Hero({
+  title,
+  subtitle,
+  children,
+}: {
+  title: string;
+  subtitle?: string;
+  children?: ReactNode;
+}) {
+  const c = useColors();
+  return (
+    <View style={{ backgroundColor: c.brand, borderRadius: radius.lg, padding: space.xl, gap: space.sm }}>
+      <RNText
+        accessibilityRole="header"
+        style={withFont({ color: c.onBrand, fontSize: 30, lineHeight: 34, fontWeight: "800" }, "display")}
+      >
+        {title}
+      </RNText>
+      {subtitle ? (
+        <Text style={{ color: c.onBrandMuted, fontSize: 16, lineHeight: 23 }}>{subtitle}</Text>
+      ) : null}
+      {children}
+    </View>
+  );
+}
 
 /** Scrollable page with the app background, safe-area padding and optional pull-to-refresh. */
 export function Screen({
@@ -47,15 +80,26 @@ export function Screen({
 
 export function Heading({ children, level = 1, ...rest }: TextProps & { level?: 1 | 2 | 3 }) {
   const c = useColors();
-  const size = level === 1 ? 26 : level === 2 ? 20 : 17;
+  const size = level === 1 ? 28 : level === 2 ? 21 : 18;
   return (
-    <Text
+    <RNText
       accessibilityRole="header"
       {...rest}
-      style={[{ color: c.text, fontSize: size, fontWeight: level === 1 ? "700" : "600" }, rest.style]}
+      style={withFont(
+        [
+          {
+            color: c.text,
+            fontSize: size,
+            lineHeight: Math.round(size * 1.2),
+            fontWeight: level === 1 ? "800" : "700",
+          },
+          rest.style as TextStyle,
+        ],
+        "display",
+      )}
     >
       {children}
-    </Text>
+    </RNText>
   );
 }
 
@@ -111,7 +155,7 @@ export function Button({
       ]}
     >
       {busy ? <ActivityIndicator color={fg} /> : null}
-      <Text style={{ color: fg, fontSize: 16, fontWeight: "600" }}>{label}</Text>
+      <Text style={{ color: fg, fontSize: 17, fontWeight: "600" }}>{label}</Text>
     </Pressable>
   );
 }
@@ -122,7 +166,13 @@ export function Card({ children, style, ...rest }: ViewProps) {
     <View
       {...rest}
       style={[
-        { backgroundColor: c.surface, borderColor: c.border, borderWidth: 1, borderRadius: radius.lg },
+        {
+          backgroundColor: c.surface,
+          borderColor: c.border,
+          borderWidth: StyleSheet.hairlineWidth,
+          borderRadius: radius.lg,
+        },
+        cardShadow,
         { padding: space.lg, gap: space.sm },
         style,
       ]}
@@ -218,7 +268,7 @@ export function Choices<T extends string | number>({
               onPress={() => onChange(o)}
               style={[
                 styles.chip,
-                { borderColor: on ? c.primary : c.border, backgroundColor: on ? c.surfaceMuted : c.surface },
+                { borderColor: on ? c.primary : c.border, backgroundColor: on ? c.accentSoft : c.surface },
               ]}
             >
               <Text style={{ color: c.text, fontWeight: on ? "700" : "400", fontSize: 15 }}>{render(o)}</Text>
@@ -242,7 +292,7 @@ export function Loading({ label }: { label: string }) {
 
 const styles = StyleSheet.create({
   button: {
-    minHeight: TOUCH,
+    minHeight: 52,
     borderRadius: radius.md,
     borderWidth: 1,
     paddingHorizontal: space.xl,
@@ -259,8 +309,8 @@ const styles = StyleSheet.create({
     paddingVertical: 2,
   },
   input: {
-    minHeight: TOUCH,
-    borderWidth: 1,
+    minHeight: 52,
+    borderWidth: 2,
     borderRadius: radius.md,
     paddingHorizontal: space.md,
     fontSize: 16,
@@ -270,7 +320,7 @@ const styles = StyleSheet.create({
     minHeight: 44,
     minWidth: 48,
     paddingHorizontal: space.md,
-    borderWidth: 1,
+    borderWidth: 2,
     borderRadius: 999,
     alignItems: "center",
     justifyContent: "center",

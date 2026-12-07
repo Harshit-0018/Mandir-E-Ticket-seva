@@ -8,8 +8,8 @@ import type {
 } from "@mds/contracts";
 import type { Locale, MessageKey, Translator } from "@mds/i18n";
 import { useEffect, useState } from "react";
-import { Text, View } from "react-native";
-import { Badge, Body, Card, Heading, Small, type Tone } from "@/components/ui";
+import { View } from "react-native";
+import { Badge, Body, Card, Heading, Small, Text, type Tone } from "@/components/ui";
 import { formatClock, formatDate, formatDateTime, formatTime } from "@/lib/format";
 import { useI18n } from "@/lib/i18n";
 import { api } from "@/lib/session";
