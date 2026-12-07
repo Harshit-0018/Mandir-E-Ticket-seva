@@ -156,6 +156,18 @@ importers:
 
   apps/console:
     dependencies:
+      '@fontsource/baloo-2':
+        specifier: ^5.3.1
+        version: 5.3.1
+      '@fontsource/baloo-thambi-2':
+        specifier: ^5.3.1
+        version: 5.3.1
+      '@fontsource/hind':
+        specifier: ^5.3.1
+        version: 5.3.1
+      '@fontsource/noto-sans-tamil':
+        specifier: ^5.3.1
+        version: 5.3.1
       '@mds/api-client':
         specifier: workspace:*
         version: link:../../packages/api-client
@@ -299,6 +311,18 @@ importers:
 
   apps/web:
     dependencies:
+      '@fontsource/baloo-2':
+        specifier: ^5.3.1
+        version: 5.3.1
+      '@fontsource/baloo-thambi-2':
+        specifier: ^5.3.1
+        version: 5.3.1
+      '@fontsource/hind':
+        specifier: ^5.3.1
+        version: 5.3.1
+      '@fontsource/noto-sans-tamil':
+        specifier: ^5.3.1
+        version: 5.3.1
       '@mds/api-client':
         specifier: workspace:*
         version: link:../../packages/api-client
@@ -1620,6 +1644,18 @@ packages:
   '@expo/xcpretty@4.4.7':
     resolution: {integrity: sha512-EbxYllZ7/ozONVZd425cm4XnolfW+AmSFT5aP7Jdno6oc3WrYQcHz2CO20z/2rwWwYgztmV2PXvYH+BQ8YFjqg==}
     hasBin: true
+
+  '@fontsource/baloo-2@5.3.1':
+    resolution: {integrity: sha512-2rhPp7Ael9UFdXDTN5jTXfc4EiLUSzR6XsTBlE4o5n500mzcgb+BOVN9O7w7cx4I9mPg3+K3eVYbCEJJoQZRLA==}
+
+  '@fontsource/baloo-thambi-2@5.3.1':
+    resolution: {integrity: sha512-X4ZaOnfcOthsGXps+4Jg+Ancj2aLR9aUZaZP5LEelro8tcCOGOaIToUThqFk0H95YeA6kmo7djLfhFygGDDcUA==}
+
+  '@fontsource/hind@5.3.1':
+    resolution: {integrity: sha512-aAWibCWewkR3/GI22BNng3GEnulYFps2vLLtQcxcoxWeZRDa9fAVbPAdxWKaxBxW4jf0g5G2XX4lr27Q8enJ2w==}
+
+  '@fontsource/noto-sans-tamil@5.3.1':
+    resolution: {integrity: sha512-cAXcviqqdgi8I1dtS8ijIyPN+69aDfVZFthQKUuq8J7KyLSwfmIzy3e24Kz28hHPs5iv6wL2GQkZMuiqSOzZCA==}
 
   '@humanfs/core@0.19.2':
     resolution: {integrity: sha512-UhXNm+CFMWcbChXywFwkmhqjs3PRCmcSa/hfBgLIb7oQ5HNb1wS0icWsGtSAUNgefHeI+eBrA8I1fxmbHsGdvA==}
@@ -7805,6 +7841,14 @@ snapshots:
       '@babel/code-frame': 7.29.17
       chalk: 4.1.2
       js-yaml: 4.3.2
+
+  '@fontsource/baloo-2@5.3.1': {}
+
+  '@fontsource/baloo-thambi-2@5.3.1': {}
+
+  '@fontsource/hind@5.3.1': {}
+
+  '@fontsource/noto-sans-tamil@5.3.1': {}
 
   '@humanfs/core@0.19.2':
     dependencies:

@@ -68,9 +68,9 @@ function Section({ id, title, children }: { id: string; title: string; children:
   return (
     <section
       aria-labelledby={`${id}-heading`}
-      className="rounded-lg border border-border bg-surface p-5 sm:p-6"
+      className="rounded-2xl border border-border/70 bg-surface shadow-card p-5 sm:p-6"
     >
-      <h2 id={`${id}-heading`} className="mb-3 text-xl font-semibold">
+      <h2 id={`${id}-heading`} className="mb-3 text-2xl font-bold">
         {title}
       </h2>
       {children}
@@ -149,24 +149,27 @@ export default async function TemplePage({ params }: Props) {
         <AnnouncementsBanner />
         <CrowdAlerts />
 
-        <header className="grid gap-6 lg:grid-cols-[3fr_2fr] lg:items-center">
+        <header className="grid gap-6 rounded-3xl bg-brand p-6 text-on-brand sm:p-10 lg:grid-cols-[3fr_2fr] lg:items-center">
           <div className="flex flex-col gap-3">
-            <p className="text-sm text-text-muted">
-              <Link href={lp("/temples")} className="underline-offset-4 hover:underline">
+            <p className="text-sm text-on-brand-muted">
+              <Link
+                href={lp("/temples")}
+                className="underline-offset-4 hover:underline focus-visible:outline-accent"
+              >
                 {t("web.navTemples")}
               </Link>{" "}
               ›{" "}
               <Link
                 href={lp(`/temples?state=${d.location.stateCode}`)}
-                className="underline-offset-4 hover:underline"
+                className="underline-offset-4 hover:underline focus-visible:outline-accent"
               >
                 {stateName(d.location.stateCode, locale)}
               </Link>
             </p>
-            <h1 className="font-serif text-3xl leading-tight sm:text-4xl" lang={contentLang}>
+            <h1 className="text-4xl font-extrabold leading-tight sm:text-5xl" lang={contentLang}>
               {texts.name}
             </h1>
-            <p className="text-lg text-text-muted" lang={contentLang}>
+            <p className="text-lg text-on-brand-muted" lang={contentLang}>
               {texts.shortDescription}
             </p>
             <p>
@@ -182,28 +185,33 @@ export default async function TemplePage({ params }: Props) {
               <div className="flex flex-wrap items-center gap-2">
                 <span className="sr-only">{t("temple.deities")}:</span>
                 {d.deities.map((deity) => (
-                  <Badge key={deity}>{deity}</Badge>
+                  <span
+                    key={deity}
+                    className="inline-flex items-center rounded-full bg-accent px-3 py-1 text-sm font-semibold text-on-accent"
+                  >
+                    {deity}
+                  </span>
                 ))}
               </div>
             )}
 
             {temple.bookingMode === "EXTERNAL_OFFICIAL" && d.links.officialBookingUrl && (
-              <div className="mt-2 flex flex-col gap-2 rounded-lg border border-border bg-surface-muted p-4">
+              <div className="mt-2 flex flex-col gap-2 rounded-2xl border border-on-brand/30 p-4">
                 <a
                   href={d.links.officialBookingUrl}
                   target="_blank"
                   rel="noopener noreferrer external"
-                  className="inline-flex min-h-12 w-fit items-center gap-2 rounded-md bg-primary px-5 font-medium text-on-primary hover:brightness-95"
+                  className="inline-flex min-h-12 w-fit items-center gap-2 rounded-xl bg-accent px-5 font-semibold text-on-accent hover:brightness-105 focus-visible:outline-on-brand"
                 >
                   {t("temple.bookOfficial")}
                   <span aria-hidden="true">↗</span>
                   <span className="sr-only"> (opens in a new tab)</span>
                 </a>
-                <p className="text-sm text-text-muted">{t("temple.bookOfficialNote")}</p>
+                <p className="text-sm text-on-brand">{t("temple.bookOfficialNote")}</p>
               </div>
             )}
             {temple.bookingMode === "INFO_ONLY" && (
-              <p className="mt-2 rounded-lg border border-border bg-surface-muted p-4 text-sm">
+              <p className="mt-2 rounded-2xl border border-on-brand/30 p-4 text-sm">
                 {t("temple.infoOnlyNote")}
               </p>
             )}
@@ -211,7 +219,7 @@ export default async function TemplePage({ params }: Props) {
 
           {image && (
             <figure className="flex flex-col gap-2">
-              <div className="relative aspect-[4/3] overflow-hidden rounded-lg bg-surface-muted">
+              <div className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-surface-muted">
                 <Image
                   src={image.url}
                   alt={image.alt}
@@ -221,12 +229,12 @@ export default async function TemplePage({ params }: Props) {
                   className="object-cover"
                 />
               </div>
-              <figcaption className="text-xs text-text-muted">
+              <figcaption className="text-xs text-on-brand-muted">
                 <a
                   href={image.sourcePageUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="underline-offset-2 hover:underline"
+                  className="underline-offset-2 hover:underline focus-visible:outline-accent"
                 >
                   {t("temple.photoCredit", { credit: image.credit, licence: image.licence })}
                 </a>

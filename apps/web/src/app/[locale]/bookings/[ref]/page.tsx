@@ -73,7 +73,9 @@ function BookingDetail() {
 
   return (
     <>
-      <h1 className="font-serif text-3xl">{t("bookings.detailTitle", { ref: b.ref })}</h1>
+      <h1 className="font-serif text-3xl font-bold sm:text-4xl">
+        {t("bookings.detailTitle", { ref: b.ref })}
+      </h1>
       {isNew && b.status === "CONFIRMED" && !notice && (
         <Alert tone="success">{t("bookings.confirmedNotice")}</Alert>
       )}
@@ -86,7 +88,7 @@ function BookingDetail() {
 
       <section
         aria-labelledby="booking-heading"
-        className="flex flex-col gap-3 rounded-lg border border-border bg-surface p-5 sm:p-6"
+        className="flex flex-col gap-3 rounded-2xl border border-border/70 bg-surface shadow-card p-5 sm:p-6"
       >
         <BookingStatusBadge status={b.status} />
         <h2 id="booking-heading" className="text-xl font-semibold">
@@ -164,7 +166,7 @@ function BookingDetail() {
                   type="button"
                   disabled={busy}
                   onClick={() => setAsking(false)}
-                  className="min-h-12 rounded-md border border-border bg-surface px-5 font-medium hover:bg-surface-muted"
+                  className="min-h-12 rounded-xl border-2 border-border bg-surface px-5 font-medium hover:bg-surface-muted"
                 >
                   {t("bookings.cancelNo")}
                 </button>

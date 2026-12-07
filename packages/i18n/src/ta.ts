@@ -27,6 +27,7 @@ export const ta: Partial<Record<MessageKey, string>> = {
   "web.searchPlaceholder": "கோயில், ஊர் அல்லது தெய்வம்",
   "web.search": "தேடு",
   "web.browseByState": "மாநில வாரியாகப் பாருங்கள்",
+  "web.browseByDeity": "தெய்வத்தின்படி பாருங்கள்",
   "web.featured": "Mandir Darshan Seva-வில் உள்ள கோயில்கள்",
   "web.viewAll": "எல்லாக் கோயில்களையும் பார்",
   "web.principlesTitle": "தகவலை நம்பகமாக வைத்திருப்பது எப்படி",

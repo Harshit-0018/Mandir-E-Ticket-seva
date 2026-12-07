@@ -40,6 +40,15 @@ describe.each(Object.keys(colors) as ThemeName[])("theme %s — WCAG 2.2 AA cont
     expect(contrastRatio(t.onInfo, t.info)).toBeGreaterThanOrEqual(TEXT_AA);
   });
 
+  it("brand bands and saffron accent keep text readable", () => {
+    expect(contrastRatio(t.onBrand, t.brand)).toBeGreaterThanOrEqual(TEXT_AA);
+    expect(contrastRatio(t.onBrandMuted, t.brand)).toBeGreaterThanOrEqual(TEXT_AA);
+    expect(contrastRatio(t.accent, t.brand)).toBeGreaterThanOrEqual(TEXT_AA);
+    expect(contrastRatio(t.onAccent, t.accent)).toBeGreaterThanOrEqual(TEXT_AA);
+    expect(contrastRatio(t.text, t.accentSoft)).toBeGreaterThanOrEqual(TEXT_AA);
+    expect(contrastRatio(t.primary, t.accentSoft)).toBeGreaterThanOrEqual(TEXT_AA);
+  });
+
   it.each(["Green", "Yellow", "Orange", "Red"] as const)("vigilance %s text meets 4.5:1 on its fill", (v) => {
     expect(contrastRatio(t[`onVig${v}`], t[`vig${v}`])).toBeGreaterThanOrEqual(TEXT_AA);
   });

@@ -67,7 +67,7 @@ export default async function FestivalsPage({ searchParams }: { searchParams: SP
           <p className="text-sm font-semibold uppercase tracking-widest text-primary">
             {FESTIVAL_YEARS[0]}–{FESTIVAL_YEARS.at(-1)}
           </p>
-          <h1 className="font-serif text-3xl leading-tight sm:text-5xl">{t("festivals.title")}</h1>
+          <h1 className="font-serif text-3xl font-bold leading-tight sm:text-5xl">{t("festivals.title")}</h1>
           <p className="max-w-3xl text-lg text-text-muted">{t("festivals.subtitle")}</p>
           <nav aria-label={t("festivals.yearTabs")}>
             <ul className="flex flex-wrap gap-2">
@@ -106,7 +106,7 @@ export default async function FestivalsPage({ searchParams }: { searchParams: SP
           </section>
         )}
 
-        <p className="rounded-lg border border-border bg-surface-muted p-4 text-sm leading-relaxed">
+        <p className="rounded-2xl border border-border bg-surface-muted p-4 text-sm leading-relaxed">
           {t("festivals.calcNote")}
         </p>
 

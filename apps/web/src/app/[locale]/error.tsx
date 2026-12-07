@@ -21,7 +21,7 @@ export default function PageError({
   const lp = useLocalePath();
   return (
     <div className="mx-auto flex max-w-xl flex-col gap-4 px-4 py-20 sm:px-6">
-      <h1 className="font-serif text-3xl">{t("web.errorTitle")}</h1>
+      <h1 className="font-serif text-3xl font-bold sm:text-4xl">{t("web.errorTitle")}</h1>
       <Alert tone="error">{t("web.errorBody")}</Alert>
       <div className="flex flex-wrap gap-3">
         <Button onClick={reset}>{t("web.retry")}</Button>

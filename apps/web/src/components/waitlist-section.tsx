@@ -57,7 +57,10 @@ export function WaitlistSection() {
       {error && <Alert tone="error">{error}</Alert>}
       <ul className="flex flex-col gap-3">
         {items.map((e) => (
-          <li key={e.id} className="flex flex-col gap-2 rounded-lg border border-border bg-surface p-4">
+          <li
+            key={e.id}
+            className="flex flex-col gap-2 rounded-2xl border border-border/70 bg-surface shadow-card p-4"
+          >
             <div className="flex flex-wrap items-center gap-2">
               <Badge
                 tone={e.status === "OFFERED" ? "warning" : e.status === "BOOKED" ? "success" : "neutral"}
@@ -83,7 +86,7 @@ export function WaitlistSection() {
               {e.offer && (
                 <Link
                   href={lp(`/book?slot=${e.slot.slotId}&hold=${e.offer.holdId}`)}
-                  className="inline-flex min-h-11 items-center rounded-md bg-primary px-5 font-medium text-on-primary hover:brightness-95"
+                  className="inline-flex min-h-11 items-center rounded-xl bg-primary px-5 font-medium text-on-primary hover:brightness-95"
                 >
                   {t("waitlist.finish")}
                 </Link>

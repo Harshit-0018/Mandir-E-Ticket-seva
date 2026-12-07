@@ -63,7 +63,7 @@ function MyBookings() {
           {items.map((b) => (
             <li
               key={b.ref}
-              className="relative flex flex-col gap-1 rounded-lg border border-border bg-surface p-4 focus-within:shadow-md hover:shadow-md"
+              className="relative flex flex-col gap-1 rounded-2xl border border-border/70 bg-surface shadow-card p-4 focus-within:shadow-md hover:shadow-md"
             >
               <div className="flex flex-wrap items-center gap-2">
                 <BookingStatusBadge status={b.status} />
@@ -95,7 +95,7 @@ export default function MyBookingsPage() {
   const t = useT();
   return (
     <div className="mx-auto flex max-w-3xl flex-col gap-6 px-4 py-10 sm:px-6">
-      <h1 className="font-serif text-3xl">{t("bookings.title")}</h1>
+      <h1 className="font-serif text-3xl font-bold sm:text-4xl">{t("bookings.title")}</h1>
       <Suspense>
         <MyBookings />
       </Suspense>

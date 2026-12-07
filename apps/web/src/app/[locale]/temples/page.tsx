@@ -56,7 +56,7 @@ function href(lp: (path: string) => string, q: Query, page: number) {
 }
 
 const fieldClass =
-  "min-h-12 w-full rounded-md border border-border bg-surface px-3 text-base text-text focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30";
+  "min-h-12 w-full rounded-xl border-2 border-border bg-surface px-3 text-base text-text focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30";
 
 export default async function TemplesPage({
   searchParams,
@@ -86,7 +86,7 @@ export default async function TemplesPage({
   return (
     <div className="mx-auto flex max-w-6xl flex-col gap-8 px-4 py-10 sm:px-6">
       <header className="flex flex-col gap-2">
-        <h1 className="font-serif text-3xl sm:text-4xl">{heading}</h1>
+        <h1 className="font-serif text-3xl font-bold sm:text-4xl">{heading}</h1>
         <p className="text-text-muted">{t("search.subtitle")}</p>
       </header>
 
@@ -94,7 +94,7 @@ export default async function TemplesPage({
         action={lp("/temples")}
         method="get"
         role="search"
-        className="grid gap-3 rounded-lg border border-border bg-surface p-4 sm:grid-cols-[2fr_1fr_1fr_auto] sm:items-end"
+        className="grid gap-3 rounded-2xl border border-border/70 bg-surface shadow-card p-4 sm:grid-cols-[2fr_1fr_1fr_auto] sm:items-end"
       >
         <div className="flex flex-col gap-1">
           <label htmlFor="q" className="text-sm font-medium">
@@ -138,7 +138,7 @@ export default async function TemplesPage({
         </div>
         <button
           type="submit"
-          className="min-h-12 rounded-md bg-primary px-6 font-medium text-on-primary hover:brightness-95"
+          className="min-h-12 rounded-xl bg-primary px-6 font-medium text-on-primary hover:brightness-95"
         >
           {t("search.apply")}
         </button>

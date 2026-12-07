@@ -17,7 +17,7 @@ export async function TempleCard({
   // Temple content is English-only for now; mark it so screen readers pronounce it correctly.
   const contentLang = locale === "en" ? undefined : "en";
   return (
-    <article className="group relative flex h-full flex-col overflow-hidden rounded-lg border border-border bg-surface transition-shadow hover:shadow-md focus-within:shadow-md">
+    <article className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-border/70 bg-surface shadow-card transition-shadow hover:shadow-lift focus-within:shadow-lift">
       {temple.image ? (
         <div className="relative aspect-[16/10] bg-surface-muted">
           <Image
@@ -31,7 +31,7 @@ export async function TempleCard({
       ) : (
         <div
           aria-hidden="true"
-          className="flex aspect-[16/10] items-center justify-center bg-surface-muted font-serif text-4xl text-primary/60"
+          className="flex aspect-[16/10] items-center justify-center bg-brand font-serif text-5xl text-accent"
         >
           ॐ
         </div>
@@ -43,7 +43,7 @@ export async function TempleCard({
             <Badge>{t("search.kmAway", { km: temple.distanceKm.toFixed(1) })}</Badge>
           )}
         </div>
-        <Heading className="text-lg font-semibold leading-snug">
+        <Heading className="font-serif text-xl font-bold leading-snug">
           <Link
             href={lp(`/temples/${temple.slug}`)}
             lang={contentLang}

@@ -284,7 +284,7 @@ export function NaradChat({
 
       {/* Ask box */}
       <form
-        className="flex flex-col gap-3 rounded-2xl border border-border bg-surface p-4 shadow-sm sm:p-5"
+        className="flex flex-col gap-3 rounded-2xl border border-border/70 bg-surface p-4 shadow-card shadow-sm sm:p-5"
         onSubmit={(e) => {
           e.preventDefault();
           void ask(question);
@@ -351,7 +351,7 @@ export function NaradChat({
                   type="button"
                   onClick={() => void ask(q)}
                   disabled={busy}
-                  className="flex min-h-16 w-full items-center gap-3 rounded-xl border border-border bg-surface px-4 py-3 text-left font-medium hover:border-primary hover:bg-primary/5 disabled:opacity-60"
+                  className="flex min-h-16 w-full items-center gap-3 rounded-2xl border border-border/70 bg-surface shadow-card px-4 py-3 text-left font-medium hover:border-primary hover:bg-primary/5 disabled:opacity-60"
                 >
                   <span aria-hidden="true" className="text-primary">
                     ›

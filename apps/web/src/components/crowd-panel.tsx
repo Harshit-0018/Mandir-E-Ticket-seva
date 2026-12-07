@@ -40,7 +40,7 @@ export function CrowdPanel({ slug, bookable }: { slug: string; bookable: boolean
   return (
     <section
       aria-labelledby="crowd-heading"
-      className="min-w-0 rounded-lg border border-border bg-surface p-5 sm:p-6"
+      className="min-w-0 rounded-2xl border border-border/70 bg-surface shadow-card p-5 sm:p-6"
     >
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h2 id="crowd-heading" className="text-xl font-semibold">

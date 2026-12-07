@@ -23,7 +23,7 @@ export async function InfoPage({
   return (
     <article className="mx-auto flex max-w-3xl flex-col gap-8 px-4 py-10 sm:px-6">
       <header className="flex flex-col gap-3">
-        <h1 className="font-serif text-3xl sm:text-4xl">{t(k("title"))}</h1>
+        <h1 className="font-serif text-3xl font-bold sm:text-4xl">{t(k("title"))}</h1>
         <p className="text-lg text-text-muted">{t(k("intro"))}</p>
         {legal && (
           <p className="text-sm text-text-muted">

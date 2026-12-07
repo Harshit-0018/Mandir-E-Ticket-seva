@@ -14,7 +14,7 @@ interface FieldChrome {
 }
 
 const control =
-  "w-full min-h-12 rounded-md border bg-surface px-3 text-base text-text placeholder:text-text-muted " +
+  "w-full min-h-12 rounded-xl border-2 bg-surface px-3 text-base text-text placeholder:text-text-muted " +
   "focus:outline-none focus-visible:outline-3 focus-visible:outline-focus-ring";
 
 function Chrome({ id, label, help, error, children }: FieldChrome & { id: string; children: ReactNode }) {
