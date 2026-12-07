@@ -139,7 +139,8 @@ export const en = {
   "web.crowdNowTitle": "Crowd now at temples",
   "web.crowdNowNote": "Only temples with a fresh reading are shown, each with where it comes from.",
   "web.festivalWeekTitle": "Festivals this week",
-  "web.festivalWeekBody": "Expect bigger crowds at the temples linked to these days. Plan a calmer day if you can.",
+  "web.festivalWeekBody":
+    "Expect bigger crowds at the temples linked to these days. Plan a calmer day if you can.",
   "web.featured": "Temples on Mandir Darshan Seva",
   "web.viewAll": "View all temples",
   "web.principlesTitle": "How we keep information trustworthy",
