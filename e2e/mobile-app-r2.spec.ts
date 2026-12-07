@@ -80,7 +80,10 @@ test("R2 mobile app: browse, sign in, book and open the saved pass offline", asy
   await app.getByLabel("Search temples").fill(templeName);
   await app.getByRole("link", { name: templeName }).click();
   await expect(app.getByRole("heading", { name: templeName, level: 1 })).toBeVisible();
+  // The temple screen is in sections, as on the website.
+  await app.getByRole("tab", { name: "Crowd", exact: true }).click();
   await expect(app.getByText("Crowd right now")).toBeVisible();
+  await app.getByRole("tab", { name: "Book darshan" }).click();
   await expect(
     app.getByText("Demonstration schedule: these slots are part of a fictional demo temple."),
   ).toBeVisible();
@@ -100,7 +103,7 @@ test("R2 mobile app: browse, sign in, book and open the saved pass offline", asy
 
   // 3. Back on the booking screen: hold two places, name them, confirm.
   await expect(app.getByText("Demonstration temple: this booking is fictional")).toBeVisible();
-  await app.getByRole("radio", { name: "2", exact: true }).click();
+  await app.getByRole("button", { name: "One person more" }).click();
   await app.getByRole("button", { name: "Hold places" }).click();
   await expect(app.getByText(/Places held for (9:\d\d|10:00)/)).toBeVisible();
   await app.getByLabel("Person 1: Name").fill("Asha Devi");
@@ -120,8 +123,8 @@ test("R2 mobile app: browse, sign in, book and open the saved pass offline", asy
   await app.goto(`${APP}/bookings`);
   await expect(app.getByRole("link", { name: `General Darshan · ${templeName}` })).toBeVisible();
   await app.context().setOffline(true);
-  await app.getByRole("radio", { name: "Past" }).click();
-  await app.getByRole("radio", { name: "Upcoming" }).click();
+  await app.getByRole("tab", { name: "Past" }).click();
+  await app.getByRole("tab", { name: "Upcoming" }).click();
   await expect(
     app.getByText("You are offline. Showing the upcoming bookings saved on this phone."),
   ).toBeVisible();

@@ -4,12 +4,26 @@ import { router, useLocalSearchParams } from "expo-router";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { View } from "react-native";
 import { Check, FamilyPicker, useFamily } from "@/components/family";
-import { Body, Button, Card, Choices, Field, Heading, Loading, Notice, Screen, Small } from "@/components/ui";
+import {
+  Body,
+  Button,
+  Card,
+  Choices,
+  Field,
+  Heading,
+  Hero,
+  Loading,
+  Notice,
+  Screen,
+  Small,
+  StepBar,
+  Stepper,
+} from "@/components/ui";
 import { formatDate, formatTime } from "@/lib/format";
 import { useI18n } from "@/lib/i18n";
 import { cachePass } from "@/lib/passes";
 import { api, problemCode, problemText, useSession } from "@/lib/session";
-import { space } from "@/lib/theme";
+import { radius, space, useColors } from "@/lib/theme";
 
 type Person = { displayName: string; ageBand: AgeBand };
 const AGES: AgeBand[] = ["ADULT", "SENIOR", "CHILD"];
@@ -20,6 +34,7 @@ const newKey = () =>
 
 /** Hold → attendees → confirm; for a full slot, the waitlist; from a waitlist offer, the held places. */
 export default function BookScreen() {
+  const c = useColors();
   const { slot: slotId, hold: offeredHoldId } = useLocalSearchParams<{ slot: string; hold?: string }>();
   const { t, locale } = useI18n();
   const { session } = useSession();
@@ -191,18 +206,23 @@ export default function BookScreen() {
     start: formatTime(slot.localStart),
     end: formatTime(slot.localEnd === "24:00" ? "00:00" : slot.localEnd),
   });
-  const groupSizes = Array.from({ length: slot.darshanType.maxGroupSize }, (_, i) => i + 1);
+  const maxPax = slot.darshanType.maxGroupSize;
+  const stepLabels: [string, string, string] = [
+    t("book.step.people"),
+    t("book.step.names"),
+    t("book.step.pass"),
+  ];
   const expired = hold !== null && left === 0;
 
   return (
     <Screen testID="book-screen">
+      {!waiting && !full && <StepBar current={hold && !expired ? 2 : 1} labels={stepLabels} />}
       {slot.temple.bookingMode === "DEMO" && <Notice>{t("book.demoNotice")}</Notice>}
-      <Card>
-        <Small>{slot.temple.name}</Small>
-        <Heading level={2}>{slot.darshanType.name}</Heading>
-        <Body>{when}</Body>
-        <Small>{t("avail.duration", { minutes: slot.darshanType.durationMinutes })}</Small>
-      </Card>
+      <Hero title={slot.darshanType.name} subtitle={`${slot.temple.name} · ${when}`}>
+        <Small style={{ color: c.onBrandMuted }}>
+          {t("avail.duration", { minutes: slot.darshanType.durationMinutes })}
+        </Small>
+      </Hero>
 
       {session.status === "signed-out" ? (
         <Card>
@@ -232,7 +252,14 @@ export default function BookScreen() {
             <Card>
               <Heading level={2}>{t("waitlist.fullTitle")}</Heading>
               <Small>{t("waitlist.howItWorks")}</Small>
-              <Choices label={t("book.people")} options={groupSizes} value={pax} onChange={setPax} />
+              <Stepper
+                label={t("book.people")}
+                value={pax}
+                max={maxPax}
+                onChange={setPax}
+                fewerLabel={t("book.fewer")}
+                moreLabel={t("book.more")}
+              />
               <Button
                 label={busy ? t("waitlist.joining") : t("waitlist.join")}
                 busy={busy}
@@ -241,7 +268,14 @@ export default function BookScreen() {
             </Card>
           ) : !hold ? (
             <Card>
-              <Choices label={t("book.people")} options={groupSizes} value={pax} onChange={setPax} />
+              <Stepper
+                label={t("book.people")}
+                value={pax}
+                max={maxPax}
+                onChange={setPax}
+                fewerLabel={t("book.fewer")}
+                moreLabel={t("book.more")}
+              />
               <Small>{t("book.peopleHelp", { count: slot.darshanType.maxGroupSize })}</Small>
               <Button
                 label={busy ? t("book.holding") : t("book.hold")}
@@ -264,8 +298,20 @@ export default function BookScreen() {
             </Card>
           ) : (
             <Card>
-              <View accessibilityRole="timer" style={{ gap: 2 }}>
-                <Body style={{ fontWeight: "700" }}>{t("book.heldFor", { time: mmss(left) })}</Body>
+              <View
+                accessibilityRole="timer"
+                style={{ gap: 6, backgroundColor: c.accentSoft, borderRadius: radius.md, padding: space.md }}
+              >
+                <Heading level={3}>{t("book.heldFor", { time: mmss(left) })}</Heading>
+                <View style={{ height: 6, borderRadius: 3, backgroundColor: c.surface, overflow: "hidden" }}>
+                  <View
+                    style={{
+                      height: 6,
+                      width: `${Math.min(100, Math.max(0, (left / 600) * 100))}%`,
+                      backgroundColor: c.primary,
+                    }}
+                  />
+                </View>
                 <Small>{t("book.heldHelp")}</Small>
               </View>
               <Heading level={3}>{t("book.attendees")}</Heading>

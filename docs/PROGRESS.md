@@ -9,6 +9,17 @@
 - **Next:** Release 1 is feature-complete. Founder: switch on the review site (`DEPLOY_REVIEW.md`), run the demo (`DEMO_SCRIPT.md`) and sign it off; native-speaker review of Hindi. R2 done. Founder: native-speaker review of Hindi and Tamil; free Expo + Firebase setup so push reaches phones (`MOBILE.md`). R3 crowd intelligence v2 done. Production hardening done (ADR-043): row-level security, nonce CSP, error reporting, nightly encrypted backups with a recovery drill, calibrated forecast ranges, saved family members. Founder: `BACKUP_PASSPHRASE` secret, optional free Sentry DSN (`BACKUP_RESTORE.md`, report). Next: website UI and design pass.
 
 ## Log
+### 2026-12-07 — App matches the website (design, sections, booking, festivals, Narad ji)
+- **Photos now load in the Android app:** Wikimedia refuses image requests without a descriptive User-Agent; the app now sends one (`lib/images.ts`).
+- **Temple screen in sections:** Book darshan + Ask Narad ji buttons under the hero, then section tabs About · Book darshan · Crowd · Timings · Rules & dress code; About holds visiting tips and fold-open Getting there (with Google Maps and entry gates), Facilities, Accessibility, Sources.
+- **Booking:** step bar, brown slot card, − / + people counter, hold countdown with a bar; step 3 on the pass after confirming.
+- **My bookings:** Upcoming/Past tabs, ticket cards (date block, dashed tear line, "Starts in"); booking screen with a ticket header, "Starts in" and Get directions.
+- **Temples list:** deity chips and crowd pills (fresh readings only, with source and age).
+- **Festivals:** year → month tabs with counts → monthly calendar (today marked) → tap a festival for details; month list.
+- **Narad ji:** chat screen (centred welcome and suggestions, bubbles, avatar, pinned composer with send), text-size buttons removed, lighter text sizes.
+- Phone-sized type: hero 25 pt, headings 24/19/17.
+- **Android test build:** `.github/workflows/android-apk.yml` (Actions → "Android test app (APK)") publishes an installable test APK as a pre-release.
+- Tests: app typecheck, lint, unit 7, Android bundle; app E2E (booking, offline pass, scanner, family) passing.
 ### 2026-12-07 — Narad ji as a chat, smarter festival answers, calendar-style festivals page
 - **Narad ji page** rebuilt like a chat app: centred welcome with suggestion cards, your messages on the right, Narad ji's on the left with an avatar, a composer pinned to the bottom (text, voice, send), Start again; lighter body font for answers (Hind, normal weight). The text-size buttons were removed (founder); the "Ask Narad ji" button sits bottom-right.
 - **Narad ji understands more:** months in English, Hindi and Tamil ("festivals in October 2027", "अगले महीने के त्योहार", "இந்த மாதம்") → every festival that month with date and weekday; "may I…" is not taken for May; a festival word inside a temple's name ("Demo Ganesh Mandir") no longer triggers festival answers; when a temple has not given timings, the official website is offered. Still rule-based and grounded in verified data (ADR-040).
