@@ -43,6 +43,8 @@ export interface FestivalFacts {
   named: Festival[];
   /** The next few festivals (at the temple, when there is one). */
   upcoming: Festival[];
+  /** Set when the question asked about a month: every festival in it, and the month's name. */
+  month?: { label: string; items: Festival[] };
 }
 
 export interface ComposeInput {
@@ -153,6 +155,8 @@ function templeAnswer(
       if (!c.timings.length) {
         answers.push(P.timingsNone(t.name));
         add(P.timingsTitle(label), [P.timingsNone(t.name)], null, "notice");
+        if (c.links.officialWebsite)
+          actions.push({ kind: "website", label: P.actOfficial, href: c.links.officialWebsite });
         break;
       }
       const rows = c.timings
@@ -244,7 +248,7 @@ function templeAnswer(
         const lines = [P.bookingHere(t.name), ...(t.bookingMode === "DEMO" ? [P.bookingDemo] : [])];
         answers.push(lines.join(" "));
         add(P.bookingTitle, lines, null, t.bookingMode === "DEMO" ? "notice" : "normal");
-        actions.push({ kind: "book", label: P.actBook, href: `/temples/${t.slug}#book` });
+        actions.push({ kind: "book", label: P.actBook, href: `/temples/${t.slug}?tab=book` });
       } else if (t.bookingMode === "EXTERNAL_OFFICIAL") {
         answers.push(P.bookingOfficial(t.name));
         add(P.bookingTitle, [P.bookingOfficial(t.name)], official ? "links" : null);
@@ -348,6 +352,22 @@ function festivalsAnswer(
   };
   const source = (x: Festival) => ({ title: x.source.title, url: x.source.url, verifiedAt: x.verifiedAt });
 
+  if (f.month && !f.named.length) {
+    const { label, items } = f.month;
+    if (!items.length) {
+      answers.push(P.festivalMonthNone(label));
+      return;
+    }
+    answers.push(P.festivalMonthCount(label, items.length));
+    answers.push(line(items[0]!));
+    sections.push({
+      title: P.festivalMonth(label),
+      lines: [...items.map(line), P.festivalDateNote],
+      tone: "normal",
+      source: source(items[0]!),
+    });
+    return;
+  }
   if (f.named.length) {
     // "When is Diwali 2027?" → that year; "When is Diwali?" → the next one (or the latest if all are past).
     const year = input.u.year;

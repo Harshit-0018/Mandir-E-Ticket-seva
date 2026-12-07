@@ -1166,8 +1166,13 @@ export const en = {
   "festivals.calcNote":
     "Dates follow the Hindu calendar (panchang) calculated for New Delhi. In some regions a festival can fall a day earlier or later, and temples announce their own programmes.",
   "festivals.yearTabs": "Choose a year",
-  "festivals.next": "Next festival",
+  "festivals.monthTabs": "Choose a month",
+  "festivals.monthList": "Festivals this month",
+  "festivals.selectHint":
+    "Choose a festival in the calendar to see its date, meaning, busy temples and source.",
   "festivals.today": "Today",
+  "festivals.backToMonth": "All festivals this month",
+  "festivals.next": "Next festival",
   "festivals.tomorrow": "Tomorrow",
   "festivals.inDays": "In {days} days",
   "festivals.past": "Already passed",
@@ -1191,6 +1196,7 @@ export const en = {
   "festivals.viewCalendar": "Full festival calendar",
   "festivals.templeTitle": "Festivals at this temple",
   "festivals.monthCount": "{count} festivals",
+  "festivals.monthCountOne": "1 festival",
   // ---- Narad ji, the pilgrimage assistant (R3, ADR-040) ----
   "narad.metaTitle": "Narad ji — your pilgrimage helper",
   "narad.metaDescription":

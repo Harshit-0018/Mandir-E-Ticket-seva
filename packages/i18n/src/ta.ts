@@ -598,8 +598,13 @@ export const ta: Partial<Record<MessageKey, string>> = {
   "festivals.calcNote":
     "தேதிகள் புது டெல்லிக்குக் கணக்கிடப்பட்ட இந்துப் பஞ்சாங்கத்தின்படி. சில பகுதிகளில் திருவிழா ஒரு நாள் முன்னதாகவோ பின்னதாகவோ வரலாம்; கோயில்கள் தங்கள் நிகழ்ச்சிகளைத் தாமே அறிவிக்கின்றன.",
   "festivals.yearTabs": "ஆண்டைத் தேர்ந்தெடுங்கள்",
-  "festivals.next": "அடுத்த திருவிழா",
+  "festivals.monthTabs": "மாதத்தைத் தேர்ந்தெடுங்கள்",
+  "festivals.monthList": "இந்த மாதத் திருவிழாக்கள்",
+  "festivals.selectHint":
+    "தேதி, சிறப்பு, கூட்டம் அதிகமான கோயில்கள், ஆதாரம் ஆகியவற்றைப் பார்க்க நாட்காட்டியில் ஒரு திருவிழாவைத் தேர்ந்தெடுங்கள்.",
   "festivals.today": "இன்று",
+  "festivals.backToMonth": "இந்த மாதத்தின் எல்லாத் திருவிழாக்களும்",
+  "festivals.next": "அடுத்த திருவிழா",
   "festivals.tomorrow": "நாளை",
   "festivals.inDays": "இன்னும் {days} நாட்களில்",
   "festivals.past": "முடிந்துவிட்டது",
@@ -623,6 +628,7 @@ export const ta: Partial<Record<MessageKey, string>> = {
   "festivals.viewCalendar": "முழுத் திருவிழா நாட்காட்டி",
   "festivals.templeTitle": "இந்தக் கோயிலின் திருவிழாக்கள்",
   "festivals.monthCount": "{count} திருவிழாக்கள்",
+  "festivals.monthCountOne": "1 திருவிழா",
   "narad.metaTitle": "நாரதர் — உங்கள் தீர்த்த யாத்திரை உதவியாளர்",
   "narad.metaDescription":
     "கோயில் நேரம், கூட்டம், முன்பதிவு, உடைக் கட்டுப்பாடு, முதியோருக்கான வசதிகள், திருவிழாத் தேதிகள் பற்றி நாரதரிடம் கேளுங்கள் — தமிழ், இந்தி அல்லது ஆங்கிலத்தில், தட்டச்சு செய்தோ பேசியோ.",
