@@ -1,13 +1,15 @@
 import { router } from "expo-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { Platform } from "react-native";
 import { Button, Field, Heading, Notice, Screen, Small } from "@/components/ui";
 import { useI18n } from "@/lib/i18n";
-import { useSession } from "@/lib/session";
+import { api, useSession } from "@/lib/session";
 
 /** Email code sign-in (no passwords). Closes itself and returns to where the person was. */
 export default function SignInScreen() {
   const { t } = useI18n();
-  const { sendCode, verify } = useSession();
+  const { sendCode, verify, google } = useSession();
+  const [googleStart, setGoogleStart] = useState<string | null>(null);
   const [email, setEmail] = useState("");
   const [otp, setOtp] = useState("");
   const [sent, setSent] = useState(false);
@@ -22,6 +24,41 @@ export default function SignInScreen() {
           ? t("signin.badCode")
           : t("signin.failed"),
     );
+
+  // "Continue with Google" appears only when the server has Google keys (ADR-045).
+  useEffect(() => {
+    if (Platform.OS === "web") return;
+    let live = true;
+    api
+      .GET("/v1/sign-in/options")
+      .then(({ data }) => {
+        if (live && data?.google && data.googleMobileStartUrl) setGoogleStart(data.googleMobileStartUrl);
+      })
+      .catch(() => undefined);
+    return () => {
+      live = false;
+    };
+  }, []);
+
+  const done = () => {
+    if (router.canGoBack()) router.back();
+    else router.replace("/");
+  };
+
+  async function withGoogle() {
+    if (!googleStart) return;
+    setBusy(true);
+    setError(null);
+    try {
+      const r = await google(googleStart);
+      if (r === "ok") done();
+      else if (r === "failed") setError(t("signin.googleFailed"));
+    } catch {
+      setError(t("web.apiUnavailable"));
+    } finally {
+      setBusy(false);
+    }
+  }
 
   async function send() {
     setBusy(true);
@@ -42,10 +79,8 @@ export default function SignInScreen() {
     setError(null);
     try {
       const status = await verify(email.trim().toLowerCase(), otp.trim());
-      if (status === 200) {
-        if (router.canGoBack()) router.back();
-        else router.replace("/");
-      } else fail(status);
+      if (status === 200) done();
+      else fail(status);
     } catch {
       setError(t("web.apiUnavailable"));
     } finally {
@@ -60,6 +95,18 @@ export default function SignInScreen() {
       {error && <Notice tone="error">{error}</Notice>}
       {!sent ? (
         <>
+          {googleStart && (
+            <>
+              <Button
+                kind="secondary"
+                label={t("signin.google")}
+                disabled={busy}
+                onPress={() => void withGoogle()}
+                testID="google-sign-in"
+              />
+              <Small>{t("signin.or")}</Small>
+            </>
+          )}
           <Field
             label={t("signin.email")}
             value={email}

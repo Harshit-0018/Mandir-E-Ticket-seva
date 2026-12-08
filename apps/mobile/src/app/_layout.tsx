@@ -32,6 +32,7 @@ function Navigator() {
       <Stack.Screen name="temples/[slug]" options={{ title: "" }} />
       <Stack.Screen name="book" options={{ title: t("book.title") }} />
       <Stack.Screen name="trip" options={{ title: t("trip.nav") }} />
+      <Stack.Screen name="auth" options={{ headerShown: false, animation: "none" }} />
       <Stack.Screen name="best-time/[slug]" options={{ title: t("bestTime.crumb") }} />
       <Stack.Screen name="bookings/[ref]" options={{ title: t("app.booking") }} />
       <Stack.Screen name="scanner" options={{ title: t("scan.title") }} />

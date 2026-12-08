@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { normalizeRedisUrl, parseEnv } from "./env.js";
+import { authBaseUrl, googleSignInEnabled, normalizeRedisUrl, parseEnv } from "./env.js";
 
 /** Not a real key (built at runtime so secret scanners do not flag the test). */
 const FAKE_KEY = ["fake", "brevo", "key", "for", "tests"].join("-");
@@ -109,5 +109,28 @@ describe("parseEnv", () => {
     expect(parseEnv({ ...valid, REDIS_URL: pasted }).REDIS_URL).toBe(
       "rediss://default:pw@example-1.upstash.io:6379",
     );
+  });
+
+  it("turns Google sign-in on only with both keys (ADR-045)", () => {
+    expect(googleSignInEnabled(parseEnv(valid))).toBe(false);
+    expect(googleSignInEnabled(parseEnv({ ...valid, GOOGLE_CLIENT_ID: "", GOOGLE_CLIENT_SECRET: "" }))).toBe(
+      false,
+    );
+    const id = ["123", "abc.apps.googleusercontent.com"].join("-");
+    const secret = ["not", "a", "real", "secret"].join("-");
+    expect(
+      googleSignInEnabled(parseEnv({ ...valid, GOOGLE_CLIENT_ID: id, GOOGLE_CLIENT_SECRET: secret })),
+    ).toBe(true);
+    expect(() => parseEnv({ ...valid, GOOGLE_CLIENT_ID: id })).toThrow(/GOOGLE_CLIENT_SECRET/);
+  });
+
+  it("puts sign-in links on the website's pass-through in production unless told otherwise", () => {
+    expect(authBaseUrl(parseEnv(valid))).toBe("http://localhost:4000");
+    expect(
+      authBaseUrl({ NODE_ENV: "production", WEB_URL: "https://mds.vercel.app/", AUTH_BASE_URL: undefined }),
+    ).toBe("https://mds.vercel.app/backend");
+    expect(
+      authBaseUrl({ NODE_ENV: "production", WEB_URL: "https://x", AUTH_BASE_URL: "https://api.example.in/" }),
+    ).toBe("https://api.example.in");
   });
 });

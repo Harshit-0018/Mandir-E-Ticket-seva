@@ -754,6 +754,156 @@
         ]
       }
     },
+    "/v1/sign-in/options": {
+      "get": {
+        "operationId": "SignInController_options",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "google": {
+                      "type": "boolean"
+                    },
+                    "googleMobileStartUrl": {
+                      "nullable": true,
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "google",
+                    "googleMobileStartUrl"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "summary": "Which sign-in methods are available (Google only when configured)",
+        "tags": [
+          "identity"
+        ]
+      }
+    },
+    "/v1/sign-in/google/mobile": {
+      "get": {
+        "operationId": "SignInController_start",
+        "parameters": [
+          {
+            "name": "challenge",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{43}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "App: start Google sign-in in the phone's browser (redirects to Google)",
+        "tags": [
+          "identity"
+        ]
+      }
+    },
+    "/v1/sign-in/google/mobile/finish": {
+      "get": {
+        "operationId": "SignInController_finish",
+        "parameters": [
+          {
+            "name": "challenge",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{43}$"
+            }
+          },
+          {
+            "name": "error",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "maxLength": 200
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "App: finish Google sign-in and return to the app with a one-time code",
+        "tags": [
+          "identity"
+        ]
+      }
+    },
+    "/v1/sign-in/google/mobile/exchange": {
+      "post": {
+        "operationId": "SignInController_exchange",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "code": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_-]{20,100}$"
+                  },
+                  "verifier": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_-]{43,128}$"
+                  }
+                },
+                "required": [
+                  "code",
+                  "verifier"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "token": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "token"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "summary": "App: exchange the one-time code and its verifier for a session token (once)",
+        "tags": [
+          "identity"
+        ]
+      }
+    },
     "/v1/admin/temples": {
       "post": {
         "operationId": "TenancyController_createTemple",

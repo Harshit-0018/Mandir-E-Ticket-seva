@@ -35,6 +35,11 @@ services:
         sync: false
       - key: CORS_ORIGINS
         sync: false
+      # Optional "Continue with Google" (ADR-045): leave both empty to keep it hidden.
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: GOOGLE_CLIENT_SECRET
+        sync: false
       - key: PUSH_TRANSPORT
         value: expo
       - key: EMAIL_TRANSPORT

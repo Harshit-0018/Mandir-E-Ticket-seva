@@ -50,8 +50,17 @@ export const EnvSchema = z
 
     // Authentication (ADR-011)
     AUTH_SECRET: z.string().min(32, "AUTH_SECRET must be at least 32 characters"),
-    /** Public base URL of this API, e.g. https://api.example.in */
-    AUTH_BASE_URL: z.url().default("http://localhost:4000"),
+    /**
+     * Public address browsers use for /v1/auth (sign-in links, Google's return address). Defaults to
+     * <WEB_URL>/backend in production (the website's pass-through, ADR-038) and http://localhost:4000 otherwise.
+     */
+    AUTH_BASE_URL: z.url().optional(),
+    /** "Continue with Google" (ADR-045): both set, or neither (the button stays hidden). */
+    GOOGLE_CLIENT_ID: z.preprocess((v) => (v === "" ? undefined : v), z.string().trim().min(10).optional()),
+    GOOGLE_CLIENT_SECRET: z.preprocess(
+      (v) => (v === "" ? undefined : v),
+      z.string().trim().min(10).optional(),
+    ),
     AUTH_RATE_LIMIT: bool("true"),
     /** Per-IP limit for the whole API (M8). Required in production; off by default for tests and dev. */
     API_RATE_LIMIT: bool("false"),
@@ -162,6 +171,13 @@ export const EnvSchema = z
         message: "Set a key id for TICKET_SIGNING_KEY",
       });
     }
+    if (Boolean(env.GOOGLE_CLIENT_ID) !== Boolean(env.GOOGLE_CLIENT_SECRET)) {
+      ctx.addIssue({
+        code: "custom",
+        path: [env.GOOGLE_CLIENT_ID ? "GOOGLE_CLIENT_SECRET" : "GOOGLE_CLIENT_ID"],
+        message: "Set both GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET, or neither",
+      });
+    }
     if (env.NODE_ENV === "production" && !env.AUTH_RATE_LIMIT) {
       ctx.addIssue({
         code: "custom",
@@ -179,6 +195,17 @@ export const EnvSchema = z
   });
 
 export type Env = z.infer<typeof EnvSchema>;
+
+/** Where browsers reach /v1/auth (see AUTH_BASE_URL). */
+export function authBaseUrl(env: Pick<Env, "AUTH_BASE_URL" | "NODE_ENV" | "WEB_URL">): string {
+  if (env.AUTH_BASE_URL) return env.AUTH_BASE_URL.replace(/\/+$/, "");
+  return env.NODE_ENV === "production"
+    ? `${env.WEB_URL.replace(/\/+$/, "")}/backend`
+    : "http://localhost:4000";
+}
+
+export const googleSignInEnabled = (env: Pick<Env, "GOOGLE_CLIENT_ID" | "GOOGLE_CLIENT_SECRET">): boolean =>
+  Boolean(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET);
 
 export function parseEnv(raw: Record<string, string | undefined>): Env {
   const result = EnvSchema.safeParse(raw);

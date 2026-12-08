@@ -98,3 +98,28 @@ export const AccountExport = z.object({
   ),
 });
 export type AccountExport = z.infer<typeof AccountExport>;
+
+/** Sign-in methods offered (ADR-045). Google appears only when its keys are configured on the server. */
+export const SignInOptions = z.object({
+  google: z.boolean(),
+  /** Where the app opens the phone's browser for Google sign-in (null when Google is off). */
+  googleMobileStartUrl: z.string().nullable(),
+});
+export type SignInOptions = z.infer<typeof SignInOptions>;
+
+/** Query for starting Google sign-in from the app: base64url SHA-256 of the app's secret verifier. */
+export const GoogleMobileStartQuery = z.object({ challenge: z.string().regex(/^[A-Za-z0-9_-]{43}$/) });
+
+export const GoogleMobileFinishQuery = z.object({
+  challenge: z.string().regex(/^[A-Za-z0-9_-]{43}$/),
+  error: z.string().max(200).optional(),
+});
+
+export const GoogleMobileExchange = z.object({
+  code: z.string().regex(/^[A-Za-z0-9_-]{20,100}$/),
+  verifier: z.string().regex(/^[A-Za-z0-9_-]{43,128}$/),
+});
+export type GoogleMobileExchange = z.infer<typeof GoogleMobileExchange>;
+
+export const GoogleMobileToken = z.object({ token: z.string() });
+export type GoogleMobileToken = z.infer<typeof GoogleMobileToken>;

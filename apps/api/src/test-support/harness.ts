@@ -30,6 +30,9 @@ export function setTestEnv(overrides: Record<string, string> = {}): void {
     AUTH_SIGNINS_PER_MINUTE: "1000",
     CORS_ORIGINS: ORIGIN,
     CONSOLE_URL: "http://console.test",
+    // Google sign-in is off unless a test turns it on (ADR-045).
+    GOOGLE_CLIENT_ID: "",
+    GOOGLE_CLIENT_SECRET: "",
     ...overrides,
   });
 }

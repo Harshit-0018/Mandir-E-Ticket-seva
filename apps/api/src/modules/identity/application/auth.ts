@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { bearer, emailOTP } from "better-auth/plugins";
-import type { Env } from "../../../config/env.js";
+import { authBaseUrl, type Env, googleSignInEnabled } from "../../../config/env.js";
 import type { Database } from "../../../infra/database/database.module.js";
 import type { EmailSender } from "../../notifications/index.js";
 import { signInOtpEmail } from "../../notifications/index.js";
@@ -22,13 +22,14 @@ export interface AuthDeps {
 }
 
 /**
- * Better Auth configuration (ADR-011): passwordless email OTP only, sessions in Postgres,
- * DB-backed rate limiting; browsers use cookies, the mobile app a signed bearer token. Phone OTP is added once DLT registration exists (OD-06).
+ * Better Auth configuration (ADR-011): passwordless email OTP, plus "Continue with Google" when its keys are set
+ * (ADR-045); sessions in Postgres, DB-backed rate limiting; browsers use cookies, the mobile app a signed bearer
+ * token. Phone OTP is added once DLT registration exists (OD-06).
  */
 export function createAuth({ env, db, email, onUserCreated }: AuthDeps) {
   return betterAuth({
     appName: "Mandir Darshan Seva",
-    baseURL: env.AUTH_BASE_URL,
+    baseURL: authBaseUrl(env),
     basePath: AUTH_BASE_PATH,
     secret: env.AUTH_SECRET,
     trustedOrigins: env.CORS_ORIGINS,
@@ -43,6 +44,24 @@ export function createAuth({ env, db, email, onUserCreated }: AuthDeps) {
       },
     }),
     emailAndPassword: { enabled: false },
+    // Google asks only for the basic sign-in scopes (openid, email, profile): we keep the name and the email,
+    // never the photo. Google's tokens are not kept either (see the account hook below): we never call Google APIs.
+    socialProviders: googleSignInEnabled(env)
+      ? {
+          google: {
+            clientId: env.GOOGLE_CLIENT_ID!,
+            clientSecret: env.GOOGLE_CLIENT_SECRET!,
+            scope: ["openid", "email", "profile"],
+            disableDefaultScope: true,
+            prompt: "select_account",
+            mapProfileToUser: () => ({ image: undefined }),
+          },
+        }
+      : {},
+    account: {
+      // A Google login with the same (Google-verified) email opens the existing account and its bookings.
+      accountLinking: { enabled: true, trustedProviders: ["google"], allowDifferentEmails: false },
+    },
     session: {
       expiresIn: 60 * 60 * 24 * 30, // 30 days rolling (devotees); console idle policy tightened in M7
       updateAge: 60 * 60 * 24,
@@ -55,6 +74,9 @@ export function createAuth({ env, db, email, onUserCreated }: AuthDeps) {
       customRules: {
         "/email-otp/send-verification-otp": { window: 60, max: env.AUTH_OTP_SENDS_PER_MINUTE },
         "/sign-in/email-otp": { window: 60, max: env.AUTH_SIGNINS_PER_MINUTE },
+        // Google sign-in gets the same per-IP budget as code sign-in (Better Auth's default is 3 per 10 s).
+        "/sign-in/social": { window: 60, max: env.AUTH_SIGNINS_PER_MINUTE },
+        "/callback/*": { window: 60, max: env.AUTH_SIGNINS_PER_MINUTE },
         // Reading the session happens on every page view; many devotees share one temple Wi-Fi IP, so it
         // must not use the sign-in budget (the general API limit still applies). Found in the M8 audit.
         "/get-session": false,
@@ -67,10 +89,22 @@ export function createAuth({ env, db, email, onUserCreated }: AuthDeps) {
       database: { generateId: () => randomUUID() },
     },
     databaseHooks: {
+      account: {
+        create: {
+          before: async (account) => ({
+            data: { ...account, accessToken: null, refreshToken: null, idToken: null, scope: null },
+          }),
+        },
+        update: {
+          before: async (account) => ({
+            data: { ...account, accessToken: null, refreshToken: null, idToken: null },
+          }),
+        },
+      },
       user: {
         create: {
           before: async (user) => ({
-            data: { ...user, email: user.email.toLowerCase(), name: user.name ?? "" },
+            data: { ...user, email: user.email.toLowerCase(), name: user.name ?? "", image: null },
           }),
           after: async (user) => {
             await onUserCreated?.({ id: user.id, email: user.email });
