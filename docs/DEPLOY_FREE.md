@@ -87,5 +87,14 @@ From now on, every change I merge to `main` redeploys Render and Vercel automati
 
 **Never paste these values into chat** — they go only into the Render and Vercel dashboards.
 
+## Optional: "Continue with Google"
+Free. Without these two values the Google button stays hidden and email codes work as before.
+1. console.cloud.google.com → create a project → **Google Auth Platform → Get started**: app name *Mandir Darshan Seva*, your support email, audience **External**, your contact email → Create.
+2. **Branding**: home page = your website, privacy policy = `<website>/privacy`, terms = `<website>/terms`.
+3. **Data access**: add only `openid`, `.../auth/userinfo.email`, `.../auth/userinfo.profile`.
+4. **Clients → Create client** → type **Web application**. Authorised JavaScript origin = your website address. Authorised redirect URI = `<website>/backend/v1/auth/callback/google` (for example `https://mandir-darshan-seva.vercel.app/backend/v1/auth/callback/google`). Create → copy the Client ID and Client secret.
+5. Render → API service → **Environment** → add `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` → **Save** (it redeploys).
+6. **Audience**: while it says *Testing*, only the test users you add there can sign in; click **Publish app** to open it to everyone (name/email scopes need no Google review).
+
 ## Mobile app against this server
 Use the Render address directly: `EXPO_PUBLIC_API_URL=<API>` and `EXPO_PUBLIC_WEB_URL=<website>` (`MOBILE.md`).

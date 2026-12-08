@@ -3,6 +3,7 @@ import type { MembershipSummary } from "@mds/contracts";
 import { createContext, type ReactNode, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { API_URL } from "./config";
 import { secrets, store } from "./storage";
+import { googleInBrowser } from "./google";
 import { disablePush } from "./push";
 
 const TOKEN_KEY = "mds.session";
@@ -42,6 +43,8 @@ interface SessionApi {
   session: Session;
   sendCode(email: string): Promise<number>;
   verify(email: string, otp: string): Promise<number>;
+  /** "Continue with Google" (ADR-045): "ok", "cancelled" or "failed". */
+  google(startUrl: string): Promise<"ok" | "cancelled" | "failed">;
   signOut(): Promise<void>;
   refresh(): Promise<void>;
 }
@@ -97,6 +100,18 @@ export function SessionProvider({ children }: { children: ReactNode }) {
           await refresh();
         }
         return res.status;
+      },
+      google: async (startUrl) => {
+        const r = await googleInBrowser(startUrl);
+        if (!r.ok) return r.reason;
+        const { data } = await api.POST("/v1/sign-in/google/mobile/exchange", {
+          body: { code: r.code, verifier: r.verifier },
+        });
+        if (!data) return "failed";
+        token = data.token;
+        await secrets.set(TOKEN_KEY, data.token);
+        await refresh();
+        return "ok";
       },
       signOut: async () => {
         // Stop notifications to this phone before the session goes away.

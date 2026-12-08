@@ -10,7 +10,9 @@ import { AuthGuard } from "./application/auth.guard.js";
 import { MeService } from "./application/me.service.js";
 import { RetentionSweeper } from "./application/retention-sweeper.js";
 import { UserLifecycleService } from "./application/user-lifecycle.service.js";
+import { GoogleMobileService } from "./application/google-mobile.service.js";
 import { MeController } from "./http/me.controller.js";
+import { SignInController } from "./http/sign-in.controller.js";
 
 export { AUTH, AUTH_BASE_PATH, CLIENT_IP_HEADER, type Auth } from "./application/auth.js";
 export { UserLifecycleService } from "./application/user-lifecycle.service.js";
@@ -18,7 +20,7 @@ export { RetentionSweeper } from "./application/retention-sweeper.js";
 
 @Global()
 @Module({
-  controllers: [MeController],
+  controllers: [MeController, SignInController],
   providers: [
     {
       provide: AUTH,
@@ -41,6 +43,7 @@ export { RetentionSweeper } from "./application/retention-sweeper.js";
     },
     { provide: APP_GUARD, useClass: AuthGuard },
     MeService,
+    GoogleMobileService,
     UserLifecycleService,
     RetentionSweeper,
   ],

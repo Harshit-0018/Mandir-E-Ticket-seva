@@ -493,6 +493,9 @@ export const en = {
   "account.myBookings": "My bookings",
   "account.signedInAs": "Signed in as {email}",
 
+  "signin.google": "Continue with Google",
+  "signin.or": "or sign in with an email code",
+  "signin.googleFailed": "Google sign-in did not finish. Please try again, or use an email code.",
   "signin.title": "Sign in",
   "signin.subtitle": "We will email you a 6-digit code. No password needed.",
   "signin.email": "Email address",
@@ -1089,7 +1092,7 @@ export const en = {
     "This notice explains what personal data Mandir Darshan Seva holds, why, who can see it, how long we keep it and how you can use your rights under India's Digital Personal Data Protection Act, 2023.",
   "privacy.s1.title": "What we collect",
   "privacy.s1.body":
-    "Your email address, to sign you in with a one-time code and to send booking emails.\nYour name, if you choose to add it.\nYour bookings: temple, date, time, number of people, and the name and age band (child, adult, senior) of each person.\nSecurity records: sign-in attempts and the IP address they came from, to stop abuse.\nWe do not collect government ID numbers, payment details, your location, or photos, and we use no advertising or tracking cookies. The only cookie is the one that keeps you signed in.",
+    "Your email address, to sign you in with a one-time code and to send booking emails.\nYour name, if you choose to add it.\nIf you use “Continue with Google”: only your name and email from Google. We do not keep your Google photo or any access to your Google account; a short-lived cookie is used only while you sign in.\nYour bookings: temple, date, time, number of people, and the name and age band (child, adult, senior) of each person.\nSecurity records: sign-in attempts and the IP address they came from, to stop abuse.\nWe do not collect government ID numbers, payment details, your location, or photos, and we use no advertising or tracking cookies. The only cookie is the one that keeps you signed in.",
   "privacy.s2.title": "Why we use it",
   "privacy.s2.body":
     "To sign you in and keep your account secure.\nTo hold and confirm your bookings and let the temple check your entry pass.\nTo send you emails about your sign-in and bookings. We send no marketing.",

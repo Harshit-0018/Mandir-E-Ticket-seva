@@ -1,6 +1,6 @@
 # Progress Log
 
-**Last updated:** 2026-12-07
+**Last updated:** 2026-12-08
 
 ## Current state
 - **Implementation:** M0–M8 complete (foundation; identity, tenancy & audit; catalog & content; scheduling; booking; ticketing & check-in; crowd intelligence & operations; quality pass with Hindi website, account rights, reports and performance budgets; staging release with monitoring, security review and demo script). R2 complete: temple photos, waitlist, the Expo mobile app (devotee flows, offline passes, offline-tolerant staff scanning), Tamil as the third language, and push notifications. R3 so far: festival calendar 2026–2028, Narad ji, and crowd intelligence v2 (hourly forecasts, Green/Yellow/Orange/Red crowd alerts with push, festival-peak warnings, counter devices, model monitoring). Live on free hosting (Render + Vercel + Neon + Upstash, `docs/DEPLOY_FREE.md`).
@@ -9,6 +9,13 @@
 - **Next:** Release 1 is feature-complete. Founder: switch on the review site (`DEPLOY_REVIEW.md`), run the demo (`DEMO_SCRIPT.md`) and sign it off; native-speaker review of Hindi. R2 done. Founder: native-speaker review of Hindi and Tamil; free Expo + Firebase setup so push reaches phones (`MOBILE.md`). R3 crowd intelligence v2 done. Production hardening done (ADR-043): row-level security, nonce CSP, error reporting, nightly encrypted backups with a recovery drill, calibrated forecast ranges, saved family members. Founder: `BACKUP_PASSPHRASE` secret, optional free Sentry DSN (`BACKUP_RESTORE.md`, report). Next: website UI and design pass.
 
 ## Log
+### 2026-12-08 — "Continue with Google" sign-in, website and app (ADR-045)
+- **Built:** Google sign-in beside email codes (still the backup). Only name and email are kept (no photo, no Google tokens stored). A Google login with the same email as an existing account signs into that account. Website: button on the sign-in page, returns to where you were. App: opens Google in the phone's browser and comes back to the app (one-time code + secret verifier). The button is **hidden until `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` are set in Render**; steps in `DEPLOY_FREE.md`.
+- **API:** `GET /v1/sign-in/options`, `GET /v1/sign-in/google/mobile`, `…/finish`, `POST …/exchange`; Better Auth Google provider and callback at `<website>/backend/v1/auth/callback/google`; English, Hindi and Tamil strings.
+- **Tests:** 10 new integration tests (new user, linking to an email-code account, forged state refused, app code works once and only with its verifier, error return, no keys = hidden and 404), env tests, app helper tests, an E2E check that the button is hidden without keys. Lint, typecheck, format, unit, 132/132 integration and the E2E suite pass (one known-flaky festival test passed on re-run).
+- **Founder:** create the free Google keys and add them in Render (`DEPLOY_FREE.md` → "Continue with Google"). Not yet tried against real Google, because no keys exist yet.
+- **Test app:** `android-test-4` (link in the release list).
+
 ### 2026-12-07 — Trip planner, "Best time to visit" pages, Narad ji plans trips (ADR-044)
 - **Trip planner** (website `/trip-planner` en/hi/ta, app "Plan a pilgrimage"): choose up to 5 temples and dates → shortest travel order, day by day, rough road distance/time (travel day for long legs, train/flight suggested), opening hours, calmer hours with their data label, festival crowd warnings, closures moved to an open day, and how to book (slot buttons for temples bookable here, official site otherwise). Linked from the menu, home, every temple page ("Add to a trip") and Narad ji.
 - **Best time to visit** page for every temple (`/temples/{slug}/best-time-to-visit`, en/hi/ta; app screen): opening hours, calmest/busiest hours and weekday averages where crowd data exists (labelled), calmest hours of the next days from the forecast, busiest festival days of the next 12 months, temple tips; FAQ structured data, hreflang and sitemap for Google. Real temples have no crowd data yet, and the page says so instead of guessing.

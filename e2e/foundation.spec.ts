@@ -2,6 +2,14 @@ import { expect, test } from "@playwright/test";
 import { CONSOLE, expectAccessible, WEB } from "./helpers";
 
 test.describe("public website", () => {
+  test("sign-in hides Google until keys are configured and keeps email codes (ADR-045)", async ({ page }) => {
+    await page.goto(`${WEB}/sign-in`);
+    await expect(page.getByRole("heading", { name: "Sign in", exact: true })).toBeVisible();
+    await expect(page.getByLabel("Email address")).toBeVisible();
+    await expect(page.getByRole("button", { name: "Continue with Google" })).toHaveCount(0);
+    await expectAccessible(page);
+  });
+
   test("home renders with search and no WCAG 2.2 AA violations", async ({ page }) => {
     await page.goto(`${WEB}/`);
     await expect(
