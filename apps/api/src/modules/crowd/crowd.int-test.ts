@@ -353,8 +353,7 @@ describe("crowd intelligence & operations", () => {
     expect(rec.items[0]!.reasons.join(" ")).toMatch(/wait about \d+ minutes/);
 
     // Real temples cannot be simulated.
-    const real = await createTempleWithAdmin(h, platform);
-    await sql`update temples set booking_mode = 'INFO_ONLY' where id = ${real.templeId}`;
+    const real = await createTempleWithAdmin(h, platform, "INFO_ONLY");
     await real.admin
       .post(`/v1/temples/${real.templeId}/crowd/simulate`)
       .set("origin", ORIGIN)

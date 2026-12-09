@@ -104,6 +104,15 @@ function Temples() {
                         {t(`bookingMode.${tp.bookingMode}`)}
                       </Badge>
                       <Badge>{t(`status.${tp.status}`)}</Badge>
+                      {tp.bookingMode !== "DEMO" && (
+                        <Link
+                          href={`/admin/temples/${tp.id}/permissions`}
+                          aria-label={`${t("pilot.permissions")}: ${tp.name}`}
+                          className="inline-flex min-h-10 items-center rounded-md border border-border px-3 text-sm font-medium hover:bg-surface-muted"
+                        >
+                          {t("pilot.permissions")}
+                        </Link>
+                      )}
                       {canEditContent && (
                         <Link
                           href={`/admin/temples/${tp.id}/content`}
@@ -150,11 +159,14 @@ function Temples() {
               value={bookingMode}
               onChange={(e) => setBookingMode(e.target.value as BookingMode)}
             >
-              {BookingMode.options.map((m) => (
-                <option key={m} value={m}>
-                  {t(`bookingMode.${m}`)}
-                </option>
-              ))}
+              {/* NATIVE needs a recorded permission first: create as information-only, then switch (ADR-046). */}
+              {BookingMode.options
+                .filter((m) => m !== "NATIVE")
+                .map((m) => (
+                  <option key={m} value={m}>
+                    {t(`bookingMode.${m}`)}
+                  </option>
+                ))}
             </SelectField>
             <TextField
               label={t("temples.adminEmail")}

@@ -58,6 +58,16 @@ export class TenancyService {
   // ---------- Platform: temple onboarding ----------
 
   async createTemple(actor: Principal, body: CreateTempleBody, requestId?: string): Promise<TempleTenant> {
+    if (body.bookingMode === "NATIVE") {
+      // A new temple has no recorded permission yet (ADR-046): create it as INFO_ONLY, record the permission,
+      // then switch online booking on.
+      throw new AppException(
+        "TEMPLE_NOT_AUTHORISED",
+        409,
+        "Record permission first",
+        "Create the temple as information-only, record its written permission, then switch online booking on.",
+      );
+    }
     try {
       return await this.db.transaction(async (tx) => {
         const [t] = await tx

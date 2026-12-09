@@ -86,12 +86,16 @@ export async function signInPlatformAdmin(h: Harness) {
 }
 
 /** Creates a temple as platform admin, invites `adminEmail`, delivers the email, and accepts it. */
-export async function createTempleWithAdmin(h: Harness, platform: { agent: Agent }) {
+export async function createTempleWithAdmin(
+  h: Harness,
+  platform: { agent: Agent },
+  bookingMode: "DEMO" | "INFO_ONLY" | "EXTERNAL_OFFICIAL" = "DEMO",
+) {
   const adminEmail = uniqueEmail("tadmin");
   const res = await platform.agent
     .post("/v1/admin/temples")
     .set("origin", ORIGIN)
-    .send({ slug: uniqueSlug(), name: "Test Temple", bookingMode: "DEMO", adminEmail })
+    .send({ slug: uniqueSlug(), name: "Test Temple", bookingMode, adminEmail })
     .expect(201);
   const templeId = res.body.id as string;
   await h.dispatcher.runOnce();

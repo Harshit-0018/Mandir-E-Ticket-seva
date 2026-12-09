@@ -33,6 +33,8 @@ export const PlatformPermission = z.enum([
   "platform.content.edit",
   "platform.content.review",
   "platform.system.read",
+  "platform.temples.authorise",
+  "platform.requests.manage",
 ]);
 export type PlatformPermission = z.infer<typeof PlatformPermission>;
 
@@ -80,7 +82,12 @@ export const TEMPLE_ROLE_PERMISSIONS: Readonly<Record<TempleRole, readonly Templ
 export const PLATFORM_ROLE_PERMISSIONS: Readonly<Record<PlatformRole, readonly PlatformPermission[]>> = {
   platform_admin: PlatformPermission.options,
   content_reviewer: ["platform.temples.read", "platform.content.edit", "platform.content.review"],
-  support_agent: ["platform.temples.read", "platform.audit.read", "platform.system.read"],
+  support_agent: [
+    "platform.temples.read",
+    "platform.audit.read",
+    "platform.system.read",
+    "platform.requests.manage",
+  ],
 };
 
 export function templeRoleAllows(role: TempleRole, permission: TemplePermission): boolean {

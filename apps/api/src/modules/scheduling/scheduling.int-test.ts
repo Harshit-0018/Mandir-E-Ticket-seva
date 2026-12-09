@@ -471,7 +471,11 @@ describe("scheduling", () => {
     await pub.get(`/v1/catalog/temples/${slug}/darshan-types/${typeId}/calendar`).expect(404);
     await pub.get(`/v1/catalog/slots/${day7[1]!.id}`).expect(404);
     await sql`update darshan_types set status = 'ACTIVE' where id = ${typeId}`;
-    await sql`update temples set booking_mode = 'EXTERNAL_OFFICIAL' where id = ${templeId}`;
+    // A demo temple never becomes real in practice (trigger, ADR-046); bypass it here only to test the read path.
+    await sql.begin(async (tx) => {
+      await tx`set local session_replication_role = replica`;
+      await tx`update temples set booking_mode = 'EXTERNAL_OFFICIAL' where id = ${templeId}`;
+    });
     await pub.get(`/v1/catalog/temples/${slug}/darshan-types`).expect(404);
   });
 });
