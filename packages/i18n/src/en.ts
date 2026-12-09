@@ -496,6 +496,7 @@ export const en = {
   "signin.google": "Continue with Google",
   "signin.or": "or sign in with an email code",
   "signin.googleFailed": "Google sign-in did not finish. Please try again, or use an email code.",
+  "signin.googleReason": "(Reason: {code})",
   "signin.title": "Sign in",
   "signin.subtitle": "We will email you a 6-digit code. No password needed.",
   "signin.email": "Email address",

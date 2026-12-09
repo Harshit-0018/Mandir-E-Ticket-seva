@@ -170,6 +170,7 @@ export const ta: Partial<Record<MessageKey, string>> = {
   "signin.google": "Google மூலம் தொடரவும்",
   "signin.or": "அல்லது மின்னஞ்சல் குறியீட்டுடன் உள்நுழையவும்",
   "signin.googleFailed": "Google உள்நுழைவு முடியவில்லை. மீண்டும் முயலுங்கள், அல்லது மின்னஞ்சல் குறியீட்டைப் பயன்படுத்துங்கள்.",
+  "signin.googleReason": "(காரணம்: {code})",
   "signin.title": "உள்நுழை",
   "signin.subtitle": "உங்களுக்கு 6 இலக்கக் குறியீட்டை மின்னஞ்சலில் அனுப்புவோம். கடவுச்சொல் தேவையில்லை.",
   "signin.email": "மின்னஞ்சல் முகவரி",

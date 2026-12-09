@@ -223,6 +223,7 @@ export const hi: Partial<Record<MessageKey, string>> = {
   "signin.google": "Google से जारी रखें",
   "signin.or": "या ईमेल कोड से साइन इन करें",
   "signin.googleFailed": "Google से साइन इन पूरा नहीं हुआ। फिर कोशिश करें, या ईमेल कोड का उपयोग करें।",
+  "signin.googleReason": "(कारण: {code})",
   "signin.title": "साइन इन",
   "signin.subtitle": "हम आपको 6 अंकों का कोड ईमेल करेंगे। पासवर्ड की ज़रूरत नहीं।",
   "signin.email": "ईमेल पता",
