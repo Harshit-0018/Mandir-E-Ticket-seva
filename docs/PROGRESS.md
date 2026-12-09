@@ -15,6 +15,7 @@
 - **Tests:** 10 new integration tests (new user, linking to an email-code account, forged state refused, app code works once and only with its verifier, error return, no keys = hidden and 404), env tests, app helper tests, an E2E check that the button is hidden without keys. Lint, typecheck, format, unit, 132/132 integration and the E2E suite pass (one known-flaky festival test passed on re-run).
 - **Founder:** create the free Google keys and add them in Render (`DEPLOY_FREE.md` → "Continue with Google"). Not yet tried against real Google, because no keys exist yet.
 - **Test app:** `android-test-4` (link in the release list).
+- 2026-12-09 fix: the Render start script no longer sets AUTH_BASE_URL to the API's own address (it sent Google the wrong redirect address); it now defaults to the website's /backend.
 - 2026-12-09 fix: the website now asks for the Google setting on every visit (it was cached for 5 minutes, so the button did not appear right after the keys were added).
 
 ### 2026-12-07 — Trip planner, "Best time to visit" pages, Narad ji plans trips (ADR-044)
