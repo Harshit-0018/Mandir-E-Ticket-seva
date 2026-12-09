@@ -21,11 +21,20 @@ function SignIn({ google }: { google: boolean }) {
   const params = useSearchParams();
   const returnTo = safeReturn(params.get("returnTo"));
   const googleFailed = params.has("error");
+  // Better Auth appends its own `error=<code>` after ours ("google"); show it so failures can be diagnosed.
+  const googleReason = params
+    .getAll("error")
+    .map((e) => e.trim())
+    .find((e) => e && e !== "google" && /^[A-Za-z0-9_ -]{1,60}$/.test(e));
   const [email, setEmail] = useState("");
   const [code, setCode] = useState("");
   const [step, setStep] = useState<"email" | "code">("email");
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(googleFailed ? t("signin.googleFailed") : null);
+  const [error, setError] = useState<string | null>(
+    googleFailed
+      ? `${t("signin.googleFailed")}${googleReason ? ` ${t("signin.googleReason", { code: googleReason })}` : ""}`
+      : null,
+  );
 
   /** Better Auth sends the browser to Google and back to `returnTo` (first-party cookie via /backend, ADR-038). */
   async function continueWithGoogle() {
