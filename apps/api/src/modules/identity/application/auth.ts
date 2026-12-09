@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { bearer, emailOTP } from "better-auth/plugins";
-import { authBaseUrl, type Env, googleSignInEnabled } from "../../../config/env.js";
+import { authBaseUrl, authOrigin, type Env, googleSignInEnabled } from "../../../config/env.js";
 import type { Database } from "../../../infra/database/database.module.js";
 import type { EmailSender } from "../../notifications/index.js";
 import { signInOtpEmail } from "../../notifications/index.js";
@@ -29,7 +29,10 @@ export interface AuthDeps {
 export function createAuth({ env, db, email, onUserCreated }: AuthDeps) {
   return betterAuth({
     appName: "Mandir Darshan Seva",
-    baseURL: authBaseUrl(env),
+    // Better Auth routes by the path of baseURL, so it gets the origin only (requests arrive at /v1/auth/*).
+    // The public address, which may include the website's /backend pass-through, is used for Google's
+    // redirect address instead (ADR-045).
+    baseURL: authOrigin(env),
     basePath: AUTH_BASE_PATH,
     secret: env.AUTH_SECRET,
     trustedOrigins: env.CORS_ORIGINS,
@@ -49,6 +52,7 @@ export function createAuth({ env, db, email, onUserCreated }: AuthDeps) {
     socialProviders: googleSignInEnabled(env)
       ? {
           google: {
+            redirectURI: `${authBaseUrl(env)}/v1/auth/callback/google`,
             clientId: env.GOOGLE_CLIENT_ID!,
             clientSecret: env.GOOGLE_CLIENT_SECRET!,
             scope: ["openid", "email", "profile"],

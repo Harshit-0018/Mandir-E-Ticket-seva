@@ -30,9 +30,12 @@ function fakeIdToken(claims: object): string {
 }
 
 const realFetch = globalThis.fetch;
+/** The redirect_uri Better Auth sent with the last token exchange (must equal the one Google saw). */
+let tokenRedirectUri: string | null = null;
 vi.spyOn(globalThis, "fetch").mockImplementation(async (input, init) => {
   const url = typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
   if (url.startsWith("https://oauth2.googleapis.com/token")) {
+    tokenRedirectUri = new URLSearchParams(String(init?.body ?? "")).get("redirect_uri");
     return new Response(
       JSON.stringify({
         access_token: "ya29.fake-access-token",
@@ -260,5 +263,50 @@ describe("Google sign-in without keys", () => {
       .set("origin", ORIGIN)
       .send({ provider: "google", callbackURL: `${ORIGIN}/bookings` });
     expect(social.status).toBeGreaterThanOrEqual(400);
+  });
+});
+
+describe("production-style address with the website's /backend pass-through (regression)", () => {
+  // In production the public auth address is WEB_URL/backend (ADR-038). Better Auth must still answer at
+  // /v1/auth/* (it routes by its baseURL's path), while Google is told the /backend address.
+  let h: Harness;
+  let sql: postgres.Sql;
+  beforeAll(async () => {
+    h = await startHarness({ ...KEYS, AUTH_BASE_URL: "http://localhost:3000/backend" });
+    sql = postgres(DATABASE_URL, { max: 1 });
+  });
+  afterAll(async () => {
+    await sql.end();
+    await h.close();
+  });
+
+  it("email-code sign-in still works", async () => {
+    const email = uniqueEmail("backend-otp");
+    const agent = await signIn(h, email);
+    expect((await agent.get("/v1/me").expect(200)).body.email).toBe(email);
+  });
+
+  it("Google uses the /backend redirect address for both steps and signs in", async () => {
+    const email = uniqueEmail("backend-google");
+    googleUser = { sub: `g-${randomBytes(6).toString("hex")}`, email, name: "Ravi", email_verified: true };
+    const agent = request.agent(h.app.getHttpServer());
+    const start = await agent
+      .post("/v1/auth/sign-in/social")
+      .set("origin", ORIGIN)
+      .send({ provider: "google", callbackURL: `${ORIGIN}/bookings`, errorCallbackURL: `${ORIGIN}/sign-in` })
+      .expect(200);
+    const google = new URL(start.body.url as string);
+    const expected = "http://localhost:3000/backend/v1/auth/callback/google";
+    expect(google.searchParams.get("redirect_uri")).toBe(expected);
+    const cb = await agent
+      .get("/v1/auth/callback/google")
+      .query({ code: "fake-code", state: google.searchParams.get("state") })
+      .expect(302);
+    expect(cb.headers.location).toBe(`${ORIGIN}/bookings`);
+    expect(tokenRedirectUri).toBe(expected);
+    expect((await agent.get("/v1/me").expect(200)).body.email).toBe(email);
+
+    const options = await request(h.app.getHttpServer()).get("/v1/sign-in/options").expect(200);
+    expect(options.body.googleMobileStartUrl).toBe("http://localhost:3000/backend/v1/sign-in/google/mobile");
   });
 });

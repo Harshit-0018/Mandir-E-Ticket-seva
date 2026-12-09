@@ -17,6 +17,7 @@ export const REDIS_URL = process.env.REDIS_URL ?? "redis://localhost:6379";
 export const ORIGIN = "http://localhost:3001";
 
 export function setTestEnv(overrides: Record<string, string> = {}): void {
+  delete process.env.AUTH_BASE_URL; // only a test that asks for one gets one
   Object.assign(process.env, {
     DATABASE_URL,
     REDIS_URL,
