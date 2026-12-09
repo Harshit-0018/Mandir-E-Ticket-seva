@@ -204,6 +204,11 @@ export function authBaseUrl(env: Pick<Env, "AUTH_BASE_URL" | "NODE_ENV" | "WEB_U
     : "http://localhost:4000";
 }
 
+/** Origin of the public auth address: what Better Auth gets as baseURL (it routes by baseURL's path). */
+export function authOrigin(env: Pick<Env, "AUTH_BASE_URL" | "NODE_ENV" | "WEB_URL">): string {
+  return new URL(authBaseUrl(env)).origin;
+}
+
 export const googleSignInEnabled = (env: Pick<Env, "GOOGLE_CLIENT_ID" | "GOOGLE_CLIENT_SECRET">): boolean =>
   Boolean(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET);
 
