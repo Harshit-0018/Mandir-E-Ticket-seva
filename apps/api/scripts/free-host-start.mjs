@@ -9,9 +9,9 @@ import net from "node:net";
 import tls from "node:tls";
 import { Redis } from "ioredis";
 
-// Render provides its own public address and commit; use them unless set explicitly.
-if (!process.env.AUTH_BASE_URL && process.env.RENDER_EXTERNAL_URL)
-  process.env.AUTH_BASE_URL = process.env.RENDER_EXTERNAL_URL;
+// Render provides its commit; use it unless set explicitly. AUTH_BASE_URL is deliberately NOT taken from
+// Render's own address: browsers sign in through the website's /backend (ADR-038), so the API defaults to
+// WEB_URL/backend, which is also the Google redirect address (ADR-045).
 if (!process.env.APP_VERSION && process.env.RENDER_GIT_COMMIT)
   process.env.APP_VERSION = process.env.RENDER_GIT_COMMIT.slice(0, 12);
 
