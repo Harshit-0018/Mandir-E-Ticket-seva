@@ -24,6 +24,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     entry("/festivals", { changeFrequency: "monthly", priority: 0.7 }),
     entry("/trip-planner", { changeFrequency: "monthly", priority: 0.7 }),
     entry("/narad", { changeFrequency: "monthly", priority: 0.6 }),
+    entry("/for-temples", { changeFrequency: "monthly", priority: 0.5 }),
     entry("/about", { changeFrequency: "monthly", priority: 0.4 }),
     entry("/privacy", { changeFrequency: "yearly", priority: 0.2 }),
     entry("/terms", { changeFrequency: "yearly", priority: 0.2 }),

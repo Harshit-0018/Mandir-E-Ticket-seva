@@ -54,6 +54,7 @@ export const WEBSITE_PREFIXES = [
   "narad.",
   "trip.",
   "bestTime.",
+  "forTemples.",
 ] as const;
 
 const catalogues: Record<Locale, Partial<Record<MessageKey, string>>> = { en, hi, ta };

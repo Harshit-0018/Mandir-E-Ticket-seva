@@ -3,7 +3,17 @@
  * Temple *content* (profiles, translations, media) belongs to the catalog module (M2) and references temples.id.
  */
 import { sql } from "drizzle-orm";
-import { check, index, pgTable, primaryKey, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
+import {
+  check,
+  date,
+  index,
+  pgTable,
+  primaryKey,
+  text,
+  timestamp,
+  uniqueIndex,
+  uuid,
+} from "drizzle-orm/pg-core";
 import { users } from "../../identity/infra/schema.js";
 
 const ts = (name: string) => timestamp(name, { withTimezone: true, mode: "date" });
@@ -100,5 +110,71 @@ export const invitations = pgTable(
       .where(sql`accepted_at is null and revoked_at is null`),
     check("invitations_role_valid", sql.raw(`role in (${TEMPLE_ROLES})`)),
     check("invitations_email_lowercase", sql`${t.email} = lower(${t.email})`),
+  ],
+);
+
+/**
+ * Written permission from a temple (ADR-046). A temple can take bookings here (NATIVE) only while it has an
+ * active BOOKING authorisation; the database refuses anything else (trigger + mds_temple_booking_authorised()).
+ * The signed document itself is kept outside the platform; `documentRef` says where.
+ */
+export const templeAuthorisations = pgTable(
+  "temple_authorisations",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    templeId: uuid("temple_id")
+      .notNull()
+      .references(() => temples.id, { onDelete: "cascade" }),
+    scope: text("scope").notNull(),
+    signatoryName: text("signatory_name").notNull(),
+    signatoryRole: text("signatory_role").notNull(),
+    documentRef: text("document_ref").notNull(),
+    signedOn: date("signed_on", { mode: "string" }).notNull(),
+    validUntil: date("valid_until", { mode: "string" }),
+    notes: text("notes"),
+    recordedBy: uuid("recorded_by").references(() => users.id, { onDelete: "set null" }),
+    recordedAt: ts("recorded_at").notNull().defaultNow(),
+    revokedAt: ts("revoked_at"),
+    revokedBy: uuid("revoked_by").references(() => users.id, { onDelete: "set null" }),
+    revokeReason: text("revoke_reason"),
+  },
+  (t) => [
+    index("temple_authorisations_temple_idx").on(t.templeId, t.scope),
+    check("temple_authorisations_scope_valid", sql`${t.scope} in ('BOOKING','CROWD_DATA','CONTENT')`),
+    check(
+      "temple_authorisations_dates_valid",
+      sql`${t.validUntil} is null or ${t.validUntil} >= ${t.signedOn}`,
+    ),
+    check(
+      "temple_authorisations_revoke_complete",
+      sql`(${t.revokedAt} is null and ${t.revokeReason} is null) or (${t.revokedAt} is not null and ${t.revokeReason} is not null)`,
+    ),
+  ],
+);
+
+/** "For temples" join requests from the public website (ADR-046). Contact details of a temple official only. */
+export const templeJoinRequests = pgTable(
+  "temple_join_requests",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    templeName: text("temple_name").notNull(),
+    city: text("city").notNull(),
+    state: text("state").notNull(),
+    contactName: text("contact_name").notNull(),
+    contactRole: text("contact_role").notNull(),
+    email: text("email").notNull(),
+    phone: text("phone"),
+    interests: text("interests").array().notNull(),
+    message: text("message"),
+    locale: text("locale").notNull().default("en"),
+    status: text("status").notNull().default("NEW"),
+    staffNote: text("staff_note"),
+    createdAt: ts("created_at").notNull().defaultNow(),
+    updatedAt: ts("updated_at").notNull().defaultNow(),
+    updatedBy: uuid("updated_by").references(() => users.id, { onDelete: "set null" }),
+  },
+  (t) => [
+    index("temple_join_requests_status_idx").on(t.status, t.createdAt),
+    check("temple_join_requests_status_valid", sql`${t.status} in ('NEW','CONTACTED','ONBOARDED','CLOSED')`),
   ],
 );

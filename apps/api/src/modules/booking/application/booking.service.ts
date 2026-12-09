@@ -94,6 +94,25 @@ export class BookingService {
   // ---------- holds ----------
 
   /**
+   * A real temple takes bookings only while its written permission is active (ADR-046). Expiry is by date, so it
+   * is checked on every hold and confirmation, not only when booking is switched on.
+   */
+  private async assertAuthorised(tx: Tx, templeId: string, bookingMode: string): Promise<void> {
+    if (bookingMode !== "NATIVE") return;
+    const [r] = await tx.execute<{ ok: boolean }>(
+      sql`select mds_temple_booking_authorised(${templeId}) as ok`,
+    );
+    if (!r?.ok) {
+      throw new AppException(
+        "TEMPLE_NOT_AUTHORISED",
+        409,
+        "Online booking is not available",
+        "This temple is not taking online bookings here at the moment.",
+      );
+    }
+  }
+
+  /**
    * Reserve `pax` places on a slot for HOLD_TTL_SECONDS. Capacity is taken with one conditional UPDATE
    * on slot_inventory, so concurrent requests can never exceed it (ADR-015). Taking a new hold for the
    * same darshan type releases the user's previous one.
@@ -117,6 +136,7 @@ export class BookingService {
     if (violation)
       throw new AppException(violation.code, violation.status, violation.title, violation.detail);
     await this.pauses.assertBookable(tx, ctx.temple.id, ctx.type.id, now);
+    await this.assertAuthorised(tx, ctx.temple.id, ctx.temple.bookingMode);
     // Early feedback only; the limit is enforced exactly (under a lock) when the booking is confirmed.
     await this.assertUnderDailyLimit(tx, user.userId, ctx.temple.id, ctx.slot.localDate, false);
 
@@ -240,6 +260,11 @@ export class BookingService {
       );
     }
     await this.pauses.assertBookable(tx, hold.templeId, hold.darshanTypeId, now);
+    const [mode] = await tx
+      .select({ bookingMode: temples.bookingMode })
+      .from(temples)
+      .where(eq(temples.id, hold.templeId));
+    await this.assertAuthorised(tx, hold.templeId, mode?.bookingMode ?? "");
     if (body.attendees.length !== hold.pax) {
       throw new AppException(
         "VALIDATION_FAILED",

@@ -265,6 +265,109 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/admin/temples/{id}/authorisations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A temple's written permissions and whether online booking is allowed */
+        get: operations["PilotController_list"];
+        put?: never;
+        /** Record a temple's written permission (the document stays outside the platform) */
+        post: operations["PilotController_record"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/temples/{id}/authorisations/{authId}/revoke": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Revoke a permission (kept on record) */
+        post: operations["PilotController_revoke"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/temples/{id}/booking-mode": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Switch online booking on (NATIVE, needs permission) or off (INFO_ONLY) */
+        put: operations["PilotController_bookingMode"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/temple-requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** "For temples" form: a temple asks to join */
+        post: operations["PilotController_submit"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/temple-requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Temple join requests */
+        get: operations["PilotController_requests"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/temple-requests/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Update a join request's status and note */
+        patch: operations["PilotController_update"];
+        trace?: never;
+    };
     "/v1/catalog/temples": {
         parameters: {
             query?: never;
@@ -1881,7 +1984,7 @@ export interface operations {
                         title: string;
                         status: number;
                         /** @enum {string} */
-                        code: "VALIDATION_FAILED" | "UNAUTHENTICATED" | "FORBIDDEN" | "NOT_FOUND" | "CONFLICT" | "RATE_LIMITED" | "INTERNAL_ERROR" | "SERVICE_UNAVAILABLE" | "SLOT_FULL" | "SLOT_NOT_OPEN" | "BOOKING_WINDOW_CLOSED" | "GROUP_TOO_LARGE" | "HOLD_EXPIRED" | "HOLD_LIMIT_REACHED" | "BOOKING_LIMIT_REACHED" | "CANCELLATION_CUTOFF_PASSED" | "TEMPLE_PAUSED" | "BOOKING_MODE_NOT_SUPPORTED" | "IDEMPOTENCY_KEY_REUSED" | "TICKET_INVALID_SIGNATURE" | "TICKET_ALREADY_USED" | "TICKET_WRONG_TEMPLE" | "TICKET_OUTSIDE_WINDOW" | "TICKET_CANCELLED" | "ACCOUNT_HAS_STAFF_ACCESS" | "REPORT_RANGE_TOO_LONG" | "SLOT_HAS_PLACES" | "WAITLIST_LIMIT_REACHED";
+                        code: "VALIDATION_FAILED" | "UNAUTHENTICATED" | "FORBIDDEN" | "NOT_FOUND" | "CONFLICT" | "RATE_LIMITED" | "INTERNAL_ERROR" | "SERVICE_UNAVAILABLE" | "SLOT_FULL" | "SLOT_NOT_OPEN" | "BOOKING_WINDOW_CLOSED" | "GROUP_TOO_LARGE" | "HOLD_EXPIRED" | "HOLD_LIMIT_REACHED" | "BOOKING_LIMIT_REACHED" | "CANCELLATION_CUTOFF_PASSED" | "TEMPLE_PAUSED" | "BOOKING_MODE_NOT_SUPPORTED" | "TEMPLE_NOT_AUTHORISED" | "IDEMPOTENCY_KEY_REUSED" | "TICKET_INVALID_SIGNATURE" | "TICKET_ALREADY_USED" | "TICKET_WRONG_TEMPLE" | "TICKET_OUTSIDE_WINDOW" | "TICKET_CANCELLED" | "ACCOUNT_HAS_STAFF_ACCESS" | "REPORT_RANGE_TOO_LONG" | "SLOT_HAS_PLACES" | "WAITLIST_LIMIT_REACHED";
                         detail?: string;
                         instance?: string;
                         traceId?: string;
@@ -2303,6 +2406,392 @@ export interface operations {
                         role: "temple_admin" | "temple_manager" | "ops_officer" | "gate_staff" | "content_editor" | "viewer";
                     };
                 };
+            };
+        };
+    };
+    PilotController_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        templeId: string;
+                        /** @enum {string} */
+                        bookingMode: "NATIVE" | "EXTERNAL_OFFICIAL" | "INFO_ONLY" | "DEMO";
+                        bookingAuthorised: boolean;
+                        items: {
+                            /** Format: uuid */
+                            id: string;
+                            /** Format: uuid */
+                            templeId: string;
+                            /** @enum {string} */
+                            scope: "BOOKING" | "CROWD_DATA" | "CONTENT";
+                            signatoryName: string;
+                            signatoryRole: string;
+                            documentRef: string;
+                            /** Format: date */
+                            signedOn: string;
+                            /** Format: date */
+                            validUntil: string | null;
+                            notes: string | null;
+                            /** Format: date-time */
+                            recordedAt: string;
+                            recordedBy: string | null;
+                            /** @enum {string} */
+                            state: "ACTIVE" | "EXPIRED" | "REVOKED";
+                            /** Format: date-time */
+                            revokedAt: string | null;
+                            revokeReason: string | null;
+                        }[];
+                    };
+                };
+            };
+            /** @description Requires platform permission platform.temples.read */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    PilotController_record: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    scope: "BOOKING" | "CROWD_DATA" | "CONTENT";
+                    signatoryName: string;
+                    signatoryRole: string;
+                    documentRef: string;
+                    /** Format: date */
+                    signedOn: string;
+                    /**
+                     * Format: date
+                     * @default null
+                     */
+                    validUntil?: string | null;
+                    /** @default null */
+                    notes?: string | null;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        /** Format: uuid */
+                        templeId: string;
+                        /** @enum {string} */
+                        scope: "BOOKING" | "CROWD_DATA" | "CONTENT";
+                        signatoryName: string;
+                        signatoryRole: string;
+                        documentRef: string;
+                        /** Format: date */
+                        signedOn: string;
+                        /** Format: date */
+                        validUntil: string | null;
+                        notes: string | null;
+                        /** Format: date-time */
+                        recordedAt: string;
+                        recordedBy: string | null;
+                        /** @enum {string} */
+                        state: "ACTIVE" | "EXPIRED" | "REVOKED";
+                        /** Format: date-time */
+                        revokedAt: string | null;
+                        revokeReason: string | null;
+                    };
+                };
+            };
+            /** @description Requires platform permission platform.temples.authorise */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    PilotController_revoke: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                authId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    reason: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        /** Format: uuid */
+                        templeId: string;
+                        /** @enum {string} */
+                        scope: "BOOKING" | "CROWD_DATA" | "CONTENT";
+                        signatoryName: string;
+                        signatoryRole: string;
+                        documentRef: string;
+                        /** Format: date */
+                        signedOn: string;
+                        /** Format: date */
+                        validUntil: string | null;
+                        notes: string | null;
+                        /** Format: date-time */
+                        recordedAt: string;
+                        recordedBy: string | null;
+                        /** @enum {string} */
+                        state: "ACTIVE" | "EXPIRED" | "REVOKED";
+                        /** Format: date-time */
+                        revokedAt: string | null;
+                        revokeReason: string | null;
+                    };
+                };
+            };
+            /** @description Requires platform permission platform.temples.authorise */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    PilotController_bookingMode: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    bookingMode: "INFO_ONLY" | "NATIVE";
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        slug: string;
+                        name: string;
+                        /** @enum {string} */
+                        bookingMode: "NATIVE" | "EXTERNAL_OFFICIAL" | "INFO_ONLY" | "DEMO";
+                        /** @enum {string} */
+                        status: "DRAFT" | "ACTIVE" | "SUSPENDED";
+                        /** Format: date-time */
+                        createdAt: string;
+                    };
+                };
+            };
+            /** @description Requires platform permission platform.temples.authorise */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    PilotController_submit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    templeName: string;
+                    city: string;
+                    state: string;
+                    contactName: string;
+                    contactRole: string;
+                    /** Format: email */
+                    email: string;
+                    /** @default null */
+                    phone?: string | null;
+                    interests: ("BOOKING" | "GATE_SCANNING" | "CROWD_DASHBOARD" | "TEMPLE_PAGE")[];
+                    /** @default null */
+                    message?: string | null;
+                    /**
+                     * @default en
+                     * @enum {string}
+                     */
+                    locale?: "en" | "hi" | "ta";
+                    /** @enum {boolean} */
+                    consent: true;
+                    website?: string;
+                };
+            };
+        };
+        responses: {
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {boolean} */
+                        received: true;
+                    };
+                };
+            };
+        };
+    };
+    PilotController_requests: {
+        parameters: {
+            query?: {
+                status?: "NEW" | "CONTACTED" | "ONBOARDED" | "CLOSED";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            /** Format: uuid */
+                            id: string;
+                            templeName: string;
+                            city: string;
+                            state: string;
+                            contactName: string;
+                            contactRole: string;
+                            email: string;
+                            phone: string | null;
+                            interests: ("BOOKING" | "GATE_SCANNING" | "CROWD_DASHBOARD" | "TEMPLE_PAGE")[];
+                            message: string | null;
+                            locale: string;
+                            /** @enum {string} */
+                            status: "NEW" | "CONTACTED" | "ONBOARDED" | "CLOSED";
+                            staffNote: string | null;
+                            /** Format: date-time */
+                            createdAt: string;
+                            /** Format: date-time */
+                            updatedAt: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description Requires platform permission platform.requests.manage */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    PilotController_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    status: "NEW" | "CONTACTED" | "ONBOARDED" | "CLOSED";
+                    /** @default null */
+                    staffNote?: string | null;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        templeName: string;
+                        city: string;
+                        state: string;
+                        contactName: string;
+                        contactRole: string;
+                        email: string;
+                        phone: string | null;
+                        interests: ("BOOKING" | "GATE_SCANNING" | "CROWD_DASHBOARD" | "TEMPLE_PAGE")[];
+                        message: string | null;
+                        locale: string;
+                        /** @enum {string} */
+                        status: "NEW" | "CONTACTED" | "ONBOARDED" | "CLOSED";
+                        staffNote: string | null;
+                        /** Format: date-time */
+                        createdAt: string;
+                        /** Format: date-time */
+                        updatedAt: string;
+                    };
+                };
+            };
+            /** @description Requires platform permission platform.requests.manage */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
@@ -7852,7 +8341,7 @@ export interface operations {
                         title: string;
                         status: number;
                         /** @enum {string} */
-                        code: "VALIDATION_FAILED" | "UNAUTHENTICATED" | "FORBIDDEN" | "NOT_FOUND" | "CONFLICT" | "RATE_LIMITED" | "INTERNAL_ERROR" | "SERVICE_UNAVAILABLE" | "SLOT_FULL" | "SLOT_NOT_OPEN" | "BOOKING_WINDOW_CLOSED" | "GROUP_TOO_LARGE" | "HOLD_EXPIRED" | "HOLD_LIMIT_REACHED" | "BOOKING_LIMIT_REACHED" | "CANCELLATION_CUTOFF_PASSED" | "TEMPLE_PAUSED" | "BOOKING_MODE_NOT_SUPPORTED" | "IDEMPOTENCY_KEY_REUSED" | "TICKET_INVALID_SIGNATURE" | "TICKET_ALREADY_USED" | "TICKET_WRONG_TEMPLE" | "TICKET_OUTSIDE_WINDOW" | "TICKET_CANCELLED" | "ACCOUNT_HAS_STAFF_ACCESS" | "REPORT_RANGE_TOO_LONG" | "SLOT_HAS_PLACES" | "WAITLIST_LIMIT_REACHED";
+                        code: "VALIDATION_FAILED" | "UNAUTHENTICATED" | "FORBIDDEN" | "NOT_FOUND" | "CONFLICT" | "RATE_LIMITED" | "INTERNAL_ERROR" | "SERVICE_UNAVAILABLE" | "SLOT_FULL" | "SLOT_NOT_OPEN" | "BOOKING_WINDOW_CLOSED" | "GROUP_TOO_LARGE" | "HOLD_EXPIRED" | "HOLD_LIMIT_REACHED" | "BOOKING_LIMIT_REACHED" | "CANCELLATION_CUTOFF_PASSED" | "TEMPLE_PAUSED" | "BOOKING_MODE_NOT_SUPPORTED" | "TEMPLE_NOT_AUTHORISED" | "IDEMPOTENCY_KEY_REUSED" | "TICKET_INVALID_SIGNATURE" | "TICKET_ALREADY_USED" | "TICKET_WRONG_TEMPLE" | "TICKET_OUTSIDE_WINDOW" | "TICKET_CANCELLED" | "ACCOUNT_HAS_STAFF_ACCESS" | "REPORT_RANGE_TOO_LONG" | "SLOT_HAS_PLACES" | "WAITLIST_LIMIT_REACHED";
                         detail?: string;
                         instance?: string;
                         traceId?: string;
@@ -7866,7 +8355,7 @@ export interface operations {
                         title: string;
                         status: number;
                         /** @enum {string} */
-                        code: "VALIDATION_FAILED" | "UNAUTHENTICATED" | "FORBIDDEN" | "NOT_FOUND" | "CONFLICT" | "RATE_LIMITED" | "INTERNAL_ERROR" | "SERVICE_UNAVAILABLE" | "SLOT_FULL" | "SLOT_NOT_OPEN" | "BOOKING_WINDOW_CLOSED" | "GROUP_TOO_LARGE" | "HOLD_EXPIRED" | "HOLD_LIMIT_REACHED" | "BOOKING_LIMIT_REACHED" | "CANCELLATION_CUTOFF_PASSED" | "TEMPLE_PAUSED" | "BOOKING_MODE_NOT_SUPPORTED" | "IDEMPOTENCY_KEY_REUSED" | "TICKET_INVALID_SIGNATURE" | "TICKET_ALREADY_USED" | "TICKET_WRONG_TEMPLE" | "TICKET_OUTSIDE_WINDOW" | "TICKET_CANCELLED" | "ACCOUNT_HAS_STAFF_ACCESS" | "REPORT_RANGE_TOO_LONG" | "SLOT_HAS_PLACES" | "WAITLIST_LIMIT_REACHED";
+                        code: "VALIDATION_FAILED" | "UNAUTHENTICATED" | "FORBIDDEN" | "NOT_FOUND" | "CONFLICT" | "RATE_LIMITED" | "INTERNAL_ERROR" | "SERVICE_UNAVAILABLE" | "SLOT_FULL" | "SLOT_NOT_OPEN" | "BOOKING_WINDOW_CLOSED" | "GROUP_TOO_LARGE" | "HOLD_EXPIRED" | "HOLD_LIMIT_REACHED" | "BOOKING_LIMIT_REACHED" | "CANCELLATION_CUTOFF_PASSED" | "TEMPLE_PAUSED" | "BOOKING_MODE_NOT_SUPPORTED" | "TEMPLE_NOT_AUTHORISED" | "IDEMPOTENCY_KEY_REUSED" | "TICKET_INVALID_SIGNATURE" | "TICKET_ALREADY_USED" | "TICKET_WRONG_TEMPLE" | "TICKET_OUTSIDE_WINDOW" | "TICKET_CANCELLED" | "ACCOUNT_HAS_STAFF_ACCESS" | "REPORT_RANGE_TOO_LONG" | "SLOT_HAS_PLACES" | "WAITLIST_LIMIT_REACHED";
                         detail?: string;
                         instance?: string;
                         traceId?: string;
