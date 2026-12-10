@@ -4,13 +4,15 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 import { MainNavList } from "@/components/main-nav";
+import { ThemeOptions } from "@/components/theme-switch";
+import type { Theme } from "@/lib/theme";
 import { useLocalePath, useT } from "@/lib/i18n-client";
 
 /**
  * Phone and tablet menu: a disclosure panel under the header with the main sections, "Plan a visit" and
  * "For temples". Closes on Escape, after navigating, and when the screen grows to the desktop layout.
  */
-export function MobileMenu() {
+export function MobileMenu({ theme }: { theme: Theme }) {
   const t = useT();
   const lp = useLocalePath();
   const pathname = usePathname();
@@ -89,6 +91,9 @@ export function MobileMenu() {
               >
                 {t("forTemples.nav")}
               </Link>
+            </div>
+            <div className="sm:hidden">
+              <ThemeOptions initial={theme} />
             </div>
           </div>
         )}

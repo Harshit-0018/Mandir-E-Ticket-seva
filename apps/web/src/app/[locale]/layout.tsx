@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
+import { cookies } from "next/headers";
 import { connection } from "next/server";
 import type { ReactNode } from "react";
 import { clientMessages, isLocale, LOCALES } from "@mds/i18n";
@@ -8,6 +9,7 @@ import { OfflineBanner } from "@/components/offline-banner";
 import { SiteFooter, SiteHeader } from "@/components/site-chrome";
 import { getI18n } from "@/lib/i18n";
 import { LocaleProvider } from "@/lib/i18n-client";
+import { parseTheme, THEME_COOKIE, themeAttribute } from "@/lib/theme";
 import "../globals.css";
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
@@ -51,8 +53,9 @@ export default async function RootLayout({
   const { locale: raw } = await params;
   if (!isLocale(raw)) notFound();
   const { t } = await getI18n();
+  const theme = parseTheme((await cookies()).get(THEME_COOKIE)?.value);
   return (
-    <html lang={raw}>
+    <html lang={raw} data-theme={themeAttribute(theme)}>
       <body className="flex min-h-dvh flex-col">
         <LocaleProvider locale={raw} messages={clientMessages(raw)}>
           <a
