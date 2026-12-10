@@ -8,8 +8,10 @@ services:
     plan: free
     region: singapore
     branch: main
+    # pnpm goes into a folder inside the build (Render's global npm folder is read-only since 2026-12-10).
     buildCommand: >-
-      npm install -g pnpm@10.28.0 &&
+      npm install --prefix .render-tools --no-audit --no-fund pnpm@10.28.0 &&
+      export PATH="$PWD/.render-tools/node_modules/.bin:$PATH" &&
       pnpm install --frozen-lockfile --filter "@mds/api..." --filter "mandir-darshan-seva" &&
       pnpm turbo run build --filter=@mds/api
     startCommand: cd apps/api && node scripts/free-host-start.mjs
