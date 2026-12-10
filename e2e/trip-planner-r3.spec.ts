@@ -1,6 +1,6 @@
 import { execFileSync } from "node:child_process";
 import { expect, test } from "@playwright/test";
-import { DATABASE_URL, WEB, expectAccessible, freshPage } from "./helpers";
+import { DATABASE_URL, WEB, expectAccessible, freshPage, mainNav } from "./helpers";
 
 test.beforeAll(() => {
   // Demo temples (with simulated crowd history and schedules) and the festival calendar, as the deploy loads them.
@@ -25,7 +25,7 @@ test("R3: trip planner — pick temples and dates, get a day-by-day plan with ho
 }) => {
   const page = await freshPage(browser);
   await page.goto(WEB);
-  await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Trip planner" }).click();
+  await (await mainNav(page)).getByRole("link", { name: "Trip planner" }).click();
   await expect(page.getByRole("heading", { name: "Plan your pilgrimage", level: 1 })).toBeVisible();
   await expectAccessible(page);
 

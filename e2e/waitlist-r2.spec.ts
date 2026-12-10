@@ -15,6 +15,7 @@ import {
   signInViaUi,
   uniq,
   WEB,
+  mainNav,
 } from "./helpers";
 
 async function signInOnWebsite(page: Page, email: string) {
@@ -153,7 +154,7 @@ test("R2 waitlist: a full slot is waited for, freed places are offered by email 
   await expect(devotee).toHaveURL(/\/bookings\/[0-9A-Z]{10}\?new=1/);
   await expect(devotee.getByText("Booking confirmed. We have emailed you the details.")).toBeVisible();
 
-  await devotee.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "My bookings" }).click();
+  await (await mainNav(devotee)).getByRole("link", { name: "My bookings" }).click();
   await expect(devotee.getByText("Booked", { exact: true })).toBeVisible();
   await expect(devotee.getByRole("link", { name: `General Darshan · ${templeName}` })).toBeVisible();
 

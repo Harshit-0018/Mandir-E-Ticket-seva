@@ -1,11 +1,18 @@
 // Only the weights the app uses (the packages' index would bundle every weight).
-import Baloo2_600SemiBold from "@expo-google-fonts/baloo-2/600SemiBold/Baloo2_600SemiBold.ttf";
-import Baloo2_700Bold from "@expo-google-fonts/baloo-2/700Bold/Baloo2_700Bold.ttf";
-import Baloo2_800ExtraBold from "@expo-google-fonts/baloo-2/800ExtraBold/Baloo2_800ExtraBold.ttf";
+import DMSans_400Regular from "@expo-google-fonts/dm-sans/400Regular/DMSans_400Regular.ttf";
+import DMSans_500Medium from "@expo-google-fonts/dm-sans/500Medium/DMSans_500Medium.ttf";
+import DMSans_600SemiBold from "@expo-google-fonts/dm-sans/600SemiBold/DMSans_600SemiBold.ttf";
+import DMSans_700Bold from "@expo-google-fonts/dm-sans/700Bold/DMSans_700Bold.ttf";
 import Hind_400Regular from "@expo-google-fonts/hind/400Regular/Hind_400Regular.ttf";
 import Hind_500Medium from "@expo-google-fonts/hind/500Medium/Hind_500Medium.ttf";
 import Hind_600SemiBold from "@expo-google-fonts/hind/600SemiBold/Hind_600SemiBold.ttf";
 import Hind_700Bold from "@expo-google-fonts/hind/700Bold/Hind_700Bold.ttf";
+import Newsreader_500Medium from "@expo-google-fonts/newsreader/500Medium/Newsreader_500Medium.ttf";
+import Newsreader_600SemiBold from "@expo-google-fonts/newsreader/600SemiBold/Newsreader_600SemiBold.ttf";
+import NotoSerifDevanagari_500Medium from "@expo-google-fonts/noto-serif-devanagari/500Medium/NotoSerifDevanagari_500Medium.ttf";
+import NotoSerifDevanagari_600SemiBold from "@expo-google-fonts/noto-serif-devanagari/600SemiBold/NotoSerifDevanagari_600SemiBold.ttf";
+import NotoSerifTamil_500Medium from "@expo-google-fonts/noto-serif-tamil/500Medium/NotoSerifTamil_500Medium.ttf";
+import NotoSerifTamil_600SemiBold from "@expo-google-fonts/noto-serif-tamil/600SemiBold/NotoSerifTamil_600SemiBold.ttf";
 import { useFonts } from "expo-font";
 import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
@@ -21,9 +28,10 @@ function Navigator() {
   return (
     <Stack
       screenOptions={{
-        headerStyle: { backgroundColor: c.brand },
-        headerTintColor: c.onBrand,
-        headerTitleStyle: withFont({ fontWeight: "700", fontSize: 20 }, "display"),
+        headerStyle: { backgroundColor: c.background },
+        headerTintColor: c.text,
+        headerShadowVisible: true,
+        headerTitleStyle: withFont({ fontWeight: "500", fontSize: 20 }, "display"),
         contentStyle: { backgroundColor: c.background },
         headerBackButtonDisplayMode: "minimal",
       }}
@@ -44,9 +52,16 @@ function Navigator() {
 
 export default function RootLayout() {
   const [loaded, error] = useFonts({
-    Baloo2_600SemiBold,
-    Baloo2_700Bold,
-    Baloo2_800ExtraBold,
+    DMSans_400Regular,
+    DMSans_500Medium,
+    DMSans_600SemiBold,
+    DMSans_700Bold,
+    Newsreader_500Medium,
+    Newsreader_600SemiBold,
+    NotoSerifDevanagari_500Medium,
+    NotoSerifDevanagari_600SemiBold,
+    NotoSerifTamil_500Medium,
+    NotoSerifTamil_600SemiBold,
     Hind_400Regular,
     Hind_500Medium,
     Hind_600SemiBold,
@@ -59,7 +74,7 @@ export default function RootLayout() {
     <SafeAreaProvider>
       <I18nProvider>
         <SessionProvider>
-          <StatusBar style="light" />
+          <StatusBar style="auto" />
           <Navigator />
           <PushHandler />
         </SessionProvider>

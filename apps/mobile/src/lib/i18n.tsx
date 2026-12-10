@@ -2,6 +2,7 @@ import { createTranslator, INTL_LOCALE, isLocale, type Locale, type Translator }
 import { getLocales } from "expo-localization";
 import { createContext, type ReactNode, useContext, useEffect, useMemo, useState } from "react";
 import { store } from "./storage";
+import { setFontLocale } from "./theme";
 
 const KEY = "mds.locale";
 
@@ -25,6 +26,8 @@ export function I18nProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     void store.getJson<string>(KEY).then((saved) => isLocale(saved) && setLocaleState(saved));
   }, []);
+  // Set before children render so every text style picks this language's font files.
+  setFontLocale(locale);
   const value = useMemo<I18n>(
     () => ({
       locale,

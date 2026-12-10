@@ -83,7 +83,7 @@ function Zone({ zone, freshness, now }: { zone: ZoneCrowd; freshness: number; no
     <li
       className={`flex min-w-0 flex-col gap-3 rounded-md border border-border p-4 ${
         vig ? `border-l-[6px] ${VIG_EDGE[vig]}` : ""
-      } ${anyStale ? "opacity-80" : ""}`}
+      } ${anyStale ? "border-dashed bg-surface-muted" : ""}`}
       data-zone={zone.gateId ?? "temple"}
       data-vigilance={vig ?? undefined}
     >

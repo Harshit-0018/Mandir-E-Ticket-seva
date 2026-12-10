@@ -1,24 +1,28 @@
 /* Self-hosted fonts (no third-party requests; CSP font-src 'self'). Each file declares unicode ranges,
    so a browser only downloads the scripts a page actually uses (Latin, Devanagari, Tamil). */
+/* Interface: DM Sans (Latin), Hind (Devanagari), Noto Sans Tamil. Headings: Newsreader (Latin),
+   Noto Serif Devanagari, Noto Serif Tamil. All OFL-1.1, self-hosted through Fontsource. */
+@import "@fontsource/dm-sans/400.css";
+@import "@fontsource/dm-sans/500.css";
+@import "@fontsource/dm-sans/600.css";
+@import "@fontsource/dm-sans/700.css";
 @import "@fontsource/hind/400.css";
 @import "@fontsource/hind/500.css";
 @import "@fontsource/hind/600.css";
-@import "@fontsource/baloo-2/600.css";
-@import "@fontsource/baloo-2/700.css";
-@import "@fontsource/baloo-2/800.css";
-@import "@fontsource/baloo-thambi-2/600.css";
-@import "@fontsource/baloo-thambi-2/700.css";
 @import "@fontsource/noto-sans-tamil/400.css";
 @import "@fontsource/noto-sans-tamil/600.css";
+@import "@fontsource/newsreader/400.css";
+@import "@fontsource/newsreader/500.css";
+@import "@fontsource/newsreader/600.css";
+@import "@fontsource/newsreader/400-italic.css";
+@import "@fontsource/noto-serif-devanagari/500.css";
+@import "@fontsource/noto-serif-devanagari/600.css";
+@import "@fontsource/noto-serif-tamil/500.css";
+@import "@fontsource/noto-serif-tamil/600.css";
 @import "tailwindcss";
 @import "@mds/design-tokens/tokens.css";
 @import "@mds/design-tokens/theme.css";
 @source "../../../../packages/ui-web/src";
-
-@theme {
-  --shadow-card: 0 6px 20px rgb(58 20 8 / 0.07);
-  --shadow-lift: 0 18px 40px rgb(58 20 8 / 0.16);
-}
 
 @layer base {
   html {
@@ -35,11 +39,74 @@
   h2,
   h3 {
     font-family: var(--mds-font-serif);
-    font-weight: 700;
-    letter-spacing: -0.005em;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+    overflow-wrap: break-word;
+  }
+  /* Indic headings: the serif faces read best a touch heavier and with more line height. */
+  :lang(hi) :is(h1, h2, h3),
+  :lang(ta) :is(h1, h2, h3) {
+    font-weight: 600;
+    letter-spacing: 0;
+    line-height: 1.35;
+  }
+  ::selection {
+    background: var(--mds-color-accent-soft);
+    color: var(--mds-color-text);
   }
   :focus-visible {
     outline: 3px solid var(--mds-color-focus-ring);
     outline-offset: 2px;
   }
+}
+
+@layer components {
+  /* Page container: same width and gutters everywhere. */
+  .container-page {
+    margin-inline: auto;
+    width: 100%;
+    max-width: 84rem;
+    padding-inline: 1rem;
+  }
+  @media (min-width: 640px) {
+    .container-page {
+      padding-inline: 1.5rem;
+    }
+  }
+  @media (min-width: 1024px) {
+    .container-page {
+      padding-inline: 2.5rem;
+    }
+  }
+  /* Small uppercase label above section headings, with a short brass rule. */
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.625rem;
+    font-size: var(--text-xs);
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--mds-color-text-muted);
+  }
+  .eyebrow::before {
+    content: "";
+    width: 1.5rem;
+    height: 1px;
+    background: var(--mds-color-accent);
+  }
+  :lang(hi) .eyebrow,
+  :lang(ta) .eyebrow {
+    letter-spacing: 0.02em;
+    text-transform: none;
+    font-size: var(--text-sm);
+  }
+}
+
+/* Tamil words run long: display sizes step down so one word never overflows a phone screen. Unlayered on
+   purpose, so it wins over the size utilities on the same element. */
+:lang(ta) .display-title {
+  font-size: clamp(1.625rem, 4.4vw + 0.55rem, 2.75rem);
+  line-height: 1.3;
 }

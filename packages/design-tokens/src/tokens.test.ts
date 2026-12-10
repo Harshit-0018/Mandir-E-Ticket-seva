@@ -35,12 +35,14 @@ describe.each(Object.keys(colors) as ThemeName[])("theme %s — WCAG 2.2 AA cont
     expect(contrastRatio(t[key], t.surfaceMuted)).toBeGreaterThanOrEqual(TEXT_AA);
   });
 
-  it("button text meets 4.5:1 on primary and info fills", () => {
+  it("button text meets 4.5:1 on primary (and its hover), sage and info fills", () => {
     expect(contrastRatio(t.onPrimary, t.primary)).toBeGreaterThanOrEqual(TEXT_AA);
+    expect(contrastRatio(t.onPrimary, t.primaryHover)).toBeGreaterThanOrEqual(TEXT_AA);
+    expect(contrastRatio(t.onSage, t.sage)).toBeGreaterThanOrEqual(TEXT_AA);
     expect(contrastRatio(t.onInfo, t.info)).toBeGreaterThanOrEqual(TEXT_AA);
   });
 
-  it("brand bands and saffron accent keep text readable", () => {
+  it("dark brand band, brass fills and parchment tint keep text readable", () => {
     expect(contrastRatio(t.onBrand, t.brand)).toBeGreaterThanOrEqual(TEXT_AA);
     expect(contrastRatio(t.onBrandMuted, t.brand)).toBeGreaterThanOrEqual(TEXT_AA);
     expect(contrastRatio(t.accent, t.brand)).toBeGreaterThanOrEqual(TEXT_AA);
@@ -53,8 +55,13 @@ describe.each(Object.keys(colors) as ThemeName[])("theme %s — WCAG 2.2 AA cont
     expect(contrastRatio(t[`onVig${v}`], t[`vig${v}`])).toBeGreaterThanOrEqual(TEXT_AA);
   });
 
-  it("focus ring meets 3:1 against background", () => {
+  it("focus ring meets 3:1 against background, surface and the dark band", () => {
     expect(contrastRatio(t.focusRing, t.background)).toBeGreaterThanOrEqual(UI_AA);
+    expect(contrastRatio(t.focusRing, t.surface)).toBeGreaterThanOrEqual(UI_AA);
+  });
+
+  it("brass fills are visible as UI marks (3:1) on the page and the dark band", () => {
+    expect(contrastRatio(t.accent, t.brand)).toBeGreaterThanOrEqual(UI_AA);
   });
 });
 
@@ -67,6 +74,8 @@ describe("generated CSS", () => {
     }
     expect(css).toContain('[data-theme="contrast"]');
     expect(css).toContain("prefers-reduced-motion");
+    expect(css).toContain("--mds-shadow-card:");
+    expect(css).toContain("--mds-radius-2xl:");
   });
 
   it("maps tokens into a Tailwind v4 @theme block", () => {

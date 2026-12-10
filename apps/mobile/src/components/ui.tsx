@@ -23,7 +23,7 @@ export function Text({ style, ...rest }: TextProps) {
   return <RNText {...rest} style={withFont(style as TextStyle)} />;
 }
 
-/** Brand band (deep brown, cream text) that opens a screen, as on the website. */
+/** Dark earth band (ivory text) that opens a screen; the same colour as the website footer. */
 export function Hero({
   title,
   subtitle,
@@ -38,7 +38,7 @@ export function Hero({
     <View style={{ backgroundColor: c.brand, borderRadius: radius.lg, padding: space.lg + 4, gap: space.sm }}>
       <RNText
         accessibilityRole="header"
-        style={withFont({ color: c.onBrand, fontSize: 25, lineHeight: 30, fontWeight: "800" }, "display")}
+        style={withFont({ color: c.onBrand, fontSize: 26, lineHeight: 32, fontWeight: "500" }, "display")}
       >
         {title}
       </RNText>
@@ -305,13 +305,13 @@ const styles = StyleSheet.create({
   badge: {
     alignSelf: "flex-start",
     borderWidth: 1,
-    borderRadius: 999,
+    borderRadius: radius.sm,
     paddingHorizontal: space.sm,
     paddingVertical: 2,
   },
   input: {
     minHeight: 52,
-    borderWidth: 2,
+    borderWidth: 1,
     borderRadius: radius.md,
     paddingHorizontal: space.md,
     fontSize: 16,
@@ -578,19 +578,19 @@ export function DateBlock({ localDate, locale }: { localDate: string; locale: st
       style={{
         width: 68,
         borderRadius: radius.md,
-        backgroundColor: c.brand,
+        backgroundColor: c.surfaceMuted,
+        borderColor: c.border,
+        borderWidth: StyleSheet.hairlineWidth,
         alignItems: "center",
         justifyContent: "center",
         paddingVertical: space.sm,
       }}
     >
-      <Text style={{ color: c.accent, fontSize: 12, fontWeight: "700" }}>{part({ month: "short" })}</Text>
-      <RNText
-        style={withFont({ color: c.onBrand, fontSize: 28, lineHeight: 32, fontWeight: "800" }, "display")}
-      >
+      <Text style={{ color: c.primary, fontSize: 12, fontWeight: "700" }}>{part({ month: "short" })}</Text>
+      <RNText style={withFont({ color: c.text, fontSize: 28, lineHeight: 32, fontWeight: "500" }, "display")}>
         {part({ day: "numeric" })}
       </RNText>
-      <Text style={{ color: c.onBrandMuted, fontSize: 12 }}>{part({ weekday: "short" })}</Text>
+      <Text style={{ color: c.textMuted, fontSize: 12 }}>{part({ weekday: "short" })}</Text>
     </View>
   );
 }

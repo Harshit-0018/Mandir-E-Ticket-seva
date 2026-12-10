@@ -1,6 +1,6 @@
 import { execFileSync } from "node:child_process";
 import { expect, test } from "@playwright/test";
-import { DATABASE_URL, WEB, expectAccessible, freshPage, openLanguageMenu } from "./helpers";
+import { DATABASE_URL, WEB, expectAccessible, freshPage, mainNav, openLanguageMenu } from "./helpers";
 
 test.beforeAll(() => {
   // The festival calendar and the demo temples are loaded by the deploy scripts; load them here the same way.
@@ -24,7 +24,7 @@ test("R3: festival calendar 2026–2028 in English and Hindi, on the home and te
 }) => {
   const page = await freshPage(browser);
   await page.goto(WEB);
-  await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Festivals" }).click();
+  await (await mainNav(page)).getByRole("link", { name: "Festivals" }).click();
   await expect(page.getByRole("heading", { name: "Festival calendar", level: 1 })).toBeVisible();
 
   await page
@@ -124,11 +124,11 @@ test("R2: the website in Tamil — language switch, festivals and Narad ji", asy
   await expect(page).toHaveURL(/\/ta$/);
   await expect(page.locator("html")).toHaveAttribute("lang", "ta");
   await expect(
-    page.getByRole("heading", { name: "அமைதியான, நன்கு திட்டமிட்ட கோயில் பயணம்", level: 1 }),
+    page.getByRole("heading", { name: "கோயிலை அடையும் முன்பே உங்கள் பயணம் தொடங்குகிறது.", level: 1 }),
   ).toBeVisible();
   await expectAccessible(page);
 
-  await page.getByRole("navigation", { name: "முதன்மை" }).getByRole("link", { name: "திருவிழாக்கள்" }).click();
+  await (await mainNav(page, "முதன்மை")).getByRole("link", { name: "திருவிழாக்கள்" }).click();
   await expect(page.getByRole("heading", { name: "திருவிழா நாட்காட்டி", level: 1 })).toBeVisible();
   await page.goto(`${WEB}/ta/festivals?year=2027&month=10`);
   await expect(page.getByRole("link", { name: /^தீபாவளி/ }).first()).toBeVisible();

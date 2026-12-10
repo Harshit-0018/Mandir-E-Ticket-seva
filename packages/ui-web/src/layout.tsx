@@ -3,9 +3,7 @@ import { cx } from "./cx";
 
 export function Card({ children, className }: { children: ReactNode; className?: string }) {
   return (
-    <section
-      className={cx("rounded-2xl border border-border/70 bg-surface shadow-card p-5 sm:p-6", className)}
-    >
+    <section className={cx("rounded-lg border border-border bg-surface p-5 sm:p-6", className)}>
       {children}
     </section>
   );
@@ -23,7 +21,7 @@ export function PageHeader({
   return (
     <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
       <div className="flex flex-col gap-1">
-        <h1 className="text-3xl font-bold sm:text-4xl">{title}</h1>
+        <h1 className="text-3xl leading-tight sm:text-4xl">{title}</h1>
         {subtitle && <p className="text-text-muted">{subtitle}</p>}
       </div>
       {actions}
@@ -46,10 +44,7 @@ export function Badge({
   };
   return (
     <span
-      className={cx(
-        "inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium",
-        map[tone],
-      )}
+      className={cx("inline-flex items-center rounded-sm border px-2 py-0.5 text-xs font-medium", map[tone])}
     >
       {children}
     </span>
@@ -58,7 +53,7 @@ export function Badge({
 
 export function EmptyState({ children }: { children: ReactNode }) {
   return (
-    <p className="rounded-md border border-dashed border-border px-4 py-6 text-center text-sm text-text-muted">
+    <p className="rounded-lg border border-dashed border-border px-4 py-6 text-center text-sm text-text-muted">
       {children}
     </p>
   );

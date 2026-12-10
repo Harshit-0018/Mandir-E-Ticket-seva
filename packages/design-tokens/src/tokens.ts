@@ -1,7 +1,8 @@
 /**
  * Design tokens: single source of truth for web, console and mobile (ADR-025).
- * Version 1 — "Warm & vibrant" direction chosen by the founder (2026-12-07): deep temple brown, saffron,
- * cream; Baloo 2 headings, Hind body (Devanagari), Baloo Thambi 2 / Noto Sans Tamil for Tamil.
+ * Version 2 — "Heritage" direction chosen by the founder (2026-12-10, Varanasi sunset reference): warm
+ * ivory, ink text, terracotta actions, antique brass details, muted sage for positive states; Newsreader
+ * headings (Noto Serif Devanagari / Noto Serif Tamil), DM Sans interface text (Hind / Noto Sans Tamil).
  * Colours are semantic. Components never reference raw hex values.
  */
 
@@ -14,18 +15,23 @@ export interface ColorTokens {
   border: string;
   text: string;
   textMuted: string;
-  primary: string; // saffron-vermilion accent, used sparingly for primary actions
+  primary: string; // terracotta: primary actions and links
+  primaryHover: string;
   onPrimary: string;
   info: string; // deep indigo/teal for information
   onInfo: string;
-  // Brand bands (header, hero, footer): deep temple brown with cream text.
+  // Brand band (footer and other dark bands): deep earth brown with ivory text.
   brand: string;
   onBrand: string;
   onBrandMuted: string;
-  // Saffron accent for highlights and secondary calls to action; accentSoft for tinted tiles.
+  // Antique brass: small fills only (rules, markers, numerals' backgrounds), never as text on light
+  // surfaces. accentSoft is a parchment tint for quiet panels.
   accent: string;
   onAccent: string;
   accentSoft: string;
+  // Muted sage for positive states (fill), with its own text colour.
+  sage: string;
+  onSage: string;
   success: string;
   warning: string;
   danger: string;
@@ -55,35 +61,38 @@ export interface ColorTokens {
 
 export const colors: Record<ThemeName, ColorTokens> = {
   light: {
-    background: "#FFF9F2",
-    surface: "#FFFFFF",
-    surfaceMuted: "#FFF1E2",
-    border: "#F0DCC6",
-    text: "#2B1608",
-    textMuted: "#66452F",
-    primary: "#B83D0B",
+    background: "#F7F4ED",
+    surface: "#FFFDF8",
+    surfaceMuted: "#EFEADF",
+    border: "#DCD3C3",
+    text: "#252720",
+    textMuted: "#5A574C",
+    primary: "#873E32",
+    primaryHover: "#6F3128",
     onPrimary: "#FFFFFF",
-    info: "#24407A",
+    info: "#34506E",
     onInfo: "#FFFFFF",
-    brand: "#3A1408",
-    onBrand: "#FFF4E6",
-    onBrandMuted: "#FFD9B0",
-    accent: "#F29A2E",
-    onAccent: "#3A1408",
-    accentSoft: "#FFE7CC",
-    success: "#1E6B3A",
-    warning: "#8A5A00",
-    danger: "#A3201F",
-    focusRing: "#24407A",
-    provObserved: "#1E6B3A",
-    provEstimated: "#24407A",
-    provHistorical: "#5B4A8C",
-    provForecast: "#0F5F68",
-    provSimulated: "#6B6257",
-    crowdLow: "#1E6B3A",
-    crowdModerate: "#7A5F00",
-    crowdHigh: "#B4410F",
-    crowdVeryHigh: "#8E1B2C",
+    brand: "#2B1D17",
+    onBrand: "#F7F4ED",
+    onBrandMuted: "#D6CAB8",
+    accent: "#B18A54",
+    onAccent: "#252720",
+    accentSoft: "#F2EADB",
+    sage: "#6D795E",
+    onSage: "#FFFFFF",
+    success: "#4E5A41",
+    warning: "#7D5314",
+    danger: "#9B2A20",
+    focusRing: "#34506E",
+    provObserved: "#4E5A41",
+    provEstimated: "#34506E",
+    provHistorical: "#5A4A7A",
+    provForecast: "#1F5A5E",
+    provSimulated: "#625C52",
+    crowdLow: "#4E5A41",
+    crowdModerate: "#735A12",
+    crowdHigh: "#9A4A1C",
+    crowdVeryHigh: "#8A2230",
     vigGreen: "#1E7B3F",
     onVigGreen: "#FFFFFF",
     vigYellow: "#F2C230",
@@ -94,35 +103,38 @@ export const colors: Record<ThemeName, ColorTokens> = {
     onVigRed: "#FFFFFF",
   },
   dark: {
-    background: "#15120F",
-    surface: "#1F1B17",
-    surfaceMuted: "#2A251F",
-    border: "#3D362E",
-    text: "#F5EFE6",
-    textMuted: "#C2B6A6",
-    primary: "#F08A4B",
-    onPrimary: "#1F1B16",
-    info: "#9DB6F0",
-    onInfo: "#15120F",
-    brand: "#2A160C",
-    onBrand: "#F5EFE6",
-    onBrandMuted: "#E6C9A8",
-    accent: "#F29A2E",
-    onAccent: "#1F1B16",
-    accentSoft: "#3A2616",
-    success: "#7BC894",
-    warning: "#E9B949",
-    danger: "#F28B82",
-    focusRing: "#9DB6F0",
-    provObserved: "#7BC894",
-    provEstimated: "#9DB6F0",
-    provHistorical: "#C3B2F0",
-    provForecast: "#7FD0D8",
-    provSimulated: "#C2B6A6",
-    crowdLow: "#7BC894",
-    crowdModerate: "#E9B949",
-    crowdHigh: "#F08A4B",
-    crowdVeryHigh: "#F28B82",
+    background: "#181614",
+    surface: "#211E1B",
+    surfaceMuted: "#2B2723",
+    border: "#3E3831",
+    text: "#F2EDE3",
+    textMuted: "#C0B6A6",
+    primary: "#E3A090",
+    primaryHover: "#EDB6A8",
+    onPrimary: "#1E1A16",
+    info: "#A9BEDF",
+    onInfo: "#181614",
+    brand: "#100E0C",
+    onBrand: "#F2EDE3",
+    onBrandMuted: "#CDBFAB",
+    accent: "#C9A46E",
+    onAccent: "#1E1A16",
+    accentSoft: "#342B20",
+    sage: "#8C9A7B",
+    onSage: "#181614",
+    success: "#A9BA95",
+    warning: "#E3BC6A",
+    danger: "#F0948A",
+    focusRing: "#A9BEDF",
+    provObserved: "#A9BA95",
+    provEstimated: "#A9BEDF",
+    provHistorical: "#C6B6EC",
+    provForecast: "#8FCFD2",
+    provSimulated: "#C0B6A6",
+    crowdLow: "#A9BA95",
+    crowdModerate: "#E3BC6A",
+    crowdHigh: "#EDA27A",
+    crowdVeryHigh: "#F0948A",
     vigGreen: "#5CB87A",
     onVigGreen: "#15120F",
     vigYellow: "#F2C230",
@@ -139,28 +151,31 @@ export const colors: Record<ThemeName, ColorTokens> = {
     border: "#000000",
     text: "#000000",
     textMuted: "#1A1A1A",
-    primary: "#8A2E00",
+    primary: "#6E2418",
+    primaryHover: "#4F190F",
     onPrimary: "#FFFFFF",
     info: "#002A73",
     onInfo: "#FFFFFF",
     brand: "#000000",
     onBrand: "#FFFFFF",
     onBrandMuted: "#FFFFFF",
-    accent: "#FFB000",
+    accent: "#C89B55",
     onAccent: "#000000",
     accentSoft: "#F2F2F2",
-    success: "#004D1F",
+    sage: "#3F4A33",
+    onSage: "#FFFFFF",
+    success: "#2E3A22",
     warning: "#5C3B00",
     danger: "#7A0000",
     focusRing: "#000000",
-    provObserved: "#004D1F",
+    provObserved: "#2E3A22",
     provEstimated: "#002A73",
     provHistorical: "#3B2470",
     provForecast: "#00434A",
     provSimulated: "#333333",
-    crowdLow: "#004D1F",
+    crowdLow: "#2E3A22",
     crowdModerate: "#5C3B00",
-    crowdHigh: "#8A2E00",
+    crowdHigh: "#7A2E00",
     crowdVeryHigh: "#6B0016",
     vigGreen: "#004D1F",
     onVigGreen: "#FFFFFF",
@@ -174,10 +189,12 @@ export const colors: Record<ThemeName, ColorTokens> = {
 };
 
 export const typography = {
+  // Latin glyphs come from DM Sans; Devanagari falls through to Hind and Tamil to Noto Sans Tamil.
   fontSans:
-    'Hind, "Noto Sans Tamil", "Noto Sans", "Noto Sans Devanagari", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif',
-  // Display face for headings (kept under the historical name fontSerif, which components use for headings).
-  fontSerif: '"Baloo 2", "Baloo Thambi 2", Hind, "Noto Sans Devanagari", system-ui, sans-serif',
+    '"DM Sans", Hind, "Noto Sans Tamil", "Noto Sans", "Noto Sans Devanagari", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif',
+  // Editorial serif for headings; Devanagari and Tamil headings use the matching Noto Serif faces.
+  fontSerif:
+    'Newsreader, "Noto Serif Devanagari", "Noto Serif Tamil", "Noto Serif", Georgia, "Times New Roman", serif',
   // Base 17px for legibility (elderly users); scale ratio ~1.2.
   size: {
     xs: "0.8125rem",
@@ -207,12 +224,21 @@ export const spacing = {
   20: "5rem",
 } as const;
 
+/** Small, crafted corners (4–12 px); `full` only for the search bar and avatars. */
 export const radius = {
-  sm: "0.5rem",
-  md: "0.75rem",
-  lg: "1.125rem",
-  xl: "1.375rem",
+  sm: "0.25rem",
+  md: "0.375rem",
+  lg: "0.5rem",
+  xl: "0.625rem",
+  "2xl": "0.75rem",
+  "3xl": "0.75rem",
   full: "9999px",
+} as const;
+
+/** Quiet, warm shadows: borders do most of the separating. */
+export const shadow = {
+  card: "0 1px 2px rgb(43 29 23 / 0.06)",
+  lift: "0 10px 28px rgb(43 29 23 / 0.10)",
 } as const;
 
 export const motion = {

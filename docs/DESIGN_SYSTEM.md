@@ -1,15 +1,20 @@
-# Design System (v1 — "Warm & vibrant")
+# Design System (v2 — "Heritage")
 
-**Status:** v1 chosen by the founder on 2026-12-07 from three mockups (calm & premium, warm & vibrant, modern & minimal) and applied to the website, console and mobile app (app fonts via expo-font: Baloo 2 + Hind).
-**Last updated:** 2026-12-07
+**Status:** v2 chosen by the founder on 2026-12-10 from the Varanasi-sunset homepage reference (the only approved direction), replacing v1 "Warm & vibrant". Part 1 of 4 is implemented: tokens, fonts, shared components, website header/footer and home page, and the app's theme, fonts and home screen. Parts 2–4 carry it to every other page, then the console.
+**Last updated:** 2026-12-10
 
-## v1 at a glance
-- **Colours (light):** deep temple brown `brand` #3A1408 for the header, hero and footer bands with cream text (`onBrand` #FFF4E6, `onBrandMuted` #FFD9B0); saffron `accent` #F29A2E with brown text for highlights, the Narad ji band and secondary actions; `accentSoft` #FFE7CC tiles; cream page #FFF9F2, white cards; vermilion `primary` #B83D0B for main buttons (5.7:1 with white). Dark and high-contrast themes have matching values. Every text pairing is checked for WCAG AA in `tokens.test.ts`.
-- **Type:** Baloo 2 headings (Baloo Thambi 2 for Tamil), Hind body (Latin + Devanagari), Noto Sans Tamil body for Tamil. Self-hosted through Fontsource (no third-party requests; each file loads only for the scripts on the page).
-- **Shape:** rounded cards (`rounded-2xl`, soft warm `shadow-card`, `shadow-lift` on hover), `rounded-xl` buttons and inputs with 2 px borders, pill chips.
-- **Pages:** brown band header and footer; home hero band with a temple outline, the search card overlapping it, "Browse by deity" tiles, a saffron Narad ji band; temple pages open with a brown hero card (name, deities as saffron pills, official-booking button in saffron).
-- **Unchanged rules:** crowd colours always with words and a shape; provenance on every figure; touch targets ≥ 44–48 px.
-- Mockups: the "Mandir Darshan Seva — three design directions" design canvas (temple page and phone booking flow in v1).
+## v2 at a glance
+- **Colours (light):** warm ivory page `background` #F7F4ED, `surface` #FFFDF8, `surfaceMuted` #EFEADF; ink `text` #252720, `textMuted` #5A574C; terracotta `primary` #873E32 (hover `primaryHover` #6F3128) for actions and links; antique brass `accent` #B18A54 **as a fill only** (rules, step numerals, markers; never text on light surfaces); parchment `accentSoft` #F2EADB for quiet bands; muted sage `sage` #6D795E (fill, white text) and `success` #4E5A41 (text) for positive states; dark earth `brand` #2B1D17 for the footer band. Dark and high-contrast themes have matching values. Every pairing is checked for WCAG AA in `tokens.test.ts` (74 tests).
+- **Type:** Newsreader for headings (Noto Serif Devanagari / Noto Serif Tamil for Hindi and Tamil headings, slightly heavier, more line height); DM Sans for interface text (Hind for Hindi, Noto Sans Tamil for Tamil). All OFL-1.1, self-hosted with Fontsource on the web and `@expo-google-fonts` in the app (the app picks the script's files from its language). Baloo is gone from the website and app (the console still loads it until its own redesign).
+- **Shape:** corners 4–12 px (`rounded-sm` 4, `md` 6, `lg` 8, `xl` 10, `2xl`/`3xl` 12); the home search bar and avatars stay round. 1 px borders do the separating; shadows are quiet (`shadow-card`, `shadow-lift` for menus only). No gradients, glow or glass. Status labels are squared, used sparingly.
+- **Layout:** `.container-page` (max 84 rem, 16/24/40 px gutters); `.eyebrow` (small caps label with a short brass rule) above section headings; sections vary (photo hero, tiles, side-by-side panel, parchment band, ruled lists) instead of one repeated card grid.
+- **Header:** ivory, serif wordmark with a line temple mark; Temples · Trip planner · Festivals · Narad ji · My bookings (terracotta underline on the current page); "For temples" link, language menu, account menu, "Plan a visit". Below 1280 px the links move into a "Menu" panel; on phones the language and menu buttons show icons only.
+- **Footer:** dark earth band, brand column and Explore / Your visits / About columns, then languages and photo-credit notes.
+- **Home:** full-width Wikimedia Commons photograph of the Varanasi ghats ("Varanasi Munshi Ghat3.jpg", Marcin Białek, CC BY-SA 3.0, credited on the photo) with a solid parchment panel (eyebrow, serif headline, pill search); quick actions; three real temples with their own photos plus browse-by-state/deity links; terracotta crowd panel (one temple's fresh reading with data class, time, age and confidence; demo temples say "simulated, not a live reading"; an honest empty state otherwise); trip-planner band; festivals list beside a Narad ji panel; "What you can rely on"; "For temples".
+- **Unchanged rules:** crowd colours always with words and a shape; provenance on every figure; touch targets ≥ 44–48 px; no fake ratings, reviews or user counts.
+
+### v1 (superseded)
+"Warm & vibrant" (2026-12-07): deep temple brown bands, saffron accent, Baloo 2 headings, rounder shapes.
 
 ---
 

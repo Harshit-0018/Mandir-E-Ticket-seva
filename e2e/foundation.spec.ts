@@ -13,7 +13,7 @@ test.describe("public website", () => {
   test("home renders with search and no WCAG 2.2 AA violations", async ({ page }) => {
     await page.goto(`${WEB}/`);
     await expect(
-      page.getByRole("heading", { level: 1, name: "Plan a calm, well-prepared temple visit" }),
+      page.getByRole("heading", { level: 1, name: "Your journey begins before you reach the temple." }),
     ).toBeVisible();
     await expect(page.getByRole("searchbox", { name: "Search temples" })).toBeVisible();
     await expectAccessible(page);

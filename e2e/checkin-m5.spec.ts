@@ -93,7 +93,9 @@ test("M5 journey: devotee's QR pass is scanned by camera at the gate → partial
     .getByLabel("6-digit code")
     .fill(/\b(\d{6})\b/.exec(await latestEmail(devotee, devoteeEmail, /sign-in code/))![1]!);
   await devotee.getByRole("button", { name: "Sign in" }).click();
-  await expect(devotee.getByRole("link", { name: "My bookings" })).toBeVisible();
+  await expect(
+    devotee.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "My bookings" }),
+  ).toBeVisible();
   const cal = await (await devotee.request.get(`${API}/v1/catalog/temples/${slug}/darshan-types`)).json();
   const today = new Date(Date.now() + 330 * 60_000).toISOString().slice(0, 10);
   const tomorrow = new Date(Date.now() + 330 * 60_000 + 86_400_000).toISOString().slice(0, 10);
