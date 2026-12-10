@@ -34,6 +34,9 @@ export function setTestEnv(overrides: Record<string, string> = {}): void {
     // Google sign-in is off unless a test turns it on (ADR-045).
     GOOGLE_CLIENT_ID: "",
     GOOGLE_CLIENT_SECRET: "",
+    RAZORPAY_KEY_ID: "",
+    RAZORPAY_KEY_SECRET: "",
+    RAZORPAY_WEBHOOK_SECRET: "",
     ...overrides,
   });
 }

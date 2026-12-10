@@ -88,6 +88,7 @@ export class ScheduleService {
           `This temple's booking mode is ${temple.bookingMode}. Darshan types and slots exist only for NATIVE and DEMO temples.`,
         );
       }
+      assertPriceAllowed(temple.bookingMode, input.pricePaise);
       const [row] = await tx
         .insert(darshanTypes)
         .values({ templeId, ...typeColumns(input), createdBy: actor.userId })
@@ -115,6 +116,11 @@ export class ScheduleService {
   ): Promise<DarshanTypeSchedule> {
     await this.db.transaction(async (tx) => {
       const before = await this.lockType(tx, templeId, typeId);
+      const [mode] = await tx
+        .select({ m: temples.bookingMode })
+        .from(temples)
+        .where(eq(temples.id, templeId));
+      assertPriceAllowed(mode?.m ?? "", input.pricePaise);
       const [row] = await tx
         .update(darshanTypes)
         .set({ ...typeColumns(input), updatedAt: new Date() })
@@ -657,6 +663,19 @@ const windowFromJson = (w: WindowJson): WindowRule => ({
   capacity: w.capacity,
 });
 
+/** Paid darshan is for demo temples only until live payments for real temples are approved (ADR-047). */
+function assertPriceAllowed(bookingMode: string, pricePaise: number) {
+  if (pricePaise > 0 && bookingMode !== "DEMO") {
+    throw new AppException(
+      "BOOKING_MODE_NOT_SUPPORTED",
+      422,
+      "Paid darshan is not available yet",
+      "Prices can be set on demo temples only for now. Real temples take free bookings until payments are approved.",
+      [{ path: "pricePaise", message: "Demo temples only for now" }],
+    );
+  }
+}
+
 function typeColumns(i: DarshanTypeInput) {
   return {
     code: i.code,
@@ -671,6 +690,7 @@ function typeColumns(i: DarshanTypeInput) {
     bookingWindowDays: i.bookingWindowDays,
     cancellationCutoffMinutes: i.cancellationCutoffMinutes,
     sortOrder: i.sortOrder,
+    pricePaise: i.pricePaise,
   };
 }
 
@@ -690,6 +710,7 @@ function typeDto(r: TypeRow): DarshanType {
     bookingWindowDays: r.bookingWindowDays,
     cancellationCutoffMinutes: r.cancellationCutoffMinutes,
     sortOrder: r.sortOrder,
+    pricePaise: r.pricePaise,
     status: r.status as DarshanType["status"],
     createdAt: r.createdAt.toISOString(),
     updatedAt: r.updatedAt.toISOString(),

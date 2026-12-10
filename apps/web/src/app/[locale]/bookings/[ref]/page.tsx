@@ -1,7 +1,7 @@
 "use client";
 
-import type { Booking } from "@mds/contracts";
-import type { MessageKey } from "@mds/i18n";
+import type { Booking, BookingPayment } from "@mds/contracts";
+import { formatRupees, type MessageKey } from "@mds/i18n";
 import { Alert } from "@mds/ui-web";
 import Link from "next/link";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
@@ -27,6 +27,7 @@ function BookingDetail() {
   const account = useAccount();
   const router = useRouter();
   const [booking, setBooking] = useState<Booking | null>(null);
+  const [payment, setPayment] = useState<BookingPayment | null>(null);
   const [missing, setMissing] = useState(false);
   const [asking, setAsking] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -43,6 +44,17 @@ function BookingDetail() {
       .then(({ data }) => (data ? setBooking(data) : setMissing(true)))
       .catch(() => setMissing(true));
   }, [account.status, ref, router]);
+
+  // Paid darshan (ADR-047): what was paid, and any refund. Re-read after a cancellation.
+  const paidAmount = booking?.amountPaise ?? 0;
+  const bookingStatus = booking?.status;
+  useEffect(() => {
+    if (paidAmount <= 0) return;
+    void api
+      .GET("/v1/bookings/{ref}/payment", { params: { path: { ref } } })
+      .then(({ data }) => setPayment(data ?? null))
+      .catch(() => undefined);
+  }, [paidAmount, bookingStatus, ref]);
 
   async function cancel() {
     setBusy(true);
@@ -116,6 +128,18 @@ function BookingDetail() {
                 {b.slot.temple.name}
               </Link>
             </dd>
+            {b.amountPaise > 0 && (
+              <>
+                <dt className="font-medium text-text-muted">{t("bookings.amount")}</dt>
+                <dd data-testid="payment-status">
+                  {payment?.status === "REFUNDED"
+                    ? t("bookings.refunded", { amount: formatRupees(b.amountPaise, locale) })
+                    : payment?.status === "REFUND_PENDING"
+                      ? t("bookings.refundPending", { amount: formatRupees(b.amountPaise, locale) })
+                      : `${t("bookings.paid")}: ${t("bookings.paidTest", { amount: formatRupees(b.amountPaise, locale) })}`}
+                </dd>
+              </>
+            )}
             <dt className="font-medium text-text-muted">{t("bookings.ref")}</dt>
             <dd className="font-mono text-xl font-semibold tracking-wider">{b.ref}</dd>
             <dt className="font-medium text-text-muted">{t("bookings.attendees")}</dt>

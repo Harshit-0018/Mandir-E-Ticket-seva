@@ -47,7 +47,13 @@ export const SlotSummary = z.object({
     name: z.string(),
     bookingMode: z.enum(["NATIVE", "DEMO"]),
   }),
-  darshanType: z.object({ id: z.uuid(), name: z.string(), maxGroupSize: z.number().int() }),
+  darshanType: z.object({
+    id: z.uuid(),
+    name: z.string(),
+    maxGroupSize: z.number().int(),
+    /** Price per person in paise; 0 = free (ADR-047). */
+    pricePaise: z.number().int(),
+  }),
 });
 export type SlotSummary = z.infer<typeof SlotSummary>;
 
@@ -65,6 +71,8 @@ export const Hold = z.object({
   /** Seconds left when the response was produced; clients count down from this to avoid clock skew. */
   expiresInSeconds: z.number().int(),
   slot: SlotSummary,
+  /** Total to pay in paise (price × people); 0 = free, confirmed with POST /bookings. Otherwise pay first (ADR-047). */
+  amountPaise: z.number().int(),
 });
 export type Hold = z.infer<typeof Hold>;
 
@@ -88,6 +96,8 @@ export const Booking = z.object({
   /** Whether the owner can still cancel, and until when. */
   cancellable: z.boolean(),
   cancelBefore: z.iso.datetime({ offset: true }),
+  /** Amount paid in paise; 0 for free darshan (ADR-047). */
+  amountPaise: z.number().int(),
 });
 export type Booking = z.infer<typeof Booking>;
 
@@ -112,6 +122,8 @@ export const TempleBooking = z.object({
   localEnd: HHMM,
   slotId: z.uuid(),
   createdAt: z.iso.datetime({ offset: true }),
+  /** Amount paid in paise; 0 = free (ADR-047). */
+  amountPaise: z.number().int(),
 });
 export type TempleBooking = z.infer<typeof TempleBooking>;
 

@@ -47,7 +47,7 @@ export async function createApp(options: CreateAppOptions = {}): Promise<INestAp
   server.set("trust proxy", 1);
 
   server.use(securityHeaders(`/${API_PREFIX}/docs`));
-  server.use(originCheck(env.CORS_ORIGINS));
+  server.use(originCheck(env.CORS_ORIGINS, [`/${API_PREFIX}/payments/app-callback`]));
   if (env.API_RATE_LIMIT) {
     server.use(
       rateLimit(app.get<Redis>(CACHE_CLIENT), {
@@ -65,6 +65,8 @@ export async function createApp(options: CreateAppOptions = {}): Promise<INestAp
   });
   // Better Auth handles /v1/auth/* itself (OTP send/verify, session, sign-out) — ADR-011.
   server.all(`${AUTH_BASE_PATH}/*splat`, toNodeHandler(app.get<Auth>(AUTH)));
+  // Razorpay webhooks are verified over the exact bytes received (ADR-047), so that route keeps the raw body.
+  server.use(`/${API_PREFIX}/payments/webhook`, express.raw({ type: "*/*", limit: "100kb" }));
   server.use(express.json({ limit: "100kb" }));
   server.use(express.urlencoded({ extended: false, limit: "100kb" }));
 

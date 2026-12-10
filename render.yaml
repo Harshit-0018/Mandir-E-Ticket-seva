@@ -40,6 +40,13 @@ services:
         sync: false
       - key: GOOGLE_CLIENT_SECRET
         sync: false
+      # Optional paid darshan (ADR-047): Razorpay TEST keys only (rzp_test_...). All three, or none.
+      - key: RAZORPAY_KEY_ID
+        sync: false
+      - key: RAZORPAY_KEY_SECRET
+        sync: false
+      - key: RAZORPAY_WEBHOOK_SECRET
+        sync: false
       - key: PUSH_TRANSPORT
         value: expo
       - key: EMAIL_TRANSPORT

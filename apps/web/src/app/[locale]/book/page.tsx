@@ -1,7 +1,7 @@
 "use client";
 
 import type { AgeBand, Hold, PublicSlot, WaitlistEntry } from "@mds/contracts";
-import type { MessageKey } from "@mds/i18n";
+import { formatRupees, type MessageKey } from "@mds/i18n";
 import { Alert } from "@mds/ui-web";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -10,6 +10,7 @@ import { BookingSteps, PaxStepper } from "@/components/booking-steps";
 import { useFamily } from "@/components/family-members";
 import { api, problemText, useAccount } from "@/lib/client";
 import { formatTime } from "@/lib/format";
+import { loadCheckout, type RazorpayResponse } from "@/lib/razorpay";
 import { useLocale, useLocalePath, useT } from "@/lib/i18n-client";
 
 const dateFmt = new Intl.DateTimeFormat("en-IN", {
@@ -66,6 +67,8 @@ function Book() {
   const [left, setLeft] = useState<number>(0);
   const [people, setPeople] = useState<{ displayName: string; ageBand: AgeBand }[]>([]);
   const [busy, setBusy] = useState<"hold" | "confirm" | "release" | null>(null);
+  /** Paid darshan (ADR-047): whether online payment is available right now (null = not known yet). */
+  const [payEnabled, setPayEnabled] = useState<boolean | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [full, setFull] = useState(false);
   const [waiting, setWaiting] = useState<WaitlistEntry | null>(null);
@@ -154,6 +157,71 @@ function Book() {
 
   const expired = hold !== null && left === 0;
 
+  const price = slot?.darshanType.pricePaise ?? 0;
+  useEffect(() => {
+    if (price <= 0) return;
+    void api
+      .GET("/v1/payments/options")
+      .then(({ data }) => setPayEnabled(Boolean(data?.enabled)))
+      .catch(() => setPayEnabled(false));
+  }, [price]);
+
+  /** Paid hold: Razorpay Checkout, then the server verifies the payment and makes the booking (ADR-047). */
+  async function pay() {
+    if (!hold) return;
+    setBusy("confirm");
+    setError(null);
+    try {
+      const attendees = people.map((p) => ({ displayName: p.displayName.trim(), ageBand: p.ageBand }));
+      const { data: order, error: err } = await api.POST("/v1/payments/orders", {
+        body: { holdId: hold.id, attendees },
+      });
+      if (!order) {
+        if ((err as { code?: string } | undefined)?.code === "HOLD_EXPIRED") setLeft(0);
+        setError(problemText(err, t("web.apiUnavailable")));
+        setBusy(null);
+        return;
+      }
+      setDeadline(new Date(order.holdExpiresAt).getTime());
+      const Razorpay = await loadCheckout();
+      const checkout = new Razorpay({
+        key: order.keyId,
+        order_id: order.orderId,
+        amount: order.amountPaise,
+        currency: order.currency,
+        name: "Mandir Darshan Seva",
+        description: `${order.description} (TEST)`,
+        prefill: order.prefillEmail ? { email: order.prefillEmail } : {},
+        theme: { color: "#B83D0B" },
+        modal: { ondismiss: () => setBusy(null) },
+        handler: (r: RazorpayResponse) => {
+          void (async () => {
+            const { data: result, error: vErr } = await api.POST("/v1/payments/verify", {
+              body: {
+                orderId: r.razorpay_order_id,
+                paymentId: r.razorpay_payment_id,
+                signature: r.razorpay_signature,
+              },
+            });
+            if (result?.bookingRef) {
+              storage()?.removeItem(HOLD_KEY);
+              if (saveNew) await saveNewPeople();
+              router.push(lp(`/bookings/${result.bookingRef}?new=1`));
+              return;
+            }
+            setError(result ? t("book.paymentRefund") : problemText(vErr, t("web.apiUnavailable")));
+            setBusy(null);
+          })();
+        },
+      });
+      checkout.on("payment.failed", () => setError(t("book.paymentFailed")));
+      checkout.open();
+    } catch {
+      setError(t("web.apiUnavailable"));
+      setBusy(null);
+    }
+  }
+
   async function takeHold(e?: FormEvent) {
     e?.preventDefault();
     if (!slot) return;
@@ -200,6 +268,7 @@ function Book() {
   async function confirm(e: FormEvent) {
     e.preventDefault();
     if (!hold) return;
+    if (hold.amountPaise > 0) return pay();
     setBusy("confirm");
     setError(null);
     try {
@@ -295,7 +364,13 @@ function Book() {
         <p className="mt-2 text-sm text-on-brand-muted">
           {t("avail.duration", { minutes: slot.darshanType.durationMinutes })}
         </p>
+        {price > 0 && (
+          <p className="mt-3 inline-flex rounded-full bg-accent px-3 py-1 text-sm font-semibold text-on-accent">
+            {t("book.priceEach", { amount: formatRupees(price, locale) })}
+          </p>
+        )}
       </section>
+      {price > 0 && payEnabled === false && <Alert tone="info">{t("book.paymentsOff")}</Alert>}
 
       {error && (
         <Alert tone="error">
@@ -502,9 +577,25 @@ function Book() {
               {t("book.manageFamily")}
             </Link>
           </fieldset>
+          {hold.amountPaise > 0 && (
+            <div className="flex flex-col gap-1 rounded-xl border-2 border-dashed border-border p-4">
+              <p className="text-lg font-semibold">
+                {t("book.total", { amount: formatRupees(hold.amountPaise, locale) })}
+              </p>
+              <p className="text-sm text-text-muted">{t("book.testPayment")}</p>
+            </div>
+          )}
           <div className="flex flex-wrap gap-3">
-            <button type="submit" disabled={busy !== null} className={primary}>
-              {t("book.confirm")}
+            <button
+              type="submit"
+              disabled={busy !== null || (hold.amountPaise > 0 && payEnabled !== true)}
+              className={primary}
+            >
+              {busy === "confirm" && hold.amountPaise > 0
+                ? t("book.paying")
+                : hold.amountPaise > 0
+                  ? t("book.pay", { amount: formatRupees(hold.amountPaise, locale) })
+                  : t("book.confirm")}
             </button>
             <button
               type="button"

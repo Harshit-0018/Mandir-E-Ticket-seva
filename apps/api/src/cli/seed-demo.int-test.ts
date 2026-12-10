@@ -41,7 +41,7 @@ describe("demo seed", () => {
     const types = await request(h.app.getHttpServer())
       .get("/v1/catalog/temples/demo-ganesh-mandir-pune/darshan-types")
       .expect(200);
-    expect(types.body.items.map((t: { code: string }) => t.code)).toEqual(["general", "aarti"]);
+    expect(types.body.items.map((t: { code: string }) => t.code)).toEqual(["general", "aarti", "special"]);
     const cal = await request(h.app.getHttpServer())
       .get(`/v1/catalog/temples/demo-ganesh-mandir-pune/darshan-types/${types.body.items[0].id}/calendar`)
       .expect(200);

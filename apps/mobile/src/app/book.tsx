@@ -1,5 +1,6 @@
 import type { AgeBand, Hold, PublicSlot, WaitlistEntry } from "@mds/contracts";
-import type { MessageKey } from "@mds/i18n";
+import { formatRupees, type MessageKey } from "@mds/i18n";
+import * as WebBrowser from "expo-web-browser";
 import { router, useLocalSearchParams } from "expo-router";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { View } from "react-native";
@@ -46,6 +47,7 @@ export default function BookScreen() {
   const [left, setLeft] = useState(0);
   const [people, setPeople] = useState<Person[]>([]);
   const [busy, setBusy] = useState(false);
+  const [notice, setNotice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [full, setFull] = useState(false);
   const [waiting, setWaiting] = useState<WaitlistEntry | null>(null);
@@ -156,8 +158,73 @@ export default function BookScreen() {
     }
   }
 
+  const price = slot?.darshanType.pricePaise ?? 0;
+  const [payEnabled, setPayEnabled] = useState<boolean | null>(null);
+  useEffect(() => {
+    if (price <= 0) return;
+    void api
+      .GET("/v1/payments/options")
+      .then(({ data }) => setPayEnabled(Boolean(data?.enabled)))
+      .catch(() => setPayEnabled(false));
+  }, [price]);
+
+  async function afterBooked(ref: string) {
+    await cachePass(ref).catch(() => undefined);
+    if (saveNew) {
+      const known = new Set(family.items.map((f) => f.displayName.trim().toLowerCase()));
+      const fresh = people.filter((p) => !known.has(p.displayName.trim().toLowerCase()));
+      for (const p of fresh.slice(0, Math.max(0, family.max - family.items.length))) {
+        await api
+          .POST("/v1/me/attendees", { body: { displayName: p.displayName.trim(), ageBand: p.ageBand } })
+          .catch(() => undefined);
+      }
+    }
+    router.replace({ pathname: "/bookings/[ref]", params: { ref, new: "1" } });
+  }
+
+  /**
+   * Paid darshan (ADR-047): Razorpay Checkout opens in the phone's browser on our payment page; after paying,
+   * the server verifies Razorpay's signature, makes the booking and sends the browser back to the app.
+   */
+  async function pay() {
+    if (!hold) return;
+    setBusy(true);
+    setError(null);
+    setNotice(null);
+    try {
+      const { data: order, error: err } = await api.POST("/v1/payments/orders", {
+        body: {
+          holdId: hold.id,
+          attendees: people.map((p) => ({ displayName: p.displayName.trim(), ageBand: p.ageBand })),
+        },
+      });
+      if (!order) {
+        if (problemCode(err) === "HOLD_EXPIRED") setLeft(0);
+        setError(problemText(err, t("web.apiUnavailable")));
+        return;
+      }
+      setDeadline(new Date(order.holdExpiresAt).getTime());
+      const res = await WebBrowser.openAuthSessionAsync(order.appCheckoutUrl, "mandirdarshan://payment");
+      if (res.type !== "success") {
+        setNotice(t("app.paymentCancelled"));
+        return;
+      }
+      const q = new URLSearchParams(res.url.split("?")[1] ?? "");
+      const ref = q.get("ref");
+      if (q.get("status") === "paid" && ref) return afterBooked(ref);
+      if (q.get("status") === "refund") setError(t("book.paymentRefund"));
+      else if (q.get("status") === "cancelled") setNotice(t("app.paymentCancelled"));
+      else setError(t("book.paymentFailed"));
+    } catch {
+      setError(t("web.apiUnavailable"));
+    } finally {
+      setBusy(false);
+    }
+  }
+
   async function confirm() {
     if (!hold) return;
+    if (hold.amountPaise > 0) return pay();
     setBusy(true);
     setError(null);
     try {
@@ -169,20 +236,7 @@ export default function BookScreen() {
           attendees: people.map((p) => ({ displayName: p.displayName.trim(), ageBand: p.ageBand })),
         },
       });
-      if (data) {
-        await cachePass(data.ref).catch(() => undefined);
-        if (saveNew) {
-          const known = new Set(family.items.map((f) => f.displayName.trim().toLowerCase()));
-          const fresh = people.filter((p) => !known.has(p.displayName.trim().toLowerCase()));
-          for (const p of fresh.slice(0, Math.max(0, family.max - family.items.length))) {
-            await api
-              .POST("/v1/me/attendees", { body: { displayName: p.displayName.trim(), ageBand: p.ageBand } })
-              .catch(() => undefined);
-          }
-        }
-        router.replace({ pathname: "/bookings/[ref]", params: { ref: data.ref, new: "1" } });
-        return;
-      }
+      if (data) return afterBooked(data.ref);
       if (problemCode(err) !== "VALIDATION_FAILED") confirmKey.current = null;
       if (problemCode(err) === "HOLD_EXPIRED") setLeft(0);
       setError(problemText(err, t("web.apiUnavailable")));
@@ -221,6 +275,7 @@ export default function BookScreen() {
       <Hero title={slot.darshanType.name} subtitle={`${slot.temple.name} · ${when}`}>
         <Small style={{ color: c.onBrandMuted }}>
           {t("avail.duration", { minutes: slot.darshanType.durationMinutes })}
+          {price > 0 ? ` · ${t("book.priceEach", { amount: formatRupees(price, locale) })}` : ""}
         </Small>
       </Hero>
 
@@ -232,6 +287,7 @@ export default function BookScreen() {
       ) : (
         <>
           {error && <Notice tone="error">{error}</Notice>}
+          {notice && <Notice>{notice}</Notice>}
           {offerGone && !hold && <Notice>{t("waitlist.offerGone")}</Notice>}
           {!hold && waiting ? (
             <Card>
@@ -345,10 +401,37 @@ export default function BookScreen() {
                 </View>
               ))}
               {family.loaded && <Check label={t("book.saveNew")} value={saveNew} onChange={setSaveNew} />}
+              {hold.amountPaise > 0 && (
+                <View
+                  style={{
+                    gap: 4,
+                    borderWidth: 2,
+                    borderStyle: "dashed",
+                    borderColor: c.border,
+                    borderRadius: radius.md,
+                    padding: space.md,
+                  }}
+                >
+                  <Heading level={3}>
+                    {t("book.total", { amount: formatRupees(hold.amountPaise, locale) })}
+                  </Heading>
+                  <Small>{t("book.testPayment")}</Small>
+                  <Small>{t("app.payInBrowser")}</Small>
+                </View>
+              )}
+              {hold.amountPaise > 0 && payEnabled === false && (
+                <Notice tone="info">{t("book.paymentsOff")}</Notice>
+              )}
               <Button
-                label={t("book.confirm")}
+                label={
+                  hold.amountPaise > 0
+                    ? t("book.pay", { amount: formatRupees(hold.amountPaise, locale) })
+                    : t("book.confirm")
+                }
                 busy={busy}
-                disabled={people.some((p) => !p.displayName.trim())}
+                disabled={
+                  people.some((p) => !p.displayName.trim()) || (hold.amountPaise > 0 && payEnabled !== true)
+                }
                 onPress={() => void confirm()}
               />
               <Button

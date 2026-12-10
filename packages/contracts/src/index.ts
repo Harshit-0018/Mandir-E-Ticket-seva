@@ -20,3 +20,4 @@ export * from "./assistant.js";
 export * from "./push.js";
 export * from "./planning.js";
 export * from "./pilot.js";
+export * from "./payments.js";

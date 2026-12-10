@@ -43,6 +43,8 @@ export const darshanTypes = pgTable(
     bookingWindowDays: integer("booking_window_days").notNull(),
     cancellationCutoffMinutes: integer("cancellation_cutoff_minutes").notNull(),
     sortOrder: integer("sort_order").notNull().default(0),
+    /** Price per person in paise; 0 = free (ADR-047). */
+    pricePaise: integer("price_paise").notNull().default(0),
     status: text("status").notNull().default("DRAFT"),
     /** Last local date for which slots have been materialised; the sweeper extends it daily. */
     materialisedThrough: date("materialised_through", { mode: "string" }),
@@ -54,6 +56,7 @@ export const darshanTypes = pgTable(
   (t) => [
     uniqueIndex("darshan_types_temple_code_uq").on(t.templeId, t.code),
     check("darshan_types_status_ck", sql`${t.status} in ('DRAFT','ACTIVE','INACTIVE')`),
+    check("darshan_types_price_ck", sql`${t.pricePaise} between 0 and 10000000`),
     check(
       "darshan_types_limits_ck",
       sql`${t.durationMinutes} between 5 and 600 and ${t.maxGroupSize} between 1 and 20

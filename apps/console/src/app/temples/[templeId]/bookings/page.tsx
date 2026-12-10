@@ -1,7 +1,7 @@
 "use client";
 
 import type { TempleBookingList } from "@mds/contracts";
-import type { MessageKey } from "@mds/i18n";
+import { formatRupees, type MessageKey } from "@mds/i18n";
 import { Alert, Badge, Button, PageHeader, Spinner, TextField } from "@mds/ui-web";
 import { useParams } from "next/navigation";
 import { type FormEvent, useCallback, useEffect, useState } from "react";
@@ -82,7 +82,7 @@ function Bookings() {
                 <caption className="sr-only">{`${t("tbook.title")} ${data.date}`}</caption>
                 <thead className="bg-surface-muted">
                   <tr>
-                    {(["time", "ref", "darshan", "people", "entered", "status"] as const).map((c) => (
+                    {(["time", "ref", "darshan", "people", "entered", "paid", "status"] as const).map((c) => (
                       <th key={c} scope="col" className="px-3 py-2">
                         {t(`tbook.col.${c}` as MessageKey)}
                       </th>
@@ -111,6 +111,9 @@ function Bookings() {
                       </td>
                       <td className="px-3 py-2 tabular-nums">
                         {b.admitted}/{b.pax}
+                      </td>
+                      <td className="px-3 py-2 tabular-nums">
+                        {b.amountPaise > 0 ? formatRupees(b.amountPaise) : "—"}
                       </td>
                       <td className="px-3 py-2">
                         <Badge tone={b.status === "CONFIRMED" ? "success" : "neutral"}>

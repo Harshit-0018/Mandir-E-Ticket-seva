@@ -1093,7 +1093,7 @@ export const en = {
     "This notice explains what personal data Mandir Darshan Seva holds, why, who can see it, how long we keep it and how you can use your rights under India's Digital Personal Data Protection Act, 2023.",
   "privacy.s1.title": "What we collect",
   "privacy.s1.body":
-    "Your email address, to sign you in with a one-time code and to send booking emails.\nYour name, if you choose to add it.\nIf you use “Continue with Google”: only your name and email from Google. We do not keep your Google photo or any access to your Google account; a short-lived cookie is used only while you sign in.\nIf you ask for a temple to join (For temples): the contact details you give, used only to reply to you about it.\nYour bookings: temple, date, time, number of people, and the name and age band (child, adult, senior) of each person.\nSecurity records: sign-in attempts and the IP address they came from, to stop abuse.\nWe do not collect government ID numbers, payment details, your location, or photos, and we use no advertising or tracking cookies. The only cookie is the one that keeps you signed in.",
+    "Your email address, to sign you in with a one-time code and to send booking emails.\nYour name, if you choose to add it.\nIf you use “Continue with Google”: only your name and email from Google. We do not keep your Google photo or any access to your Google account; a short-lived cookie is used only while you sign in.\nIf you ask for a temple to join (For temples): the contact details you give, used only to reply to you about it.\nIf you pay for a darshan: Razorpay handles the payment (card, UPI or bank details go to Razorpay, not to us); we keep the amount, Razorpay’s payment and refund references and the dates. Payments are in test mode for now: no real money moves.\nYour bookings: temple, date, time, number of people, and the name and age band (child, adult, senior) of each person.\nSecurity records: sign-in attempts and the IP address they came from, to stop abuse.\nWe do not collect government ID numbers, payment details, your location, or photos, and we use no advertising or tracking cookies. The only cookie is the one that keeps you signed in.",
   "privacy.s2.title": "Why we use it",
   "privacy.s2.body":
     "To sign you in and keep your account secure.\nTo hold and confirm your bookings and let the temple check your entry pass.\nTo send you emails about your sign-in and bookings. We send no marketing.",
@@ -1499,6 +1499,30 @@ export const en = {
   "pilot.interest.GATE_SCANNING": "Gate scanning",
   "pilot.interest.CROWD_DASHBOARD": "Crowd dashboard",
   "pilot.interest.TEMPLE_PAGE": "Temple page",
+  "book.priceEach": "{amount} per person",
+  "book.total": "Total to pay: {amount}",
+  "book.pay": "Pay {amount} and confirm",
+  "book.testPayment":
+    "Test payment: Razorpay test mode, no real money is taken. Use Razorpay's test card or UPI shown in the payment window.",
+  "book.paymentsOff":
+    "Online payment is not available right now, so this paid darshan cannot be booked. Please try again later.",
+  "book.paying": "Waiting for the payment…",
+  "book.paymentRefund":
+    "Your payment arrived after your places were released, so no booking was made. The full amount is being refunded.",
+  "book.paymentFailed": "The payment did not go through. You can try again; your places are still held.",
+  "bookings.paid": "Paid",
+  "bookings.paidTest": "{amount} (test payment, no real money)",
+  "bookings.refundPending": "Refund started: {amount}",
+  "bookings.refunded": "Refunded: {amount}",
+  "bookings.free": "Free",
+  "bookings.amount": "Payment",
+  "temple.priceEach": "{amount} per person",
+  "app.payInBrowser": "The payment opens in your phone's browser and comes back here.",
+  "app.paymentCancelled": "Payment cancelled. Your places are still held for a few minutes.",
+  "sched.field.price": "Price per person (₹, 0 = free)",
+  "sched.field.priceHelp":
+    "Paid darshan is for demo temples only for now: payments run in Razorpay test mode and no real money moves.",
+  "tbook.col.paid": "Paid (test)",
 } as const;
 
 export type MessageKey = keyof typeof en;

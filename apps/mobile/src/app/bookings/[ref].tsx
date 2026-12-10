@@ -1,5 +1,5 @@
 import type { Booking, BookingPass } from "@mds/contracts";
-import type { MessageKey } from "@mds/i18n";
+import { formatRupees, type MessageKey } from "@mds/i18n";
 import { useLocalSearchParams } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
 import { Linking, View } from "react-native";
@@ -173,6 +173,16 @@ export default function BookingScreen() {
             end: formatTime(s.localEnd === "24:00" ? "00:00" : s.localEnd),
           })}
         </Body>
+        {booking.amountPaise > 0 && (
+          <>
+            <Small>{t("bookings.amount")}</Small>
+            <Body>
+              {booking.status === "CONFIRMED"
+                ? t("bookings.paidTest", { amount: formatRupees(booking.amountPaise, locale) })
+                : t("bookings.refundPending", { amount: formatRupees(booking.amountPaise, locale) })}
+            </Body>
+          </>
+        )}
         <Small>{t("bookings.attendees")}</Small>
         {booking.attendees.map((a, i) => (
           <Body key={i}>

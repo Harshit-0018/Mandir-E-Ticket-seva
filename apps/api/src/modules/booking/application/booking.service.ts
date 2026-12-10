@@ -63,6 +63,8 @@ export function passWindow(slot: { startsAt: Date; endsAt: Date }) {
   };
 }
 export const BOOKING_CANCELLED = "booking.cancelled";
+/** A paid booking was cancelled: the payments module refunds it (ADR-047). Payload: { bookingId, reason }. */
+export const BOOKING_REFUND_DUE = "booking.refund_due";
 /** A reminder before the darshan (R2 push notifications), queued once per booking. */
 export const BOOKING_REMINDER = "booking.reminder";
 /** Reminders go out up to this long before the slot starts… */
@@ -90,6 +92,47 @@ export class BookingService {
     @Inject(PassTokenService) private readonly passes: PassTokenService,
     @Inject(PauseService) private readonly pauses: PauseService,
   ) {}
+
+  private async refundDue(tx: Tx, b: typeof bookings.$inferSelect, reason: string) {
+    await this.outbox.enqueue(tx, {
+      eventType: BOOKING_REFUND_DUE,
+      aggregateType: "booking",
+      aggregateId: b.id,
+      templeId: b.templeId,
+      payload: { bookingId: b.id, reason },
+    });
+  }
+
+  // ---------- payments (ADR-047): used by the payments module ----------
+
+  /** The person's active hold with its price, locked; null if it is not theirs or no longer active. */
+  async holdForPayment(tx: Tx, userId: string, holdId: string) {
+    const now = this.clock.now();
+    const [hold] = await tx
+      .select()
+      .from(bookingHolds)
+      .where(and(eq(bookingHolds.id, holdId), eq(bookingHolds.userId, userId)))
+      .for("update");
+    if (!hold || hold.status !== "ACTIVE" || hold.expiresAt <= now) return null;
+    const ctx = (await this.loadSlot(tx, hold.slotId))!;
+    return { hold, ctx, amountPaise: ctx.type.pricePaise * hold.pax };
+  }
+
+  /** Keep a hold while the person pays (never shortens it). */
+  async extendHold(tx: Tx, holdId: string, until: Date): Promise<Date> {
+    const [row] = await tx
+      .update(bookingHolds)
+      .set({ expiresAt: sql`greatest(${bookingHolds.expiresAt}, ${until.toISOString()}::timestamptz)` })
+      .where(and(eq(bookingHolds.id, holdId), eq(bookingHolds.status, "ACTIVE")))
+      .returning({ expiresAt: bookingHolds.expiresAt });
+    return row?.expiresAt ?? until;
+  }
+
+  /** Booking ref by id (for payment results). */
+  async refOf(db: Database | Tx, bookingId: string): Promise<string | null> {
+    const [r] = await db.select({ ref: bookings.ref }).from(bookings).where(eq(bookings.id, bookingId));
+    return r?.ref ?? null;
+  }
 
   // ---------- holds ----------
 
@@ -235,7 +278,16 @@ export class BookingService {
 
   // ---------- bookings ----------
 
-  async confirm(tx: Tx, user: Actor, body: ConfirmBookingBody): Promise<Booking> {
+  /**
+   * Turn a hold into a booking. A paid hold (price > 0) can only be confirmed by the payments module after the
+   * payment is verified, passing `paid` (ADR-047); POST /bookings for it answers PAYMENT_REQUIRED.
+   */
+  async confirm(
+    tx: Tx,
+    user: Actor,
+    body: ConfirmBookingBody,
+    paid?: { amountPaise: number },
+  ): Promise<Booking> {
     const now = this.clock.now();
     const [hold] = await tx
       .select()
@@ -283,6 +335,23 @@ export class BookingService {
         "This slot has started or was closed by the temple.",
       );
     }
+    const due = ctx.type.pricePaise * hold.pax;
+    if (due > 0 && !paid) {
+      throw new AppException(
+        "PAYMENT_REQUIRED",
+        402,
+        "Payment needed",
+        "This darshan has a fee. Pay first; the booking is confirmed as soon as the payment is verified.",
+      );
+    }
+    if (paid && paid.amountPaise !== due) {
+      throw new AppException(
+        "CONFLICT",
+        409,
+        "Price changed",
+        "The temple changed the price after you started paying. Your payment will be refunded.",
+      );
+    }
     await this.assertUnderDailyLimit(tx, user.userId, ctx.temple.id, ctx.slot.localDate);
 
     await tx
@@ -311,6 +380,7 @@ export class BookingService {
           holdId: hold.id,
           pax: hold.pax,
           localDate: ctx.slot.localDate,
+          amountPaise: paid ? paid.amountPaise : 0,
         })
         .onConflictDoNothing({ target: bookings.ref })
         .returning();
@@ -403,6 +473,7 @@ export class BookingService {
       payload: { ...this.emailPayload(updated!, ctx, user) },
       redactAfterDispatch: ["email"],
     });
+    if (row.amountPaise > 0) await this.refundDue(tx, row, "CANCELLED_BY_USER");
     return bookingDto(updated!, await this.attendeesOf(tx, row.id), ctx, now);
   }
 
@@ -707,6 +778,7 @@ export class BookingService {
         before: { status: "CONFIRMED" },
         after: { status: "CANCELLED_BY_USER", ref: b.ref, pax: b.pax, reason: "ACCOUNT_DELETED" },
       });
+      if (b.amountPaise > 0) await this.refundDue(tx, b, "ACCOUNT_DELETED");
     }
 
     await tx.execute(sql`
@@ -751,6 +823,7 @@ export class BookingService {
         admitted: r.b.admitted,
         attendees: attendees.get(r.b.id) ?? [],
         darshanTypeName: r.typeName,
+        amountPaise: r.b.amountPaise,
         localStart: fromMinutes(utcToIstMinute(r.slot.localDate, r.slot.startsAt)),
         localEnd: fromMinutes(utcToIstMinute(r.slot.localDate, r.slot.endsAt)),
         slotId: r.slot.id,
@@ -944,7 +1017,12 @@ export function slotSummary(ctx: SlotRow): SlotSummary {
       name: temple.name,
       bookingMode: temple.bookingMode as "NATIVE" | "DEMO",
     },
-    darshanType: { id: type.id, name: type.nameEn, maxGroupSize: type.maxGroupSize },
+    darshanType: {
+      id: type.id,
+      name: type.nameEn,
+      maxGroupSize: type.maxGroupSize,
+      pricePaise: type.pricePaise,
+    },
   };
 }
 
@@ -956,6 +1034,7 @@ function holdDto(h: typeof bookingHolds.$inferSelect, ctx: SlotRow, now: Date): 
     expiresAt: h.expiresAt.toISOString(),
     expiresInSeconds: Math.max(0, Math.floor((h.expiresAt.getTime() - now.getTime()) / 1000)),
     slot: slotSummary(ctx),
+    amountPaise: ctx.type.pricePaise * h.pax,
   };
 }
 
@@ -978,5 +1057,6 @@ function bookingDto(
     cancelReason: b.cancelReason,
     cancellable: b.status === "CONFIRMED" && b.admitted === 0 && now < deadline,
     cancelBefore: deadline.toISOString(),
+    amountPaise: b.amountPaise,
   };
 }

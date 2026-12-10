@@ -15,9 +15,11 @@ export function buildCsp(nonce: string, img = ""): string {
     "default-src 'self'",
     `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${dev ? " 'unsafe-eval'" : ""}`,
     "style-src 'self' 'unsafe-inline'",
-    `img-src 'self' data: blob:${img ? ` ${img}` : ""}`,
+    `img-src 'self' data: blob: https://cdn.razorpay.com${img ? ` ${img}` : ""}`,
     "font-src 'self' data:",
-    `connect-src 'self'${API.startsWith("http") ? ` ${API}` : ""}${sentryOrigin() ? ` ${sentryOrigin()}` : ""}`,
+    `connect-src 'self' https://api.razorpay.com https://lumberjack.razorpay.com${API.startsWith("http") ? ` ${API}` : ""}${sentryOrigin() ? ` ${sentryOrigin()}` : ""}`,
+    // Razorpay Checkout for paid darshan (ADR-047): its script is loaded by our own (nonced) code.
+    "frame-src 'self' https://api.razorpay.com https://checkout.razorpay.com",
     "media-src 'self' blob:",
     "worker-src 'self' blob:",
     "object-src 'none'",

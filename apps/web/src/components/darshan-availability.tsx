@@ -8,7 +8,7 @@ import type {
   PublicPause,
   Recommendations,
 } from "@mds/contracts";
-import { INTL_LOCALE, type Locale, type MessageKey } from "@mds/i18n";
+import { formatRupees, INTL_LOCALE, type Locale, type MessageKey } from "@mds/i18n";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { API_URL } from "@/lib/api";
@@ -213,6 +213,9 @@ export function DarshanAvailability({ slug, isDemo }: { slug: string; isDemo: bo
           <p className="mt-1 text-sm text-text-muted">
             {t("avail.duration", { minutes: type.durationMinutes })} ·{" "}
             {t("avail.groupSize", { count: type.maxGroupSize })}
+            {type.pricePaise > 0 && (
+              <> · {t("temple.priceEach", { amount: formatRupees(type.pricePaise, locale) })}</>
+            )}
           </p>
         </div>
       )}

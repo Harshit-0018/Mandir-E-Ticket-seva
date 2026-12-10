@@ -47,6 +47,7 @@ export class AvailabilityService {
         durationMinutes: r.durationMinutes,
         maxGroupSize: r.maxGroupSize,
         bookingWindowDays: r.bookingWindowDays,
+        pricePaise: r.pricePaise,
       })),
     };
   }
@@ -222,6 +223,7 @@ export class AvailabilityService {
         description: localDescription(type, locale),
         durationMinutes: type.durationMinutes,
         maxGroupSize: type.maxGroupSize,
+        pricePaise: type.pricePaise,
       },
     };
   }
