@@ -18,7 +18,7 @@ test("theme switch: light, dark or match the device, remembered across visits", 
   await page.getByRole("button", { name: "Light", exact: true }).click();
   await expect(html(page)).toHaveAttribute("data-theme", "light");
   const bg = () => page.evaluate(() => getComputedStyle(document.documentElement).backgroundColor);
-  expect(await bg()).toBe("rgb(247, 244, 237)");
+  expect(await bg()).toBe("rgb(247, 235, 223)");
   await page.reload();
   await expect(html(page)).toHaveAttribute("data-theme", "light");
   await expect(themeButton(page)).toHaveAccessibleName("Theme: Light");

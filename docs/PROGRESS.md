@@ -9,6 +9,9 @@
 - **Next:** Release 1 is feature-complete. Founder: switch on the review site (`DEPLOY_REVIEW.md`), run the demo (`DEMO_SCRIPT.md`) and sign it off; native-speaker review of Hindi. R2 done. Founder: native-speaker review of Hindi and Tamil; free Expo + Firebase setup so push reaches phones (`MOBILE.md`). R3 crowd intelligence v2 done. Production hardening done (ADR-043): row-level security, nonce CSP, error reporting, nightly encrypted backups with a recovery drill, calibrated forecast ranges, saved family members. Founder: `BACKUP_PASSPHRASE` secret, optional free Sentry DSN (`BACKUP_RESTORE.md`, report). Next: pilot readiness done (ADR-046); then Razorpay test-mode payments.
 
 ## Log
+### 2026-12-10 — Light theme warmed to the reference's peach-cream
+- Founder found the light theme too pale. Light tokens re-sampled from the reference image: page #F7EBDF, cream cards #FCF4EA, muted #F2E3D2, borders #E4D0BA, peach tint #F8E3CA, warm brown text #2A201B / #5C4A3F, deeper maroon actions #862D27 (hover #6E231E). Dark and high-contrast themes unchanged. All 74 contrast tests pass; E2E theme, accessibility, crowd and booking journeys re-run (21 passed).
+
 ### 2026-12-10 — Light / dark theme switch on the website
 - **Built:** a theme choice in the header (sun/moon/screen icon → Light, Dark, Match my device; in the Menu panel on phones). Remembered for a year in a cookie, so the server renders the chosen theme on the first paint (no flash); "Match my device" (the default) keeps following the phone or computer setting. Native controls follow the theme (`color-scheme`). English, Hindi and Tamil labels. The app already follows the phone's setting.
 - **Tests:** unit (theme parsing); E2E on desktop and phone: light on a dark device, dark, back to device, each kept after reload, accessibility checks in light and dark; existing header journeys re-run.

@@ -1,7 +1,7 @@
 /**
  * Design tokens: single source of truth for web, console and mobile (ADR-025).
  * Version 2 — "Heritage" direction chosen by the founder (2026-12-10, Varanasi sunset reference): warm
- * ivory, ink text, terracotta actions, antique brass details, muted sage for positive states; Newsreader
+ * peach-cream (sampled from the reference), ink text, terracotta actions, antique brass details, muted sage for positive states; Newsreader
  * headings (Noto Serif Devanagari / Noto Serif Tamil), DM Sans interface text (Hind / Noto Sans Tamil).
  * Colours are semantic. Components never reference raw hex values.
  */
@@ -15,7 +15,7 @@ export interface ColorTokens {
   border: string;
   text: string;
   textMuted: string;
-  primary: string; // terracotta: primary actions and links
+  primary: string; // deep maroon-terracotta: primary actions and links
   primaryHover: string;
   onPrimary: string;
   info: string; // deep indigo/teal for information
@@ -61,29 +61,29 @@ export interface ColorTokens {
 
 export const colors: Record<ThemeName, ColorTokens> = {
   light: {
-    background: "#F7F4ED",
-    surface: "#FFFDF8",
-    surfaceMuted: "#EFEADF",
-    border: "#DCD3C3",
-    text: "#252720",
-    textMuted: "#5A574C",
-    primary: "#873E32",
-    primaryHover: "#6F3128",
+    background: "#F7EBDF",
+    surface: "#FCF4EA",
+    surfaceMuted: "#F2E3D2",
+    border: "#E4D0BA",
+    text: "#2A201B",
+    textMuted: "#5C4A3F",
+    primary: "#862D27",
+    primaryHover: "#6E231E",
     onPrimary: "#FFFFFF",
-    info: "#34506E",
+    info: "#2F4A68",
     onInfo: "#FFFFFF",
     brand: "#2B1D17",
     onBrand: "#F7F4ED",
     onBrandMuted: "#D6CAB8",
     accent: "#B18A54",
     onAccent: "#252720",
-    accentSoft: "#F2EADB",
+    accentSoft: "#F8E3CA",
     sage: "#6D795E",
     onSage: "#FFFFFF",
     success: "#4E5A41",
     warning: "#7D5314",
     danger: "#9B2A20",
-    focusRing: "#34506E",
+    focusRing: "#2F4A68",
     provObserved: "#4E5A41",
     provEstimated: "#34506E",
     provHistorical: "#5A4A7A",
