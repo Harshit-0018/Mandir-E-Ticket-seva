@@ -236,6 +236,33 @@ export const DEMO_SCHEDULES: Record<string, DemoSchedule[]> = {
         },
       ],
     },
+    {
+      // Paid darshan for trying Razorpay test payments (ADR-047): no real money moves.
+      type: {
+        code: "special",
+        nameEn: "Special Darshan (paid)",
+        nameHi: "विशेष दर्शन (शुल्क)",
+        nameTa: "சிறப்பு தரிசனம் (கட்டணம்)",
+        descriptionEn:
+          "Shorter queue with a fee. Demonstration: payments are in Razorpay TEST mode; no real money moves.",
+        durationMinutes: 20,
+        maxGroupSize: 4,
+        bookingWindowDays: 14,
+        cancellationCutoffMinutes: 120,
+        sortOrder: 2,
+        pricePaise: 10_000,
+      },
+      windows: [
+        {
+          weekdays: EVERY_DAY,
+          startTime: "07:00",
+          endTime: "11:00",
+          slotMinutes: 60,
+          capacity: 30,
+          validFrom: "2026-01-01",
+        },
+      ],
+    },
   ],
   "demo-shiva-temple-varanasi": [
     {

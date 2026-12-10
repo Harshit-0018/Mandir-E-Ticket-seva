@@ -17,7 +17,7 @@ export {
   LOCALES,
   SPEECH_LANG,
 } from "./locales";
-export { formatClock, formatDate, formatDateTime, formatTime, minutesSince } from "./format";
+export { formatClock, formatDate, formatDateTime, formatRupees, formatTime, minutesSince } from "./format";
 
 /**
  * Message-key prefixes shown on the devotee website and mobile app. Every key under them has a Hindi and a Tamil message

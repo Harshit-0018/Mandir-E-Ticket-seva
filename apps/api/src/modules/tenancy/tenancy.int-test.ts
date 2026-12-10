@@ -287,6 +287,10 @@ describe("tenancy", () => {
         "/me/attendees/:attendeeId",
         "/me/push-devices",
         "/me/push-devices/unregister",
+        // Payments are for the signed-in person's own holds and bookings (payments.int-test.ts, ADR-047).
+        "/payments/orders",
+        "/payments/verify",
+        "/bookings/:ref/payment",
       ]);
       const unguarded: string[] = [];
 

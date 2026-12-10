@@ -87,6 +87,8 @@ export const bookings = pgTable(
     /** Slot's IST date, denormalised for per-day limits and console lists. */
     localDate: text("local_date").notNull(),
     channel: text("channel").notNull().default("WEB"),
+    /** Amount paid in paise; 0 for free darshan (ADR-047). */
+    amountPaise: integer("amount_paise").notNull().default(0),
     createdAt: ts("created_at").notNull().defaultNow(),
     cancelledAt: ts("cancelled_at"),
     cancelReason: text("cancel_reason"),
@@ -105,6 +107,7 @@ export const bookings = pgTable(
     ),
     check("bookings_pax_ck", sql`${t.pax} between 1 and 20 and ${t.admitted} between 0 and ${t.pax}`),
     check("bookings_channel_ck", sql`${t.channel} in ('WEB','APP','CONSOLE_ASSISTED')`),
+    check("bookings_amount_ck", sql`${t.amountPaise} >= 0`),
     check("bookings_ref_ck", sql`${t.ref} ~ '^[0-9A-HJKMNP-TV-Z]{10}$'`),
     check(
       "bookings_cancel_ck",

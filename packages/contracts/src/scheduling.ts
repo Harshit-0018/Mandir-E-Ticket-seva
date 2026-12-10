@@ -46,6 +46,8 @@ export const DarshanTypeInput = z.object({
   /** From M4: bookings can be cancelled up to this many minutes before the slot starts. */
   cancellationCutoffMinutes: z.number().int().min(0).max(10_080),
   sortOrder: z.number().int().min(0).max(999).default(0),
+  /** Price per person in paise (₹1 = 100 paise); 0 = free. Paid darshan is allowed on demo temples only for now (ADR-047). */
+  pricePaise: z.number().int().min(0).max(10_000_000).default(0),
 });
 export type DarshanTypeInput = z.infer<typeof DarshanTypeInput>;
 export type DarshanTypeInputRaw = z.input<typeof DarshanTypeInput>;
@@ -263,6 +265,8 @@ export const PublicDarshanType = z.object({
   durationMinutes: z.number().int(),
   maxGroupSize: z.number().int(),
   bookingWindowDays: z.number().int(),
+  /** Price per person in paise; 0 = free. */
+  pricePaise: z.number().int(),
 });
 export type PublicDarshanType = z.infer<typeof PublicDarshanType>;
 
@@ -309,6 +313,8 @@ export const PublicSlot = AvailabilitySlot.extend({
     description: z.string().nullable(),
     durationMinutes: z.number().int(),
     maxGroupSize: z.number().int(),
+    /** Price per person in paise; 0 = free (ADR-047). */
+    pricePaise: z.number().int(),
   }),
 });
 export type PublicSlot = z.infer<typeof PublicSlot>;

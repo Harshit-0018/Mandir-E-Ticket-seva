@@ -164,6 +164,18 @@ export function DarshanTypeForm({
           error={err("cancellationCutoffMinutes")}
           onChange={(e) => set("cancellationCutoffMinutes", num(e.target.value))}
         />
+        <TextField
+          label={t("sched.field.price")}
+          help={t("sched.field.priceHelp")}
+          type="number"
+          min={0}
+          max={100000}
+          step={1}
+          inputMode="numeric"
+          value={String((v.pricePaise ?? 0) / 100)}
+          error={err("pricePaise")}
+          onChange={(e) => set("pricePaise", Math.round(num(e.target.value) * 100))}
+        />
       </fieldset>
       {!disabled && (
         <Button type="submit" loading={busy} className="self-start">

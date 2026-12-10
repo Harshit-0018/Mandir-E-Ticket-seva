@@ -696,6 +696,9 @@
                         "TEMPLE_PAUSED",
                         "BOOKING_MODE_NOT_SUPPORTED",
                         "TEMPLE_NOT_AUTHORISED",
+                        "PAYMENT_REQUIRED",
+                        "PAYMENTS_UNAVAILABLE",
+                        "PAYMENT_INVALID",
                         "IDEMPOTENCY_KEY_REUSED",
                         "TICKET_INVALID_SIGNATURE",
                         "TICKET_ALREADY_USED",
@@ -6320,6 +6323,12 @@
                             "minimum": 0,
                             "maximum": 999
                           },
+                          "pricePaise": {
+                            "default": 0,
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 10000000
+                          },
                           "id": {
                             "type": "string",
                             "format": "uuid",
@@ -6357,6 +6366,7 @@
                           "bookingWindowDays",
                           "cancellationCutoffMinutes",
                           "sortOrder",
+                          "pricePaise",
                           "id",
                           "templeId",
                           "status",
@@ -6466,6 +6476,12 @@
                     "type": "integer",
                     "minimum": 0,
                     "maximum": 999
+                  },
+                  "pricePaise": {
+                    "default": 0,
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 10000000
                   }
                 },
                 "required": [
@@ -6547,6 +6563,12 @@
                       "minimum": 0,
                       "maximum": 999
                     },
+                    "pricePaise": {
+                      "default": 0,
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 10000000
+                    },
                     "id": {
                       "type": "string",
                       "format": "uuid",
@@ -6584,6 +6606,7 @@
                     "bookingWindowDays",
                     "cancellationCutoffMinutes",
                     "sortOrder",
+                    "pricePaise",
                     "id",
                     "templeId",
                     "status",
@@ -6698,6 +6721,12 @@
                           "minimum": 0,
                           "maximum": 999
                         },
+                        "pricePaise": {
+                          "default": 0,
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 10000000
+                        },
                         "id": {
                           "type": "string",
                           "format": "uuid",
@@ -6735,6 +6764,7 @@
                         "bookingWindowDays",
                         "cancellationCutoffMinutes",
                         "sortOrder",
+                        "pricePaise",
                         "id",
                         "templeId",
                         "status",
@@ -7077,6 +7107,12 @@
                     "type": "integer",
                     "minimum": 0,
                     "maximum": 999
+                  },
+                  "pricePaise": {
+                    "default": 0,
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 10000000
                   }
                 },
                 "required": [
@@ -7161,6 +7197,12 @@
                           "minimum": 0,
                           "maximum": 999
                         },
+                        "pricePaise": {
+                          "default": 0,
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 10000000
+                        },
                         "id": {
                           "type": "string",
                           "format": "uuid",
@@ -7198,6 +7240,7 @@
                         "bookingWindowDays",
                         "cancellationCutoffMinutes",
                         "sortOrder",
+                        "pricePaise",
                         "id",
                         "templeId",
                         "status",
@@ -7569,6 +7612,12 @@
                           "minimum": 0,
                           "maximum": 999
                         },
+                        "pricePaise": {
+                          "default": 0,
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 10000000
+                        },
                         "id": {
                           "type": "string",
                           "format": "uuid",
@@ -7606,6 +7655,7 @@
                         "bookingWindowDays",
                         "cancellationCutoffMinutes",
                         "sortOrder",
+                        "pricePaise",
                         "id",
                         "templeId",
                         "status",
@@ -8015,6 +8065,12 @@
                           "minimum": 0,
                           "maximum": 999
                         },
+                        "pricePaise": {
+                          "default": 0,
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 10000000
+                        },
                         "id": {
                           "type": "string",
                           "format": "uuid",
@@ -8052,6 +8108,7 @@
                         "bookingWindowDays",
                         "cancellationCutoffMinutes",
                         "sortOrder",
+                        "pricePaise",
                         "id",
                         "templeId",
                         "status",
@@ -8460,6 +8517,12 @@
                           "minimum": 0,
                           "maximum": 999
                         },
+                        "pricePaise": {
+                          "default": 0,
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 10000000
+                        },
                         "id": {
                           "type": "string",
                           "format": "uuid",
@@ -8497,6 +8560,7 @@
                         "bookingWindowDays",
                         "cancellationCutoffMinutes",
                         "sortOrder",
+                        "pricePaise",
                         "id",
                         "templeId",
                         "status",
@@ -8854,6 +8918,12 @@
                           "minimum": 0,
                           "maximum": 999
                         },
+                        "pricePaise": {
+                          "default": 0,
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 10000000
+                        },
                         "id": {
                           "type": "string",
                           "format": "uuid",
@@ -8891,6 +8961,7 @@
                         "bookingWindowDays",
                         "cancellationCutoffMinutes",
                         "sortOrder",
+                        "pricePaise",
                         "id",
                         "templeId",
                         "status",
@@ -9313,6 +9384,12 @@
                           "minimum": 0,
                           "maximum": 999
                         },
+                        "pricePaise": {
+                          "default": 0,
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 10000000
+                        },
                         "id": {
                           "type": "string",
                           "format": "uuid",
@@ -9350,6 +9427,7 @@
                         "bookingWindowDays",
                         "cancellationCutoffMinutes",
                         "sortOrder",
+                        "pricePaise",
                         "id",
                         "templeId",
                         "status",
@@ -9709,6 +9787,12 @@
                           "minimum": 0,
                           "maximum": 999
                         },
+                        "pricePaise": {
+                          "default": 0,
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 10000000
+                        },
                         "id": {
                           "type": "string",
                           "format": "uuid",
@@ -9746,6 +9830,7 @@
                         "bookingWindowDays",
                         "cancellationCutoffMinutes",
                         "sortOrder",
+                        "pricePaise",
                         "id",
                         "templeId",
                         "status",
@@ -10349,6 +10434,11 @@
                             "type": "integer",
                             "minimum": -9007199254740991,
                             "maximum": 9007199254740991
+                          },
+                          "pricePaise": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
                           }
                         },
                         "required": [
@@ -10358,7 +10448,8 @@
                           "description",
                           "durationMinutes",
                           "maxGroupSize",
-                          "bookingWindowDays"
+                          "bookingWindowDays",
+                          "pricePaise"
                         ],
                         "additionalProperties": false
                       }
@@ -10744,6 +10835,11 @@
                           "type": "integer",
                           "minimum": -9007199254740991,
                           "maximum": 9007199254740991
+                        },
+                        "pricePaise": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
                         }
                       },
                       "required": [
@@ -10751,7 +10847,8 @@
                         "name",
                         "description",
                         "durationMinutes",
-                        "maxGroupSize"
+                        "maxGroupSize",
+                        "pricePaise"
                       ],
                       "additionalProperties": false
                     }
@@ -11774,12 +11871,18 @@
                               "type": "integer",
                               "minimum": -9007199254740991,
                               "maximum": 9007199254740991
+                            },
+                            "pricePaise": {
+                              "type": "integer",
+                              "minimum": -9007199254740991,
+                              "maximum": 9007199254740991
                             }
                           },
                           "required": [
                             "id",
                             "name",
-                            "maxGroupSize"
+                            "maxGroupSize",
+                            "pricePaise"
                           ],
                           "additionalProperties": false
                         }
@@ -11795,6 +11898,11 @@
                         "darshanType"
                       ],
                       "additionalProperties": false
+                    },
+                    "amountPaise": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
                     }
                   },
                   "required": [
@@ -11803,7 +11911,8 @@
                     "pax",
                     "expiresAt",
                     "expiresInSeconds",
-                    "slot"
+                    "slot",
+                    "amountPaise"
                   ],
                   "additionalProperties": false
                 }
@@ -11945,12 +12054,18 @@
                               "type": "integer",
                               "minimum": -9007199254740991,
                               "maximum": 9007199254740991
+                            },
+                            "pricePaise": {
+                              "type": "integer",
+                              "minimum": -9007199254740991,
+                              "maximum": 9007199254740991
                             }
                           },
                           "required": [
                             "id",
                             "name",
-                            "maxGroupSize"
+                            "maxGroupSize",
+                            "pricePaise"
                           ],
                           "additionalProperties": false
                         }
@@ -11966,6 +12081,11 @@
                         "darshanType"
                       ],
                       "additionalProperties": false
+                    },
+                    "amountPaise": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
                     }
                   },
                   "required": [
@@ -11974,7 +12094,8 @@
                     "pax",
                     "expiresAt",
                     "expiresInSeconds",
-                    "slot"
+                    "slot",
+                    "amountPaise"
                   ],
                   "additionalProperties": false
                 }
@@ -12206,12 +12327,18 @@
                               "type": "integer",
                               "minimum": -9007199254740991,
                               "maximum": 9007199254740991
+                            },
+                            "pricePaise": {
+                              "type": "integer",
+                              "minimum": -9007199254740991,
+                              "maximum": 9007199254740991
                             }
                           },
                           "required": [
                             "id",
                             "name",
-                            "maxGroupSize"
+                            "maxGroupSize",
+                            "pricePaise"
                           ],
                           "additionalProperties": false
                         }
@@ -12250,6 +12377,11 @@
                       "type": "string",
                       "format": "date-time",
                       "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                    },
+                    "amountPaise": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
                     }
                   },
                   "required": [
@@ -12263,7 +12395,8 @@
                     "cancelledAt",
                     "cancelReason",
                     "cancellable",
-                    "cancelBefore"
+                    "cancelBefore",
+                    "amountPaise"
                   ],
                   "additionalProperties": false
                 }
@@ -12432,12 +12565,18 @@
                                     "type": "integer",
                                     "minimum": -9007199254740991,
                                     "maximum": 9007199254740991
+                                  },
+                                  "pricePaise": {
+                                    "type": "integer",
+                                    "minimum": -9007199254740991,
+                                    "maximum": 9007199254740991
                                   }
                                 },
                                 "required": [
                                   "id",
                                   "name",
-                                  "maxGroupSize"
+                                  "maxGroupSize",
+                                  "pricePaise"
                                 ],
                                 "additionalProperties": false
                               }
@@ -12476,6 +12615,11 @@
                             "type": "string",
                             "format": "date-time",
                             "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                          },
+                          "amountPaise": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
                           }
                         },
                         "required": [
@@ -12489,7 +12633,8 @@
                           "cancelledAt",
                           "cancelReason",
                           "cancellable",
-                          "cancelBefore"
+                          "cancelBefore",
+                          "amountPaise"
                         ],
                         "additionalProperties": false
                       }
@@ -12656,12 +12801,18 @@
                               "type": "integer",
                               "minimum": -9007199254740991,
                               "maximum": 9007199254740991
+                            },
+                            "pricePaise": {
+                              "type": "integer",
+                              "minimum": -9007199254740991,
+                              "maximum": 9007199254740991
                             }
                           },
                           "required": [
                             "id",
                             "name",
-                            "maxGroupSize"
+                            "maxGroupSize",
+                            "pricePaise"
                           ],
                           "additionalProperties": false
                         }
@@ -12700,6 +12851,11 @@
                       "type": "string",
                       "format": "date-time",
                       "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                    },
+                    "amountPaise": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
                     }
                   },
                   "required": [
@@ -12713,7 +12869,8 @@
                     "cancelledAt",
                     "cancelReason",
                     "cancellable",
-                    "cancelBefore"
+                    "cancelBefore",
+                    "amountPaise"
                   ],
                   "additionalProperties": false
                 }
@@ -12959,12 +13116,18 @@
                               "type": "integer",
                               "minimum": -9007199254740991,
                               "maximum": 9007199254740991
+                            },
+                            "pricePaise": {
+                              "type": "integer",
+                              "minimum": -9007199254740991,
+                              "maximum": 9007199254740991
                             }
                           },
                           "required": [
                             "id",
                             "name",
-                            "maxGroupSize"
+                            "maxGroupSize",
+                            "pricePaise"
                           ],
                           "additionalProperties": false
                         }
@@ -13003,6 +13166,11 @@
                       "type": "string",
                       "format": "date-time",
                       "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                    },
+                    "amountPaise": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
                     }
                   },
                   "required": [
@@ -13016,7 +13184,8 @@
                     "cancelledAt",
                     "cancelReason",
                     "cancellable",
-                    "cancelBefore"
+                    "cancelBefore",
+                    "amountPaise"
                   ],
                   "additionalProperties": false
                 }
@@ -13184,6 +13353,11 @@
                             "type": "string",
                             "format": "date-time",
                             "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                          },
+                          "amountPaise": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
                           }
                         },
                         "required": [
@@ -13196,7 +13370,8 @@
                           "localStart",
                           "localEnd",
                           "slotId",
-                          "createdAt"
+                          "createdAt",
+                          "amountPaise"
                         ],
                         "additionalProperties": false
                       }
@@ -13390,12 +13565,18 @@
                               "type": "integer",
                               "minimum": -9007199254740991,
                               "maximum": 9007199254740991
+                            },
+                            "pricePaise": {
+                              "type": "integer",
+                              "minimum": -9007199254740991,
+                              "maximum": 9007199254740991
                             }
                           },
                           "required": [
                             "id",
                             "name",
-                            "maxGroupSize"
+                            "maxGroupSize",
+                            "pricePaise"
                           ],
                           "additionalProperties": false
                         }
@@ -13585,12 +13766,18 @@
                                     "type": "integer",
                                     "minimum": -9007199254740991,
                                     "maximum": 9007199254740991
+                                  },
+                                  "pricePaise": {
+                                    "type": "integer",
+                                    "minimum": -9007199254740991,
+                                    "maximum": 9007199254740991
                                   }
                                 },
                                 "required": [
                                   "id",
                                   "name",
-                                  "maxGroupSize"
+                                  "maxGroupSize",
+                                  "pricePaise"
                                 ],
                                 "additionalProperties": false
                               }
@@ -13793,12 +13980,18 @@
                               "type": "integer",
                               "minimum": -9007199254740991,
                               "maximum": 9007199254740991
+                            },
+                            "pricePaise": {
+                              "type": "integer",
+                              "minimum": -9007199254740991,
+                              "maximum": 9007199254740991
                             }
                           },
                           "required": [
                             "id",
                             "name",
-                            "maxGroupSize"
+                            "maxGroupSize",
+                            "pricePaise"
                           ],
                           "additionalProperties": false
                         }
@@ -14128,6 +14321,340 @@
         "summary": "Remove a saved person",
         "tags": [
           "account"
+        ]
+      }
+    },
+    "/v1/payments/options": {
+      "get": {
+        "operationId": "PaymentController_options",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "enabled": {
+                      "type": "boolean"
+                    },
+                    "mode": {
+                      "nullable": true,
+                      "type": "string",
+                      "enum": [
+                        "TEST"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "enabled",
+                    "mode"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "summary": "Whether paid darshan can be booked now (Razorpay keys configured), and the mode",
+        "tags": [
+          "payments"
+        ]
+      }
+    },
+    "/v1/payments/orders": {
+      "post": {
+        "operationId": "PaymentController_createOrder",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "holdId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "attendees": {
+                    "minItems": 1,
+                    "maxItems": 20,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "displayName": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 80
+                        },
+                        "ageBand": {
+                          "type": "string",
+                          "enum": [
+                            "CHILD",
+                            "ADULT",
+                            "SENIOR"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "displayName",
+                        "ageBand"
+                      ]
+                    }
+                  }
+                },
+                "required": [
+                  "holdId",
+                  "attendees"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "orderId": {
+                      "type": "string"
+                    },
+                    "keyId": {
+                      "type": "string"
+                    },
+                    "amountPaise": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "currency": {
+                      "type": "string",
+                      "enum": [
+                        "INR"
+                      ]
+                    },
+                    "mode": {
+                      "type": "string",
+                      "enum": [
+                        "TEST"
+                      ]
+                    },
+                    "description": {
+                      "type": "string"
+                    },
+                    "templeName": {
+                      "type": "string"
+                    },
+                    "prefillEmail": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "holdExpiresAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                    },
+                    "appCheckoutUrl": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "orderId",
+                    "keyId",
+                    "amountPaise",
+                    "currency",
+                    "mode",
+                    "description",
+                    "templeName",
+                    "prefillEmail",
+                    "holdExpiresAt",
+                    "appCheckoutUrl"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "summary": "Start paying for a hold (one Razorpay order per hold; the hold is kept while paying)",
+        "tags": [
+          "payments"
+        ]
+      }
+    },
+    "/v1/payments/verify": {
+      "post": {
+        "operationId": "PaymentController_verify",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "orderId": {
+                    "type": "string",
+                    "pattern": "^order_[A-Za-z0-9]{6,40}$"
+                  },
+                  "paymentId": {
+                    "type": "string",
+                    "pattern": "^pay_[A-Za-z0-9]{6,40}$"
+                  },
+                  "signature": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{64}$"
+                  }
+                },
+                "required": [
+                  "orderId",
+                  "paymentId",
+                  "signature"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "CREATED",
+                        "PAID",
+                        "FAILED",
+                        "REFUND_PENDING",
+                        "REFUNDED"
+                      ]
+                    },
+                    "bookingRef": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "refundReason": {
+                      "nullable": true,
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "bookingRef",
+                    "refundReason"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "summary": "Checkout's result: verify Razorpay's signature, then make the booking (once)",
+        "tags": [
+          "payments"
+        ]
+      }
+    },
+    "/v1/bookings/{ref}/payment": {
+      "get": {
+        "operationId": "PaymentController_forBooking",
+        "parameters": [
+          {
+            "name": "ref",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9A-HJKMNP-TV-Z]{10}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "CREATED",
+                        "PAID",
+                        "FAILED",
+                        "REFUND_PENDING",
+                        "REFUNDED"
+                      ]
+                    },
+                    "amountPaise": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "currency": {
+                      "type": "string",
+                      "enum": [
+                        "INR"
+                      ]
+                    },
+                    "mode": {
+                      "type": "string",
+                      "enum": [
+                        "TEST"
+                      ]
+                    },
+                    "paymentId": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "paidAt": {
+                      "nullable": true,
+                      "type": "string",
+                      "format": "date-time",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                    },
+                    "refundedAt": {
+                      "nullable": true,
+                      "type": "string",
+                      "format": "date-time",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                    },
+                    "refundReason": {
+                      "nullable": true,
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "amountPaise",
+                    "currency",
+                    "mode",
+                    "paymentId",
+                    "paidAt",
+                    "refundedAt",
+                    "refundReason"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "summary": "Payment of one of my bookings (404 for free darshan)",
+        "tags": [
+          "payments"
         ]
       }
     },
@@ -20004,6 +20531,9 @@
                         "TEMPLE_PAUSED",
                         "BOOKING_MODE_NOT_SUPPORTED",
                         "TEMPLE_NOT_AUTHORISED",
+                        "PAYMENT_REQUIRED",
+                        "PAYMENTS_UNAVAILABLE",
+                        "PAYMENT_INVALID",
                         "IDEMPOTENCY_KEY_REUSED",
                         "TICKET_INVALID_SIGNATURE",
                         "TICKET_ALREADY_USED",
@@ -20091,6 +20621,9 @@
                         "TEMPLE_PAUSED",
                         "BOOKING_MODE_NOT_SUPPORTED",
                         "TEMPLE_NOT_AUTHORISED",
+                        "PAYMENT_REQUIRED",
+                        "PAYMENTS_UNAVAILABLE",
+                        "PAYMENT_INVALID",
                         "IDEMPOTENCY_KEY_REUSED",
                         "TICKET_INVALID_SIGNATURE",
                         "TICKET_ALREADY_USED",

@@ -1162,6 +1162,74 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/payments/options": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Whether paid darshan can be booked now (Razorpay keys configured), and the mode */
+        get: operations["PaymentController_options"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/payments/orders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Start paying for a hold (one Razorpay order per hold; the hold is kept while paying) */
+        post: operations["PaymentController_createOrder"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/payments/verify": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Checkout's result: verify Razorpay's signature, then make the booking (once) */
+        post: operations["PaymentController_verify"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/bookings/{ref}/payment": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Payment of one of my bookings (404 for free darshan) */
+        get: operations["PaymentController_forBooking"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/temples/{templeId}/gates": {
         parameters: {
             query?: never;
@@ -1984,7 +2052,7 @@ export interface operations {
                         title: string;
                         status: number;
                         /** @enum {string} */
-                        code: "VALIDATION_FAILED" | "UNAUTHENTICATED" | "FORBIDDEN" | "NOT_FOUND" | "CONFLICT" | "RATE_LIMITED" | "INTERNAL_ERROR" | "SERVICE_UNAVAILABLE" | "SLOT_FULL" | "SLOT_NOT_OPEN" | "BOOKING_WINDOW_CLOSED" | "GROUP_TOO_LARGE" | "HOLD_EXPIRED" | "HOLD_LIMIT_REACHED" | "BOOKING_LIMIT_REACHED" | "CANCELLATION_CUTOFF_PASSED" | "TEMPLE_PAUSED" | "BOOKING_MODE_NOT_SUPPORTED" | "TEMPLE_NOT_AUTHORISED" | "IDEMPOTENCY_KEY_REUSED" | "TICKET_INVALID_SIGNATURE" | "TICKET_ALREADY_USED" | "TICKET_WRONG_TEMPLE" | "TICKET_OUTSIDE_WINDOW" | "TICKET_CANCELLED" | "ACCOUNT_HAS_STAFF_ACCESS" | "REPORT_RANGE_TOO_LONG" | "SLOT_HAS_PLACES" | "WAITLIST_LIMIT_REACHED";
+                        code: "VALIDATION_FAILED" | "UNAUTHENTICATED" | "FORBIDDEN" | "NOT_FOUND" | "CONFLICT" | "RATE_LIMITED" | "INTERNAL_ERROR" | "SERVICE_UNAVAILABLE" | "SLOT_FULL" | "SLOT_NOT_OPEN" | "BOOKING_WINDOW_CLOSED" | "GROUP_TOO_LARGE" | "HOLD_EXPIRED" | "HOLD_LIMIT_REACHED" | "BOOKING_LIMIT_REACHED" | "CANCELLATION_CUTOFF_PASSED" | "TEMPLE_PAUSED" | "BOOKING_MODE_NOT_SUPPORTED" | "TEMPLE_NOT_AUTHORISED" | "PAYMENT_REQUIRED" | "PAYMENTS_UNAVAILABLE" | "PAYMENT_INVALID" | "IDEMPOTENCY_KEY_REUSED" | "TICKET_INVALID_SIGNATURE" | "TICKET_ALREADY_USED" | "TICKET_WRONG_TEMPLE" | "TICKET_OUTSIDE_WINDOW" | "TICKET_CANCELLED" | "ACCOUNT_HAS_STAFF_ACCESS" | "REPORT_RANGE_TOO_LONG" | "SLOT_HAS_PLACES" | "WAITLIST_LIMIT_REACHED";
                         detail?: string;
                         instance?: string;
                         traceId?: string;
@@ -3981,6 +4049,8 @@ export interface operations {
                             cancellationCutoffMinutes: number;
                             /** @default 0 */
                             sortOrder: number;
+                            /** @default 0 */
+                            pricePaise: number;
                             /** Format: uuid */
                             id: string;
                             /** Format: uuid */
@@ -4029,6 +4099,8 @@ export interface operations {
                     cancellationCutoffMinutes: number;
                     /** @default 0 */
                     sortOrder?: number;
+                    /** @default 0 */
+                    pricePaise?: number;
                 };
             };
         };
@@ -4052,6 +4124,8 @@ export interface operations {
                         cancellationCutoffMinutes: number;
                         /** @default 0 */
                         sortOrder: number;
+                        /** @default 0 */
+                        pricePaise: number;
                         /** Format: uuid */
                         id: string;
                         /** Format: uuid */
@@ -4106,6 +4180,8 @@ export interface operations {
                             cancellationCutoffMinutes: number;
                             /** @default 0 */
                             sortOrder: number;
+                            /** @default 0 */
+                            pricePaise: number;
                             /** Format: uuid */
                             id: string;
                             /** Format: uuid */
@@ -4206,6 +4282,8 @@ export interface operations {
                     cancellationCutoffMinutes: number;
                     /** @default 0 */
                     sortOrder?: number;
+                    /** @default 0 */
+                    pricePaise?: number;
                 };
             };
         };
@@ -4230,6 +4308,8 @@ export interface operations {
                             cancellationCutoffMinutes: number;
                             /** @default 0 */
                             sortOrder: number;
+                            /** @default 0 */
+                            pricePaise: number;
                             /** Format: uuid */
                             id: string;
                             /** Format: uuid */
@@ -4343,6 +4423,8 @@ export interface operations {
                             cancellationCutoffMinutes: number;
                             /** @default 0 */
                             sortOrder: number;
+                            /** @default 0 */
+                            pricePaise: number;
                             /** Format: uuid */
                             id: string;
                             /** Format: uuid */
@@ -4466,6 +4548,8 @@ export interface operations {
                             cancellationCutoffMinutes: number;
                             /** @default 0 */
                             sortOrder: number;
+                            /** @default 0 */
+                            pricePaise: number;
                             /** Format: uuid */
                             id: string;
                             /** Format: uuid */
@@ -4589,6 +4673,8 @@ export interface operations {
                             cancellationCutoffMinutes: number;
                             /** @default 0 */
                             sortOrder: number;
+                            /** @default 0 */
+                            pricePaise: number;
                             /** Format: uuid */
                             id: string;
                             /** Format: uuid */
@@ -4696,6 +4782,8 @@ export interface operations {
                             cancellationCutoffMinutes: number;
                             /** @default 0 */
                             sortOrder: number;
+                            /** @default 0 */
+                            pricePaise: number;
                             /** Format: uuid */
                             id: string;
                             /** Format: uuid */
@@ -4819,6 +4907,8 @@ export interface operations {
                             cancellationCutoffMinutes: number;
                             /** @default 0 */
                             sortOrder: number;
+                            /** @default 0 */
+                            pricePaise: number;
                             /** Format: uuid */
                             id: string;
                             /** Format: uuid */
@@ -4926,6 +5016,8 @@ export interface operations {
                             cancellationCutoffMinutes: number;
                             /** @default 0 */
                             sortOrder: number;
+                            /** @default 0 */
+                            pricePaise: number;
                             /** Format: uuid */
                             id: string;
                             /** Format: uuid */
@@ -5132,6 +5224,7 @@ export interface operations {
                             durationMinutes: number;
                             maxGroupSize: number;
                             bookingWindowDays: number;
+                            pricePaise: number;
                         }[];
                     };
                 };
@@ -5263,6 +5356,7 @@ export interface operations {
                             description: string | null;
                             durationMinutes: number;
                             maxGroupSize: number;
+                            pricePaise: number;
                         };
                     };
                 };
@@ -5703,8 +5797,10 @@ export interface operations {
                                 id: string;
                                 name: string;
                                 maxGroupSize: number;
+                                pricePaise: number;
                             };
                         };
+                        amountPaise: number;
                     };
                 };
             };
@@ -5759,8 +5855,10 @@ export interface operations {
                                 id: string;
                                 name: string;
                                 maxGroupSize: number;
+                                pricePaise: number;
                             };
                         };
+                        amountPaise: number;
                     };
                 };
             };
@@ -5849,6 +5947,7 @@ export interface operations {
                                 id: string;
                                 name: string;
                                 maxGroupSize: number;
+                                pricePaise: number;
                             };
                         };
                         /** Format: date-time */
@@ -5859,6 +5958,7 @@ export interface operations {
                         cancellable: boolean;
                         /** Format: date-time */
                         cancelBefore: string;
+                        amountPaise: number;
                     };
                 };
             };
@@ -5916,6 +6016,7 @@ export interface operations {
                                     id: string;
                                     name: string;
                                     maxGroupSize: number;
+                                    pricePaise: number;
                                 };
                             };
                             /** Format: date-time */
@@ -5926,6 +6027,7 @@ export interface operations {
                             cancellable: boolean;
                             /** Format: date-time */
                             cancelBefore: string;
+                            amountPaise: number;
                         }[];
                     };
                 };
@@ -5983,6 +6085,7 @@ export interface operations {
                                 id: string;
                                 name: string;
                                 maxGroupSize: number;
+                                pricePaise: number;
                             };
                         };
                         /** Format: date-time */
@@ -5993,6 +6096,7 @@ export interface operations {
                         cancellable: boolean;
                         /** Format: date-time */
                         cancelBefore: string;
+                        amountPaise: number;
                     };
                 };
             };
@@ -6087,6 +6191,7 @@ export interface operations {
                                 id: string;
                                 name: string;
                                 maxGroupSize: number;
+                                pricePaise: number;
                             };
                         };
                         /** Format: date-time */
@@ -6097,6 +6202,7 @@ export interface operations {
                         cancellable: boolean;
                         /** Format: date-time */
                         cancelBefore: string;
+                        amountPaise: number;
                     };
                 };
             };
@@ -6148,6 +6254,7 @@ export interface operations {
                             slotId: string;
                             /** Format: date-time */
                             createdAt: string;
+                            amountPaise: number;
                         }[];
                     };
                 };
@@ -6221,6 +6328,7 @@ export interface operations {
                                 id: string;
                                 name: string;
                                 maxGroupSize: number;
+                                pricePaise: number;
                             };
                         };
                         /** Format: date-time */
@@ -6283,6 +6391,7 @@ export interface operations {
                                     id: string;
                                     name: string;
                                     maxGroupSize: number;
+                                    pricePaise: number;
                                 };
                             };
                             /** Format: date-time */
@@ -6347,6 +6456,7 @@ export interface operations {
                                 id: string;
                                 name: string;
                                 maxGroupSize: number;
+                                pricePaise: number;
                             };
                         };
                         /** Format: date-time */
@@ -6481,6 +6591,141 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    PaymentController_options: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        enabled: boolean;
+                        /** @enum {string|null} */
+                        mode: "TEST" | null;
+                    };
+                };
+            };
+        };
+    };
+    PaymentController_createOrder: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    holdId: string;
+                    attendees: {
+                        displayName: string;
+                        /** @enum {string} */
+                        ageBand: "CHILD" | "ADULT" | "SENIOR";
+                    }[];
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        orderId: string;
+                        keyId: string;
+                        amountPaise: number;
+                        /** @enum {string} */
+                        currency: "INR";
+                        /** @enum {string} */
+                        mode: "TEST";
+                        description: string;
+                        templeName: string;
+                        prefillEmail: string | null;
+                        /** Format: date-time */
+                        holdExpiresAt: string;
+                        appCheckoutUrl: string;
+                    };
+                };
+            };
+        };
+    };
+    PaymentController_verify: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    orderId: string;
+                    paymentId: string;
+                    signature: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        status: "CREATED" | "PAID" | "FAILED" | "REFUND_PENDING" | "REFUNDED";
+                        bookingRef: string | null;
+                        refundReason: string | null;
+                    };
+                };
+            };
+        };
+    };
+    PaymentController_forBooking: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                ref: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        status: "CREATED" | "PAID" | "FAILED" | "REFUND_PENDING" | "REFUNDED";
+                        amountPaise: number;
+                        /** @enum {string} */
+                        currency: "INR";
+                        /** @enum {string} */
+                        mode: "TEST";
+                        paymentId: string | null;
+                        /** Format: date-time */
+                        paidAt: string | null;
+                        /** Format: date-time */
+                        refundedAt: string | null;
+                        refundReason: string | null;
+                    };
+                };
             };
         };
     };
@@ -8341,7 +8586,7 @@ export interface operations {
                         title: string;
                         status: number;
                         /** @enum {string} */
-                        code: "VALIDATION_FAILED" | "UNAUTHENTICATED" | "FORBIDDEN" | "NOT_FOUND" | "CONFLICT" | "RATE_LIMITED" | "INTERNAL_ERROR" | "SERVICE_UNAVAILABLE" | "SLOT_FULL" | "SLOT_NOT_OPEN" | "BOOKING_WINDOW_CLOSED" | "GROUP_TOO_LARGE" | "HOLD_EXPIRED" | "HOLD_LIMIT_REACHED" | "BOOKING_LIMIT_REACHED" | "CANCELLATION_CUTOFF_PASSED" | "TEMPLE_PAUSED" | "BOOKING_MODE_NOT_SUPPORTED" | "TEMPLE_NOT_AUTHORISED" | "IDEMPOTENCY_KEY_REUSED" | "TICKET_INVALID_SIGNATURE" | "TICKET_ALREADY_USED" | "TICKET_WRONG_TEMPLE" | "TICKET_OUTSIDE_WINDOW" | "TICKET_CANCELLED" | "ACCOUNT_HAS_STAFF_ACCESS" | "REPORT_RANGE_TOO_LONG" | "SLOT_HAS_PLACES" | "WAITLIST_LIMIT_REACHED";
+                        code: "VALIDATION_FAILED" | "UNAUTHENTICATED" | "FORBIDDEN" | "NOT_FOUND" | "CONFLICT" | "RATE_LIMITED" | "INTERNAL_ERROR" | "SERVICE_UNAVAILABLE" | "SLOT_FULL" | "SLOT_NOT_OPEN" | "BOOKING_WINDOW_CLOSED" | "GROUP_TOO_LARGE" | "HOLD_EXPIRED" | "HOLD_LIMIT_REACHED" | "BOOKING_LIMIT_REACHED" | "CANCELLATION_CUTOFF_PASSED" | "TEMPLE_PAUSED" | "BOOKING_MODE_NOT_SUPPORTED" | "TEMPLE_NOT_AUTHORISED" | "PAYMENT_REQUIRED" | "PAYMENTS_UNAVAILABLE" | "PAYMENT_INVALID" | "IDEMPOTENCY_KEY_REUSED" | "TICKET_INVALID_SIGNATURE" | "TICKET_ALREADY_USED" | "TICKET_WRONG_TEMPLE" | "TICKET_OUTSIDE_WINDOW" | "TICKET_CANCELLED" | "ACCOUNT_HAS_STAFF_ACCESS" | "REPORT_RANGE_TOO_LONG" | "SLOT_HAS_PLACES" | "WAITLIST_LIMIT_REACHED";
                         detail?: string;
                         instance?: string;
                         traceId?: string;
@@ -8355,7 +8600,7 @@ export interface operations {
                         title: string;
                         status: number;
                         /** @enum {string} */
-                        code: "VALIDATION_FAILED" | "UNAUTHENTICATED" | "FORBIDDEN" | "NOT_FOUND" | "CONFLICT" | "RATE_LIMITED" | "INTERNAL_ERROR" | "SERVICE_UNAVAILABLE" | "SLOT_FULL" | "SLOT_NOT_OPEN" | "BOOKING_WINDOW_CLOSED" | "GROUP_TOO_LARGE" | "HOLD_EXPIRED" | "HOLD_LIMIT_REACHED" | "BOOKING_LIMIT_REACHED" | "CANCELLATION_CUTOFF_PASSED" | "TEMPLE_PAUSED" | "BOOKING_MODE_NOT_SUPPORTED" | "TEMPLE_NOT_AUTHORISED" | "IDEMPOTENCY_KEY_REUSED" | "TICKET_INVALID_SIGNATURE" | "TICKET_ALREADY_USED" | "TICKET_WRONG_TEMPLE" | "TICKET_OUTSIDE_WINDOW" | "TICKET_CANCELLED" | "ACCOUNT_HAS_STAFF_ACCESS" | "REPORT_RANGE_TOO_LONG" | "SLOT_HAS_PLACES" | "WAITLIST_LIMIT_REACHED";
+                        code: "VALIDATION_FAILED" | "UNAUTHENTICATED" | "FORBIDDEN" | "NOT_FOUND" | "CONFLICT" | "RATE_LIMITED" | "INTERNAL_ERROR" | "SERVICE_UNAVAILABLE" | "SLOT_FULL" | "SLOT_NOT_OPEN" | "BOOKING_WINDOW_CLOSED" | "GROUP_TOO_LARGE" | "HOLD_EXPIRED" | "HOLD_LIMIT_REACHED" | "BOOKING_LIMIT_REACHED" | "CANCELLATION_CUTOFF_PASSED" | "TEMPLE_PAUSED" | "BOOKING_MODE_NOT_SUPPORTED" | "TEMPLE_NOT_AUTHORISED" | "PAYMENT_REQUIRED" | "PAYMENTS_UNAVAILABLE" | "PAYMENT_INVALID" | "IDEMPOTENCY_KEY_REUSED" | "TICKET_INVALID_SIGNATURE" | "TICKET_ALREADY_USED" | "TICKET_WRONG_TEMPLE" | "TICKET_OUTSIDE_WINDOW" | "TICKET_CANCELLED" | "ACCOUNT_HAS_STAFF_ACCESS" | "REPORT_RANGE_TOO_LONG" | "SLOT_HAS_PLACES" | "WAITLIST_LIMIT_REACHED";
                         detail?: string;
                         instance?: string;
                         traceId?: string;

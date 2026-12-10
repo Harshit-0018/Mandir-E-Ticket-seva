@@ -57,6 +57,25 @@ export const EnvSchema = z
     AUTH_BASE_URL: z.url().optional(),
     /** "Continue with Google" (ADR-045): both set, or neither (the button stays hidden). */
     GOOGLE_CLIENT_ID: z.preprocess((v) => (v === "" ? undefined : v), z.string().trim().min(10).optional()),
+    /** Razorpay (ADR-047): test keys only (rzp_test_…); live keys need founder approval. All three or none. */
+    RAZORPAY_KEY_ID: z.preprocess(
+      (v) => (v === "" ? undefined : v),
+      z
+        .string()
+        .trim()
+        .regex(/^rzp_test_[A-Za-z0-9]+$/, "Only Razorpay test keys (rzp_test_…) are allowed for now")
+        .optional(),
+    ),
+    RAZORPAY_KEY_SECRET: z.preprocess(
+      (v) => (v === "" ? undefined : v),
+      z.string().trim().min(10).optional(),
+    ),
+    RAZORPAY_WEBHOOK_SECRET: z.preprocess(
+      (v) => (v === "" ? undefined : v),
+      z.string().trim().min(10).optional(),
+    ),
+    /** How long a hold is kept once the person starts paying. */
+    PAYMENT_HOLD_SECONDS: z.coerce.number().int().min(300).max(3600).default(900),
     GOOGLE_CLIENT_SECRET: z.preprocess(
       (v) => (v === "" ? undefined : v),
       z.string().trim().min(10).optional(),
@@ -171,6 +190,16 @@ export const EnvSchema = z
         message: "Set a key id for TICKET_SIGNING_KEY",
       });
     }
+    const rzp = [env.RAZORPAY_KEY_ID, env.RAZORPAY_KEY_SECRET, env.RAZORPAY_WEBHOOK_SECRET].filter(
+      Boolean,
+    ).length;
+    if (rzp !== 0 && rzp !== 3) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["RAZORPAY_KEY_ID"],
+        message: "Set RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET and RAZORPAY_WEBHOOK_SECRET together, or none",
+      });
+    }
     if (Boolean(env.GOOGLE_CLIENT_ID) !== Boolean(env.GOOGLE_CLIENT_SECRET)) {
       ctx.addIssue({
         code: "custom",
@@ -208,6 +237,10 @@ export function authBaseUrl(env: Pick<Env, "AUTH_BASE_URL" | "NODE_ENV" | "WEB_U
 export function authOrigin(env: Pick<Env, "AUTH_BASE_URL" | "NODE_ENV" | "WEB_URL">): string {
   return new URL(authBaseUrl(env)).origin;
 }
+
+export const paymentsEnabled = (
+  env: Pick<Env, "RAZORPAY_KEY_ID" | "RAZORPAY_KEY_SECRET" | "RAZORPAY_WEBHOOK_SECRET">,
+): boolean => Boolean(env.RAZORPAY_KEY_ID && env.RAZORPAY_KEY_SECRET && env.RAZORPAY_WEBHOOK_SECRET);
 
 export const googleSignInEnabled = (env: Pick<Env, "GOOGLE_CLIENT_ID" | "GOOGLE_CLIENT_SECRET">): boolean =>
   Boolean(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET);

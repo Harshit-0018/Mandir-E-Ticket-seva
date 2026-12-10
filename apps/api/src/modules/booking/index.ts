@@ -14,7 +14,12 @@ import { SavedAttendeesController } from "./http/saved-attendees.controller.js";
 import { WaitlistController } from "./http/waitlist.controller.js";
 
 export { HoldSweeper } from "./application/hold-sweeper.js";
-export { type AdmissionView, BookingService, passWindow } from "./application/booking.service.js";
+export {
+  type AdmissionView,
+  BOOKING_REFUND_DUE,
+  BookingService,
+  passWindow,
+} from "./application/booking.service.js";
 export { IdempotencyService } from "./application/idempotency.service.js";
 export { WaitlistService } from "./application/waitlist.service.js";
 export { SavedAttendeesService } from "./application/saved-attendees.service.js";

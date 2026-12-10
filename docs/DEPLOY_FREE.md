@@ -96,5 +96,14 @@ Free. Without these two values the Google button stays hidden and email codes wo
 5. Render → API service → **Environment** → add `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` → **Save** (it redeploys).
 6. **Audience**: while it says *Testing*, only the test users you add there can sign in; click **Publish app** to open it to everyone (name/email scopes need no Google review).
 
+## Optional: paid darshan in Razorpay test mode
+Free and no real money. Without these values paid darshan cannot be booked (the pages say so).
+1. razorpay.com → **Sign up** (test mode works before KYC). Stay in **Test Mode** (switch at the top of the dashboard).
+2. **Account & Settings → API Keys → Generate Key** (test mode). Keep the Key ID (starts `rzp_test_`) and the Key Secret (shown once).
+3. **Account & Settings → Webhooks → Add New Webhook** (test mode): URL `https://<your-api>.onrender.com/v1/payments/webhook`, a secret you make up (long and random), events `payment.captured`, `payment.failed`, `order.paid`, `refund.processed` → Save.
+4. Check that payments are captured automatically (Razorpay's payment capture setting); refunds need captured payments.
+5. Render → API service → **Environment**: add `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET` → **Save** (it redeploys).
+6. Try it: Demo Ganesh Mandir → *Special Darshan (paid)* → hold → pay with the test card or UPI shown in Razorpay's window → the booking appears; cancel it → the refund shows. Live keys (`rzp_live_`) are refused by the server until live payments are approved.
+
 ## Mobile app against this server
 Use the Render address directly: `EXPO_PUBLIC_API_URL=<API>` and `EXPO_PUBLIC_WEB_URL=<website>` (`MOBILE.md`).

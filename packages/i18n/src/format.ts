@@ -46,3 +46,14 @@ export function formatDateTime(iso: string, locale: Locale = "en"): string {
 export function minutesSince(iso: string, now: number): number {
   return Math.max(0, Math.floor((now - new Date(iso).getTime()) / 60_000));
 }
+
+/** Rupees from paise, Indian digit grouping, no decimals when whole (₹1,250 / ₹99.50). */
+export function formatRupees(paise: number, locale: Locale = "en"): string {
+  const rupees = paise / 100;
+  return new Intl.NumberFormat(INTL_LOCALE[locale], {
+    style: "currency",
+    currency: "INR",
+    minimumFractionDigits: Number.isInteger(rupees) ? 0 : 2,
+    maximumFractionDigits: 2,
+  }).format(rupees);
+}

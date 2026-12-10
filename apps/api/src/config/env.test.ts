@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { authBaseUrl, googleSignInEnabled, normalizeRedisUrl, parseEnv } from "./env.js";
+import { authBaseUrl, googleSignInEnabled, paymentsEnabled, normalizeRedisUrl, parseEnv } from "./env.js";
 
 /** Not a real key (built at runtime so secret scanners do not flag the test). */
 const FAKE_KEY = ["fake", "brevo", "key", "for", "tests"].join("-");
@@ -132,5 +132,17 @@ describe("parseEnv", () => {
     expect(
       authBaseUrl({ NODE_ENV: "production", WEB_URL: "https://x", AUTH_BASE_URL: "https://api.example.in/" }),
     ).toBe("https://api.example.in");
+  });
+
+  it("accepts Razorpay test keys only, all three or none (ADR-047)", () => {
+    const keys = {
+      RAZORPAY_KEY_ID: "rzp_test_ABC123",
+      RAZORPAY_KEY_SECRET: "secret-value-123",
+      RAZORPAY_WEBHOOK_SECRET: "webhook-secret-1",
+    };
+    expect(paymentsEnabled(parseEnv({ ...valid }))).toBe(false);
+    expect(paymentsEnabled(parseEnv({ ...valid, ...keys }))).toBe(true);
+    expect(() => parseEnv({ ...valid, ...keys, RAZORPAY_KEY_ID: "rzp_live_ABC123" })).toThrow(/test keys/);
+    expect(() => parseEnv({ ...valid, RAZORPAY_KEY_ID: keys.RAZORPAY_KEY_ID })).toThrow(/together/);
   });
 });

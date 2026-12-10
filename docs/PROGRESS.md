@@ -1,6 +1,6 @@
 # Progress Log
 
-**Last updated:** 2026-12-09
+**Last updated:** 2026-12-10
 
 ## Current state
 - **Implementation:** M0–M8 complete (foundation; identity, tenancy & audit; catalog & content; scheduling; booking; ticketing & check-in; crowd intelligence & operations; quality pass with Hindi website, account rights, reports and performance budgets; staging release with monitoring, security review and demo script). R2 complete: temple photos, waitlist, the Expo mobile app (devotee flows, offline passes, offline-tolerant staff scanning), Tamil as the third language, and push notifications. R3 so far: festival calendar 2026–2028, Narad ji, and crowd intelligence v2 (hourly forecasts, Green/Yellow/Orange/Red crowd alerts with push, festival-peak warnings, counter devices, model monitoring). Live on free hosting (Render + Vercel + Neon + Upstash, `docs/DEPLOY_FREE.md`).
@@ -9,6 +9,11 @@
 - **Next:** Release 1 is feature-complete. Founder: switch on the review site (`DEPLOY_REVIEW.md`), run the demo (`DEMO_SCRIPT.md`) and sign it off; native-speaker review of Hindi. R2 done. Founder: native-speaker review of Hindi and Tamil; free Expo + Firebase setup so push reaches phones (`MOBILE.md`). R3 crowd intelligence v2 done. Production hardening done (ADR-043): row-level security, nonce CSP, error reporting, nightly encrypted backups with a recovery drill, calibrated forecast ranges, saved family members. Founder: `BACKUP_PASSPHRASE` secret, optional free Sentry DSN (`BACKUP_RESTORE.md`, report). Next: pilot readiness done (ADR-046); then Razorpay test-mode payments.
 
 ## Log
+### 2026-12-10 — Paid darshan with Razorpay, test mode (ADR-047)
+- **Built:** prices on darshan types (demo temples only for now); paying for a hold through Razorpay Checkout on the website and, in the app, in the phone's browser and back; the booking is made only after the server verifies Razorpay's signature (or its signed webhook if the browser closed), exactly once. Automatic refunds for cancelled paid bookings, payments that arrive too late, and duplicate payments (outbox, retried). Prices on the temple and booking pages, total and "test payment" note, paid/refunded on the booking page; console price field and a Paid column. Without Razorpay keys nothing pretends to take payment. Demo Ganesh Mandir has "Special Darshan (paid)" at ₹100. Migration `0016_paid_darshan`.
+- **Tests:** 9 integration tests against a fake Razorpay (prices and 402 for unpaid holds, happy path once with repeats and webhook, forged signatures and other people's orders, webhook-only booking after a failed attempt, late payment refunded, cancellation refunded, app payment page and signed callback, demo-only prices in the database, no keys = off); unit (signatures with a known vector, rupee formatting, env: test keys only); E2E (prices, total, test note, payment off without keys; desktop and phone).
+- **Founder:** create a free Razorpay account and add the 3 test values in Render (`DEPLOY_FREE.md` → "paid darshan"). Real test-mode payments have not been run yet (no keys). Live payments need your approval later (KYC, legal review, the temple's own account).
+
 ### 2026-12-09 — Fix: sign-in broken on the live site
 - After the AUTH_BASE_URL fix (PR #46) the API's auth address became `WEB_URL/backend`; Better Auth routes by that address's path, so it expected `/backend/v1/auth/*` while requests arrive at `/v1/auth/*`, and every sign-in (email code and Google) failed. Better Auth now gets the origin only, and Google's redirect address is set explicitly to `WEB_URL/backend/v1/auth/callback/google` (used for both the authorisation and the token exchange).
 - Regression test with a production-style `/backend` address (email sign-in, Google redirect address in both steps, app start address); it fails on the old code and passes now.
