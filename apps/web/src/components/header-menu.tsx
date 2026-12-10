@@ -52,8 +52,8 @@ export function HeaderMenu({
         onClick={() => setOpen((o) => !o)}
         className={
           round
-            ? "inline-flex size-11 items-center justify-center rounded-full border-2 border-on-brand/30 text-on-brand hover:border-accent hover:text-accent focus-visible:outline-accent aria-expanded:border-accent aria-expanded:text-accent"
-            : "inline-flex min-h-11 items-center gap-2 rounded-full border-2 border-on-brand/30 px-3.5 font-medium text-on-brand hover:border-accent focus-visible:outline-accent aria-expanded:border-accent"
+            ? "inline-flex size-11 items-center justify-center rounded-full border border-border text-text transition-colors hover:border-text/40 aria-expanded:border-text"
+            : "inline-flex min-h-11 items-center gap-2 rounded-md px-2.5 text-sm font-medium text-text-muted transition-colors hover:bg-surface-muted hover:text-text aria-expanded:bg-surface-muted aria-expanded:text-text"
         }
       >
         {button}
@@ -64,7 +64,7 @@ export function HeaderMenu({
         onClick={(e) => {
           if ((e.target as HTMLElement).closest("a,button")) setOpen(false);
         }}
-        className="absolute right-0 top-full z-50 mt-2 min-w-56 overflow-hidden rounded-2xl border border-border bg-surface p-1.5 text-text shadow-lift"
+        className="absolute right-0 top-full z-50 mt-2 min-w-56 overflow-hidden rounded-lg border border-border bg-surface p-1 text-text shadow-lift"
       >
         {open ? children : null}
       </div>
@@ -73,4 +73,4 @@ export function HeaderMenu({
 }
 
 export const menuItemCls =
-  "flex min-h-11 w-full items-center gap-3 rounded-xl px-3 text-left font-medium text-text hover:bg-accent-soft focus-visible:outline-primary";
+  "flex min-h-11 w-full items-center gap-3 rounded-md px-3 text-left font-medium text-text hover:bg-surface-muted";

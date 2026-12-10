@@ -33,6 +33,7 @@ export interface SearchParams {
   q?: string;
   state?: string;
   deity?: string;
+  bookingMode?: TempleSummary["bookingMode"];
   page?: number;
 }
 
@@ -41,6 +42,7 @@ export async function searchTemples(params: SearchParams, pageSize = 20): Promis
   if (params.q) qs.set("q", params.q);
   if (params.state) qs.set("state", params.state);
   if (params.deity) qs.set("deity", params.deity);
+  if (params.bookingMode) qs.set("bookingMode", params.bookingMode);
   qs.set("page", String(params.page ?? 1));
   qs.set("pageSize", String(pageSize));
   // Search is cheap and varied; cache briefly, and drop on publish via the catalog tag.

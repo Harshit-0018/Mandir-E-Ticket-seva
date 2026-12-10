@@ -114,6 +114,18 @@ export async function openLanguageMenu(page: Page) {
   await page.getByRole("button", { name: /^(Languages|भाषाएँ|மொழிகள்):/ }).click();
 }
 
+/**
+ * The header's main navigation. On phones and tablets it sits behind the "Menu" button, which is opened
+ * first; on desktop the links are in the header row.
+ */
+export async function mainNav(page: Page, name: string | RegExp = /^(Main|मुख्य|முதன்மை)$/) {
+  const menu = page.getByRole("button", { name: /^(Menu|मेनू|பட்டியல்)$/ });
+  if (await menu.isVisible()) {
+    if ((await menu.getAttribute("aria-expanded")) !== "true") await menu.click();
+  }
+  return page.getByRole("navigation", { name });
+}
+
 /** Opens the header's round account menu. */
 export async function openAccountMenu(page: Page) {
   await page.getByRole("button", { name: /^(Account|खाता|கணக்கு)$/ }).click();

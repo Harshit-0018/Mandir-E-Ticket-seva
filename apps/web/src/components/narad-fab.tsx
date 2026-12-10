@@ -18,17 +18,15 @@ export function NaradFab() {
   const temple = /^\/temples\/([^/]+)$/.exec(path)?.[1];
   return (
     <>
-      {/* Room at the end of the page so the button never covers the last lines. */}
-      <div aria-hidden="true" className="h-20 print:hidden" />
       <Link
         href={lp(temple ? `/narad?temple=${temple}` : "/narad")}
         aria-label={temple ? t("narad.fabTemple") : undefined}
-        className="fixed right-4 bottom-4 z-40 inline-flex min-h-14 items-center gap-2 rounded-full bg-primary py-2 pr-5 pl-2 text-base font-semibold text-on-primary shadow-lift ring-4 ring-background transition-[filter] hover:brightness-95 sm:right-6 sm:bottom-6 print:hidden"
+        className="fixed right-4 bottom-4 z-40 inline-flex min-h-13 items-center gap-2 rounded-full border border-border bg-surface p-1.5 sm:pr-5 text-base font-semibold text-text shadow-lift transition-colors hover:border-primary/60 sm:right-6 sm:bottom-6 print:hidden"
       >
-        <span className="flex size-10 items-center justify-center rounded-full bg-brand text-accent">
+        <span className="flex size-10 items-center justify-center rounded-full bg-primary text-on-primary">
           <NaradIcon className="size-7" />
         </span>
-        {t("narad.fab")}
+        <span className="sr-only sm:not-sr-only">{t("narad.fab")}</span>
       </Link>
     </>
   );

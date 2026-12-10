@@ -8,7 +8,6 @@ import {
   Card,
   Field,
   Heading,
-  Hero,
   Loading,
   Notice,
   Screen,
@@ -17,11 +16,13 @@ import {
   Text,
 } from "@/components/ui";
 import { CrowdPill } from "@/components/crowd-pill";
+import { TempleIcon } from "@/components/icons";
 import { stateName } from "@/lib/format";
 import { commonsSource } from "@/lib/images";
 import { useI18n } from "@/lib/i18n";
 import { api } from "@/lib/session";
-import { space, useColors } from "@/lib/theme";
+import { HERO_PHOTO } from "@/lib/hero-photo";
+import { radius, space, useColors } from "@/lib/theme";
 
 export default function TemplesScreen() {
   const { t, locale } = useI18n();
@@ -71,14 +72,43 @@ export default function TemplesScreen() {
         setRefreshing(false);
       }}
     >
-      <Hero title={t("web.heroTitle")} subtitle={t("search.subtitle")} />
-      <Link href="/trip" asChild>
-        <Pressable
-          accessibilityRole="link"
-          style={{ backgroundColor: c.accent, borderRadius: 18, padding: space.md, gap: 2 }}
+      <View style={{ gap: space.md }}>
+        <View style={{ borderRadius: radius.lg, overflow: "hidden", backgroundColor: c.surfaceMuted }}>
+          <Image
+            source={commonsSource(HERO_PHOTO.src, 960)}
+            accessibilityIgnoresInvertColors
+            alt={t("web.heroPhotoAlt")}
+            style={{ width: "100%", aspectRatio: 16 / 10 }}
+          />
+        </View>
+        <Small>
+          {t("web.heroPhotoCaption")} ·{" "}
+          {t("web.photoCredit", { author: HERO_PHOTO.author, licence: HERO_PHOTO.licence })}
+        </Small>
+        <Text
+          style={{
+            color: c.textMuted,
+            fontSize: 12,
+            fontWeight: "600",
+            letterSpacing: locale === "en" ? 1.2 : 0,
+          }}
         >
-          <Text style={{ color: c.onAccent, fontWeight: "800", fontSize: 18 }}>{t("trip.homeTitle")} →</Text>
-          <Text style={{ color: c.onAccent }}>{t("trip.homeText")}</Text>
+          {locale === "en" ? t("web.heroEyebrow").toUpperCase() : t("web.heroEyebrow")}
+        </Text>
+        <Heading style={{ fontSize: 30, lineHeight: 36, fontWeight: "500" }}>{t("web.heroTitle")}</Heading>
+        <Body muted>{t("web.heroSubtitle")}</Body>
+      </View>
+      <Link href="/trip" asChild>
+        <Pressable accessibilityRole="link">
+          <Card style={{ flexDirection: "row", alignItems: "center", gap: space.md }}>
+            <View style={{ flex: 1, gap: 2 }}>
+              <Heading level={2}>{t("trip.homeTitle")}</Heading>
+              <Body muted>{t("trip.homeText")}</Body>
+            </View>
+            <Text style={{ color: c.primary, fontSize: 22 }} accessibilityElementsHidden>
+              →
+            </Text>
+          </Card>
         </Pressable>
       </Link>
       <Field
@@ -123,12 +153,12 @@ export default function TemplesScreen() {
                   style={{
                     width: "100%",
                     aspectRatio: 16 / 9,
-                    backgroundColor: c.brand,
+                    backgroundColor: c.surfaceMuted,
                     alignItems: "center",
                     justifyContent: "center",
                   }}
                 >
-                  <Text style={{ color: c.accent, fontSize: 48 }}>ॐ</Text>
+                  <TempleIcon color={c.primary} size={40} />
                 </View>
               )}
               <View style={{ padding: space.lg, gap: space.xs }}>

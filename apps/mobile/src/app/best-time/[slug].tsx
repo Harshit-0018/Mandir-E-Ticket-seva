@@ -84,7 +84,7 @@ export default function BestTimeScreen() {
               })
             : t("bestTime.introNone", { name })}
         </Text>
-        {sim && <Text style={{ color: c.accent, fontWeight: "700" }}>{t("trip.simulated")}</Text>}
+        {sim && <Text style={{ color: c.onBrand, fontWeight: "700" }}>{t("trip.simulated")}</Text>}
       </Hero>
 
       <View style={{ flexDirection: "row", gap: space.sm }}>

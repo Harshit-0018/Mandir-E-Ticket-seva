@@ -35,7 +35,9 @@ function Menu({ query }: { query: string }) {
       button={
         <>
           <GlobeIcon />
-          <span lang={locale}>{LOCALE_NAMES[locale]}</span>
+          <span lang={locale} className="hidden sm:inline">
+            {LOCALE_NAMES[locale]}
+          </span>
         </>
       }
     >

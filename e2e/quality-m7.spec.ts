@@ -96,7 +96,7 @@ test("M7 journey: Hindi booking → my data download → account deletion → te
   await expect(devotee).toHaveURL(`${WEB}/hi`);
   await expect(devotee.locator("html")).toHaveAttribute("lang", "hi");
   await expect(devotee.getByRole("heading", { level: 1 })).toHaveText(
-    "शांत और सुव्यवस्थित मंदिर दर्शन की योजना बनाएँ",
+    "आपकी यात्रा मंदिर पहुँचने से पहले ही शुरू हो जाती है।",
   );
   await expectAccessible(devotee);
 
@@ -158,7 +158,7 @@ test("M7 journey: Hindi booking → my data download → account deletion → te
 
   // 6. My account: download my data (contains the booking), then delete the account.
   await openAccountMenu(devotee);
-  await devotee.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Account" }).click();
+  await devotee.getByRole("banner").getByRole("link", { name: "Account", exact: true }).click();
   await expect(devotee.getByRole("heading", { name: "My account", level: 1 })).toBeVisible();
   await expect(devotee.getByText(devoteeEmail)).toBeVisible();
   await expectAccessible(devotee);
