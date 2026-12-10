@@ -3,10 +3,14 @@ import { AccountNav } from "@/components/account-nav";
 import { LanguageSwitch } from "@/components/language-switch";
 import { MainNav } from "@/components/main-nav";
 import { MobileMenu } from "@/components/mobile-menu";
+import { ThemeSwitch } from "@/components/theme-switch";
+import { cookies } from "next/headers";
+import { parseTheme, THEME_COOKIE } from "@/lib/theme";
 import { getI18n } from "@/lib/i18n";
 
 export async function SiteHeader() {
   const { t, lp } = await getI18n();
+  const theme = parseTheme((await cookies()).get(THEME_COOKIE)?.value);
   return (
     <header className="sticky top-0 z-40 border-b border-border bg-background print:static">
       <div className="container-page relative flex min-h-[4.5rem] items-center gap-3 py-2 xl:gap-6">
@@ -38,6 +42,9 @@ export async function SiteHeader() {
           >
             {t("forTemples.nav")}
           </Link>
+          <div className="hidden sm:block">
+            <ThemeSwitch initial={theme} />
+          </div>
           <LanguageSwitch />
           <AccountNav />
           <Link
@@ -46,7 +53,7 @@ export async function SiteHeader() {
           >
             {t("web.navPlanVisit")}
           </Link>
-          <MobileMenu />
+          <MobileMenu theme={theme} />
         </div>
       </div>
     </header>

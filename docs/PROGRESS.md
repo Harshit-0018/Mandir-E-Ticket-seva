@@ -9,6 +9,10 @@
 - **Next:** Release 1 is feature-complete. Founder: switch on the review site (`DEPLOY_REVIEW.md`), run the demo (`DEMO_SCRIPT.md`) and sign it off; native-speaker review of Hindi. R2 done. Founder: native-speaker review of Hindi and Tamil; free Expo + Firebase setup so push reaches phones (`MOBILE.md`). R3 crowd intelligence v2 done. Production hardening done (ADR-043): row-level security, nonce CSP, error reporting, nightly encrypted backups with a recovery drill, calibrated forecast ranges, saved family members. Founder: `BACKUP_PASSPHRASE` secret, optional free Sentry DSN (`BACKUP_RESTORE.md`, report). Next: pilot readiness done (ADR-046); then Razorpay test-mode payments.
 
 ## Log
+### 2026-12-10 — Light / dark theme switch on the website
+- **Built:** a theme choice in the header (sun/moon/screen icon → Light, Dark, Match my device; in the Menu panel on phones). Remembered for a year in a cookie, so the server renders the chosen theme on the first paint (no flash); "Match my device" (the default) keeps following the phone or computer setting. Native controls follow the theme (`color-scheme`). English, Hindi and Tamil labels. The app already follows the phone's setting.
+- **Tests:** unit (theme parsing); E2E on desktop and phone: light on a dark device, dark, back to device, each kept after reload, accessibility checks in light and dark; existing header journeys re-run.
+
 ### 2026-12-10 — Fix: Render API builds failing (PR #50 and #51 not deployed)
 - Render made its global npm folder read-only, so the build's `npm install -g pnpm` failed (EROFS) before any of our code ran; the live API stayed on PR #49. The build now installs pnpm into a folder inside the build (`.render-tools`) and puts it on the PATH. Tested in a clean checkout: install and API build succeed.
 
