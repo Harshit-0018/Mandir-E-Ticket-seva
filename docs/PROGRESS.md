@@ -9,6 +9,11 @@
 - **Next:** Release 1 is feature-complete. Founder: switch on the review site (`DEPLOY_REVIEW.md`), run the demo (`DEMO_SCRIPT.md`) and sign it off; native-speaker review of Hindi. R2 done. Founder: native-speaker review of Hindi and Tamil; free Expo + Firebase setup so push reaches phones (`MOBILE.md`). R3 crowd intelligence v2 done. Production hardening done (ADR-043): row-level security, nonce CSP, error reporting, nightly encrypted backups with a recovery drill, calibrated forecast ranges, saved family members. Founder: `BACKUP_PASSPHRASE` secret, optional free Sentry DSN (`BACKUP_RESTORE.md`, report). Next: pilot readiness done (ADR-046); then Razorpay test-mode payments.
 
 ## Log
+### 2026-12-12 — App: temple screen title
+- App review after the redesign (phone size, en/hi/ta): sign-in, best time, crowd, trip, temple and home screens are consistent with the website. One issue fixed: the temple screen's top bar was empty; it now shows the temple's name ("Temples" while loading).
+- **Tests:** format clean; app unit 9/9; app E2E 2/2. Merged on local results (GitHub Actions minutes used up for the month).
+- **APK:** not rebuilt yet — the APK workflow runs on GitHub Actions (out of minutes) and Claude's workspace cannot reach Google's Android download servers. Latest published test APK is android-test-4 (2026-12-08, before the redesign).
+
 ### 2026-12-12 — App polish after checking it on screen
 - The app had the new colours, fonts, light headers and home, but was never checked on screen during the redesign. Screenshots of its web build (phone size, light and dark) showed: bottom tab labels cut off ("My bookin…"), the temple screen's four equal buttons wrapping unevenly, deities as brass pills, Narad ji with a square icon and a plain bold title, and a heavy festival calendar grid.
 - **Fixed:** shorter "Bookings" tab label (en/hi/ta), smaller labels and room for them on the web build; new shared `ActionList` (bordered rows with an arrow) — the temple screen now has one full-width "Book darshan" and a list for Ask Narad ji / Best time to visit / Add to a trip, and Account uses it for About / Privacy / Terms; deities as one muted line; Narad ji round avatar and serif welcome; festival calendar with an open grid (only festival days tinted, today outlined).
