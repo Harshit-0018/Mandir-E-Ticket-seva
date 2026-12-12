@@ -4,7 +4,19 @@ import { useState } from "react";
 import { Linking } from "react-native";
 import { FamilyCard } from "@/components/family";
 import { NotificationsCard } from "@/components/notifications-card";
-import { Body, Button, Card, Choices, Field, Heading, Loading, Notice, Screen, Small } from "@/components/ui";
+import {
+  ActionList,
+  Body,
+  Button,
+  Card,
+  Choices,
+  Field,
+  Heading,
+  Loading,
+  Notice,
+  Screen,
+  Small,
+} from "@/components/ui";
 import { WEB_URL } from "@/lib/config";
 import { useI18n } from "@/lib/i18n";
 import { GATE_ROLES } from "@/lib/offline-check";
@@ -111,23 +123,17 @@ export default function AccountScreen() {
         </Card>
       )}
 
-      <Card>
-        <Button
-          kind="secondary"
-          label={t("footer.about")}
-          onPress={() => void Linking.openURL(`${site}/about`)}
-        />
-        <Button
-          kind="secondary"
-          label={t("footer.privacy")}
-          onPress={() => void Linking.openURL(`${site}/privacy`)}
-        />
-        <Button
-          kind="secondary"
-          label={t("footer.terms")}
-          onPress={() => void Linking.openURL(`${site}/terms`)}
-        />
-      </Card>
+      <ActionList
+        items={[
+          { label: t("footer.about"), role: "link", onPress: () => void Linking.openURL(`${site}/about`) },
+          {
+            label: t("footer.privacy"),
+            role: "link",
+            onPress: () => void Linking.openURL(`${site}/privacy`),
+          },
+          { label: t("footer.terms"), role: "link", onPress: () => void Linking.openURL(`${site}/terms`) },
+        ]}
+      />
     </Screen>
   );
 }

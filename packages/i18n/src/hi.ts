@@ -76,6 +76,7 @@ export const hi: Partial<Record<MessageKey, string>> = {
   "web.infoEyebrowLegal": "कानूनी जानकारी",
   "nav.menu": "मेनू",
   "nav.platform": "प्लेटफ़ॉर्म",
+  "bookings.tabShort": "बुकिंग",
   "web.menu": "मेनू",
   "web.home": "मुख्य पृष्ठ",
   "web.trustTitle": "आप किस पर भरोसा कर सकते हैं",

@@ -234,10 +234,11 @@ export default function FestivalsScreen() {
                       style={{
                         flex: 1,
                         aspectRatio: 0.85,
-                        borderRadius: 10,
+                        borderRadius: radius.sm,
                         padding: 3,
-                        backgroundColor: on ? c.primary : fests.length ? c.accentSoft : c.background,
-                        borderWidth: isToday ? 2 : 0,
+                        // Quiet grid: only festival days are tinted; today gets a maroon outline.
+                        backgroundColor: on ? c.primary : fests.length ? c.accentSoft : "transparent",
+                        borderWidth: isToday ? 1.5 : 0,
                         borderColor: c.primary,
                       }}
                     >
