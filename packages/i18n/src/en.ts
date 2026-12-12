@@ -178,6 +178,7 @@ export const en = {
   "web.infoEyebrowLegal": "Legal",
   "nav.menu": "Menu",
   "nav.platform": "Platform",
+  "bookings.tabShort": "Bookings",
   "web.menu": "Menu",
   "web.home": "Home page",
   "web.trustTitle": "What you can rely on",

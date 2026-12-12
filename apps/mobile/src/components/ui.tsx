@@ -16,7 +16,7 @@ import {
   type ViewProps,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { cardShadow, radius, space, useColors, withFont } from "@/lib/theme";
+import { cardShadow, radius, space, TOUCH, useColors, withFont } from "@/lib/theme";
 
 /** Text in the app's body font (Hind), with the weight picked from the style. */
 export function Text({ style, ...rest }: TextProps) {
@@ -190,6 +190,58 @@ export function Card({ children, style, ...rest }: ViewProps) {
 }
 
 export type Tone = "neutral" | "success" | "warning" | "info" | "danger";
+
+/**
+ * A list of plain navigation rows (label + arrow) inside one bordered box, as on the website's quick
+ * actions: for second-level actions, instead of a grid of equal buttons whose labels wrap unevenly.
+ */
+export function ActionList({
+  items,
+}: {
+  items: { label: string; onPress: () => void; hint?: string; role?: "link" | "button" }[];
+}) {
+  const c = useColors();
+  return (
+    <View
+      style={{
+        borderColor: c.border,
+        borderWidth: StyleSheet.hairlineWidth,
+        borderRadius: radius.lg,
+        backgroundColor: c.surface,
+        overflow: "hidden",
+      }}
+    >
+      {items.map((it, i) => (
+        <Pressable
+          key={it.label}
+          accessibilityRole={it.role ?? "button"}
+          accessibilityHint={it.hint}
+          onPress={it.onPress}
+          style={({ pressed }) => ({
+            minHeight: TOUCH + 4,
+            paddingHorizontal: space.md,
+            flexDirection: "row",
+            alignItems: "center",
+            justifyContent: "space-between",
+            gap: space.sm,
+            borderTopColor: c.border,
+            borderTopWidth: i === 0 ? 0 : StyleSheet.hairlineWidth,
+            backgroundColor: pressed ? c.surfaceMuted : "transparent",
+          })}
+        >
+          <Text style={{ color: c.text, fontSize: 16, fontWeight: "600", flexShrink: 1 }}>{it.label}</Text>
+          <Text
+            style={{ color: c.primary, fontSize: 18 }}
+            accessibilityElementsHidden
+            importantForAccessibility="no"
+          >
+            →
+          </Text>
+        </Pressable>
+      ))}
+    </View>
+  );
+}
 
 export function Badge({ label, tone = "neutral" }: { label: string; tone?: Tone }) {
   const c = useColors();

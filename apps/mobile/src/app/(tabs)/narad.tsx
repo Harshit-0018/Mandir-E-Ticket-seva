@@ -18,7 +18,7 @@ import { Button, Notice, Small, Text } from "@/components/ui";
 import { formatDate } from "@/lib/format";
 import { useI18n } from "@/lib/i18n";
 import { api } from "@/lib/session";
-import { radius, space, useColors } from "@/lib/theme";
+import { radius, space, useColors, withFont } from "@/lib/theme";
 
 interface Turn {
   id: number;
@@ -149,7 +149,7 @@ export default function NaradScreen() {
               style={{
                 width: 64,
                 height: 64,
-                borderRadius: 20,
+                borderRadius: 32,
                 backgroundColor: c.primary,
                 alignItems: "center",
                 justifyContent: "center",
@@ -157,7 +157,13 @@ export default function NaradScreen() {
             >
               <VeenaIcon color={c.onPrimary} size={40} />
             </View>
-            <Text accessibilityRole="header" style={text(22, { fontWeight: "700", textAlign: "center" })}>
+            <Text
+              accessibilityRole="header"
+              style={withFont(
+                { color: c.text, fontSize: 28, lineHeight: 34, fontWeight: "500", textAlign: "center" },
+                "display",
+              )}
+            >
               {t("narad.tagline")}
             </Text>
             <Text style={text(15, { color: c.textMuted, textAlign: "center" })}>{t("narad.intro")}</Text>

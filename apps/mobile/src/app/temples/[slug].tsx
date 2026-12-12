@@ -7,6 +7,7 @@ import { Availability } from "@/components/availability";
 import { CrowdCard } from "@/components/crowd-card";
 import { CrowdAlerts, ForecastCard } from "@/components/crowd-outlook";
 import {
+  ActionList,
   Badge,
   Body,
   Button,
@@ -101,65 +102,36 @@ export default function TempleScreen() {
       <Hero title={texts.name} subtitle={`${d.location.city}, ${stateName(d.location.stateCode, locale)}`}>
         <Text style={{ color: c.text, fontSize: 16, lineHeight: 23 }}>{texts.shortDescription}</Text>
         {d.deities.length > 0 && (
-          <View style={{ flexDirection: "row", flexWrap: "wrap", gap: space.xs }}>
-            {d.deities.map((deity) => (
-              <Text
-                key={deity}
-                style={{
-                  backgroundColor: c.accent,
-                  color: c.onAccent,
-                  fontWeight: "600",
-                  fontSize: 14,
-                  paddingHorizontal: space.md,
-                  paddingVertical: 2,
-                  borderRadius: 999,
-                  overflow: "hidden",
-                }}
-              >
-                {deity}
-              </Text>
-            ))}
-          </View>
+          <Text style={{ color: c.textMuted, fontWeight: "600", fontSize: 14 }}>{d.deities.join(" · ")}</Text>
         )}
         {temple.textsLocale !== locale && (
           <Text style={{ color: c.textMuted, fontSize: 14 }}>{t("web.contentLanguageNote")}</Text>
         )}
       </Hero>
 
-      <View style={{ flexDirection: "row", gap: space.sm }}>
-        {(mode === "NATIVE" || mode === "DEMO") && (
-          <View style={{ flex: 1 }}>
-            <Button label={t("temple.tabBook")} onPress={() => setTab("book")} />
-          </View>
-        )}
-        <View style={{ flex: 1 }}>
-          <Button
-            kind="secondary"
-            label={t("narad.fab")}
-            accessibilityHint={t("narad.fabTemple")}
-            onPress={() =>
-              router.push({ pathname: "/narad", params: { temple: temple.slug, templeName: texts.name } })
-            }
-          />
-        </View>
-      </View>
-
-      <View style={{ flexDirection: "row", gap: space.sm }}>
-        <View style={{ flex: 1 }}>
-          <Button
-            kind="secondary"
-            label={t("bestTime.link")}
-            onPress={() => router.push({ pathname: "/best-time/[slug]", params: { slug: temple.slug } })}
-          />
-        </View>
-        <View style={{ flex: 1 }}>
-          <Button
-            kind="secondary"
-            label={t("trip.addToTrip")}
-            onPress={() => router.push({ pathname: "/trip", params: { temples: temple.slug } })}
-          />
-        </View>
-      </View>
+      {(mode === "NATIVE" || mode === "DEMO") && (
+        <Button label={t("temple.tabBook")} onPress={() => setTab("book")} />
+      )}
+      <ActionList
+        items={[
+          {
+            label: t("narad.fab"),
+            hint: t("narad.fabTemple"),
+            onPress: () =>
+              router.push({ pathname: "/narad", params: { temple: temple.slug, templeName: texts.name } }),
+          },
+          {
+            label: t("bestTime.link"),
+            role: "link",
+            onPress: () => router.push({ pathname: "/best-time/[slug]", params: { slug: temple.slug } }),
+          },
+          {
+            label: t("trip.addToTrip"),
+            role: "link",
+            onPress: () => router.push({ pathname: "/trip", params: { temples: temple.slug } }),
+          },
+        ]}
+      />
 
       <SegmentTabs label={t("temple.sections")} items={tabs} value={tab} onChange={setTab} />
 
