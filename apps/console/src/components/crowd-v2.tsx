@@ -353,7 +353,7 @@ export function ModelRunsCard({ templeId }: { templeId: string }) {
       ) : runs.items.length === 0 ? (
         <p className="mt-2 text-text-muted">{t("crowdc.modelNone")}</p>
       ) : (
-        <div className="relative mt-3 overflow-x-auto rounded-lg border border-border">
+        <div className="relative mt-3 overflow-x-auto rounded-lg border border-border" tabIndex={0}>
           <table className="w-full min-w-[40rem] text-left text-sm">
             <caption className="sr-only">{t("crowdc.model")}</caption>
             <thead className="bg-surface-muted">

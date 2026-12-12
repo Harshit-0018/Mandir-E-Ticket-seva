@@ -66,13 +66,28 @@ export default function SignInPage() {
 
   return (
     <main className="mx-auto flex min-h-dvh max-w-md flex-col justify-center gap-6 px-6 py-12">
-      <div className="flex flex-col gap-1 text-center">
-        <p className="font-serif text-xl">{t("common.productName")}</p>
-        <p className="text-xs font-semibold uppercase tracking-wider text-info">{t("common.console")}</p>
+      <div className="flex flex-col items-center gap-2 text-center">
+        <svg
+          aria-hidden="true"
+          width="40"
+          height="40"
+          viewBox="0 0 32 32"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.5"
+          className="text-primary"
+        >
+          <path d="M16 3v3.5M10.5 28V15.5L16 7l5.5 8.5V28M5 28h22M13.5 28v-4.5a2.5 2.5 0 0 1 5 0V28" />
+          <path d="M8 28v-6l2.5-3M24 28v-6l-2.5-3" />
+        </svg>
+        <p className="font-serif text-2xl">{t("common.productName")}</p>
+        <p className="text-xs font-semibold tracking-[0.12em] text-text-muted uppercase">
+          {t("common.console")}
+        </p>
       </div>
       <Card className="flex flex-col gap-5">
         <div className="flex flex-col gap-1">
-          <h1 className="text-xl font-semibold">{t("signIn.title")}</h1>
+          <h1 className="text-2xl">{t("signIn.title")}</h1>
           <p className="text-sm text-text-muted">{t("signIn.subtitle")}</p>
         </div>
 

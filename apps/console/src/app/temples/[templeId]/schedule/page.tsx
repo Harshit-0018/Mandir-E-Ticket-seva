@@ -73,7 +73,7 @@ function Schedule() {
                     <Link
                       href={`/temples/${templeId}/schedule/${d.id}`}
                       aria-label={`${t("sched.open")}: ${d.nameEn}`}
-                      className="inline-flex min-h-11 items-center justify-center rounded-md bg-primary px-5 font-medium text-on-primary hover:brightness-95"
+                      className="inline-flex min-h-11 items-center justify-center rounded-md bg-primary px-5 font-medium text-on-primary hover:bg-primary-hover"
                     >
                       {t("sched.open")}
                     </Link>

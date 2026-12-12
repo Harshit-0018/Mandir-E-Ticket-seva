@@ -282,7 +282,7 @@ function Scanner() {
               <p className="flex items-center gap-3 text-2xl font-bold">
                 <span
                   aria-hidden="true"
-                  className="flex size-10 items-center justify-center rounded-full border-2 border-current text-xl"
+                  className="flex size-10 items-center justify-center rounded-full border border-current text-xl"
                 >
                   {style.icon}
                 </span>

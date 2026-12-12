@@ -654,7 +654,7 @@ function SlotsPanel({
       {notice && <Alert tone="success">{notice}</Alert>}
       {data && data.items.length === 0 && <p className="text-text-muted">{t("sched.noSlots")}</p>}
       {data && data.items.length > 0 && (
-        <div className="relative overflow-x-auto rounded-lg border border-border">
+        <div className="relative overflow-x-auto rounded-lg border border-border" tabIndex={0}>
           <table className="w-full min-w-[36rem] text-left text-sm">
             <caption className="sr-only">{`${t("sched.slotsFor")} ${fmtDate(date)}`}</caption>
             <thead className="bg-surface-muted">
