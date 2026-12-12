@@ -349,274 +349,280 @@ function Book() {
       {!waiting && !full && <BookingSteps current={hold && !expired ? 2 : 1} />}
       {slot.temple.bookingMode === "DEMO" && <Alert tone="info">{t("book.demoNotice")}</Alert>}
 
-      <section
-        aria-labelledby="slot-heading"
-        className="flex flex-col gap-2 rounded-lg border border-border border-l-4 border-l-primary bg-surface p-6 sm:p-7"
-      >
-        <p className="eyebrow">{slot.temple.name}</p>
-        <h2 id="slot-heading" className="text-3xl leading-tight">
-          {slot.darshanType.name}
-        </h2>
-        <p className="text-lg font-medium">{when}</p>
-        {slot.darshanType.description && (
-          <p className="text-sm text-text-muted">{slot.darshanType.description}</p>
-        )}
-        <p className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-text-muted">
-          <span>{t("avail.duration", { minutes: slot.darshanType.durationMinutes })}</span>
-          {price > 0 && (
-            <span className="font-semibold text-text">
-              {t("book.priceEach", { amount: formatRupees(price, locale) })}
-            </span>
+      <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,24rem)] lg:items-start xl:grid-cols-[minmax(0,1fr)_minmax(0,26rem)] xl:gap-12">
+        <div className="lg:sticky lg:top-24 lg:col-start-2 lg:row-start-1">
+          <section
+            aria-labelledby="slot-heading"
+            className="flex flex-col gap-2 rounded-lg border border-border border-l-4 border-l-primary bg-surface p-6 sm:p-7"
+          >
+            <p className="eyebrow">{slot.temple.name}</p>
+            <h2 id="slot-heading" className="text-3xl leading-tight">
+              {slot.darshanType.name}
+            </h2>
+            <p className="text-lg font-medium">{when}</p>
+            {slot.darshanType.description && (
+              <p className="text-sm text-text-muted">{slot.darshanType.description}</p>
+            )}
+            <p className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-text-muted">
+              <span>{t("avail.duration", { minutes: slot.darshanType.durationMinutes })}</span>
+              {price > 0 && (
+                <span className="font-semibold text-text">
+                  {t("book.priceEach", { amount: formatRupees(price, locale) })}
+                </span>
+              )}
+            </p>
+          </section>
+        </div>
+        <div className="flex min-w-0 flex-col gap-6 lg:col-start-1 lg:row-start-1">
+          {price > 0 && payEnabled === false && <Alert tone="info">{t("book.paymentsOff")}</Alert>}
+
+          {error && (
+            <Alert tone="error">
+              {error}{" "}
+              <Link href={lp(`/temples/${slot.temple.slug}`)} className="font-medium underline">
+                {t("book.chooseAnother")}
+              </Link>
+            </Alert>
           )}
-        </p>
-      </section>
-      {price > 0 && payEnabled === false && <Alert tone="info">{t("book.paymentsOff")}</Alert>}
 
-      {error && (
-        <Alert tone="error">
-          {error}{" "}
-          <Link href={lp(`/temples/${slot.temple.slug}`)} className="font-medium underline">
-            {t("book.chooseAnother")}
-          </Link>
-        </Alert>
-      )}
+          {offerGone && !hold && <Alert tone="info">{t("waitlist.offerGone")}</Alert>}
 
-      {offerGone && !hold && <Alert tone="info">{t("waitlist.offerGone")}</Alert>}
+          {!hold && waiting ? (
+            <section
+              aria-labelledby="waiting-heading"
+              className="flex flex-col gap-3 rounded-lg border border-border bg-surface p-5 sm:p-6"
+            >
+              <h2 id="waiting-heading" className="text-lg font-semibold">
+                {t("waitlist.joinedTitle")}
+              </h2>
+              <p>
+                {waiting.position !== null
+                  ? t("waitlist.position", { n: waiting.position })
+                  : t("waitlist.offeredCheckBookings")}
+              </p>
+              <p className="text-sm text-text-muted">{t("waitlist.howItWorks")}</p>
+              <Link
+                href={lp("/bookings")}
+                className="self-start font-medium text-primary underline-offset-4 hover:underline"
+              >
+                {t("waitlist.seeMine")}
+              </Link>
+            </section>
+          ) : !hold && full ? (
+            <form
+              onSubmit={joinWaitlist}
+              aria-labelledby="full-heading"
+              className="flex flex-col gap-4 rounded-lg border border-border bg-surface p-5 sm:p-6"
+            >
+              <h2 id="full-heading" className="text-lg font-semibold">
+                {t("waitlist.fullTitle")}
+              </h2>
+              <p className="text-sm">{t("waitlist.howItWorks")}</p>
+              <PaxStepper
+                id="wait-pax"
+                label={t("book.people")}
+                value={pax}
+                max={slot.darshanType.maxGroupSize}
+                onChange={setPax}
+              />
+              <button type="submit" disabled={busy !== null} className={`${primary} self-start`}>
+                {busy === "hold" ? t("waitlist.joining") : t("waitlist.join")}
+              </button>
+            </form>
+          ) : !hold ? (
+            <form
+              onSubmit={takeHold}
+              className="flex flex-col gap-4 rounded-lg border border-border bg-surface p-5 sm:p-6"
+            >
+              <PaxStepper
+                id="pax"
+                label={t("book.people")}
+                help={t("book.peopleHelp", { count: slot.darshanType.maxGroupSize })}
+                value={pax}
+                max={slot.darshanType.maxGroupSize}
+                onChange={setPax}
+              />
+              <button type="submit" disabled={busy !== null} className={`${primary} self-start`}>
+                {busy === "hold" ? t("book.holding") : t("book.hold")}
+              </button>
+            </form>
+          ) : expired ? (
+            <div className="flex flex-col gap-4 rounded-lg border border-border bg-surface p-5 sm:p-6">
+              <Alert tone="info">{t("book.expired")}</Alert>
+              <button
+                type="button"
+                className={`${primary} self-start`}
+                disabled={busy !== null}
+                onClick={() => {
+                  setHold(null);
+                  setDeadline(null);
+                  void takeHold();
+                }}
+              >
+                {t("book.tryAgain")}
+              </button>
+            </div>
+          ) : (
+            <form
+              onSubmit={confirm}
+              className="flex flex-col gap-5 rounded-lg border border-border bg-surface p-5 sm:p-6"
+            >
+              <div
+                role="timer"
+                aria-live="off"
+                className="flex flex-col gap-2 rounded-md border border-border bg-surface-muted p-4"
+              >
+                <p className="font-serif text-2xl tabular-nums">{t("book.heldFor", { time: mmss(left) })}</p>
+                <span aria-hidden="true" className="h-2 overflow-hidden rounded-full bg-surface">
+                  <span
+                    className="block h-full rounded-full bg-primary transition-[width] duration-1000"
+                    style={{ width: `${Math.min(100, Math.max(0, (left / 600) * 100))}%` }}
+                  />
+                </span>
+                <p className="text-sm">{t("book.heldHelp")}</p>
+              </div>
+              <fieldset className="flex min-w-0 flex-col gap-4">
+                <legend className="text-lg font-semibold">{t("book.attendees")}</legend>
+                <p className="-mt-2 text-sm text-text-muted">{t("book.attendeesHelp")}</p>
+                {family.items.length > 0 && (
+                  <div className="flex flex-col gap-2 rounded-md bg-surface-muted p-3">
+                    <p className="text-sm font-medium" id="family-pick">
+                      {t("book.fromFamily")}
+                    </p>
+                    <p className="-mt-1 text-xs text-text-muted">{t("book.fromFamilyHelp")}</p>
+                    <ul className="flex flex-wrap gap-2" aria-labelledby="family-pick">
+                      {family.items.map((f) => {
+                        const picked = people.some(
+                          (p) => p.displayName.trim().toLowerCase() === f.displayName.toLowerCase(),
+                        );
+                        const room = people.some((p) => !p.displayName.trim());
+                        return (
+                          <li key={f.id}>
+                            <button
+                              type="button"
+                              aria-pressed={picked}
+                              disabled={!picked && !room}
+                              onClick={() => toggleFamily(f.displayName, f.ageBand)}
+                              className={`min-h-11 rounded-full border px-4 text-sm font-medium transition-colors disabled:opacity-50 ${
+                                picked
+                                  ? "border-primary bg-primary text-on-primary"
+                                  : "border-border bg-surface hover:bg-surface-muted"
+                              }`}
+                            >
+                              {picked ? "✓ " : "+ "}
+                              {f.displayName}
+                              <span className="sr-only"> · {t(`book.age.${f.ageBand}` as MessageKey)}</span>
+                            </button>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  </div>
+                )}
+                {people.map((p, i) => (
+                  <div
+                    key={i}
+                    className="grid gap-3 rounded-lg border border-border bg-background p-4 sm:grid-cols-[2fr_1fr]"
+                  >
+                    <div className="flex flex-col gap-1">
+                      <label htmlFor={`name-${i}`} className="text-sm font-medium">
+                        {t("book.attendee", { n: i + 1 })}: {t("book.name")}
+                      </label>
+                      <input
+                        id={`name-${i}`}
+                        required
+                        maxLength={80}
+                        autoComplete={i === 0 ? "name" : "off"}
+                        value={p.displayName}
+                        onChange={(e) =>
+                          setPeople((xs) =>
+                            xs.map((x, j) => (j === i ? { ...x, displayName: e.target.value } : x)),
+                          )
+                        }
+                        className={field}
+                      />
+                    </div>
+                    <div className="flex flex-col gap-1">
+                      <label htmlFor={`age-${i}`} className="text-sm font-medium">
+                        {t("book.attendee", { n: i + 1 })}: {t("book.ageBand")}
+                      </label>
+                      <select
+                        id={`age-${i}`}
+                        value={p.ageBand}
+                        onChange={(e) =>
+                          setPeople((xs) =>
+                            xs.map((x, j) => (j === i ? { ...x, ageBand: e.target.value as AgeBand } : x)),
+                          )
+                        }
+                        className={field}
+                      >
+                        {(["ADULT", "SENIOR", "CHILD"] as const).map((a) => (
+                          <option key={a} value={a}>
+                            {t(`book.age.${a}` as MessageKey)}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  </div>
+                ))}
+                {family.loaded && (
+                  <label className="flex min-h-11 items-center gap-3 text-sm">
+                    <input
+                      type="checkbox"
+                      checked={saveNew}
+                      onChange={(e) => setSaveNew(e.target.checked)}
+                      className="size-5 accent-primary"
+                    />
+                    {t("book.saveNew")}
+                  </label>
+                )}
+                <Link
+                  href={lp("/account#family")}
+                  className="self-start text-sm font-medium text-primary underline-offset-4 hover:underline"
+                >
+                  {t("book.manageFamily")}
+                </Link>
+              </fieldset>
+              {hold.amountPaise > 0 && (
+                <div className="flex flex-col gap-1 rounded-md border border-dashed border-border p-4">
+                  <p className="text-lg font-semibold">
+                    {t("book.total", { amount: formatRupees(hold.amountPaise, locale) })}
+                  </p>
+                  <p className="text-sm text-text-muted">{t("book.testPayment")}</p>
+                </div>
+              )}
+              <div className="flex flex-wrap gap-3">
+                <button
+                  type="submit"
+                  disabled={busy !== null || (hold.amountPaise > 0 && payEnabled !== true)}
+                  className={primary}
+                >
+                  {busy === "confirm" && hold.amountPaise > 0
+                    ? t("book.paying")
+                    : hold.amountPaise > 0
+                      ? t("book.pay", { amount: formatRupees(hold.amountPaise, locale) })
+                      : t("book.confirm")}
+                </button>
+                <button
+                  type="button"
+                  disabled={busy !== null}
+                  className={secondary}
+                  onClick={() => void release()}
+                >
+                  {t("book.release")}
+                </button>
+              </div>
+            </form>
+          )}
 
-      {!hold && waiting ? (
-        <section
-          aria-labelledby="waiting-heading"
-          className="flex flex-col gap-3 rounded-lg border border-border bg-surface p-5 sm:p-6"
-        >
-          <h2 id="waiting-heading" className="text-lg font-semibold">
-            {t("waitlist.joinedTitle")}
-          </h2>
-          <p>
-            {waiting.position !== null
-              ? t("waitlist.position", { n: waiting.position })
-              : t("waitlist.offeredCheckBookings")}
-          </p>
-          <p className="text-sm text-text-muted">{t("waitlist.howItWorks")}</p>
           <Link
-            href={lp("/bookings")}
+            href={lp(`/temples/${slot.temple.slug}`)}
             className="self-start font-medium text-primary underline-offset-4 hover:underline"
           >
-            {t("waitlist.seeMine")}
+            ← {t("book.backToTemple", { temple: slot.temple.name })}
           </Link>
-        </section>
-      ) : !hold && full ? (
-        <form
-          onSubmit={joinWaitlist}
-          aria-labelledby="full-heading"
-          className="flex flex-col gap-4 rounded-lg border border-border bg-surface p-5 sm:p-6"
-        >
-          <h2 id="full-heading" className="text-lg font-semibold">
-            {t("waitlist.fullTitle")}
-          </h2>
-          <p className="text-sm">{t("waitlist.howItWorks")}</p>
-          <PaxStepper
-            id="wait-pax"
-            label={t("book.people")}
-            value={pax}
-            max={slot.darshanType.maxGroupSize}
-            onChange={setPax}
-          />
-          <button type="submit" disabled={busy !== null} className={`${primary} self-start`}>
-            {busy === "hold" ? t("waitlist.joining") : t("waitlist.join")}
-          </button>
-        </form>
-      ) : !hold ? (
-        <form
-          onSubmit={takeHold}
-          className="flex flex-col gap-4 rounded-lg border border-border bg-surface p-5 sm:p-6"
-        >
-          <PaxStepper
-            id="pax"
-            label={t("book.people")}
-            help={t("book.peopleHelp", { count: slot.darshanType.maxGroupSize })}
-            value={pax}
-            max={slot.darshanType.maxGroupSize}
-            onChange={setPax}
-          />
-          <button type="submit" disabled={busy !== null} className={`${primary} self-start`}>
-            {busy === "hold" ? t("book.holding") : t("book.hold")}
-          </button>
-        </form>
-      ) : expired ? (
-        <div className="flex flex-col gap-4 rounded-lg border border-border bg-surface p-5 sm:p-6">
-          <Alert tone="info">{t("book.expired")}</Alert>
-          <button
-            type="button"
-            className={`${primary} self-start`}
-            disabled={busy !== null}
-            onClick={() => {
-              setHold(null);
-              setDeadline(null);
-              void takeHold();
-            }}
-          >
-            {t("book.tryAgain")}
-          </button>
         </div>
-      ) : (
-        <form
-          onSubmit={confirm}
-          className="flex flex-col gap-5 rounded-lg border border-border bg-surface p-5 sm:p-6"
-        >
-          <div
-            role="timer"
-            aria-live="off"
-            className="flex flex-col gap-2 rounded-md border border-border bg-surface-muted p-4"
-          >
-            <p className="font-serif text-2xl tabular-nums">{t("book.heldFor", { time: mmss(left) })}</p>
-            <span aria-hidden="true" className="h-2 overflow-hidden rounded-full bg-surface">
-              <span
-                className="block h-full rounded-full bg-primary transition-[width] duration-1000"
-                style={{ width: `${Math.min(100, Math.max(0, (left / 600) * 100))}%` }}
-              />
-            </span>
-            <p className="text-sm">{t("book.heldHelp")}</p>
-          </div>
-          <fieldset className="flex min-w-0 flex-col gap-4">
-            <legend className="text-lg font-semibold">{t("book.attendees")}</legend>
-            <p className="-mt-2 text-sm text-text-muted">{t("book.attendeesHelp")}</p>
-            {family.items.length > 0 && (
-              <div className="flex flex-col gap-2 rounded-md bg-surface-muted p-3">
-                <p className="text-sm font-medium" id="family-pick">
-                  {t("book.fromFamily")}
-                </p>
-                <p className="-mt-1 text-xs text-text-muted">{t("book.fromFamilyHelp")}</p>
-                <ul className="flex flex-wrap gap-2" aria-labelledby="family-pick">
-                  {family.items.map((f) => {
-                    const picked = people.some(
-                      (p) => p.displayName.trim().toLowerCase() === f.displayName.toLowerCase(),
-                    );
-                    const room = people.some((p) => !p.displayName.trim());
-                    return (
-                      <li key={f.id}>
-                        <button
-                          type="button"
-                          aria-pressed={picked}
-                          disabled={!picked && !room}
-                          onClick={() => toggleFamily(f.displayName, f.ageBand)}
-                          className={`min-h-11 rounded-full border px-4 text-sm font-medium transition-colors disabled:opacity-50 ${
-                            picked
-                              ? "border-primary bg-primary text-on-primary"
-                              : "border-border bg-surface hover:bg-surface-muted"
-                          }`}
-                        >
-                          {picked ? "✓ " : "+ "}
-                          {f.displayName}
-                          <span className="sr-only"> · {t(`book.age.${f.ageBand}` as MessageKey)}</span>
-                        </button>
-                      </li>
-                    );
-                  })}
-                </ul>
-              </div>
-            )}
-            {people.map((p, i) => (
-              <div
-                key={i}
-                className="grid gap-3 rounded-lg border border-border bg-background p-4 sm:grid-cols-[2fr_1fr]"
-              >
-                <div className="flex flex-col gap-1">
-                  <label htmlFor={`name-${i}`} className="text-sm font-medium">
-                    {t("book.attendee", { n: i + 1 })}: {t("book.name")}
-                  </label>
-                  <input
-                    id={`name-${i}`}
-                    required
-                    maxLength={80}
-                    autoComplete={i === 0 ? "name" : "off"}
-                    value={p.displayName}
-                    onChange={(e) =>
-                      setPeople((xs) =>
-                        xs.map((x, j) => (j === i ? { ...x, displayName: e.target.value } : x)),
-                      )
-                    }
-                    className={field}
-                  />
-                </div>
-                <div className="flex flex-col gap-1">
-                  <label htmlFor={`age-${i}`} className="text-sm font-medium">
-                    {t("book.attendee", { n: i + 1 })}: {t("book.ageBand")}
-                  </label>
-                  <select
-                    id={`age-${i}`}
-                    value={p.ageBand}
-                    onChange={(e) =>
-                      setPeople((xs) =>
-                        xs.map((x, j) => (j === i ? { ...x, ageBand: e.target.value as AgeBand } : x)),
-                      )
-                    }
-                    className={field}
-                  >
-                    {(["ADULT", "SENIOR", "CHILD"] as const).map((a) => (
-                      <option key={a} value={a}>
-                        {t(`book.age.${a}` as MessageKey)}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              </div>
-            ))}
-            {family.loaded && (
-              <label className="flex min-h-11 items-center gap-3 text-sm">
-                <input
-                  type="checkbox"
-                  checked={saveNew}
-                  onChange={(e) => setSaveNew(e.target.checked)}
-                  className="size-5 accent-primary"
-                />
-                {t("book.saveNew")}
-              </label>
-            )}
-            <Link
-              href={lp("/account#family")}
-              className="self-start text-sm font-medium text-primary underline-offset-4 hover:underline"
-            >
-              {t("book.manageFamily")}
-            </Link>
-          </fieldset>
-          {hold.amountPaise > 0 && (
-            <div className="flex flex-col gap-1 rounded-md border border-dashed border-border p-4">
-              <p className="text-lg font-semibold">
-                {t("book.total", { amount: formatRupees(hold.amountPaise, locale) })}
-              </p>
-              <p className="text-sm text-text-muted">{t("book.testPayment")}</p>
-            </div>
-          )}
-          <div className="flex flex-wrap gap-3">
-            <button
-              type="submit"
-              disabled={busy !== null || (hold.amountPaise > 0 && payEnabled !== true)}
-              className={primary}
-            >
-              {busy === "confirm" && hold.amountPaise > 0
-                ? t("book.paying")
-                : hold.amountPaise > 0
-                  ? t("book.pay", { amount: formatRupees(hold.amountPaise, locale) })
-                  : t("book.confirm")}
-            </button>
-            <button
-              type="button"
-              disabled={busy !== null}
-              className={secondary}
-              onClick={() => void release()}
-            >
-              {t("book.release")}
-            </button>
-          </div>
-        </form>
-      )}
-
-      <Link
-        href={lp(`/temples/${slot.temple.slug}`)}
-        className="self-start font-medium text-primary underline-offset-4 hover:underline"
-      >
-        ← {t("book.backToTemple", { temple: slot.temple.name })}
-      </Link>
+      </div>
     </div>
   );
 }
@@ -624,8 +630,8 @@ function Book() {
 export default function BookPage() {
   const t = useT();
   return (
-    <div className="mx-auto flex max-w-3xl flex-col gap-6 px-4 py-10 sm:px-6">
-      <h1 className="font-serif text-3xl sm:text-4xl">{t("book.title")}</h1>
+    <div className="container-page flex max-w-7xl flex-col gap-8 py-10 sm:py-14">
+      <h1 className="display-title text-4xl leading-tight sm:text-5xl">{t("book.title")}</h1>
       <Suspense>
         <Book />
       </Suspense>

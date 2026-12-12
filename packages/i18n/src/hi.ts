@@ -78,6 +78,7 @@ export const hi: Partial<Record<MessageKey, string>> = {
   "nav.platform": "प्लेटफ़ॉर्म",
   "bookings.tabShort": "बुकिंग",
   "app.temple": "मंदिर",
+  "web.onThisPage": "इस पृष्ठ पर",
   "web.menu": "मेनू",
   "web.home": "मुख्य पृष्ठ",
   "web.trustTitle": "आप किस पर भरोसा कर सकते हैं",

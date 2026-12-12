@@ -126,7 +126,7 @@ export default async function BestTimePage({ params }: Props) {
         </div>
       </section>
 
-      <div className="container-page grid gap-8 py-10 lg:grid-cols-[minmax(0,1fr)_22rem]">
+      <div className="container-page grid gap-8 py-10 lg:grid-cols-[minmax(0,1fr)_22rem] xl:grid-cols-[minmax(0,1fr)_26rem] xl:gap-10">
         <div className="flex min-w-0 flex-col gap-6">
           <Card id="timings" title={t("bestTime.timingsTitle")}>
             {b.timings.length ? (

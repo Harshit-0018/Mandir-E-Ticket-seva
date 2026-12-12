@@ -309,7 +309,7 @@ export default async function TemplePage({ params, searchParams }: Props) {
 
           {image ? (
             <figure className="flex flex-col gap-2">
-              <div className="relative aspect-[4/3] overflow-hidden rounded-lg bg-surface-muted">
+              <div className="relative aspect-[4/3] overflow-hidden rounded-lg bg-surface-muted xl:aspect-[16/10] min-[1800px]:aspect-[16/9]">
                 <Image
                   src={image.url}
                   alt={image.alt}
@@ -333,7 +333,7 @@ export default async function TemplePage({ params, searchParams }: Props) {
           ) : (
             <div
               aria-hidden="true"
-              className="hidden aspect-[4/3] items-center justify-center rounded-lg border border-border bg-surface-muted lg:flex"
+              className="hidden aspect-[4/3] items-center justify-center rounded-lg border border-border bg-surface-muted lg:flex xl:aspect-[16/10] min-[1800px]:aspect-[16/9]"
             >
               <TempleMark size={72} className="text-text-muted/50" />
             </div>
@@ -360,7 +360,7 @@ export default async function TemplePage({ params, searchParams }: Props) {
           </ul>
         </nav>
 
-        <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_22rem] xl:grid-cols-[minmax(0,1fr)_24rem]">
+        <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_22rem] xl:grid-cols-[minmax(0,1fr)_26rem] 2xl:grid-cols-[minmax(0,1fr)_28rem] xl:gap-10">
           <div className="flex min-w-0 flex-col gap-6">
             {tab === "about" && (
               <>

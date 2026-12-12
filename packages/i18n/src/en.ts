@@ -180,6 +180,7 @@ export const en = {
   "nav.platform": "Platform",
   "bookings.tabShort": "Bookings",
   "app.temple": "Temple",
+  "web.onThisPage": "On this page",
   "web.menu": "Menu",
   "web.home": "Home page",
   "web.trustTitle": "What you can rely on",

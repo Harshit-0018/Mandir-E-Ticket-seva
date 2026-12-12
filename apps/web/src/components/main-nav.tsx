@@ -28,13 +28,13 @@ export function MainNav() {
   const items = useMainNavItems();
   const isCurrent = useIsCurrent();
   return (
-    <ul className="flex items-center gap-1">
+    <ul className="flex items-center gap-1 2xl:gap-3">
       {items.map((it) => (
         <li key={it.key}>
           <Link
             href={lp(it.href)}
             aria-current={isCurrent(it.href) ? "page" : undefined}
-            className="relative inline-flex min-h-11 items-center px-3 text-[0.9375rem] font-medium text-text-muted transition-colors hover:text-text after:absolute after:inset-x-3 after:bottom-1.5 after:h-px after:bg-transparent hover:after:bg-border aria-[current=page]:text-primary aria-[current=page]:after:h-0.5 aria-[current=page]:after:bg-primary"
+            className="relative inline-flex min-h-11 items-center px-3 text-[0.9375rem] xl:px-4 min-[1600px]:text-base font-medium text-text-muted transition-colors hover:text-text after:absolute after:inset-x-3 after:bottom-1.5 xl:after:inset-x-4 after:h-px after:bg-transparent hover:after:bg-border aria-[current=page]:text-primary aria-[current=page]:after:h-0.5 aria-[current=page]:after:bg-primary"
           >
             {it.label}
           </Link>

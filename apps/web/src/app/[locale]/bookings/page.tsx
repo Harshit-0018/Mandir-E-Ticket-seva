@@ -87,7 +87,7 @@ function MyBookings() {
         />
       )}
       {items && items.length > 0 && (
-        <ul className="flex flex-col gap-3">
+        <ul className="grid gap-4 xl:grid-cols-2">
           {items.map((b) => (
             <li
               key={b.ref}
@@ -136,7 +136,7 @@ function MyBookings() {
 export default function MyBookingsPage() {
   const t = useT();
   return (
-    <div className="container-page flex max-w-4xl flex-col gap-8 py-10 sm:py-14">
+    <div className="container-page flex max-w-7xl flex-col gap-8 py-10 sm:py-14">
       <PageIntro eyebrow={t("bookings.eyebrow")} title={t("bookings.title")} intro={t("bookings.intro")} />
       <Suspense>
         <MyBookings />
