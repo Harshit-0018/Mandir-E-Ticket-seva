@@ -176,6 +176,8 @@ export const en = {
   "bookings.intro": "Your darshan passes and their status. Open a pass to show its QR code at the gate.",
   "web.infoEyebrow": "About the service",
   "web.infoEyebrowLegal": "Legal",
+  "nav.menu": "Menu",
+  "nav.platform": "Platform",
   "web.menu": "Menu",
   "web.home": "Home page",
   "web.trustTitle": "What you can rely on",

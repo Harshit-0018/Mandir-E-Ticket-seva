@@ -56,7 +56,7 @@ function Reviews() {
                 <Link
                   href={`/admin/reviews/${item.revisionId}`}
                   aria-label={`${t("review.open")}: ${item.templeName}`}
-                  className="inline-flex min-h-11 items-center justify-center rounded-md bg-primary px-5 font-medium text-on-primary hover:brightness-95"
+                  className="inline-flex min-h-11 items-center justify-center rounded-md bg-primary px-5 font-medium text-on-primary hover:bg-primary-hover"
                 >
                   {t("review.open")}
                 </Link>

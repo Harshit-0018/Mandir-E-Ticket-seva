@@ -77,7 +77,7 @@ function Bookings() {
           {data.items.length === 0 ? (
             <p className="text-text-muted">{t("tbook.empty")}</p>
           ) : (
-            <div className="relative overflow-x-auto rounded-lg border border-border">
+            <div className="relative overflow-x-auto rounded-lg border border-border" tabIndex={0}>
               <table className="w-full min-w-[44rem] text-left text-sm">
                 <caption className="sr-only">{`${t("tbook.title")} ${data.date}`}</caption>
                 <thead className="bg-surface-muted">

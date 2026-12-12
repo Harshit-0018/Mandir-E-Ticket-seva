@@ -13,9 +13,9 @@
     "test": "vitest run --dir src --passWithNoTests"
   },
   "dependencies": {
-    "@fontsource/baloo-2": "^5.3.1",
-    "@fontsource/baloo-thambi-2": "^5.3.1",
+    "@fontsource/dm-sans": "^5.3.1",
     "@fontsource/hind": "^5.3.1",
+    "@fontsource/newsreader": "^5.3.1",
     "@fontsource/noto-sans-tamil": "^5.3.1",
     "@mds/api-client": "workspace:*",
     "@mds/contracts": "workspace:*",

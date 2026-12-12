@@ -1,7 +1,7 @@
 # Design System (v2 — "Heritage")
 
-**Status:** v2 chosen by the founder on 2026-12-10 from the Varanasi-sunset homepage reference (the only approved direction), replacing v1 "Warm & vibrant". Part 1 of 4 is implemented: tokens, fonts, shared components, website header/footer and home page, and the app's theme, fonts and home screen. Parts 2–4 carry it to every other page, then the console.
-**Last updated:** 2026-12-10
+**Status:** v2 chosen by the founder on 2026-12-10 from the Varanasi-sunset homepage reference. Implemented across the whole product in four parts (PRs #51, #55, #56 and the console PR): website, mobile app and temple/platform console. Light theme re-sampled from the reference (warm peach-cream) on 2026-12-10; light/dark/match-device switch on the website.
+**Last updated:** 2026-12-12
 
 ## v2 at a glance
 - **Colours (light):** warm peach-cream page `background` #F7EBDF, cream `surface` #FCF4EA (cards are cream, not white), `surfaceMuted` #F2E3D2, `border` #E4D0BA (sampled from the reference image on 2026-12-10, replacing the first, paler ivory); warm dark brown `text` #2A201B, `textMuted` #5C4A3F; deep maroon `primary` #862D27 (hover `primaryHover` #6E231E) for actions and links; antique brass `accent` #B18A54 **as a fill only** (rules, step numerals, markers; never text on light surfaces); peach `accentSoft` #F8E3CA for quiet bands; muted sage `sage` #6D795E (fill, white text) and `success` #4E5A41 (text) for positive states; dark earth `brand` #2B1D17 for the footer band. Dark and high-contrast themes have matching values. Every pairing is checked for WCAG AA in `tokens.test.ts` (74 tests).
@@ -12,6 +12,10 @@
 - **Footer:** dark earth band, brand column and Explore / Your visits / About columns, then languages and photo-credit notes.
 - **Home:** full-width Wikimedia Commons photograph of the Varanasi ghats ("Varanasi Munshi Ghat3.jpg", Marcin Białek, CC BY-SA 3.0, credited on the photo) with a solid parchment panel (eyebrow, serif headline, pill search); quick actions; three real temples with their own photos plus browse-by-state/deity links; terracotta crowd panel (one temple's fresh reading with data class, time, age and confidence; demo temples say "simulated, not a live reading"; an honest empty state otherwise); trip-planner band; festivals list beside a Narad ji panel; "What you can rely on"; "For temples".
 - **Unchanged rules:** crowd colours always with words and a shape; provenance on every figure; touch targets ≥ 44–48 px; no fake ratings, reviews or user counts.
+
+- **Shared building blocks (website):** `apps/web/src/lib/ui.ts` (fields, buttons, chips, panels, underlined tabs, segmented control), `PageIntro` (breadcrumb, eyebrow, serif title), `TempleMark` (line temple drawing for the wordmark, photo-less temples and empty states), `EmptyPanel`.
+- **Console:** same tokens and fonts; operational layout — left sidebar on large screens (temple switcher, the temple's sections, platform sections, account), a Menu panel on small screens; page headers ruled off; data tables with small-caps headers, ruled rows, hover, tabular figures; scrollable tables are keyboard-focusable.
+- **Labels:** small squared tags for data classes and states; prefer one quiet text line ("In 8 days · Expect very large crowds · Panchang date") to rows of pill badges.
 
 ### v1 (superseded)
 "Warm & vibrant" (2026-12-07): deep temple brown bands, saffron accent, Baloo 2 headings, rounder shapes.

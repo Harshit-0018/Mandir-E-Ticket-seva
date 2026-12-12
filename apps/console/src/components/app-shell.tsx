@@ -4,7 +4,7 @@ import { platformRolesAllow, templeRoleAllows } from "@mds/contracts";
 import { Alert, Button, cx, Spinner } from "@mds/ui-web";
 import Link from "next/link";
 import { useParams, usePathname, useRouter } from "next/navigation";
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { signOut } from "@/lib/auth";
 import { t } from "@/lib/i18n";
 import { useRequiredMe, useSession } from "@/lib/session";
@@ -17,12 +17,43 @@ function NavLink({ href, children }: { href: string; children: ReactNode }) {
       href={href}
       aria-current={active ? "page" : undefined}
       className={cx(
-        "rounded-md px-3 py-2 text-sm font-medium",
-        active ? "bg-surface-muted text-text" : "text-text-muted hover:text-text",
+        "relative flex min-h-10 items-center rounded-md px-3 text-sm font-medium transition-colors",
+        active
+          ? "bg-surface text-primary before:absolute before:inset-y-2 before:left-0 before:w-0.5 before:rounded-full before:bg-primary"
+          : "text-text-muted hover:bg-surface hover:text-text",
       )}
     >
       {children}
     </Link>
+  );
+}
+
+function NavGroup({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <div className="flex flex-col gap-0.5">
+      <p className="px-3 pb-1 text-[0.7rem] font-semibold tracking-[0.12em] text-text-muted uppercase">
+        {title}
+      </p>
+      {children}
+    </div>
+  );
+}
+
+function Mark() {
+  return (
+    <svg
+      aria-hidden="true"
+      width="28"
+      height="28"
+      viewBox="0 0 32 32"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      className="shrink-0 text-primary"
+    >
+      <path d="M16 3v3.5M10.5 28V15.5L16 7l5.5 8.5V28M5 28h22M13.5 28v-4.5a2.5 2.5 0 0 1 5 0V28" />
+      <path d="M8 28v-6l2.5-3M24 28v-6l-2.5-3" />
+    </svg>
   );
 }
 
@@ -33,6 +64,11 @@ export function AppShell({ children }: { children: ReactNode }) {
   const router = useRouter();
   const params = useParams<{ templeId?: string }>();
   const templeId = params.templeId;
+  const pathname = usePathname();
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [openedAt, setOpenedAt] = useState(pathname);
+  // A new page closes the small-screen menu (state adjusted during render, as React recommends).
+  if (menuOpen && openedAt !== pathname) setMenuOpen(false);
 
   if (state.status === "error") {
     return (
@@ -57,22 +93,130 @@ export function AppShell({ children }: { children: ReactNode }) {
   const current = me.memberships.find((m) => m.templeId === templeId);
   const isPlatform = platformRolesAllow(me.platformRoles, "platform.temples.read");
 
+  const templeLinks = current && (
+    <>
+      {templeRoleAllows(current.role, "crowd.read") && (
+        <NavLink href={`/temples/${current.templeId}/today`}>{t("nav.operations")}</NavLink>
+      )}
+      {templeRoleAllows(current.role, "crowd.read") && (
+        <NavLink href={`/temples/${current.templeId}/crowd`}>{t("nav.crowd")}</NavLink>
+      )}
+      {templeRoleAllows(current.role, "checkin.perform") && (
+        <NavLink href={`/temples/${current.templeId}/scan`}>{t("nav.scan")}</NavLink>
+      )}
+      {templeRoleAllows(current.role, "bookings.read") && (
+        <NavLink href={`/temples/${current.templeId}/bookings`}>{t("nav.bookings")}</NavLink>
+      )}
+      {templeRoleAllows(current.role, "schedule.read") && (
+        <NavLink href={`/temples/${current.templeId}/schedule`}>{t("nav.schedule")}</NavLink>
+      )}
+      <NavLink href={`/temples/${current.templeId}/announcements`}>{t("nav.announcements")}</NavLink>
+      {templeRoleAllows(current.role, "content.edit") && (
+        <NavLink href={`/temples/${current.templeId}/content`}>{t("nav.content")}</NavLink>
+      )}
+      <NavLink href={`/temples/${current.templeId}/members`}>{t("nav.members")}</NavLink>
+      {templeRoleAllows(current.role, "reports.read") && (
+        <NavLink href={`/temples/${current.templeId}/reports`}>{t("reports.nav")}</NavLink>
+      )}
+      {templeRoleAllows(current.role, "audit.read") && (
+        <NavLink href={`/temples/${current.templeId}/audit`}>{t("nav.audit")}</NavLink>
+      )}
+    </>
+  );
+  const platformLinks = isPlatform && (
+    <>
+      <NavLink href="/admin/temples">{t("nav.temples")}</NavLink>
+      {platformRolesAllow(me.platformRoles, "platform.content.review") && (
+        <NavLink href="/admin/reviews">{t("nav.reviews")}</NavLink>
+      )}
+      {platformRolesAllow(me.platformRoles, "platform.requests.manage") && (
+        <NavLink href="/admin/temple-requests">{t("pilot.nav.requests")}</NavLink>
+      )}
+      <NavLink href="/admin/audit">{t("audit.platformTitle")}</NavLink>
+      {platformRolesAllow(me.platformRoles, "platform.system.read") && (
+        <NavLink href="/admin/system">{t("system.nav")}</NavLink>
+      )}
+    </>
+  );
+
+  const signOutButton = (
+    <Button
+      variant="secondary"
+      size="sm"
+      onClick={async () => {
+        await signOut();
+        await refresh();
+        router.replace("/sign-in");
+      }}
+    >
+      {t("common.signOut")}
+    </Button>
+  );
+
   return (
-    <div className="min-h-dvh">
-      <header className="border-b border-border bg-surface">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-3 px-4 py-3 sm:px-6">
-          <Link href="/" className="flex flex-col leading-tight">
-            <span className="font-serif text-lg">{t("common.productName")}</span>
-            <span className="text-xs font-semibold uppercase tracking-wider text-info">
+    <div className="min-h-dvh lg:grid lg:grid-cols-[16.5rem_minmax(0,1fr)]">
+      {/* Small screens: a bar with the name and a menu button. */}
+      <header className="sticky top-0 z-30 flex items-center justify-between gap-3 border-b border-border bg-background px-4 py-3 lg:hidden">
+        <Link href="/" className="flex items-center gap-2.5">
+          <Mark />
+          <span className="flex flex-col leading-tight">
+            <span className="font-serif text-lg whitespace-nowrap">{t("common.productName")}</span>
+            <span className="text-[0.7rem] font-semibold tracking-[0.12em] text-text-muted uppercase">
               {t("common.console")}
+            </span>
+          </span>
+        </Link>
+        <button
+          type="button"
+          aria-expanded={menuOpen}
+          aria-controls="console-nav"
+          onClick={() => {
+            setOpenedAt(pathname);
+            setMenuOpen((o) => !o);
+          }}
+          className="inline-flex min-h-11 items-center gap-2 rounded-md border border-border px-3 text-sm font-semibold hover:border-text/40"
+        >
+          <svg
+            aria-hidden="true"
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.8"
+          >
+            {menuOpen ? <path d="M6 6l12 12M18 6L6 18" /> : <path d="M4 7h16M4 12h16M4 17h16" />}
+          </svg>
+          {t("nav.menu")}
+        </button>
+      </header>
+
+      {/* Sidebar on large screens; the same panel opens from the menu button on small ones. */}
+      <div className="lg:border-r lg:border-border lg:bg-surface-muted">
+        <aside
+          id="console-nav"
+          className={cx(
+            "flex-col gap-6 border-border bg-surface-muted px-3 py-5 lg:sticky lg:top-0 lg:flex lg:h-dvh lg:overflow-y-auto",
+            menuOpen ? "flex border-b" : "hidden",
+          )}
+        >
+          <Link href="/" className="hidden items-center gap-2.5 px-3 lg:flex">
+            <Mark />
+            <span className="flex flex-col leading-tight">
+              <span className="font-serif text-lg whitespace-nowrap">{t("common.productName")}</span>
+              <span className="text-[0.7rem] font-semibold tracking-[0.12em] text-text-muted uppercase">
+                {t("common.console")}
+              </span>
             </span>
           </Link>
 
           {me.memberships.length > 0 && (
-            <label className="flex items-center gap-2 text-sm">
-              <span className="sr-only">{t("nav.switchTemple")}</span>
+            <label className="flex flex-col gap-1.5 px-3 text-sm">
+              <span className="text-[0.7rem] font-semibold tracking-[0.12em] text-text-muted uppercase">
+                {t("nav.switchTemple")}
+              </span>
               <select
-                className="min-h-10 rounded-md border border-border bg-surface px-2"
+                className="min-h-11 w-full rounded-md border border-border bg-surface px-2 text-sm font-medium"
                 value={current?.templeId ?? ""}
                 onChange={(e) => e.target.value && router.push(`/temples/${e.target.value}/members`)}
               >
@@ -86,66 +230,26 @@ export function AppShell({ children }: { children: ReactNode }) {
             </label>
           )}
 
-          <nav aria-label="Sections" className="flex flex-wrap gap-1">
-            <NavLink href="/">{t("nav.home")}</NavLink>
-            {current && templeRoleAllows(current.role, "crowd.read") && (
-              <NavLink href={`/temples/${current.templeId}/today`}>{t("nav.operations")}</NavLink>
-            )}
-            {current && templeRoleAllows(current.role, "crowd.read") && (
-              <NavLink href={`/temples/${current.templeId}/crowd`}>{t("nav.crowd")}</NavLink>
-            )}
-            {current && (
-              <NavLink href={`/temples/${current.templeId}/announcements`}>{t("nav.announcements")}</NavLink>
-            )}
-            {current && <NavLink href={`/temples/${current.templeId}/members`}>{t("nav.members")}</NavLink>}
-            {current && templeRoleAllows(current.role, "content.edit") && (
-              <NavLink href={`/temples/${current.templeId}/content`}>{t("nav.content")}</NavLink>
-            )}
-            {current && templeRoleAllows(current.role, "schedule.read") && (
-              <NavLink href={`/temples/${current.templeId}/schedule`}>{t("nav.schedule")}</NavLink>
-            )}
-            {current && templeRoleAllows(current.role, "checkin.perform") && (
-              <NavLink href={`/temples/${current.templeId}/scan`}>{t("nav.scan")}</NavLink>
-            )}
-            {current && templeRoleAllows(current.role, "bookings.read") && (
-              <NavLink href={`/temples/${current.templeId}/bookings`}>{t("nav.bookings")}</NavLink>
-            )}
-            {current && templeRoleAllows(current.role, "reports.read") && (
-              <NavLink href={`/temples/${current.templeId}/reports`}>{t("reports.nav")}</NavLink>
-            )}
-            {current && templeRoleAllows(current.role, "audit.read") && (
-              <NavLink href={`/temples/${current.templeId}/audit`}>{t("nav.audit")}</NavLink>
-            )}
-            {isPlatform && <NavLink href="/admin/temples">{t("nav.temples")}</NavLink>}
-            {platformRolesAllow(me.platformRoles, "platform.content.review") && (
-              <NavLink href="/admin/reviews">{t("nav.reviews")}</NavLink>
-            )}
-            {platformRolesAllow(me.platformRoles, "platform.requests.manage") && (
-              <NavLink href="/admin/temple-requests">{t("pilot.nav.requests")}</NavLink>
-            )}
-            {isPlatform && <NavLink href="/admin/audit">{t("audit.platformTitle")}</NavLink>}
-            {platformRolesAllow(me.platformRoles, "platform.system.read") && (
-              <NavLink href="/admin/system">{t("system.nav")}</NavLink>
-            )}
+          <nav aria-label="Sections" className="flex flex-col gap-5">
+            <div className="flex flex-col gap-0.5">
+              <NavLink href="/">{t("nav.home")}</NavLink>
+            </div>
+            {templeLinks && <NavGroup title={current?.templeName ?? ""}>{templeLinks}</NavGroup>}
+            {platformLinks && <NavGroup title={t("nav.platform")}>{platformLinks}</NavGroup>}
           </nav>
 
-          <div className="ml-auto flex items-center gap-3 text-sm">
-            <span className="hidden text-text-muted sm:inline">{me.email}</span>
-            <Button
-              variant="secondary"
-              size="sm"
-              onClick={async () => {
-                await signOut();
-                await refresh();
-                router.replace("/sign-in");
-              }}
-            >
-              {t("common.signOut")}
-            </Button>
+          <div className="mt-auto flex flex-col gap-3 border-t border-border px-3 pt-4 text-sm">
+            <span className="truncate text-text-muted" title={me.email}>
+              {me.email}
+            </span>
+            <div>{signOutButton}</div>
           </div>
-        </div>
-      </header>
-      <main className="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-8 sm:px-6">{children}</main>
+        </aside>
+      </div>
+
+      <main className="mx-auto flex w-full max-w-7xl min-w-0 flex-col gap-6 px-4 py-8 sm:px-6 lg:px-10 lg:py-10">
+        {children}
+      </main>
     </div>
   );
 }
