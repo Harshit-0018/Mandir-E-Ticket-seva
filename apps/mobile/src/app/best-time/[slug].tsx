@@ -71,7 +71,7 @@ export default function BestTimeScreen() {
         title={t("bestTime.title", { name })}
         subtitle={`${b.temple.city}, ${stateName(b.temple.stateCode, locale)}`}
       >
-        <Text style={{ color: c.onBrand, fontSize: 16, lineHeight: 23 }}>
+        <Text style={{ color: c.text, fontSize: 16, lineHeight: 23 }}>
           {b.crowd
             ? t("bestTime.introCrowd", {
                 weeks: b.crowd.weeks,
@@ -84,7 +84,7 @@ export default function BestTimeScreen() {
               })
             : t("bestTime.introNone", { name })}
         </Text>
-        {sim && <Text style={{ color: c.onBrand, fontWeight: "700" }}>{t("trip.simulated")}</Text>}
+        {sim && <Text style={{ color: c.text, fontWeight: "700" }}>{t("trip.simulated")}</Text>}
       </Hero>
 
       <View style={{ flexDirection: "row", gap: space.sm }}>

@@ -23,7 +23,7 @@ export function Text({ style, ...rest }: TextProps) {
   return <RNText {...rest} style={withFont(style as TextStyle)} />;
 }
 
-/** Dark earth band (ivory text) that opens a screen; the same colour as the website footer. */
+/** Screen opening, as on the website: a short brass rule, serif title and muted subtitle (no dark band). */
 export function Hero({
   title,
   subtitle,
@@ -35,16 +35,22 @@ export function Hero({
 }) {
   const c = useColors();
   return (
-    <View style={{ backgroundColor: c.brand, borderRadius: radius.lg, padding: space.lg + 4, gap: space.sm }}>
+    <View
+      style={{
+        borderBottomColor: c.border,
+        borderBottomWidth: StyleSheet.hairlineWidth,
+        paddingBottom: space.lg,
+        gap: space.sm,
+      }}
+    >
+      <View style={{ width: 28, height: 1, backgroundColor: c.accent }} />
       <RNText
         accessibilityRole="header"
-        style={withFont({ color: c.onBrand, fontSize: 26, lineHeight: 32, fontWeight: "500" }, "display")}
+        style={withFont({ color: c.text, fontSize: 30, lineHeight: 36, fontWeight: "500" }, "display")}
       >
         {title}
       </RNText>
-      {subtitle ? (
-        <Text style={{ color: c.onBrandMuted, fontSize: 16, lineHeight: 23 }}>{subtitle}</Text>
-      ) : null}
+      {subtitle ? <Text style={{ color: c.textMuted, fontSize: 16, lineHeight: 23 }}>{subtitle}</Text> : null}
       {children}
     </View>
   );

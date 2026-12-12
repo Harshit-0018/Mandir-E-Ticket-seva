@@ -8,11 +8,11 @@ import { API_URL } from "@/lib/api";
 import { safeReturn, sendOtp, verifyOtp } from "@/lib/client";
 import { splitLocale } from "@/lib/locale";
 import { useLocalePath, useT } from "@/lib/i18n-client";
+import { ui } from "@/lib/ui";
+import { TempleMark } from "@/components/temple-mark";
 
-const field =
-  "min-h-12 w-full rounded-xl border-2 border-border bg-surface px-4 text-base text-text focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30";
-const primary =
-  "min-h-12 rounded-xl bg-primary px-6 font-medium text-on-primary hover:brightness-95 disabled:opacity-60";
+const field = `${ui.field} aria-invalid:border-danger`;
+const primary = `${ui.btnPrimary} w-full`;
 
 function SignIn({ google }: { google: boolean }) {
   const t = useT();
@@ -35,6 +35,8 @@ function SignIn({ google }: { google: boolean }) {
       ? `${t("signin.googleFailed")}${googleReason ? ` ${t("signin.googleReason", { code: googleReason })}` : ""}`
       : null,
   );
+  // Problems with the email or the code are shown under that field; Google problems at the top.
+  const [fieldError, setFieldError] = useState<string | null>(null);
 
   /** Better Auth sends the browser to Google and back to `returnTo` (first-party cookie via /backend, ADR-038). */
   async function continueWithGoogle() {
@@ -68,23 +70,25 @@ function SignIn({ google }: { google: boolean }) {
     e?.preventDefault();
     setBusy(true);
     setError(null);
+    setFieldError(null);
     const status = await sendOtp(email.trim()).catch(() => 0);
     setBusy(false);
     if (status === 200) setStep("code");
-    else setError(status === 429 ? t("signin.tooMany") : t("signin.failed"));
+    else setFieldError(status === 429 ? t("signin.tooMany") : t("signin.failed"));
   }
 
   async function verify(e: FormEvent) {
     e.preventDefault();
     setBusy(true);
     setError(null);
+    setFieldError(null);
     const status = await verifyOtp(email.trim(), code.trim()).catch(() => 0);
     setBusy(false);
     if (status === 200) {
       router.replace(lp(splitLocale(returnTo).path));
       router.refresh();
     } else
-      setError(
+      setFieldError(
         status === 429
           ? t("signin.tooMany")
           : status === 400 || status === 401
@@ -93,99 +97,132 @@ function SignIn({ google }: { google: boolean }) {
       );
   }
 
+  const errorId = "signin-error";
   return (
-    <div className="mx-auto flex max-w-md flex-col gap-6 px-4 py-14 sm:px-6">
-      <header className="flex flex-col gap-2">
-        <h1 className="font-serif text-3xl font-bold sm:text-4xl">{t("signin.title")}</h1>
-        <p className="text-text-muted">{t("signin.subtitle")}</p>
-      </header>
-      {error && <Alert tone="error">{error}</Alert>}
-      {google && step === "email" && (
-        <>
-          <button
-            type="button"
-            onClick={() => void continueWithGoogle()}
-            disabled={busy}
-            className="min-h-13 rounded-xl border-2 border-border bg-surface px-6 text-lg font-semibold text-text shadow-card hover:border-primary disabled:opacity-60"
-          >
-            {t("signin.google")}
-          </button>
-          <p className="flex items-center gap-3 text-sm text-text-muted" role="presentation">
-            <span className="h-px flex-1 bg-border" />
-            {t("signin.or")}
-            <span className="h-px flex-1 bg-border" />
-          </p>
-        </>
-      )}
-      {step === "email" ? (
-        <form onSubmit={send} className="flex flex-col gap-4">
-          <div className="flex flex-col gap-1">
-            <label htmlFor="email" className="font-medium">
-              {t("signin.email")}
-            </label>
-            <input
-              id="email"
-              type="email"
-              required
-              autoComplete="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              className={field}
-            />
-          </div>
-          <button type="submit" disabled={busy} className={primary}>
-            {t("signin.sendCode")}
-          </button>
-        </form>
-      ) : (
-        <form onSubmit={verify} className="flex flex-col gap-4">
-          <p role="status">{t("signin.codeSent", { email })}</p>
-          <div className="flex flex-col gap-1">
-            <label htmlFor="code" className="font-medium">
-              {t("signin.code")}
-            </label>
-            <input
-              id="code"
-              inputMode="numeric"
-              autoComplete="one-time-code"
-              pattern="[0-9]{6}"
-              maxLength={6}
-              required
-              value={code}
-              onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))}
-              className={`${field} tracking-[0.4em]`}
-            />
-          </div>
-          <button type="submit" disabled={busy} className={primary}>
-            {t("signin.verify")}
-          </button>
-          <div className="flex flex-wrap gap-4 text-sm">
+    <div className="container-page grid gap-10 py-12 sm:py-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,28rem)] lg:items-start lg:gap-20">
+      <div className="flex flex-col gap-5 lg:pt-6">
+        <p className="eyebrow">{t("signin.eyebrow")}</p>
+        <h1 className="display-title text-4xl leading-tight sm:text-5xl">{t("signin.title")}</h1>
+        <p className="max-w-lg text-lg leading-relaxed text-text-muted">{t("signin.subtitle")}</p>
+        <ul className="mt-2 hidden flex-col gap-4 border-t border-border pt-6 sm:flex">
+          {(["signin.benefit1", "signin.benefit2", "signin.benefit3"] as const).map((k) => (
+            <li key={k} className="flex items-start gap-3">
+              <span aria-hidden="true" className="mt-2 h-px w-5 shrink-0 bg-accent" />
+              <span>{t(k)}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <div className="flex flex-col gap-5 rounded-lg border border-border bg-surface p-6 sm:p-8">
+        <span className="flex size-12 items-center justify-center rounded-full bg-surface-muted">
+          <TempleMark size={26} />
+        </span>
+        {error && <Alert tone="error">{error}</Alert>}
+        {google && step === "email" && (
+          <>
             <button
               type="button"
-              className="min-h-11 font-medium text-primary underline-offset-4 hover:underline"
-              onClick={() => void send()}
+              onClick={() => void continueWithGoogle()}
+              disabled={busy}
+              className={`${ui.btnSecondary} w-full`}
             >
-              {t("signin.resend")}
+              {t("signin.google")}
             </button>
-            <button
-              type="button"
-              className="min-h-11 font-medium text-primary underline-offset-4 hover:underline"
-              onClick={() => {
-                setStep("email");
-                setCode("");
-              }}
-            >
-              {t("signin.changeEmail")}
+            <p className="flex items-center gap-3 text-sm text-text-muted" role="presentation">
+              <span className="h-px flex-1 bg-border" />
+              {t("signin.or")}
+              <span className="h-px flex-1 bg-border" />
+            </p>
+          </>
+        )}
+        {step === "email" ? (
+          <form onSubmit={send} className="flex flex-col gap-4">
+            <div className="flex flex-col gap-1.5">
+              <label htmlFor="email" className={ui.label}>
+                {t("signin.email")}
+              </label>
+              <input
+                id="email"
+                type="email"
+                required
+                autoComplete="email"
+                value={email}
+                aria-invalid={fieldError ? true : undefined}
+                aria-describedby={fieldError ? errorId : "email-hint"}
+                onChange={(e) => setEmail(e.target.value)}
+                className={field}
+              />
+              {fieldError ? (
+                <p id={errorId} role="alert" className="text-sm font-medium text-danger">
+                  {fieldError}
+                </p>
+              ) : (
+                <p id="email-hint" className={ui.hint}>
+                  {t("signin.newHere")}
+                </p>
+              )}
+            </div>
+            <button type="submit" disabled={busy} className={primary}>
+              {busy ? t("signin.sending") : t("signin.sendCode")}
             </button>
-          </div>
-        </form>
-      )}
-      <p className="text-sm text-text-muted">
-        {t("signin.privacy")}{" "}
-        <Link href={lp("/privacy")} className="font-medium text-primary underline-offset-4 hover:underline">
-          {t("footer.privacy")}
-        </Link>
-      </p>
+          </form>
+        ) : (
+          <form onSubmit={verify} className="flex flex-col gap-4">
+            <p role="status" className="rounded-md bg-surface-muted px-4 py-3 text-sm">
+              {t("signin.codeSent", { email })}
+            </p>
+            <div className="flex flex-col gap-1.5">
+              <label htmlFor="code" className={ui.label}>
+                {t("signin.code")}
+              </label>
+              <input
+                id="code"
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                pattern="[0-9]{6}"
+                maxLength={6}
+                required
+                value={code}
+                aria-invalid={fieldError ? true : undefined}
+                aria-describedby={fieldError ? errorId : undefined}
+                onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))}
+                className={`${field} text-center font-serif text-2xl tracking-[0.5em]`}
+              />
+              {fieldError && (
+                <p id={errorId} role="alert" className="text-sm font-medium text-danger">
+                  {fieldError}
+                </p>
+              )}
+            </div>
+            <button type="submit" disabled={busy} className={primary}>
+              {busy ? t("signin.checking") : t("signin.verify")}
+            </button>
+            <div className="flex flex-wrap justify-between gap-x-4 text-sm">
+              <button type="button" className={`${ui.link} min-h-11`} onClick={() => void send()}>
+                {t("signin.resend")}
+              </button>
+              <button
+                type="button"
+                className={`${ui.link} min-h-11`}
+                onClick={() => {
+                  setStep("email");
+                  setCode("");
+                  setFieldError(null);
+                }}
+              >
+                {t("signin.changeEmail")}
+              </button>
+            </div>
+          </form>
+        )}
+        <p className="border-t border-border pt-4 text-sm text-text-muted">
+          {t("signin.privacy")}{" "}
+          <Link href={lp("/privacy")} className={ui.link}>
+            {t("footer.privacy")}
+          </Link>
+        </p>
+      </div>
     </div>
   );
 }

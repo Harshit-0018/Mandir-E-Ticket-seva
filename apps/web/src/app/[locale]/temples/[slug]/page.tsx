@@ -14,10 +14,12 @@ import { FestivalCard } from "@/components/festival-card";
 import { TempleLiveProvider } from "@/components/temple-live";
 import { ProvenanceNote } from "@/components/provenance-note";
 import { TempleCard } from "@/components/temple-card";
+import { TempleMark } from "@/components/temple-mark";
 import { getNearby, getTemple } from "@/lib/catalog";
 import { formatDate, formatTime } from "@/lib/format";
 import { getUpcomingFestivals, istToday } from "@/lib/festivals";
 import { getI18n } from "@/lib/i18n";
+import { ui } from "@/lib/ui";
 import { languageAlternates, stateName } from "@/lib/locale";
 
 // Rendered per request (CSP nonce, ADR-043); the profile data itself is cached by fetch and refreshed when
@@ -72,9 +74,9 @@ function Section({ id, title, children }: { id: string; title: string; children:
   return (
     <section
       aria-labelledby={`${id}-heading`}
-      className="rounded-2xl border border-border/70 bg-surface shadow-card p-5 sm:p-6"
+      className="rounded-lg border border-border bg-surface p-5 sm:p-7"
     >
-      <h2 id={`${id}-heading`} className="mb-3 text-2xl font-bold">
+      <h2 id={`${id}-heading`} className="mb-4 text-2xl">
         {title}
       </h2>
       {children}
@@ -98,10 +100,10 @@ function SideSection({
     <details
       id={id}
       open={open}
-      className="group rounded-2xl border border-border/70 bg-surface shadow-card [&_summary::-webkit-details-marker]:hidden"
+      className="group rounded-lg border border-border bg-surface [&_summary::-webkit-details-marker]:hidden"
     >
-      <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 rounded-2xl px-5 font-serif text-xl font-bold hover:bg-accent-soft/60">
-        <h2 className="text-xl font-bold">{title}</h2>
+      <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 rounded-lg px-5 hover:bg-surface-muted">
+        <h2 className="text-xl">{title}</h2>
         <svg
           aria-hidden="true"
           width="20"
@@ -186,7 +188,7 @@ export default async function TemplePage({ params, searchParams }: Props) {
 
   return (
     <TempleLiveProvider slug={temple.slug}>
-      <article className="mx-auto flex w-full max-w-[96rem] lg:px-10 flex-col gap-8 px-4 py-8 sm:px-6 sm:py-10">
+      <article className="container-page flex flex-col gap-8 py-8 sm:py-12">
         {!isDemo && (
           <script
             type="application/ld+json"
@@ -200,30 +202,52 @@ export default async function TemplePage({ params, searchParams }: Props) {
         <AnnouncementsBanner />
         <CrowdAlerts />
 
-        <header className="grid gap-6 rounded-3xl bg-brand p-6 text-on-brand sm:p-10 lg:grid-cols-[3fr_2fr] lg:items-center">
-          <div className="flex flex-col gap-3">
-            <p className="text-sm text-on-brand-muted">
-              <Link
-                href={lp("/temples")}
-                className="underline-offset-4 hover:underline focus-visible:outline-accent"
-              >
-                {t("web.navTemples")}
-              </Link>{" "}
-              ›{" "}
-              <Link
-                href={lp(`/temples?state=${d.location.stateCode}`)}
-                className="underline-offset-4 hover:underline focus-visible:outline-accent"
-              >
-                {stateName(d.location.stateCode, locale)}
-              </Link>
-            </p>
-            <h1 className="text-4xl font-extrabold leading-tight sm:text-5xl" lang={contentLang}>
+        <header className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:items-center lg:gap-14">
+          <div className="flex flex-col gap-4">
+            <nav aria-label={t("web.breadcrumb")} className="text-sm text-text-muted">
+              <ol className="flex flex-wrap items-center gap-1.5">
+                <li>
+                  <Link href={lp("/temples")} className="underline-offset-4 hover:text-text hover:underline">
+                    {t("web.navTemples")}
+                  </Link>
+                  <span aria-hidden="true"> /</span>
+                </li>
+                <li>
+                  <Link
+                    href={lp(`/temples?state=${d.location.stateCode}`)}
+                    className="underline-offset-4 hover:text-text hover:underline"
+                  >
+                    {stateName(d.location.stateCode, locale)}
+                  </Link>
+                </li>
+              </ol>
+            </nav>
+            {d.deities.length > 0 && (
+              <p className="eyebrow" lang={contentLang}>
+                <span className="sr-only">{t("temple.deities")}: </span>
+                {d.deities.join(" · ")}
+              </p>
+            )}
+            <h1 className="display-title text-4xl leading-[1.1] sm:text-5xl" lang={contentLang}>
               {texts.name}
             </h1>
-            <p className="text-lg text-on-brand-muted" lang={contentLang}>
+            <p className="text-lg leading-relaxed text-text-muted" lang={contentLang}>
               {texts.shortDescription}
             </p>
-            <p>
+            <p className="flex items-center gap-2 text-sm font-medium">
+              <svg
+                aria-hidden="true"
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                className="shrink-0 text-primary"
+              >
+                <path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z" />
+                <circle cx="12" cy="10" r="2.3" />
+              </svg>
               {[
                 d.location.city,
                 d.location.district === d.location.city ? null : d.location.district,
@@ -232,109 +256,102 @@ export default async function TemplePage({ params, searchParams }: Props) {
                 .filter(Boolean)
                 .join(", ")}
             </p>
-            {d.deities.length > 0 && (
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="sr-only">{t("temple.deities")}:</span>
-                {d.deities.map((deity) => (
-                  <span
-                    key={deity}
-                    className="inline-flex items-center rounded-full bg-accent px-3 py-1 text-sm font-semibold text-on-accent"
-                  >
-                    {deity}
-                  </span>
-                ))}
-              </div>
-            )}
 
             {bookable && (
               <div className="mt-2 flex flex-wrap gap-3">
-                <Link
-                  href={lp(`/temples/${temple.slug}?tab=book`)}
-                  scroll={false}
-                  className="inline-flex min-h-12 items-center rounded-xl bg-accent px-5 font-semibold text-on-accent hover:brightness-105 focus-visible:outline-on-brand"
-                >
+                <Link href={lp(`/temples/${temple.slug}?tab=book`)} scroll={false} className={ui.btnPrimary}>
                   {t("temple.tabBook")}
                 </Link>
                 <Link
                   href={lp(`/temples/${temple.slug}?tab=crowd`)}
                   scroll={false}
-                  className="inline-flex min-h-12 items-center rounded-xl border-2 border-on-brand/40 px-5 font-semibold text-on-brand hover:border-accent focus-visible:outline-accent"
+                  className={ui.btnSecondary}
                 >
                   {t("crowd.title")}
                 </Link>
               </div>
             )}
             {temple.bookingMode === "EXTERNAL_OFFICIAL" && d.links.officialBookingUrl && (
-              <div className="mt-2 flex flex-col gap-2 rounded-2xl border border-on-brand/30 p-4">
+              <div className="mt-2 flex flex-col gap-3 rounded-lg border border-border bg-surface-muted p-4">
                 <a
                   href={d.links.officialBookingUrl}
                   target="_blank"
                   rel="noopener noreferrer external"
-                  className="inline-flex min-h-12 w-fit items-center gap-2 rounded-xl bg-accent px-5 font-semibold text-on-accent hover:brightness-105 focus-visible:outline-on-brand"
+                  className={`${ui.btnPrimary} w-fit`}
                 >
                   {t("temple.bookOfficial")}
                   <span aria-hidden="true">↗</span>
                   <span className="sr-only"> (opens in a new tab)</span>
                 </a>
-                <p className="text-sm text-on-brand">{t("temple.bookOfficialNote")}</p>
+                <p className="text-sm">{t("temple.bookOfficialNote")}</p>
               </div>
             )}
             {temple.bookingMode === "INFO_ONLY" && (
-              <p className="mt-2 rounded-2xl border border-on-brand/30 p-4 text-sm">
+              <p className="mt-2 rounded-lg border border-border bg-surface-muted p-4 text-sm">
                 {t("temple.infoOnlyNote")}
               </p>
             )}
-            <div className="mt-1 flex flex-wrap gap-2">
+            <p className="flex flex-wrap gap-x-5 gap-y-1">
               <Link
                 href={lp(`/temples/${temple.slug}/best-time-to-visit`)}
-                className="inline-flex min-h-11 items-center rounded-xl border-2 border-on-brand/40 px-4 font-semibold text-on-brand hover:border-accent focus-visible:outline-accent"
+                className={`${ui.link} inline-flex min-h-11 items-center`}
               >
-                {t("bestTime.link")}
+                {t("bestTime.link")} <span aria-hidden="true">&nbsp;→</span>
               </Link>
               <Link
                 href={lp(`/trip-planner?temples=${temple.slug}`)}
-                className="inline-flex min-h-11 items-center rounded-xl border-2 border-on-brand/40 px-4 font-semibold text-on-brand hover:border-accent focus-visible:outline-accent"
+                className={`${ui.link} inline-flex min-h-11 items-center`}
               >
-                {t("trip.addToTrip")}
+                {t("trip.addToTrip")} <span aria-hidden="true">&nbsp;→</span>
               </Link>
-            </div>
+            </p>
           </div>
 
-          {image && (
+          {image ? (
             <figure className="flex flex-col gap-2">
-              <div className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-surface-muted">
+              <div className="relative aspect-[4/3] overflow-hidden rounded-lg bg-surface-muted">
                 <Image
                   src={image.url}
                   alt={image.alt}
                   fill
                   priority
-                  sizes="(min-width: 1024px) 40vw, 100vw"
+                  sizes="(min-width: 1024px) 45vw, 100vw"
                   className="object-cover"
                 />
               </div>
-              <figcaption className="text-xs text-on-brand-muted">
+              <figcaption className="text-xs text-text-muted">
                 <a
                   href={image.sourcePageUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="underline-offset-2 hover:underline focus-visible:outline-accent"
+                  className="underline-offset-2 hover:underline"
                 >
                   {t("temple.photoCredit", { credit: image.credit, licence: image.licence })}
                 </a>
               </figcaption>
             </figure>
+          ) : (
+            <div
+              aria-hidden="true"
+              className="hidden aspect-[4/3] items-center justify-center rounded-lg border border-border bg-surface-muted lg:flex"
+            >
+              <TempleMark size={72} className="text-text-muted/50" />
+            </div>
           )}
         </header>
 
-        <nav aria-label={t("temple.sections")} className="-mx-1 overflow-x-auto px-1 pb-1">
-          <ul className="flex w-max gap-2 rounded-2xl border border-border bg-surface p-1.5 shadow-card">
+        <nav
+          aria-label={t("temple.sections")}
+          className="-mx-4 overflow-x-auto border-b border-border px-4 sm:mx-0 sm:px-0"
+        >
+          <ul className="flex w-max gap-6 sm:gap-8">
             {tabs.map((tb) => (
               <li key={tb.key}>
                 <Link
                   href={lp(`/temples/${temple.slug}${tb.key === "about" ? "" : `?tab=${tb.key}`}`)}
                   scroll={false}
                   aria-current={tb.key === tab ? "page" : undefined}
-                  className="inline-flex min-h-11 items-center whitespace-nowrap rounded-xl px-4 font-semibold text-text-muted hover:bg-accent-soft hover:text-text aria-[current=page]:bg-primary aria-[current=page]:text-on-primary"
+                  className={ui.tab}
                 >
                   {tb.label}
                 </Link>
@@ -343,7 +360,7 @@ export default async function TemplePage({ params, searchParams }: Props) {
           </ul>
         </nav>
 
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_22rem] xl:grid-cols-[minmax(0,1fr)_24rem]">
+        <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_22rem] xl:grid-cols-[minmax(0,1fr)_24rem]">
           <div className="flex min-w-0 flex-col gap-6">
             {tab === "about" && (
               <>
@@ -406,7 +423,7 @@ export default async function TemplePage({ params, searchParams }: Props) {
                         href={d.links.officialBookingUrl}
                         target="_blank"
                         rel="noopener noreferrer external"
-                        className="inline-flex min-h-12 w-fit items-center gap-2 rounded-xl bg-primary px-5 font-semibold text-on-primary hover:brightness-95"
+                        className={`${ui.btnPrimary} w-fit`}
                       >
                         {t("temple.bookOfficial")}
                         <span aria-hidden="true">↗</span>

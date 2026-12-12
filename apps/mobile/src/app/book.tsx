@@ -273,7 +273,7 @@ export default function BookScreen() {
       {!waiting && !full && <StepBar current={hold && !expired ? 2 : 1} labels={stepLabels} />}
       {slot.temple.bookingMode === "DEMO" && <Notice>{t("book.demoNotice")}</Notice>}
       <Hero title={slot.darshanType.name} subtitle={`${slot.temple.name} · ${when}`}>
-        <Small style={{ color: c.onBrandMuted }}>
+        <Small style={{ color: c.textMuted }}>
           {t("avail.duration", { minutes: slot.darshanType.durationMinutes })}
           {price > 0 ? ` · ${t("book.priceEach", { amount: formatRupees(price, locale) })}` : ""}
         </Small>

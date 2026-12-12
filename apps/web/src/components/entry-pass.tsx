@@ -49,7 +49,7 @@ export function EntryPass({
   return (
     <section
       aria-labelledby="pass-heading"
-      className="flex flex-col items-center gap-3 rounded-lg border-2 border-primary/40 bg-surface p-5 text-center sm:p-6"
+      className="flex flex-col items-center gap-3 rounded-lg border border-primary/40 bg-surface p-5 text-center sm:p-6"
     >
       <h2 id="pass-heading" className="text-xl font-semibold">
         {t("pass.title")}

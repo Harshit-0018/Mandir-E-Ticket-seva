@@ -2,11 +2,15 @@ import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
 import type { TempleSummary } from "@mds/contracts";
-import { Badge } from "@mds/ui-web";
 import { CrowdPill } from "@/components/crowd-pill";
+import { TempleMark } from "@/components/temple-mark";
 import { getI18n } from "@/lib/i18n";
 import { stateName } from "@/lib/locale";
 
+/**
+ * Temple result card: photo (4:3, or a quiet drawing when there is none), place, name, deities, a short
+ * description and, where it exists, the crowd reading with its label. The whole card is one link.
+ */
 export async function TempleCard({
   temple,
   headingLevel = 3,
@@ -21,51 +25,61 @@ export async function TempleCard({
   const { t, lp, locale } = await getI18n();
   // Temple content is English-only for now; mark it so screen readers pronounce it correctly.
   const contentLang = locale === "en" ? undefined : "en";
+  const media = `relative shrink-0 overflow-hidden bg-surface-muted ${list ? "aspect-[4/3] sm:aspect-auto sm:w-64" : "aspect-[4/3]"}`;
   return (
     <article
-      className={`group relative flex h-full overflow-hidden ${list ? "flex-col sm:flex-row" : "flex-col"} rounded-2xl border border-border/70 bg-surface shadow-card transition-[box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:shadow-lift focus-within:shadow-lift motion-reduce:transform-none`}
+      className={`group relative flex h-full overflow-hidden rounded-lg border border-border bg-surface transition-colors hover:border-primary/50 focus-within:border-primary ${list ? "flex-col sm:flex-row" : "flex-col"}`}
     >
       {temple.image ? (
-        <div className={`relative aspect-[16/10] shrink-0 bg-surface-muted ${list ? "sm:w-72" : ""}`}>
+        <div className={media}>
           <Image
             src={temple.image.url}
             alt={temple.image.alt}
             fill
-            sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
-            className="object-cover"
+            sizes={
+              list
+                ? "(min-width: 640px) 16rem, 100vw"
+                : "(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw"
+            }
+            className="object-cover transition-transform duration-500 group-hover:scale-[1.02] motion-reduce:transform-none"
           />
         </div>
       ) : (
-        <div
-          aria-hidden="true"
-          className={`flex aspect-[16/10] shrink-0 items-center justify-center bg-brand font-serif text-5xl text-accent ${list ? "sm:w-72" : ""}`}
-        >
-          ॐ
+        <div aria-hidden="true" className={`${media} flex items-center justify-center`}>
+          <TempleMark size={44} className="text-text-muted/60" />
         </div>
       )}
-      <div className="flex flex-1 flex-col gap-2 p-4">
-        <div className="flex flex-wrap gap-2">
-          {temple.bookingMode === "DEMO" && <Badge tone="warning">{t("search.demoBadge")}</Badge>}
+      <div className="flex flex-1 flex-col gap-1.5 p-4 sm:p-5">
+        <p className="text-xs font-semibold tracking-[0.08em] text-text-muted uppercase">
+          {temple.city}, {stateName(temple.stateCode, locale)}
           {temple.distanceKm !== null && (
-            <Badge>{t("search.kmAway", { km: temple.distanceKm.toFixed(1) })}</Badge>
+            <span className="tracking-normal normal-case">
+              {" · "}
+              {t("search.kmAway", { km: temple.distanceKm.toFixed(1) })}
+            </span>
           )}
-        </div>
-        <Heading className="font-serif text-xl font-bold leading-snug">
+        </p>
+        <Heading className="font-serif text-xl leading-snug">
           <Link
             href={lp(`/temples/${temple.slug}`)}
             lang={contentLang}
-            className="after:absolute after:inset-0 focus:outline-none"
+            className="after:absolute after:inset-0 group-hover:text-primary focus:outline-none"
           >
             {temple.name}
           </Link>
         </Heading>
-        <p className="text-sm text-text-muted">
-          {temple.city}, {stateName(temple.stateCode, locale)}
-        </p>
-        <p className="line-clamp-3 text-sm" lang={contentLang}>
+        {temple.deities.length > 0 && (
+          <p className="text-sm text-text-muted" lang={contentLang}>
+            {temple.deities.slice(0, 3).join(" · ")}
+          </p>
+        )}
+        <p className="line-clamp-2 text-sm leading-relaxed" lang={contentLang}>
           {temple.shortDescription}
         </p>
-        <div className="mt-auto pt-1">
+        <div className="mt-auto flex flex-col gap-2 pt-2">
+          {temple.bookingMode === "DEMO" && (
+            <p className="text-sm font-medium text-warning">{t("search.demoBadge")}</p>
+          )}
           <Suspense fallback={null}>
             <CrowdPill slug={temple.slug} />
           </Suspense>

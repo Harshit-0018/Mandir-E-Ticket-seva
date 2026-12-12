@@ -155,7 +155,7 @@ export function DarshanAvailability({ slug, isDemo }: { slug: string; isDemo: bo
     <section
       id="book"
       aria-labelledby="availability-heading"
-      className="min-w-0 scroll-mt-24 rounded-2xl border border-border/70 bg-surface shadow-card p-5 sm:p-6"
+      className="min-w-0 scroll-mt-24 rounded-lg border border-border bg-surface p-5 sm:p-6"
     >
       <h2 id="availability-heading" className="text-xl font-semibold">
         {t("avail.title")}
@@ -175,7 +175,7 @@ export function DarshanAvailability({ slug, isDemo }: { slug: string; isDemo: bo
           <button
             type="button"
             onClick={retry}
-            className="min-h-11 rounded-xl border-2 border-border bg-surface px-4 font-medium hover:bg-surface-muted"
+            className="min-h-11 rounded-md border border-border bg-surface px-4 font-medium hover:bg-surface-muted"
           >
             {t("avail.retry")}
           </button>
@@ -350,7 +350,7 @@ export function DarshanAvailability({ slug, isDemo }: { slug: string; isDemo: bo
                         aria-label={t("avail.bookSlot", {
                           time: `${formatTime(s.localStart)} – ${formatTime(s.localEnd === "24:00" ? "00:00" : s.localEnd)}`,
                         })}
-                        className="mt-2 inline-flex min-h-10 items-center justify-center rounded-xl bg-primary px-3 text-sm font-medium text-on-primary hover:brightness-95"
+                        className="mt-2 inline-flex min-h-10 items-center justify-center rounded-md bg-primary px-3 text-sm font-medium text-on-primary hover:bg-primary-hover"
                       >
                         {t("avail.book")}
                       </Link>
@@ -361,7 +361,7 @@ export function DarshanAvailability({ slug, isDemo }: { slug: string; isDemo: bo
                         aria-label={t("avail.waitSlot", {
                           time: `${formatTime(s.localStart)} – ${formatTime(s.localEnd === "24:00" ? "00:00" : s.localEnd)}`,
                         })}
-                        className="mt-2 inline-flex min-h-10 items-center justify-center rounded-xl border-2 border-border bg-surface px-3 text-sm font-medium text-text hover:bg-surface-muted"
+                        className="mt-2 inline-flex min-h-10 items-center justify-center rounded-md border border-border bg-surface px-3 text-sm font-medium text-text hover:bg-surface-muted"
                       >
                         {t("avail.wait")}
                       </Link>

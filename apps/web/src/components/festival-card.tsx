@@ -45,7 +45,7 @@ export function FestivalCard({
   return (
     <article
       className={cx(
-        "flex h-full gap-4 rounded-xl border bg-surface p-4 sm:p-5",
+        "flex h-full gap-4 rounded-md border bg-surface p-4 sm:p-5",
         when.past ? "border-border opacity-75" : "border-border hover:border-primary/50",
       )}
     >

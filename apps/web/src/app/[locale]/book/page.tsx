@@ -12,6 +12,7 @@ import { api, problemText, useAccount } from "@/lib/client";
 import { formatTime } from "@/lib/format";
 import { loadCheckout, type RazorpayResponse } from "@/lib/razorpay";
 import { useLocale, useLocalePath, useT } from "@/lib/i18n-client";
+import { ui } from "@/lib/ui";
 
 const dateFmt = new Intl.DateTimeFormat("en-IN", {
   weekday: "long",
@@ -19,12 +20,9 @@ const dateFmt = new Intl.DateTimeFormat("en-IN", {
   month: "long",
   timeZone: "UTC",
 });
-const field =
-  "min-h-12 w-full rounded-xl border-2 border-border bg-surface px-3 text-base text-text focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30 disabled:opacity-60";
-const primary =
-  "min-h-14 rounded-xl bg-primary px-8 text-lg font-semibold text-on-primary shadow-card hover:brightness-95 disabled:opacity-60";
-const secondary =
-  "min-h-12 rounded-xl border-2 border-border bg-surface px-5 font-medium hover:bg-surface-muted disabled:opacity-60";
+const field = `${ui.field} aria-invalid:border-danger`;
+const primary = `${ui.btnPrimary} min-h-14 px-8 text-lg`;
+const secondary = ui.btnSecondary;
 const HOLD_KEY = "mds.hold";
 
 /** One idempotency key per intended action: reused if the same submission is retried, renewed after success. */
@@ -353,22 +351,24 @@ function Book() {
 
       <section
         aria-labelledby="slot-heading"
-        className="rounded-3xl bg-brand p-6 text-on-brand shadow-lift sm:p-8"
+        className="flex flex-col gap-2 rounded-lg border border-border border-l-4 border-l-primary bg-surface p-6 sm:p-7"
       >
-        <p className="text-sm font-medium text-on-brand-muted">{slot.temple.name}</p>
-        <h2 id="slot-heading" className="text-3xl font-bold">
+        <p className="eyebrow">{slot.temple.name}</p>
+        <h2 id="slot-heading" className="text-3xl leading-tight">
           {slot.darshanType.name}
         </h2>
-        <p className="mt-2 text-lg">{when}</p>
-        {slot.darshanType.description && <p className="mt-2 text-sm">{slot.darshanType.description}</p>}
-        <p className="mt-2 text-sm text-on-brand-muted">
-          {t("avail.duration", { minutes: slot.darshanType.durationMinutes })}
-        </p>
-        {price > 0 && (
-          <p className="mt-3 inline-flex rounded-full bg-accent px-3 py-1 text-sm font-semibold text-on-accent">
-            {t("book.priceEach", { amount: formatRupees(price, locale) })}
-          </p>
+        <p className="text-lg font-medium">{when}</p>
+        {slot.darshanType.description && (
+          <p className="text-sm text-text-muted">{slot.darshanType.description}</p>
         )}
+        <p className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-text-muted">
+          <span>{t("avail.duration", { minutes: slot.darshanType.durationMinutes })}</span>
+          {price > 0 && (
+            <span className="font-semibold text-text">
+              {t("book.priceEach", { amount: formatRupees(price, locale) })}
+            </span>
+          )}
+        </p>
       </section>
       {price > 0 && payEnabled === false && <Alert tone="info">{t("book.paymentsOff")}</Alert>}
 
@@ -386,7 +386,7 @@ function Book() {
       {!hold && waiting ? (
         <section
           aria-labelledby="waiting-heading"
-          className="flex flex-col gap-3 rounded-2xl border border-border/70 bg-surface shadow-card p-5 sm:p-6"
+          className="flex flex-col gap-3 rounded-lg border border-border bg-surface p-5 sm:p-6"
         >
           <h2 id="waiting-heading" className="text-lg font-semibold">
             {t("waitlist.joinedTitle")}
@@ -408,7 +408,7 @@ function Book() {
         <form
           onSubmit={joinWaitlist}
           aria-labelledby="full-heading"
-          className="flex flex-col gap-4 rounded-2xl border border-border/70 bg-surface shadow-card p-5 sm:p-6"
+          className="flex flex-col gap-4 rounded-lg border border-border bg-surface p-5 sm:p-6"
         >
           <h2 id="full-heading" className="text-lg font-semibold">
             {t("waitlist.fullTitle")}
@@ -428,7 +428,7 @@ function Book() {
       ) : !hold ? (
         <form
           onSubmit={takeHold}
-          className="flex flex-col gap-4 rounded-2xl border border-border/70 bg-surface shadow-card p-5 sm:p-6"
+          className="flex flex-col gap-4 rounded-lg border border-border bg-surface p-5 sm:p-6"
         >
           <PaxStepper
             id="pax"
@@ -443,7 +443,7 @@ function Book() {
           </button>
         </form>
       ) : expired ? (
-        <div className="flex flex-col gap-4 rounded-2xl border border-border/70 bg-surface shadow-card p-5 sm:p-6">
+        <div className="flex flex-col gap-4 rounded-lg border border-border bg-surface p-5 sm:p-6">
           <Alert tone="info">{t("book.expired")}</Alert>
           <button
             type="button"
@@ -461,12 +461,14 @@ function Book() {
       ) : (
         <form
           onSubmit={confirm}
-          className="flex flex-col gap-5 rounded-2xl border border-border/70 bg-surface shadow-card p-5 sm:p-6"
+          className="flex flex-col gap-5 rounded-lg border border-border bg-surface p-5 sm:p-6"
         >
-          <div role="timer" aria-live="off" className="flex flex-col gap-2 rounded-2xl bg-accent-soft p-4">
-            <p className="font-serif text-2xl font-bold tabular-nums">
-              {t("book.heldFor", { time: mmss(left) })}
-            </p>
+          <div
+            role="timer"
+            aria-live="off"
+            className="flex flex-col gap-2 rounded-md border border-border bg-surface-muted p-4"
+          >
+            <p className="font-serif text-2xl tabular-nums">{t("book.heldFor", { time: mmss(left) })}</p>
             <span aria-hidden="true" className="h-2 overflow-hidden rounded-full bg-surface">
               <span
                 className="block h-full rounded-full bg-primary transition-[width] duration-1000"
@@ -516,7 +518,7 @@ function Book() {
             {people.map((p, i) => (
               <div
                 key={i}
-                className="grid gap-3 rounded-2xl border border-border bg-background p-4 sm:grid-cols-[2fr_1fr]"
+                className="grid gap-3 rounded-lg border border-border bg-background p-4 sm:grid-cols-[2fr_1fr]"
               >
                 <div className="flex flex-col gap-1">
                   <label htmlFor={`name-${i}`} className="text-sm font-medium">
@@ -578,7 +580,7 @@ function Book() {
             </Link>
           </fieldset>
           {hold.amountPaise > 0 && (
-            <div className="flex flex-col gap-1 rounded-xl border-2 border-dashed border-border p-4">
+            <div className="flex flex-col gap-1 rounded-md border border-dashed border-border p-4">
               <p className="text-lg font-semibold">
                 {t("book.total", { amount: formatRupees(hold.amountPaise, locale) })}
               </p>
@@ -623,7 +625,7 @@ export default function BookPage() {
   const t = useT();
   return (
     <div className="mx-auto flex max-w-3xl flex-col gap-6 px-4 py-10 sm:px-6">
-      <h1 className="font-serif text-3xl font-bold sm:text-4xl">{t("book.title")}</h1>
+      <h1 className="font-serif text-3xl sm:text-4xl">{t("book.title")}</h1>
       <Suspense>
         <Book />
       </Suspense>

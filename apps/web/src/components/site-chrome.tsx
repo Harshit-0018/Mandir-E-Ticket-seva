@@ -3,6 +3,7 @@ import { AccountNav } from "@/components/account-nav";
 import { LanguageSwitch } from "@/components/language-switch";
 import { MainNav } from "@/components/main-nav";
 import { MobileMenu } from "@/components/mobile-menu";
+import { TempleMark } from "@/components/temple-mark";
 import { ThemeSwitch } from "@/components/theme-switch";
 import { cookies } from "next/headers";
 import { parseTheme, THEME_COOKIE } from "@/lib/theme";
@@ -15,19 +16,7 @@ export async function SiteHeader() {
     <header className="sticky top-0 z-40 border-b border-border bg-background print:static">
       <div className="container-page relative flex min-h-[4.5rem] items-center gap-3 py-2 xl:gap-6">
         <Link href={lp("/")} className="mr-auto flex min-h-11 min-w-0 items-center gap-2.5 xl:mr-0">
-          <svg
-            aria-hidden="true"
-            width="30"
-            height="30"
-            viewBox="0 0 32 32"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.5"
-            className="shrink-0 text-primary"
-          >
-            <path d="M16 3v3.5M10.5 28V15.5L16 7l5.5 8.5V28M5 28h22M13.5 28v-4.5a2.5 2.5 0 0 1 5 0V28" />
-            <path d="M8 28v-6l2.5-3M24 28v-6l-2.5-3" />
-          </svg>
+          <TempleMark />
           <span className="font-serif text-lg leading-[1.1] font-medium tracking-[-0.01em] text-text sm:text-[1.4rem] sm:leading-none">
             {t("common.productName")}
           </span>

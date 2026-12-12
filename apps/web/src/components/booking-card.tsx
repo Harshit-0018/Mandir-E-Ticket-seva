@@ -72,11 +72,11 @@ export function DateBlock({ localDate, locale }: { localDate: string; locale: Lo
   return (
     <span
       aria-hidden="true"
-      className="flex w-20 shrink-0 flex-col items-center justify-center rounded-2xl bg-brand py-3 text-on-brand"
+      className="flex w-20 shrink-0 flex-col items-center justify-center gap-0.5 rounded-md border border-border bg-surface-muted py-3 text-text"
     >
-      <span className="text-xs font-semibold uppercase text-accent">{parts.month}</span>
-      <span className="font-serif text-4xl font-bold leading-none">{parts.day}</span>
-      <span className="text-xs text-on-brand-muted">{parts.weekday}</span>
+      <span className="text-xs font-semibold tracking-wide text-primary uppercase">{parts.month}</span>
+      <span className="font-serif text-4xl leading-none">{parts.day}</span>
+      <span className="text-xs text-text-muted">{parts.weekday}</span>
     </span>
   );
 }
