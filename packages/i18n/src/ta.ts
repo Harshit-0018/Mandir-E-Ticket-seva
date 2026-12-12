@@ -80,6 +80,7 @@ export const ta: Partial<Record<MessageKey, string>> = {
   "nav.menu": "பட்டியல்",
   "nav.platform": "தளம்",
   "bookings.tabShort": "முன்பதிவுகள்",
+  "app.temple": "கோயில்",
   "web.menu": "பட்டியல்",
   "web.home": "முகப்புப் பக்கம்",
   "web.trustTitle": "நீங்கள் நம்பக்கூடியவை",

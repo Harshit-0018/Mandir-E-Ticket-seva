@@ -10,8 +10,8 @@
 
 ## Log
 ### 2026-12-12 — App: temple screen title
-- App review after the redesign (phone size, en/hi/ta): sign-in, best time, crowd, trip, temple and home screens are consistent with the website. One issue fixed: the temple screen's top bar was empty; it now shows the temple's name ("Temples" while loading).
-- **Tests:** format clean; app unit 9/9; app E2E 2/2. Merged on local results (GitHub Actions minutes used up for the month).
+- App review after the redesign (phone size, en/hi/ta): sign-in, best time, crowd, trip, temple and home screens are consistent with the website. One issue fixed: the temple screen's top bar was empty; it now says "Temple" (मंदिर / கோயில்). A first attempt that put the temple's name there (PR #59) duplicated the page's main heading and failed the app E2E test after merging; corrected in the next PR.
+- **Tests:** format clean; i18n 11/11; app unit 9/9; app E2E 2/2 after the fix. Merged on local results (GitHub Actions minutes used up for the month).
 - **APK:** not rebuilt yet — the APK workflow runs on GitHub Actions (out of minutes) and Claude's workspace cannot reach Google's Android download servers. Latest published test APK is android-test-4 (2026-12-08, before the redesign).
 
 ### 2026-12-12 — App polish after checking it on screen
