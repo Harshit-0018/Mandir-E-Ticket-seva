@@ -99,7 +99,7 @@ export default function TempleScreen() {
       {mode === "DEMO" && <Notice>{t("temple.demoBanner")}</Notice>}
       {mode === "DEMO" && <Badge label={t("search.demoBadge")} tone="warning" />}
       <Hero title={texts.name} subtitle={`${d.location.city}, ${stateName(d.location.stateCode, locale)}`}>
-        <Text style={{ color: c.onBrand, fontSize: 16, lineHeight: 23 }}>{texts.shortDescription}</Text>
+        <Text style={{ color: c.text, fontSize: 16, lineHeight: 23 }}>{texts.shortDescription}</Text>
         {d.deities.length > 0 && (
           <View style={{ flexDirection: "row", flexWrap: "wrap", gap: space.xs }}>
             {d.deities.map((deity) => (
@@ -122,7 +122,7 @@ export default function TempleScreen() {
           </View>
         )}
         {temple.textsLocale !== locale && (
-          <Text style={{ color: c.onBrandMuted, fontSize: 14 }}>{t("web.contentLanguageNote")}</Text>
+          <Text style={{ color: c.textMuted, fontSize: 14 }}>{t("web.contentLanguageNote")}</Text>
         )}
       </Hero>
 

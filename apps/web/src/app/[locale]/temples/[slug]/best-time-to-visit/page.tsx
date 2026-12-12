@@ -86,35 +86,39 @@ export default async function BestTimePage({ params }: Props) {
           dangerouslySetInnerHTML={{ __html: faqJsonLd(b, t, lead, locale) }}
         />
       )}
-      <section className="border-b border-border bg-brand text-on-brand">
-        <div className="mx-auto flex w-full max-w-[96rem] flex-col gap-3 px-4 py-10 sm:px-6 lg:px-10">
-          <nav aria-label="Breadcrumb" className="text-sm text-on-brand-muted">
+      <section className="border-b border-border bg-surface-muted">
+        <div className="container-page flex flex-col gap-3 py-10 sm:py-14">
+          <nav aria-label={t("web.breadcrumb")} className="text-sm text-text-muted">
             <ol className="flex flex-wrap gap-1.5">
               <li>
-                <Link href={lp("/temples")} className="hover:underline">
+                <Link href={lp("/temples")} className="underline-offset-4 hover:text-text hover:underline">
                   {t("web.navTemples")}
                 </Link>
-                <span aria-hidden="true"> ›</span>
+                <span aria-hidden="true"> /</span>
               </li>
               <li>
-                <Link href={lp(`/temples/${slug}`)} className="hover:underline">
+                <Link
+                  href={lp(`/temples/${slug}`)}
+                  className="underline-offset-4 hover:text-text hover:underline"
+                >
                   {name}
                 </Link>
-                <span aria-hidden="true"> ›</span>
+                <span aria-hidden="true"> /</span>
               </li>
               <li aria-current="page">{t("bestTime.crumb")}</li>
             </ol>
           </nav>
-          <h1 className="font-serif text-3xl font-bold leading-tight sm:text-5xl">
+          <p className="eyebrow">{t("web.crowdEyebrow")}</p>
+          <h1 className="display-title text-4xl leading-tight sm:text-5xl">
             {t("bestTime.title", { name })}
           </h1>
-          <p className="text-on-brand-muted">
+          <p className="text-text-muted">
             {b.temple.city}, {stateName(b.temple.stateCode, locale)}
           </p>
-          <p className="max-w-4xl text-lg" data-testid="best-time-lead">
+          <p className="max-w-4xl text-lg leading-relaxed" data-testid="best-time-lead">
             {lead}
             {sim && (
-              <span className="ml-2 rounded border border-accent px-1.5 text-sm font-semibold text-accent">
+              <span className="ml-2 inline-flex rounded-sm border border-warning px-1.5 text-sm font-semibold text-warning">
                 {t("trip.simulated")}
               </span>
             )}
@@ -122,7 +126,7 @@ export default async function BestTimePage({ params }: Props) {
         </div>
       </section>
 
-      <div className="mx-auto grid w-full max-w-[96rem] gap-6 px-4 py-8 sm:px-6 lg:grid-cols-[minmax(0,1fr)_22rem] lg:px-10">
+      <div className="container-page grid gap-8 py-10 lg:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="flex min-w-0 flex-col gap-6">
           <Card id="timings" title={t("bestTime.timingsTitle")}>
             {b.timings.length ? (
@@ -214,7 +218,7 @@ export default async function BestTimePage({ params }: Props) {
                     {d.hours.map((h) => (
                       <span
                         key={h.hour}
-                        className="rounded-full bg-success/10 px-3 py-1 text-sm font-semibold"
+                        className="rounded-sm bg-success/10 px-2.5 py-1 text-sm font-semibold text-success"
                       >
                         {hour(h.hour)} ·{" "}
                         {h.lo === h.hi
@@ -223,7 +227,7 @@ export default async function BestTimePage({ params }: Props) {
                       </span>
                     ))}
                     {d.festival && (
-                      <span className="rounded-full border border-danger/40 px-3 py-1 text-sm font-semibold text-danger">
+                      <span className="rounded-sm border border-danger/40 px-2.5 py-1 text-sm font-semibold text-danger">
                         ⚠ {d.festival}
                       </span>
                     )}
@@ -248,11 +252,11 @@ export default async function BestTimePage({ params }: Props) {
                 )}
                 <ul className="flex flex-col gap-3">
                   {b.festivals.map((f) => (
-                    <li key={`${f.key}-${f.startsOn}`} className="rounded-xl border border-border/70 p-4">
+                    <li key={`${f.key}-${f.startsOn}`} className="rounded-md border border-border p-4">
                       <p className="flex flex-wrap items-center gap-2 font-semibold">
                         {f.name}
                         {f.busy && (
-                          <span className="rounded-full bg-danger/10 px-2.5 py-0.5 text-xs font-bold text-danger">
+                          <span className="rounded-sm bg-danger/10 px-2 py-0.5 text-xs font-semibold text-danger">
                             {t("bestTime.busy")}
                           </span>
                         )}
@@ -283,23 +287,23 @@ export default async function BestTimePage({ params }: Props) {
         </div>
 
         <aside className="flex flex-col gap-3 lg:sticky lg:top-24 lg:self-start">
-          <div className="flex flex-col gap-3 rounded-2xl border border-border/70 bg-surface p-5 shadow-card">
-            <h2 className="text-xl font-bold">{t("bestTime.planTitle")}</h2>
+          <div className="flex flex-col gap-3 rounded-lg border border-border bg-surface p-5">
+            <h2 className="text-xl">{t("bestTime.planTitle")}</h2>
             <Link
               href={lp(`/trip-planner?temples=${slug}`)}
-              className="inline-flex min-h-12 items-center justify-center rounded-xl bg-primary px-5 text-center font-semibold text-on-primary hover:brightness-95"
+              className="inline-flex min-h-12 items-center justify-center rounded-md bg-primary px-5 text-center font-semibold text-on-primary hover:bg-primary-hover"
             >
               {t("bestTime.planTrip", { name })}
             </Link>
             <Link
               href={lp(`/narad?temple=${slug}&q=${encodeURIComponent(t("bestTime.faqWhen", { name }))}`)}
-              className="inline-flex min-h-12 items-center justify-center rounded-xl border-2 border-border px-5 font-semibold hover:border-primary"
+              className="inline-flex min-h-12 items-center justify-center rounded-md border border-border px-5 font-semibold hover:border-primary/60"
             >
               {t("bestTime.askNarad")}
             </Link>
             <Link
               href={lp(`/temples/${slug}`)}
-              className="inline-flex min-h-12 items-center justify-center rounded-xl border-2 border-border px-5 font-semibold hover:border-primary"
+              className="inline-flex min-h-12 items-center justify-center rounded-md border border-border px-5 font-semibold hover:border-primary/60"
             >
               {t("bestTime.templePage")}
             </Link>
@@ -308,7 +312,7 @@ export default async function BestTimePage({ params }: Props) {
                 href={b.temple.officialWebsite}
                 target="_blank"
                 rel="noopener noreferrer external"
-                className="inline-flex min-h-12 items-center justify-center gap-1.5 rounded-xl border-2 border-border px-5 font-semibold hover:border-primary"
+                className="inline-flex min-h-12 items-center justify-center gap-1.5 rounded-md border border-border px-5 font-semibold hover:border-primary/60"
               >
                 {t("trip.officialSite")} <span aria-hidden="true">↗</span>
                 <span className="sr-only"> {t("narad.newTab")}</span>
@@ -323,11 +327,8 @@ export default async function BestTimePage({ params }: Props) {
 
 function Card({ id, title, children }: { id: string; title: string; children: React.ReactNode }) {
   return (
-    <section
-      aria-labelledby={`${id}-h`}
-      className="rounded-2xl border border-border/70 bg-surface p-5 shadow-card sm:p-6"
-    >
-      <h2 id={`${id}-h`} className="mb-4 text-2xl font-bold">
+    <section aria-labelledby={`${id}-h`} className="rounded-lg border border-border bg-surface p-5 sm:p-6">
+      <h2 id={`${id}-h`} className="mb-4 text-2xl">
         {title}
       </h2>
       {children}

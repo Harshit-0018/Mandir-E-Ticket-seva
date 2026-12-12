@@ -6,10 +6,10 @@ import { Alert, Button } from "@mds/ui-web";
 import { type FormEvent, useCallback, useEffect, useState } from "react";
 import { api } from "@/lib/client";
 import { useT } from "@/lib/i18n-client";
+import { ui } from "@/lib/ui";
 
 const AGES: AgeBand[] = ["ADULT", "SENIOR", "CHILD"];
-const field =
-  "min-h-12 w-full rounded-xl border-2 border-border bg-surface px-3 text-base focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
+const field = ui.field;
 
 /** Loads the signed-in person's saved family members (empty when signed out or unavailable). */
 export function useFamily(enabled = true) {
@@ -91,7 +91,7 @@ export function FamilyMembers() {
   return (
     <section id="family" aria-labelledby="family-heading" className="flex flex-col gap-4">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 id="family-heading" className="text-xl font-semibold">
+        <h2 id="family-heading" className="text-2xl">
           {t("family.title")}
         </h2>
         {loaded && (

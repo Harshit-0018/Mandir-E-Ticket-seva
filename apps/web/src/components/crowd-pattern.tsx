@@ -123,7 +123,7 @@ export function CrowdPattern({ slug, standalone = false }: { slug: string; stand
   return standalone ? (
     <section
       aria-labelledby="pattern-heading"
-      className="min-w-0 rounded-2xl border border-border/70 bg-surface shadow-card p-5 sm:p-6"
+      className="min-w-0 rounded-lg border border-border bg-surface p-5 sm:p-6"
     >
       {body}
     </section>

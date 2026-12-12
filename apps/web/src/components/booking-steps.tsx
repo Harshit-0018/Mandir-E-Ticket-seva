@@ -17,7 +17,7 @@ export function BookingSteps({ current }: { current: 1 | 2 | 3 }) {
             <li key={label} className="flex flex-1 flex-col gap-2" aria-current={now ? "step" : undefined}>
               <span
                 aria-hidden="true"
-                className={`h-2 rounded-full ${done || now ? "bg-primary" : "bg-border"}`}
+                className={`h-1 rounded-full ${done || now ? "bg-primary" : "bg-border"}`}
               />
               <span
                 className={`flex items-center gap-2 text-sm font-semibold ${now ? "text-text" : "text-text-muted"}`}
@@ -28,8 +28,8 @@ export function BookingSteps({ current }: { current: 1 | 2 | 3 }) {
                     done
                       ? "bg-primary text-on-primary"
                       : now
-                        ? "bg-accent text-on-accent"
-                        : "bg-surface-muted"
+                        ? "border border-primary bg-surface text-primary"
+                        : "border border-border bg-surface text-text-muted"
                   }`}
                 >
                   {done ? "✓" : n}
@@ -64,20 +64,20 @@ export function PaxStepper({
   const t = useT();
   const set = (n: number) => onChange(Math.min(max, Math.max(1, n)));
   const btn =
-    "flex size-14 shrink-0 items-center justify-center rounded-2xl text-3xl font-semibold disabled:opacity-40";
+    "flex size-14 shrink-0 items-center justify-center rounded-md text-3xl font-medium disabled:opacity-40";
   return (
     <div className="flex flex-col gap-2">
       <label htmlFor={id} className="font-semibold">
         {label}
       </label>
-      <div className="flex max-w-sm items-center gap-3 rounded-2xl border border-border bg-surface p-2 shadow-card">
+      <div className="flex max-w-sm items-center gap-3 rounded-lg border border-border bg-surface p-2">
         <button
           type="button"
           aria-label={t("book.fewer")}
           aria-controls={id}
           disabled={value <= 1}
           onClick={() => set(value - 1)}
-          className={`${btn} border-2 border-border bg-surface hover:bg-surface-muted`}
+          className={`${btn} border border-border bg-surface hover:bg-surface-muted`}
         >
           −
         </button>
@@ -90,7 +90,7 @@ export function PaxStepper({
           value={value}
           aria-describedby={help ? `${id}-help` : undefined}
           onChange={(e) => set(Number(e.target.value) || 1)}
-          className="min-h-14 w-full min-w-0 [appearance:textfield] bg-transparent text-center font-serif text-4xl font-bold text-text focus:outline-none [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+          className="min-h-14 w-full min-w-0 [appearance:textfield] bg-transparent text-center font-serif text-4xl text-text focus:outline-none [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
         />
         <button
           type="button"
@@ -98,7 +98,7 @@ export function PaxStepper({
           aria-controls={id}
           disabled={value >= max}
           onClick={() => set(value + 1)}
-          className={`${btn} bg-accent text-on-accent hover:brightness-105`}
+          className={`${btn} bg-primary text-on-primary hover:bg-primary-hover`}
         >
           +
         </button>

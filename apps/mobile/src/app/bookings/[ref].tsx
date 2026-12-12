@@ -116,7 +116,7 @@ export default function BookingScreen() {
         })}`}
       >
         {confirmed && untilText(t, s.startsAt, Date.now()) && (
-          <Text style={{ color: c.onBrand, fontWeight: "700", fontSize: 15 }}>
+          <Text style={{ color: c.text, fontWeight: "700", fontSize: 15 }}>
             {t("bookings.startsIn", { time: untilText(t, s.startsAt, Date.now()) ?? "" })}
           </Text>
         )}

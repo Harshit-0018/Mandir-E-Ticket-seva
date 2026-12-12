@@ -91,8 +91,8 @@ export default function AccountPage() {
 
   if (deleted) {
     return (
-      <div className="mx-auto flex max-w-2xl flex-col gap-6 px-4 py-10 sm:px-6">
-        <h1 className="font-serif text-3xl font-bold sm:text-4xl">{t("account.title")}</h1>
+      <div className="container-page flex max-w-3xl flex-col gap-8 py-10 sm:py-14">
+        <h1 className="display-title text-4xl leading-tight sm:text-5xl">{t("account.title")}</h1>
         <Alert tone="success">{t("account.deleted")}</Alert>
         <a href={lp("/")} className="font-medium text-primary underline-offset-4 hover:underline">
           {t("web.goHome")}
@@ -102,8 +102,8 @@ export default function AccountPage() {
   }
 
   return (
-    <div className="mx-auto flex max-w-2xl flex-col gap-6 px-4 py-10 sm:px-6">
-      <h1 className="font-serif text-3xl font-bold sm:text-4xl">{t("account.title")}</h1>
+    <div className="container-page flex max-w-3xl flex-col gap-8 py-10 sm:py-14">
+      <h1 className="display-title text-4xl leading-tight sm:text-5xl">{t("account.title")}</h1>
       {me === null && <p role="status">{t("common.loading")}</p>}
       {me === "error" && <Alert tone="error">{t("account.error")}</Alert>}
       {error && <Alert tone="error">{error}</Alert>}
@@ -111,7 +111,7 @@ export default function AccountPage() {
         <>
           <Card>
             <section aria-labelledby="profile-heading" className="flex flex-col gap-4">
-              <h2 id="profile-heading" className="text-xl font-semibold">
+              <h2 id="profile-heading" className="text-2xl">
                 {t("account.profile")}
               </h2>
               <p>
@@ -145,7 +145,7 @@ export default function AccountPage() {
 
           <Card>
             <section aria-labelledby="data-heading" className="flex flex-col gap-3">
-              <h2 id="data-heading" className="text-xl font-semibold">
+              <h2 id="data-heading" className="text-2xl">
                 {t("account.dataTitle")}
               </h2>
               <p className="text-text-muted">{t("account.dataBody")}</p>
@@ -157,7 +157,7 @@ export default function AccountPage() {
 
           <Card>
             <section aria-labelledby="delete-heading" className="flex flex-col gap-3">
-              <h2 id="delete-heading" className="text-xl font-semibold">
+              <h2 id="delete-heading" className="text-2xl">
                 {t("account.deleteTitle")}
               </h2>
               <p className="text-text-muted">{t("account.deleteBody")}</p>

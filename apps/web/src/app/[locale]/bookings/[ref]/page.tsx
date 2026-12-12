@@ -11,6 +11,7 @@ import { BookingSteps } from "@/components/booking-steps";
 import { EntryPass } from "@/components/entry-pass";
 import { api, problemText, useAccount } from "@/lib/client";
 import { useLocale, useLocalePath, useT } from "@/lib/i18n-client";
+import { ui } from "@/lib/ui";
 
 const timeFmt = new Intl.DateTimeFormat("en-IN", {
   dateStyle: "medium",
@@ -87,7 +88,7 @@ function BookingDetail() {
   return (
     <>
       {isNew && b.status === "CONFIRMED" && <BookingSteps current={3} />}
-      <h1 className="font-serif text-3xl font-bold sm:text-4xl">
+      <h1 className="display-title text-4xl leading-tight sm:text-5xl">
         {t("bookings.detailTitle", { ref: b.ref })}
       </h1>
       {isNew && b.status === "CONFIRMED" && !notice && (
@@ -99,26 +100,28 @@ function BookingDetail() {
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-start">
         <section
           aria-labelledby="booking-heading"
-          className="overflow-hidden rounded-3xl border border-border/70 bg-surface shadow-card"
+          className="overflow-hidden rounded-lg border border-border bg-surface"
         >
-          <div className="flex flex-col gap-2 bg-brand p-6 text-on-brand">
+          <div className="flex flex-col gap-2 bg-primary p-6 text-on-primary sm:p-7">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="rounded-full bg-surface px-3 py-0.5 text-sm font-semibold text-text">
+              <span className="rounded-sm bg-surface px-2 py-0.5 text-sm font-semibold text-text">
                 {t(`bookings.status.${b.status}` as MessageKey)}
               </span>
               {b.status === "CONFIRMED" && untilText(t, b.slot.startsAt, Date.now()) && (
-                <span className="rounded-full bg-accent px-3 py-0.5 text-sm font-semibold text-on-accent">
+                <span className="rounded-sm bg-accent px-2 py-0.5 text-sm font-semibold text-on-accent">
                   {t("bookings.startsIn", { time: untilText(t, b.slot.startsAt, Date.now()) ?? "" })}
                 </span>
               )}
             </div>
-            <p className="text-on-brand-muted">{b.slot.temple.name}</p>
-            <h2 id="booking-heading" className="text-3xl font-bold">
+            <p className="text-sm font-semibold tracking-[0.1em] text-on-primary/85 uppercase">
+              {b.slot.temple.name}
+            </p>
+            <h2 id="booking-heading" className="text-3xl">
               {b.slot.darshanType.name}
             </h2>
             <p className="text-lg">{bookingWhen(t, locale, b)}</p>
           </div>
-          <dl className="grid gap-x-6 gap-y-3 border-t-2 border-dashed border-border p-6 sm:grid-cols-[auto_1fr]">
+          <dl className="grid gap-x-6 gap-y-3 border-t border-dashed border-border p-6 sm:grid-cols-[auto_1fr]">
             <dt className="font-medium text-text-muted">{t("bookings.temple")}</dt>
             <dd>
               <Link
@@ -161,7 +164,7 @@ function BookingDetail() {
                 href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(b.slot.temple.name)}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex min-h-12 items-center gap-2 rounded-xl border-2 border-border px-5 font-semibold hover:border-accent"
+                className="inline-flex min-h-12 items-center gap-2 rounded-md border border-border px-5 font-semibold hover:border-primary/60"
               >
                 {t("bookings.directions")} <span aria-hidden="true">↗</span>
                 <span className="sr-only"> (opens in a new tab)</span>
@@ -206,19 +209,14 @@ function BookingDetail() {
             >
               <p>{t("bookings.cancelConfirm")}</p>
               <div className="flex flex-wrap gap-3">
-                <button
-                  type="button"
-                  disabled={busy}
-                  onClick={() => void cancel()}
-                  className="min-h-12 rounded-md bg-danger px-5 font-medium text-white hover:brightness-95 disabled:opacity-60"
-                >
+                <button type="button" disabled={busy} onClick={() => void cancel()} className={ui.btnDanger}>
                   {t("bookings.cancelYes")}
                 </button>
                 <button
                   type="button"
                   disabled={busy}
                   onClick={() => setAsking(false)}
-                  className="min-h-12 rounded-xl border-2 border-border bg-surface px-5 font-medium hover:bg-surface-muted"
+                  className="min-h-12 rounded-md border border-border bg-surface px-5 font-medium hover:bg-surface-muted"
                 >
                   {t("bookings.cancelNo")}
                 </button>
@@ -242,7 +240,7 @@ function BookingDetail() {
 
 export default function BookingPage() {
   return (
-    <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-10 sm:px-6">
+    <div className="container-page flex max-w-6xl flex-col gap-8 py-10 sm:py-14">
       <Suspense>
         <BookingDetail />
       </Suspense>
