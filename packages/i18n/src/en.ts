@@ -179,6 +179,7 @@ export const en = {
   "nav.menu": "Menu",
   "nav.platform": "Platform",
   "bookings.tabShort": "Bookings",
+  "app.temple": "Temple",
   "web.menu": "Menu",
   "web.home": "Home page",
   "web.trustTitle": "What you can rely on",
