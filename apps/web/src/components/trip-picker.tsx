@@ -43,11 +43,11 @@ export function TripPicker({ temples, chosen }: { temples: PickerTemple[]; chose
                 <button
                   type="button"
                   onClick={() => toggle(slug)}
-                  className="inline-flex min-h-10 items-center gap-2 rounded-full bg-brand px-3.5 text-sm font-semibold text-on-brand hover:brightness-110"
+                  className="inline-flex min-h-10 items-center gap-2 rounded-full border border-primary bg-primary/10 px-3.5 text-sm font-semibold text-primary hover:bg-primary/15"
                 >
                   <span
                     aria-hidden="true"
-                    className="grid size-5 place-items-center rounded-full bg-accent text-xs text-on-accent"
+                    className="grid size-5 place-items-center rounded-full bg-primary text-xs text-on-primary"
                   >
                     {i + 1}
                   </span>
@@ -72,16 +72,16 @@ export function TripPicker({ temples, chosen }: { temples: PickerTemple[]; chose
         value={q}
         onChange={(e) => setQ(e.target.value)}
         placeholder={t("trip.filterHint")}
-        className="min-h-12 rounded-xl border border-border bg-surface px-4 text-base"
+        className="min-h-12 rounded-md border border-border bg-surface px-4 text-base"
       />
-      <ul className="grid max-h-96 grid-cols-1 gap-1 overflow-y-auto rounded-xl border border-border bg-background p-2">
+      <ul className="grid max-h-96 grid-cols-1 gap-1 overflow-y-auto rounded-md border border-border bg-background p-2">
         {temples.map((x) => {
           const on = selected.includes(x.slug);
           const hidden = !shown.includes(x);
           return (
             <li key={x.slug} hidden={hidden}>
               <label
-                className={`flex min-h-12 cursor-pointer items-center gap-3 rounded-lg px-3 py-2 hover:bg-accent-soft ${on ? "bg-accent-soft" : ""} ${!on && full ? "opacity-60" : ""}`}
+                className={`flex min-h-12 cursor-pointer items-center gap-3 rounded-lg px-3 py-2 hover:bg-surface-muted ${on ? "bg-primary/10" : ""} ${!on && full ? "opacity-60" : ""}`}
               >
                 <input
                   type="checkbox"

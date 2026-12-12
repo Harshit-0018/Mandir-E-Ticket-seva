@@ -7,6 +7,7 @@ import { FestivalCard, whenLabel } from "@/components/festival-card";
 import { CatalogUnavailableError } from "@/lib/catalog";
 import { FESTIVAL_YEARS, getFestivals, istToday } from "@/lib/festivals";
 import { getI18n } from "@/lib/i18n";
+import { ui } from "@/lib/ui";
 import { languageAlternates } from "@/lib/locale";
 
 export const dynamic = "force-dynamic";
@@ -89,23 +90,22 @@ export default async function FestivalsPage({ searchParams }: { searchParams: SP
 
   return (
     <>
-      <section className="border-b border-border bg-surface">
-        <div className="mx-auto flex w-full max-w-[96rem] flex-col gap-5 px-4 py-10 sm:px-6 lg:px-10">
+      <section className="border-b border-border bg-surface-muted">
+        <div className="container-page flex flex-col gap-6 py-10 sm:py-14">
           <div className="flex flex-wrap items-end justify-between gap-4">
-            <div className="flex flex-col gap-2">
-              <h1 className="font-serif text-3xl font-bold leading-tight sm:text-5xl">
-                {t("festivals.title")}
-              </h1>
+            <div className="flex flex-col gap-3">
+              <p className="eyebrow">{t("web.festivalsEyebrow")}</p>
+              <h1 className="display-title text-4xl leading-tight sm:text-5xl">{t("festivals.title")}</h1>
               <p className="max-w-3xl text-lg text-text-muted">{t("festivals.subtitle")}</p>
             </div>
             <nav aria-label={t("festivals.yearTabs")}>
-              <ul className="flex gap-1 rounded-2xl border border-border bg-background p-1.5">
+              <ul className="flex gap-1 rounded-lg border border-border bg-surface p-1">
                 {FESTIVAL_YEARS.map((y) => (
                   <li key={y}>
                     <Link
                       href={lp(`/festivals?year=${y}`)}
                       aria-current={y === year ? "page" : undefined}
-                      className="inline-flex min-h-11 min-w-20 items-center justify-center rounded-xl px-4 text-lg font-semibold text-text-muted hover:bg-accent-soft aria-[current=page]:bg-brand aria-[current=page]:text-on-brand"
+                      className={`${ui.segment} min-h-11 min-w-20 justify-center text-base`}
                     >
                       {y}
                     </Link>
@@ -121,7 +121,7 @@ export default async function FestivalsPage({ searchParams }: { searchParams: SP
                   <Link
                     href={href(i + 1)}
                     aria-current={i + 1 === month ? "page" : undefined}
-                    className="flex min-h-14 w-20 flex-col items-center justify-center rounded-xl border-2 border-border bg-background font-semibold hover:border-accent aria-[current=page]:border-primary aria-[current=page]:bg-primary aria-[current=page]:text-on-primary"
+                    className="flex min-h-14 w-20 flex-col items-center justify-center rounded-md border border-border bg-surface font-semibold hover:border-primary/60 aria-[current=page]:border-primary aria-[current=page]:bg-primary aria-[current=page]:text-on-primary"
                   >
                     {shortMonth.format(new Date(Date.UTC(year, i, 1)))}
                     <span className="text-xs font-medium">
@@ -139,34 +139,34 @@ export default async function FestivalsPage({ searchParams }: { searchParams: SP
         </div>
       </section>
 
-      <div className="mx-auto flex w-full max-w-[96rem] flex-col gap-6 px-4 py-8 sm:px-6 lg:px-10">
+      <div className="container-page flex flex-col gap-8 py-10">
         {unavailable && <Alert tone="error">{t("festivals.unavailable")}</Alert>}
         {!unavailable && items.length === 0 && <EmptyState>{t("festivals.empty")}</EmptyState>}
 
         <div className="grid gap-6 xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
           <section
             aria-labelledby="month-heading"
-            className="flex flex-col gap-4 rounded-3xl bg-surface p-4 shadow-card sm:p-6"
+            className="flex flex-col gap-4 rounded-lg bg-surface p-4 sm:p-6"
           >
             <div className="flex items-center justify-between gap-3">
               <Link
                 href={href(month === 1 ? 12 : month - 1)}
                 aria-label={shortMonth.format(new Date(Date.UTC(year, month - 2, 1)))}
                 className={cx(
-                  "inline-flex size-11 items-center justify-center rounded-xl border-2 border-border text-xl hover:border-accent",
+                  "inline-flex size-11 items-center justify-center rounded-md border border-border text-xl hover:border-primary/60",
                   month === 1 && "invisible",
                 )}
               >
                 ‹
               </Link>
-              <h2 id="month-heading" className="font-serif text-2xl font-bold sm:text-3xl">
+              <h2 id="month-heading" className="font-serif text-2xl sm:text-3xl">
                 {monthTitle}
               </h2>
               <Link
                 href={href(month === 12 ? 1 : month + 1)}
                 aria-label={shortMonth.format(new Date(Date.UTC(year, month, 1)))}
                 className={cx(
-                  "inline-flex size-11 items-center justify-center rounded-xl border-2 border-border text-xl hover:border-accent",
+                  "inline-flex size-11 items-center justify-center rounded-md border border-border text-xl hover:border-primary/60",
                   month === 12 && "invisible",
                 )}
               >
@@ -196,7 +196,7 @@ export default async function FestivalsPage({ searchParams }: { searchParams: SP
                         <td
                           key={i}
                           className={cx(
-                            "h-16 rounded-xl p-1 align-top sm:h-24 sm:p-1.5",
+                            "h-16 rounded-md p-1 align-top sm:h-24 sm:p-1.5",
                             fests.length ? "bg-accent-soft" : "bg-background",
                             isToday && "ring-2 ring-primary",
                           )}
@@ -250,7 +250,7 @@ export default async function FestivalsPage({ searchParams }: { searchParams: SP
               </>
             ) : (
               <section aria-labelledby="list-heading" className="flex flex-col gap-3">
-                <h2 id="list-heading" className="text-2xl font-bold">
+                <h2 id="list-heading" className="text-2xl">
                   {t("festivals.monthList")}
                 </h2>
                 {inMonth.length === 0 ? (
@@ -263,18 +263,18 @@ export default async function FestivalsPage({ searchParams }: { searchParams: SP
                         <li key={f.id}>
                           <Link
                             href={`${href(month, f.id)}#festival-detail`}
-                            className="flex min-h-14 items-center gap-4 rounded-2xl bg-surface p-3 shadow-card hover:shadow-lift"
+                            className="flex min-h-14 items-center gap-4 rounded-lg border border-border bg-surface p-3 transition-colors hover:border-primary/50"
                           >
-                            <span className="flex w-14 shrink-0 flex-col items-center rounded-xl bg-brand py-1.5 text-on-brand">
-                              <span className="font-serif text-2xl font-bold leading-none">
+                            <span className="flex w-14 shrink-0 flex-col items-center rounded-md border border-border bg-surface-muted py-1.5">
+                              <span className="font-serif text-2xl leading-none">
                                 {Number(f.startsOn.slice(8))}
                               </span>
-                              <span className="text-[11px] text-on-brand-muted">
+                              <span className="text-[11px] text-text-muted">
                                 {weekday.format(new Date(`${f.startsOn}T00:00:00Z`))}
                               </span>
                             </span>
                             <span className="flex min-w-0 flex-col">
-                              <span className="font-serif text-lg font-bold">{f.name}</span>
+                              <span className="font-serif text-lg">{f.name}</span>
                               <span className="truncate text-sm text-text-muted">{f.altName}</span>
                             </span>
                             <span aria-hidden="true" className="ml-auto text-primary">

@@ -43,13 +43,13 @@ export function CrowdPattern({ slug, standalone = false }: { slug: string; stand
 
   const body = (
     <>
-      <h3 id="pattern-heading" className="font-semibold">
+      <h3 id="pattern-heading" className="font-serif text-xl">
         {t("pattern.title")}
       </h3>
       <p className="mt-1 text-sm text-text-muted">{t("pattern.subtitle", { weeks: pattern.value.weeks })}</p>
       <p className="mt-1 text-xs">
         <span
-          className={`rounded-full border px-2 py-0.5 font-medium ${
+          className={`rounded-sm border px-1.5 py-0.5 font-medium ${
             pattern.dataClass === "SIMULATED"
               ? "border-warning/60 bg-warning/15"
               : "border-border bg-surface-muted"

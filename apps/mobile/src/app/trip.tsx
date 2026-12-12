@@ -134,14 +134,14 @@ export default function TripScreen() {
                       accessibilityHint={t("common.close")}
                       onPress={() => toggle(slug)}
                       style={{
-                        backgroundColor: c.brand,
+                        backgroundColor: c.primary,
                         borderRadius: radius.lg,
                         paddingHorizontal: 12,
                         minHeight: 40,
                         justifyContent: "center",
                       }}
                     >
-                      <Text style={{ color: c.onBrand, fontWeight: "600" }}>
+                      <Text style={{ color: c.onPrimary, fontWeight: "600" }}>
                         {i + 1}. {temples?.find((x) => x.slug === slug)?.name ?? slug} ×
                       </Text>
                     </Pressable>
@@ -242,14 +242,14 @@ export default function TripScreen() {
                     accessibilityHint={t("common.close")}
                     onPress={() => toggle(slug)}
                     style={{
-                      backgroundColor: c.brand,
+                      backgroundColor: c.primary,
                       borderRadius: radius.lg,
                       paddingHorizontal: 12,
                       minHeight: 40,
                       justifyContent: "center",
                     }}
                   >
-                    <Text style={{ color: c.onBrand, fontWeight: "600" }}>
+                    <Text style={{ color: c.onPrimary, fontWeight: "600" }}>
                       {i + 1}. {temples?.find((x) => x.slug === slug)?.name ?? slug} ×
                     </Text>
                   </Pressable>
@@ -350,8 +350,8 @@ function PlanView({ plan }: { plan: TripPlan }) {
   );
   return (
     <View style={{ gap: space.md }} testID="trip-plan">
-      <Card style={{ backgroundColor: c.brand }}>
-        <Text style={{ color: c.onBrand, fontWeight: "700", fontSize: 18 }}>
+      <Card style={{ backgroundColor: c.primary }}>
+        <Text style={{ color: c.onPrimary, fontWeight: "700", fontSize: 18 }}>
           {plan.days.length === 1
             ? t("trip.summaryOne", { from: formatDate(plan.from, locale) })
             : t("trip.summary", {
@@ -361,10 +361,10 @@ function PlanView({ plan }: { plan: TripPlan }) {
               })}
         </Text>
         {plan.totalKmApprox > 0 && (
-          <Text style={{ color: c.onBrandMuted }}>{t("trip.summaryKm", { km: plan.totalKmApprox })}</Text>
+          <Text style={{ color: c.onPrimary }}>{t("trip.summaryKm", { km: plan.totalKmApprox })}</Text>
         )}
         {plan.spareDays > 0 && (
-          <Text style={{ color: c.onBrandMuted }}>{t("trip.spare", { count: plan.spareDays })}</Text>
+          <Text style={{ color: c.onPrimary }}>{t("trip.spare", { count: plan.spareDays })}</Text>
         )}
       </Card>
       {warnings.map((w, i) => (

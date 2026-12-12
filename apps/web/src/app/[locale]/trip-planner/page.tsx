@@ -69,20 +69,21 @@ export default async function TripPlannerPage({ searchParams }: { searchParams: 
 
   return (
     <>
-      <section className="border-b border-border bg-surface">
-        <div className="mx-auto flex w-full max-w-[96rem] flex-col gap-3 px-4 py-10 sm:px-6 lg:px-10">
-          <h1 className="font-serif text-3xl font-bold leading-tight sm:text-5xl">{t("trip.title")}</h1>
+      <section className="border-b border-border bg-surface-muted">
+        <div className="container-page flex flex-col gap-3 py-10 sm:py-14">
+          <p className="eyebrow">{t("web.tripEyebrow")}</p>
+          <h1 className="display-title text-4xl leading-tight sm:text-5xl">{t("trip.title")}</h1>
           <p className="max-w-3xl text-lg text-text-muted">{t("trip.subtitle")}</p>
         </div>
       </section>
 
-      <div className="mx-auto grid w-full max-w-[96rem] gap-8 px-4 py-8 sm:px-6 lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)] lg:px-10">
+      <div className="container-page grid gap-10 py-10 lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)]">
         <aside className="flex flex-col gap-4">
           <form
             method="get"
             action={lp("/trip-planner")}
             id="trip-form"
-            className="flex flex-col gap-5 rounded-2xl border border-border/70 bg-surface p-5 shadow-card lg:sticky lg:top-24"
+            className="flex flex-col gap-5 rounded-lg border border-border bg-surface p-5 lg:sticky lg:top-24"
           >
             {unavailable ? (
               <Alert tone="error">{t("trip.unavailable")}</Alert>
@@ -98,7 +99,7 @@ export default async function TripPlannerPage({ searchParams }: { searchParams: 
                   required
                   min={today}
                   defaultValue={from ?? addDays(today, 1)}
-                  className="min-h-12 rounded-xl border border-border bg-surface px-3 font-normal"
+                  className="min-h-12 rounded-md border border-border bg-surface px-3 font-normal"
                 />
               </label>
               <label className="flex flex-col gap-1.5 font-semibold">
@@ -109,7 +110,7 @@ export default async function TripPlannerPage({ searchParams }: { searchParams: 
                   min={today}
                   defaultValue={to ?? ""}
                   aria-describedby="trip-to-hint"
-                  className="min-h-12 rounded-xl border border-border bg-surface px-3 font-normal"
+                  className="min-h-12 rounded-md border border-border bg-surface px-3 font-normal"
                 />
               </label>
             </div>
@@ -118,16 +119,16 @@ export default async function TripPlannerPage({ searchParams }: { searchParams: 
             </p>
             <button
               type="submit"
-              className="min-h-13 rounded-xl bg-primary px-6 text-lg font-bold text-on-primary hover:brightness-95"
+              className="min-h-13 rounded-md bg-primary px-6 text-lg font-bold text-on-primary hover:bg-primary-hover"
             >
               {t("trip.submit")}
             </button>
           </form>
           <section
             aria-labelledby="how-heading"
-            className="rounded-2xl border border-border/70 bg-surface p-5 text-sm"
+            className="rounded-lg border border-border bg-surface p-5 text-sm"
           >
-            <h2 id="how-heading" className="mb-2 text-lg font-bold">
+            <h2 id="how-heading" className="mb-2 text-lg">
               {t("trip.howTitle")}
             </h2>
             <ul className="flex list-disc flex-col gap-1.5 pl-5 text-text-muted">
@@ -139,7 +140,7 @@ export default async function TripPlannerPage({ searchParams }: { searchParams: 
         </aside>
 
         <section aria-labelledby="plan-heading" className="flex min-w-0 flex-col gap-5">
-          <h2 id="plan-heading" className="text-2xl font-bold">
+          <h2 id="plan-heading" className="text-2xl">
             {t("trip.resultTitle")}
           </h2>
           {!submitted && <EmptyState>{t("trip.empty")}</EmptyState>}
@@ -190,7 +191,7 @@ function PlanView({
 
   return (
     <div className="flex flex-col gap-5" data-testid="trip-plan">
-      <div className="flex flex-wrap items-center gap-x-6 gap-y-2 rounded-2xl bg-brand px-5 py-4 text-on-brand">
+      <div className="flex flex-wrap items-center gap-x-6 gap-y-2 rounded-lg bg-primary px-5 py-4 text-on-primary">
         <p className="text-lg font-bold">
           {plan.days.length === 1
             ? t("trip.summaryOne", { from: formatDate(plan.from, locale) })
@@ -201,10 +202,10 @@ function PlanView({
               })}
         </p>
         {plan.totalKmApprox > 0 && (
-          <p className="text-on-brand-muted">{t("trip.summaryKm", { km: plan.totalKmApprox })}</p>
+          <p className="text-on-primary/85">{t("trip.summaryKm", { km: plan.totalKmApprox })}</p>
         )}
         {plan.spareDays > 0 && (
-          <p className="text-on-brand-muted">{t("trip.spare", { count: plan.spareDays })}</p>
+          <p className="text-on-primary/85">{t("trip.spare", { count: plan.spareDays })}</p>
         )}
       </div>
 
@@ -230,10 +231,10 @@ function PlanView({
           <li key={d.date}>
             <article
               aria-labelledby={`day-${i}`}
-              className="overflow-hidden rounded-2xl border border-border/70 bg-surface shadow-card"
+              className="overflow-hidden rounded-lg border border-border bg-surface"
             >
-              <header className="flex flex-wrap items-baseline gap-x-3 gap-y-1 border-b border-border/70 bg-accent-soft px-5 py-3">
-                <h3 id={`day-${i}`} className="text-xl font-bold">
+              <header className="flex flex-wrap items-baseline gap-x-3 gap-y-1 border-b border-border bg-surface-muted px-5 py-3">
+                <h3 id={`day-${i}`} className="text-xl">
                   {t("trip.day", { n: i + 1 })}
                 </h3>
                 <p className="font-medium text-text-muted">{day(d.date)}</p>
@@ -245,7 +246,7 @@ function PlanView({
               </header>
               <div className="flex flex-col gap-4 p-5">
                 {d.travel && (
-                  <div className="rounded-xl border border-dashed border-border p-4">
+                  <div className="rounded-md border border-dashed border-border p-4">
                     <p className="font-semibold">{t("trip.travelDay")}</p>
                     <p className="text-text-muted">
                       {t("trip.travelDayText", {
@@ -270,13 +271,13 @@ function PlanView({
       <div className="flex flex-wrap gap-3">
         <Link
           href={lp(`/narad?q=${encodeURIComponent(narad)}`)}
-          className="inline-flex min-h-12 items-center rounded-xl border-2 border-border px-5 font-semibold hover:border-primary"
+          className="inline-flex min-h-12 items-center rounded-md border border-border px-5 font-semibold hover:border-primary"
         >
           {t("trip.askNarad")}
         </Link>
         <a
           href="#trip-form"
-          className="inline-flex min-h-12 items-center rounded-xl border-2 border-border px-5 font-semibold hover:border-primary"
+          className="inline-flex min-h-12 items-center rounded-md border border-border px-5 font-semibold hover:border-primary"
         >
           {t("trip.change")}
         </a>
@@ -300,7 +301,7 @@ function Stop({
   const sim = s.calmer.dataClass === "SIMULATED";
   const big = s.festivals.filter((f) => f.busy || f.atTemple);
   return (
-    <section className="flex flex-col gap-3 border-l-4 border-accent pl-4">
+    <section className="flex flex-col gap-3 border-l-2 border-accent pl-5">
       {s.travel && (
         <p className="text-sm text-text-muted">
           <span aria-hidden="true">↓ </span>
@@ -384,7 +385,7 @@ function Stop({
               <Link
                 key={x.slotId}
                 href={lp(`/book?slot=${x.slotId}`)}
-                className="inline-flex min-h-11 items-center rounded-xl bg-primary px-4 font-semibold text-on-primary hover:brightness-95"
+                className="inline-flex min-h-11 items-center rounded-md bg-primary px-4 font-semibold text-on-primary hover:bg-primary-hover"
               >
                 {t("trip.bookHere", { time: formatTime(x.localStart) })}
               </Link>
@@ -397,7 +398,7 @@ function Stop({
             href={s.booking.officialUrl}
             target="_blank"
             rel="noopener noreferrer external"
-            className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-primary px-4 font-semibold text-on-primary hover:brightness-95"
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-md bg-primary px-4 font-semibold text-on-primary hover:bg-primary-hover"
           >
             {t("trip.bookOfficial")} <span aria-hidden="true">↗</span>
             <span className="sr-only"> {t("narad.newTab")}</span>
@@ -411,7 +412,7 @@ function Stop({
                 href={s.booking.officialUrl}
                 target="_blank"
                 rel="noopener noreferrer external"
-                className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border-2 border-border px-4 font-semibold hover:border-primary"
+                className="inline-flex min-h-11 items-center gap-1.5 rounded-md border border-border px-4 font-semibold hover:border-primary"
               >
                 {t("trip.officialSite")} <span aria-hidden="true">↗</span>
                 <span className="sr-only"> {t("narad.newTab")}</span>
@@ -421,7 +422,7 @@ function Stop({
         )}
         <Link
           href={lp(`/temples/${s.temple.slug}/best-time-to-visit`)}
-          className="inline-flex min-h-11 items-center rounded-xl border-2 border-border px-4 font-semibold hover:border-primary"
+          className="inline-flex min-h-11 items-center rounded-md border border-border px-4 font-semibold hover:border-primary"
         >
           {t("trip.bestTime")}
         </Link>

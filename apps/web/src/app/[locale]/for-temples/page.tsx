@@ -28,15 +28,17 @@ export default async function ForTemplesPage() {
   const { t } = await getI18n();
   const k = (s: string) => `forTemples.${s}` as MessageKey;
   return (
-    <div className="mx-auto flex max-w-6xl flex-col gap-14 px-4 py-10 sm:px-6">
-      <header className="flex flex-col gap-4 rounded-3xl bg-brand px-6 py-10 text-on-brand sm:px-10 sm:py-14">
-        <p className="text-sm font-semibold uppercase tracking-wide opacity-80">{t("forTemples.eyebrow")}</p>
-        <h1 className="max-w-3xl font-serif text-3xl font-bold sm:text-5xl">{t("forTemples.title")}</h1>
-        <p className="max-w-2xl text-lg opacity-90">{t("forTemples.lead")}</p>
-        <div>
+    <div className="container-page flex max-w-6xl flex-col gap-16 py-10 sm:py-14">
+      <header className="flex flex-col gap-4 border-b border-border pb-12">
+        <p className="eyebrow">{t("forTemples.eyebrow")}</p>
+        <h1 className="display-title max-w-3xl text-4xl leading-tight sm:text-5xl">
+          {t("forTemples.title")}
+        </h1>
+        <p className="max-w-2xl text-lg leading-relaxed text-text-muted">{t("forTemples.lead")}</p>
+        <div className="mt-2">
           <a
             href="#join"
-            className="inline-flex min-h-12 items-center rounded-xl bg-accent px-6 font-semibold text-on-accent hover:brightness-95"
+            className="inline-flex min-h-12 items-center rounded-md bg-primary px-6 font-semibold text-on-primary hover:bg-primary-hover"
           >
             {t("forTemples.cta")}
           </a>
@@ -44,16 +46,16 @@ export default async function ForTemplesPage() {
       </header>
 
       <section aria-labelledby="offer" className="flex flex-col gap-6">
-        <h2 id="offer" className="font-serif text-2xl font-bold sm:text-3xl">
+        <h2 id="offer" className="font-serif text-2xl sm:text-3xl">
           {t("forTemples.offerTitle")}
         </h2>
         <ul className="grid gap-4 sm:grid-cols-2">
           {OFFERS.map((o) => (
-            <li key={o} className="flex gap-4 rounded-2xl border border-border bg-surface p-5 shadow-sm">
+            <li key={o} className="flex gap-4 rounded-lg border border-border bg-surface p-5">
               <svg
                 aria-hidden="true"
                 viewBox="0 0 24 24"
-                className="h-10 w-10 shrink-0 rounded-xl bg-primary/10 p-2 text-primary"
+                className="h-10 w-10 shrink-0 rounded-md bg-primary/10 p-2 text-primary"
                 fill="none"
                 stroke="currentColor"
                 strokeWidth="1.8"
@@ -72,12 +74,12 @@ export default async function ForTemplesPage() {
       </section>
 
       <section aria-labelledby="steps" className="flex flex-col gap-6">
-        <h2 id="steps" className="font-serif text-2xl font-bold sm:text-3xl">
+        <h2 id="steps" className="font-serif text-2xl sm:text-3xl">
           {t("forTemples.stepsTitle")}
         </h2>
         <ol className="grid gap-4 md:grid-cols-3">
           {STEPS.map((n) => (
-            <li key={n} className="flex flex-col gap-2 rounded-2xl bg-surface-muted p-5">
+            <li key={n} className="flex flex-col gap-2 rounded-lg bg-surface-muted p-5">
               <span
                 aria-hidden="true"
                 className="flex h-9 w-9 items-center justify-center rounded-full bg-primary font-bold text-on-primary"
@@ -92,7 +94,7 @@ export default async function ForTemplesPage() {
       </section>
 
       <section aria-labelledby="promises" className="flex flex-col gap-4">
-        <h2 id="promises" className="font-serif text-2xl font-bold sm:text-3xl">
+        <h2 id="promises" className="font-serif text-2xl sm:text-3xl">
           {t("forTemples.promisesTitle")}
         </h2>
         <ul className="grid gap-3 sm:grid-cols-2">
@@ -108,8 +110,8 @@ export default async function ForTemplesPage() {
       </section>
 
       <section id="join" aria-labelledby="join-title" className="scroll-mt-24">
-        <div className="mx-auto flex max-w-2xl flex-col gap-4 rounded-3xl border border-border bg-surface p-6 shadow-sm sm:p-8">
-          <h2 id="join-title" className="font-serif text-2xl font-bold sm:text-3xl">
+        <div className="mx-auto flex max-w-2xl flex-col gap-4 rounded-lg border border-border bg-surface p-6 sm:p-8">
+          <h2 id="join-title" className="font-serif text-2xl sm:text-3xl">
             {t("forTemples.formTitle")}
           </h2>
           <p className="text-text-muted">{t("forTemples.formLead")}</p>
