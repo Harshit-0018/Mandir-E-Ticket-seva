@@ -1,6 +1,6 @@
 import type { PublicTempleProfile, TimingRow } from "@mds/contracts";
 import type { MessageKey } from "@mds/i18n";
-import { router, useLocalSearchParams } from "expo-router";
+import { router, Stack, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
 import { Image, Linking, Pressable, View } from "react-native";
 import { Availability } from "@/components/availability";
@@ -79,6 +79,7 @@ export default function TempleScreen() {
 
   return (
     <Screen testID="temple-screen">
+      <Stack.Screen options={{ title: texts.name }} />
       {photo && (
         <View style={{ gap: space.xs }}>
           <Image
