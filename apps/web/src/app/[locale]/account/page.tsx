@@ -102,13 +102,13 @@ export default function AccountPage() {
   }
 
   return (
-    <div className="container-page flex max-w-3xl flex-col gap-8 py-10 sm:py-14">
+    <div className="container-page flex max-w-7xl flex-col gap-8 py-10 sm:py-14">
       <h1 className="display-title text-4xl leading-tight sm:text-5xl">{t("account.title")}</h1>
       {me === null && <p role="status">{t("common.loading")}</p>}
       {me === "error" && <Alert tone="error">{t("account.error")}</Alert>}
       {error && <Alert tone="error">{error}</Alert>}
       {me && me !== "error" && (
-        <>
+        <div className="grid items-start gap-6 lg:grid-cols-2 lg:gap-8">
           <Card>
             <section aria-labelledby="profile-heading" className="flex flex-col gap-4">
               <h2 id="profile-heading" className="text-2xl">
@@ -181,7 +181,7 @@ export default function AccountPage() {
               </form>
             </section>
           </Card>
-        </>
+        </div>
       )}
     </div>
   );

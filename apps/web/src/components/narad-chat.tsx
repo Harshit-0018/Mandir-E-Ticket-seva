@@ -180,7 +180,7 @@ export function NaradChat({
   return (
     <div className="flex min-h-[calc(100dvh-4.5rem)] flex-col">
       <div className="border-b border-border bg-background">
-        <div className="mx-auto flex w-full max-w-3xl items-center justify-between gap-3 px-4 py-2.5">
+        <div className="mx-auto flex w-full max-w-4xl items-center justify-between gap-3 px-4 py-2.5">
           <h1 className="flex items-center gap-2.5 font-serif text-xl">
             <span className="flex size-8 items-center justify-center rounded-full bg-primary text-on-primary">
               <NaradIcon className="size-5" />
@@ -200,7 +200,7 @@ export function NaradChat({
         </div>
       </div>
 
-      <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col px-4">
+      <div className="mx-auto flex w-full max-w-4xl flex-1 flex-col px-4">
         {turns.length === 0 ? (
           <section
             aria-labelledby="narad-quick"
@@ -285,7 +285,7 @@ export function NaradChat({
       </div>
 
       <div className="sticky bottom-0 z-30 border-t border-border bg-background pt-3 pb-4">
-        <div className="mx-auto flex w-full max-w-3xl flex-col gap-2 px-4">
+        <div className="mx-auto flex w-full max-w-4xl flex-col gap-2 px-4">
           {temple && (
             <p className="flex flex-wrap items-center gap-2 self-start rounded-full bg-accent-soft px-3 py-1 text-sm">
               <span className="font-medium">{t("narad.aboutTemple", { temple: temple.name })}</span>

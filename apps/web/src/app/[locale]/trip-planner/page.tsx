@@ -77,7 +77,7 @@ export default async function TripPlannerPage({ searchParams }: { searchParams: 
         </div>
       </section>
 
-      <div className="container-page grid gap-10 py-10 lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)]">
+      <div className="container-page grid gap-10 py-10 lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)] xl:grid-cols-[minmax(0,30rem)_minmax(0,1fr)] xl:gap-14">
         <aside className="flex flex-col gap-4">
           <form
             method="get"

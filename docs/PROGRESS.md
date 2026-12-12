@@ -9,6 +9,16 @@
 - **Next:** Release 1 is feature-complete. Founder: switch on the review site (`DEPLOY_REVIEW.md`), run the demo (`DEMO_SCRIPT.md`) and sign it off; native-speaker review of Hindi. R2 done. Founder: native-speaker review of Hindi and Tamil; free Expo + Firebase setup so push reaches phones (`MOBILE.md`). R3 crowd intelligence v2 done. Production hardening done (ADR-043): row-level security, nonce CSP, error reporting, nightly encrypted backups with a recovery drill, calibrated forecast ranges, saved family members. Founder: `BACKUP_PASSPHRASE` secret, optional free Sentry DSN (`BACKUP_RESTORE.md`, report). Next: pilot readiness done (ADR-046); then Razorpay test-mode payments.
 
 ## Log
+
+### 2026-12-12 — Website spacing & layout optimisation (look unchanged)
+- Fluid page container: `max-width: 120rem`, `padding-inline: clamp(1rem, 3.2vw, 4rem)`; content now uses ~94% of the window at 1366–1920 px.
+- Header nav spacing widened on xl/2xl; temple grid auto-fills (4 cols at 1366, 5 at 1920); list view goes 2–3 columns.
+- Wider layouts for book (two columns with a sticky slot summary), bookings (2-column list), booking detail, account (2-column cards), for-temples, Narad ji, temple detail/best-time/trip-planner side columns; home shows a 4th featured temple on 2xl.
+- About/Privacy/Terms: sticky "On this page" side nav on lg+ (new i18n key `web.onThisPage`, en/hi/ta).
+- Temple photo uses wider aspect on xl+ so it does not grow too tall.
+- No colour, font, button, card, radius, icon, feature, API or backend changes.
+- Verified: no horizontal overflow at 1366/1440/1600/1920/820/390; format, lint, typecheck, unit tests clean; web production build OK; E2E 65 passed, 2 known local-only failures (Wikimedia blocked, Tamil timeout under load).
+
 ### 2026-12-12 — App: temple screen title
 - App review after the redesign (phone size, en/hi/ta): sign-in, best time, crowd, trip, temple and home screens are consistent with the website. One issue fixed: the temple screen's top bar was empty; it now says "Temple" (मंदिर / கோயில்). A first attempt that put the temple's name there (PR #59) duplicated the page's main heading and failed the app E2E test after merging; corrected in the next PR.
 - **Tests:** format clean; i18n 11/11; app unit 9/9; app E2E 2/2 after the fix. Merged on local results (GitHub Actions minutes used up for the month).

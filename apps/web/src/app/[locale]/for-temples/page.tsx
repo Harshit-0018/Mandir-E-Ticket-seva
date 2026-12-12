@@ -28,7 +28,7 @@ export default async function ForTemplesPage() {
   const { t } = await getI18n();
   const k = (s: string) => `forTemples.${s}` as MessageKey;
   return (
-    <div className="container-page flex max-w-6xl flex-col gap-16 py-10 sm:py-14">
+    <div className="container-page flex flex-col gap-16 py-10 sm:py-14 lg:gap-20">
       <header className="flex flex-col gap-4 border-b border-border pb-12">
         <p className="eyebrow">{t("forTemples.eyebrow")}</p>
         <h1 className="display-title max-w-3xl text-4xl leading-tight sm:text-5xl">

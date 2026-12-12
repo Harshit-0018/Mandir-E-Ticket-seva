@@ -240,7 +240,7 @@ function BookingDetail() {
 
 export default function BookingPage() {
   return (
-    <div className="container-page flex max-w-6xl flex-col gap-8 py-10 sm:py-14">
+    <div className="container-page flex max-w-7xl flex-col gap-8 py-10 sm:py-14">
       <Suspense>
         <BookingDetail />
       </Suspense>

@@ -132,7 +132,7 @@ export default async function HomePage() {
   ]);
   const today = istToday();
   const crowds = await freshCrowds([...temples, ...demo.filter((d) => !temples.some((x) => x.id === d.id))]);
-  const featured = pickFeatured(temples, 3);
+  const featured = pickFeatured(temples, 4);
 
   const quick = [
     { key: "temples", href: "/temples", title: t("web.qaTemples"), body: t("web.qaTemplesBody") },
@@ -236,7 +236,7 @@ export default async function HomePage() {
                   </Link>
                 }
               />
-              <ul className="grid gap-6 sm:grid-cols-2 md:grid-cols-3">
+              <ul className="grid gap-6 sm:grid-cols-2 md:grid-cols-3 2xl:grid-cols-4 [&>li:nth-child(4)]:hidden 2xl:[&>li:nth-child(4)]:block">
                 {featured.map((tm) => (
                   <li key={tm.id}>
                     <article className="group relative flex h-full flex-col gap-3">

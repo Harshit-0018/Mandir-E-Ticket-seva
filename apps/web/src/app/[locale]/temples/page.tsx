@@ -221,8 +221,9 @@ export default async function TemplesPage({
             <ul
               className={
                 query.view === "list"
-                  ? "grid gap-5 xl:grid-cols-2"
-                  : "grid gap-5 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4"
+                  ? "grid gap-6 xl:grid-cols-2 min-[1800px]:grid-cols-3"
+                  : // Fills the width: about 3 columns at 1024 px, 4 at 1366–1600 px, 5 at 1920 px.
+                    "grid grid-cols-1 gap-6 sm:grid-cols-[repeat(auto-fill,minmax(17.5rem,1fr))]"
               }
             >
               {data.items.map((temple) => (

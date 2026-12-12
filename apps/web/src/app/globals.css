@@ -73,21 +73,14 @@
 
 @layer components {
   /* Page container: same width and gutters everywhere. */
+  /* Page container: fluid gutters (16 px on phones up to 64 px on wide screens) and a generous maximum, so
+     desktop pages use about 92–95 % of the window (1366: ~1280 px of content, 1920: ~1790 px) without
+     running edge to edge on very large monitors. */
   .container-page {
     margin-inline: auto;
     width: 100%;
-    max-width: 84rem;
-    padding-inline: 1rem;
-  }
-  @media (min-width: 640px) {
-    .container-page {
-      padding-inline: 1.5rem;
-    }
-  }
-  @media (min-width: 1024px) {
-    .container-page {
-      padding-inline: 2.5rem;
-    }
+    max-width: 120rem;
+    padding-inline: clamp(1rem, 3.2vw, 4rem);
   }
   /* Small uppercase label above section headings, with a short brass rule. */
   .eyebrow {
