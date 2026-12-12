@@ -8,7 +8,7 @@ import { API_URL } from "@/lib/api";
 import { useLocale, useLocalePath, useT } from "@/lib/i18n-client";
 
 const field =
-  "min-h-12 w-full rounded-xl border-2 border-border bg-surface px-4 text-base text-text focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30";
+  "min-h-12 w-full rounded-md border border-border bg-surface px-4 text-base text-text focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30";
 const labelCls = "flex flex-col gap-1.5 font-medium";
 const help = "text-sm font-normal text-text-muted";
 
@@ -60,7 +60,7 @@ export function JoinRequestForm() {
 
   if (sent) {
     return (
-      <div role="status" className="flex flex-col gap-2 rounded-2xl bg-success/10 p-5">
+      <div role="status" className="flex flex-col gap-2 rounded-lg bg-success/10 p-5">
         <p className="text-lg font-semibold">{t("forTemples.sent.title")}</p>
         <p>{t("forTemples.sent.body")}</p>
       </div>
@@ -173,7 +173,7 @@ export function JoinRequestForm() {
         <button
           type="submit"
           disabled={busy}
-          className="min-h-12 rounded-xl bg-primary px-6 font-semibold text-on-primary hover:brightness-95 disabled:opacity-60"
+          className="min-h-12 rounded-md bg-primary px-6 font-semibold text-on-primary hover:bg-primary-hover disabled:opacity-60"
         >
           {t("forTemples.submit")}
         </button>

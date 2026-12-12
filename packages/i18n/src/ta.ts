@@ -75,6 +75,8 @@ export const ta: Partial<Record<MessageKey, string>> = {
   "bookings.eyebrow": "உங்கள் பயணங்கள்",
   "bookings.intro":
     "உங்கள் தரிசன அனுமதிச்சீட்டுகளும் அவற்றின் நிலையும். வாயிலில் QR குறியீட்டைக் காட்ட அனுமதிச்சீட்டைத் திறக்கவும்.",
+  "web.infoEyebrow": "சேவை பற்றி",
+  "web.infoEyebrowLegal": "சட்டத் தகவல்",
   "web.menu": "பட்டியல்",
   "web.home": "முகப்புப் பக்கம்",
   "web.trustTitle": "நீங்கள் நம்பக்கூடியவை",

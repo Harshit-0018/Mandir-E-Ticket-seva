@@ -49,7 +49,7 @@ export function ProvenanceBadge({
   return (
     <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">
       <span
-        className={`rounded-full border px-2 py-0.5 font-medium ${CLASS_STYLE[value.dataClass]}`}
+        className={`rounded-sm border px-1.5 py-0.5 font-medium ${CLASS_STYLE[value.dataClass]}`}
         data-data-class={value.dataClass}
       >
         {classLabel(t, value.dataClass)}
@@ -62,7 +62,7 @@ export function ProvenanceBadge({
       </span>
       {stale && (
         <span
-          className="rounded-full border border-danger/50 bg-danger/10 px-2 py-0.5 font-medium"
+          className="rounded-sm border border-danger/50 bg-danger/10 px-1.5 py-0.5 font-medium"
           data-stale="true"
         >
           {t("crowd.stale")}

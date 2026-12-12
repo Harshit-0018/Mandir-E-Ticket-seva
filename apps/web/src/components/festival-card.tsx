@@ -45,21 +45,21 @@ export function FestivalCard({
   return (
     <article
       className={cx(
-        "flex h-full gap-4 rounded-md border bg-surface p-4 sm:p-5",
-        when.past ? "border-border opacity-75" : "border-border hover:border-primary/50",
+        "flex h-full gap-4 rounded-lg border border-border p-4 transition-colors sm:p-5",
+        when.past ? "bg-surface-muted" : "bg-surface hover:border-primary/50",
       )}
     >
       <div
         className={cx(
-          "flex w-16 shrink-0 flex-col items-center justify-start rounded-lg py-2 text-center sm:w-20",
-          when.past ? "bg-surface-muted text-text-muted" : "bg-primary/10 text-primary",
+          "flex w-16 shrink-0 flex-col items-center justify-start border-r border-border pr-4 text-center sm:w-20",
+          when.past ? "text-text-muted" : "text-text",
         )}
         aria-hidden="true"
       >
-        <span className="text-xs font-semibold uppercase tracking-wide">
+        <span className={cx("text-xs font-semibold uppercase tracking-wide", !when.past && "text-primary")}>
           {part(f.startsOn, locale, { month: "short" })}
         </span>
-        <span className="font-serif text-3xl font-semibold leading-none sm:text-4xl">
+        <span className="font-serif text-3xl leading-none sm:text-4xl">
           {part(f.startsOn, locale, { day: "numeric" })}
         </span>
         <span className="mt-1 text-xs">{part(f.startsOn, locale, { weekday: "short" })}</span>
@@ -67,7 +67,7 @@ export function FestivalCard({
 
       <div className="flex min-w-0 flex-1 flex-col gap-2">
         <div className="flex flex-wrap items-baseline gap-x-2">
-          <H className="text-lg font-semibold leading-snug">{f.name}</H>
+          <H className="font-serif text-xl leading-snug">{f.name}</H>
           {f.altName && <span className="text-sm text-text-muted">{f.altName}</span>}
         </div>
         <p className="text-sm font-medium">
@@ -75,30 +75,18 @@ export function FestivalCard({
             ? t("festivals.range", { from: formatDate(f.startsOn, locale), to: formatDate(f.endsOn, locale) })
             : `${formatDate(f.startsOn, locale)} · ${part(f.startsOn, locale, { weekday: "long" })}`}
         </p>
-        <ul className="flex flex-wrap gap-1.5 text-xs font-medium">
-          <li
-            className={cx(
-              "rounded-full border px-2.5 py-1",
-              when.past ? "border-border text-text-muted" : "border-primary/40 bg-primary/5 text-primary",
-            )}
-          >
-            {when.text}
-          </li>
+        <ul className="flex flex-wrap gap-x-2 gap-y-1 text-sm [&>li:not(:first-child)]:before:mr-2 [&>li:not(:first-child)]:before:text-text-muted [&>li:not(:first-child)]:before:content-['·']">
+          <li className={cx("font-semibold", when.past ? "text-text-muted" : "text-primary")}>{when.text}</li>
           {f.busy && !when.past && (
-            <li className="rounded-full border border-warning/50 bg-warning/5 px-2.5 py-1 text-warning">
+            <li className="font-semibold text-warning">
               <span aria-hidden="true">● </span>
               {t("festivals.busy")}
             </li>
           )}
-          <li
-            className={cx(
-              "rounded-full border px-2.5 py-1",
-              f.dateBasis === "EXPECTED" ? "border-warning/50 text-warning" : "border-border text-text-muted",
-            )}
-          >
+          <li className={cx(f.dateBasis === "EXPECTED" ? "text-warning" : "text-text-muted")}>
             {t(`festivals.basis.${f.dateBasis}` as MessageKey)}
           </li>
-          <li className="rounded-full border border-border px-2.5 py-1 text-text-muted">
+          <li className="text-text-muted">
             {f.regions.length
               ? t("festivals.regions", { regions: f.regions.map((r) => stateName(r, locale)).join(", ") })
               : t(`festivals.kind.${f.kind}` as MessageKey)}

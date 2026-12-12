@@ -84,11 +84,11 @@ export function CrowdForecast({ slug, standalone = false }: { slug: string; stan
       data-testid="crowd-forecast"
     >
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h3 id="forecast-heading" className="font-semibold">
+        <h3 id="forecast-heading" className="font-serif text-xl">
           {t("crowd.fc.title")}
         </h3>
         <span
-          className={`rounded-full border px-2 py-0.5 text-xs font-medium ${
+          className={`rounded-sm border px-1.5 py-0.5 text-xs font-medium ${
             simulated ? "border-warning/60 bg-warning/15" : "border-border bg-surface-muted"
           }`}
           data-data-class={f.dataClass}

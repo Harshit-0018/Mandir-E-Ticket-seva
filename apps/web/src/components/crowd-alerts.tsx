@@ -68,12 +68,12 @@ export function CrowdAlerts() {
             key={a.id}
             data-alert-kind={a.kind}
             data-vigilance={a.vigilance}
-            className={`flex min-w-0 flex-col gap-1.5 rounded-md border border-l-[6px] border-border p-4 ${VIG_EDGE[a.vigilance]} ${VIG_TINT[a.vigilance]}`}
+            className={`flex min-w-0 flex-col gap-1.5 rounded-md border border-l-4 border-border p-4 ${VIG_EDGE[a.vigilance]} ${VIG_TINT[a.vigilance]}`}
           >
             <div className="flex flex-wrap items-center gap-2">
               <VigilanceChip v={a.vigilance} />
               <span
-                className={`rounded-full border px-2 py-0.5 text-xs font-medium ${
+                className={`rounded-sm border px-1.5 py-0.5 text-xs font-medium ${
                   a.dataClass === "SIMULATED" ? "border-warning/60 bg-warning/15" : "border-border bg-surface"
                 }`}
                 data-data-class={a.dataClass}

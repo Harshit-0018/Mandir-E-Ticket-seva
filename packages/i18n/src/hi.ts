@@ -72,6 +72,8 @@ export const hi: Partial<Record<MessageKey, string>> = {
   "signin.checking": "जाँच रहे हैं…",
   "bookings.eyebrow": "आपकी यात्राएँ",
   "bookings.intro": "आपके दर्शन पास और उनकी स्थिति। द्वार पर QR कोड दिखाने के लिए पास खोलें।",
+  "web.infoEyebrow": "सेवा के बारे में",
+  "web.infoEyebrowLegal": "कानूनी जानकारी",
   "web.menu": "मेनू",
   "web.home": "मुख्य पृष्ठ",
   "web.trustTitle": "आप किस पर भरोसा कर सकते हैं",

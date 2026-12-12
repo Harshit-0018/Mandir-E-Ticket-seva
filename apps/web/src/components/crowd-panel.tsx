@@ -43,7 +43,7 @@ export function CrowdPanel({ slug, bookable }: { slug: string; bookable: boolean
       className="min-w-0 rounded-lg border border-border bg-surface p-5 sm:p-6"
     >
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 id="crowd-heading" className="text-xl font-semibold">
+        <h2 id="crowd-heading" className="text-2xl">
           {t("crowd.title")}
         </h2>
         <span className="text-xs text-text-muted">
@@ -88,7 +88,7 @@ function Zone({ zone, freshness, now }: { zone: ZoneCrowd; freshness: number; no
       data-vigilance={vig ?? undefined}
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 className="font-semibold">{zone.name ?? t("crowd.wholeTemple")}</h3>
+        <h3 className="font-serif text-lg">{zone.name ?? t("crowd.wholeTemple")}</h3>
         {vig && <VigilanceChip v={vig} short />}
       </div>
       {zone.level && (

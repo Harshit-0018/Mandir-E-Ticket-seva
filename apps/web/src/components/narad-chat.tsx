@@ -181,8 +181,8 @@ export function NaradChat({
     <div className="flex min-h-[calc(100dvh-4.5rem)] flex-col">
       <div className="border-b border-border bg-background">
         <div className="mx-auto flex w-full max-w-3xl items-center justify-between gap-3 px-4 py-2.5">
-          <h1 className="flex items-center gap-2 font-sans text-base font-semibold">
-            <span className="flex size-8 items-center justify-center rounded-full bg-brand text-accent">
+          <h1 className="flex items-center gap-2.5 font-serif text-xl">
+            <span className="flex size-8 items-center justify-center rounded-full bg-primary text-on-primary">
               <NaradIcon className="size-5" />
             </span>
             {t("narad.title")}
@@ -191,7 +191,7 @@ export function NaradChat({
             <button
               type="button"
               onClick={() => setTurns([])}
-              className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-border px-3 text-sm font-medium hover:bg-surface-muted"
+              className="inline-flex min-h-10 items-center gap-2 rounded-md border border-border px-3 text-sm font-medium hover:bg-surface-muted"
             >
               <PlusIcon />
               {t("narad.clear")}
@@ -206,11 +206,14 @@ export function NaradChat({
             aria-labelledby="narad-quick"
             className="flex flex-1 flex-col items-center justify-center gap-6 py-10 text-center"
           >
-            <span className="flex size-16 items-center justify-center rounded-2xl bg-brand text-accent shadow-card">
+            <span className="flex size-16 items-center justify-center rounded-full bg-primary text-on-primary">
               <NaradIcon className="size-10" />
             </span>
             <div className="flex max-w-xl flex-col gap-2">
-              <p className="font-sans text-2xl font-semibold sm:text-3xl">{t("narad.tagline")}</p>
+              <p className="eyebrow self-center">{t("web.naradEyebrow")}</p>
+              <p className="display-title font-serif text-3xl leading-tight sm:text-4xl">
+                {t("narad.tagline")}
+              </p>
               <p className="text-base leading-7 text-text-muted">{t("narad.intro")}</p>
               <p className="text-xs text-text-muted">{t("narad.honesty")}</p>
             </div>
@@ -224,9 +227,12 @@ export function NaradChat({
                     type="button"
                     onClick={() => void ask(q)}
                     disabled={busy}
-                    className="flex min-h-14 w-full items-center rounded-2xl border border-border bg-surface px-4 py-3 text-left text-sm font-medium hover:bg-surface-muted disabled:opacity-60"
+                    className="group flex min-h-14 w-full items-center justify-between gap-3 rounded-lg border border-border bg-surface px-4 py-3 text-left text-sm font-medium transition-colors hover:border-primary/60 disabled:opacity-60"
                   >
-                    {q}
+                    <span>{q}</span>
+                    <span aria-hidden="true" className="text-text-muted group-hover:text-primary">
+                      →
+                    </span>
                   </button>
                 </li>
               ))}
@@ -236,13 +242,13 @@ export function NaradChat({
           <ol className="flex flex-col gap-8 py-8" aria-live="polite" aria-busy={busy}>
             {turns.map((turn) => (
               <li key={turn.id} className="flex flex-col gap-4">
-                <div className="self-end max-w-[85%] rounded-3xl bg-surface-muted px-5 py-3 text-base leading-7">
+                <div className="self-end max-w-[85%] rounded-lg bg-surface-muted px-5 py-3 text-base leading-7">
                   <p className="sr-only">{t("narad.you")}</p>
                   <p className="whitespace-pre-line">{turn.question}</p>
                 </div>
                 {!turn.reply && !turn.error && (
                   <p className="flex items-center gap-3 text-sm text-text-muted">
-                    <span className="flex size-8 items-center justify-center rounded-full bg-brand text-accent">
+                    <span className="flex size-8 items-center justify-center rounded-full bg-primary text-on-primary">
                       <NaradIcon className="size-5" />
                     </span>
                     <Spinner /> {t("narad.asking")}
@@ -278,7 +284,7 @@ export function NaradChat({
         )}
       </div>
 
-      <div className="sticky bottom-0 z-30 bg-gradient-to-t from-background via-background to-background/0 pt-4 pb-4">
+      <div className="sticky bottom-0 z-30 border-t border-border bg-background pt-3 pb-4">
         <div className="mx-auto flex w-full max-w-3xl flex-col gap-2 px-4">
           {temple && (
             <p className="flex flex-wrap items-center gap-2 self-start rounded-full bg-accent-soft px-3 py-1 text-sm">
@@ -293,7 +299,7 @@ export function NaradChat({
             </p>
           )}
           <form
-            className="flex items-end gap-2 rounded-3xl border border-border bg-surface p-2 shadow-lift focus-within:border-primary"
+            className="flex items-end gap-2 rounded-lg border border-border bg-surface p-2 focus-within:border-primary"
             onSubmit={(e) => {
               e.preventDefault();
               void ask(question);
@@ -316,7 +322,7 @@ export function NaradChat({
               rows={1}
               maxLength={500}
               placeholder={t("narad.placeholder")}
-              className="max-h-40 min-h-11 flex-1 resize-none bg-transparent px-3 py-2.5 text-base leading-6 placeholder:text-text-muted focus:outline-none"
+              className="max-h-40 min-h-11 min-w-0 flex-1 resize-none bg-transparent px-3 py-2.5 text-base leading-6 placeholder:truncate placeholder:text-text-muted focus:outline-none"
             />
             {canListen && (
               <button
@@ -336,7 +342,7 @@ export function NaradChat({
               type="submit"
               aria-label={t("narad.ask")}
               disabled={busy || !question.trim()}
-              className="flex size-11 shrink-0 items-center justify-center rounded-full bg-primary text-on-primary hover:brightness-95 disabled:opacity-40"
+              className="flex size-11 shrink-0 items-center justify-center rounded-full bg-primary text-on-primary hover:bg-primary-hover disabled:opacity-40"
             >
               {busy ? <Spinner /> : <SendIcon />}
             </button>
@@ -351,7 +357,7 @@ export function NaradChat({
               {t("narad.voiceError")}
             </p>
           )}
-          <p className="text-center text-xs text-text-muted">{t("narad.honesty")}</p>
+          {turns.length > 0 && <p className="text-center text-xs text-text-muted">{t("narad.honesty")}</p>}
         </div>
       </div>
     </div>
@@ -388,7 +394,7 @@ function Answer({
     <div lang={reply.locale} className="flex gap-3">
       <span
         aria-hidden="true"
-        className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-full bg-brand text-accent"
+        className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-full bg-primary text-on-primary"
       >
         <NaradIcon className="size-5" />
       </span>
@@ -400,7 +406,7 @@ function Answer({
         >
           {t("narad.reply")}
         </h2>
-        <p className={cx(answerNotice && "rounded-2xl border border-warning/40 bg-warning/5 px-4 py-3")}>
+        <p className={cx(answerNotice && "rounded-lg border border-warning/40 bg-warning/5 px-4 py-3")}>
           {reply.answer}
         </p>
 
@@ -408,7 +414,7 @@ function Answer({
           <section
             key={i}
             className={cx(
-              "flex flex-col gap-1.5 rounded-2xl border px-4 py-3",
+              "flex flex-col gap-1.5 rounded-lg border px-4 py-3",
               s.tone === "notice" ? "border-warning/40 bg-warning/5" : "border-border bg-surface",
             )}
           >
@@ -446,7 +452,7 @@ function Answer({
             const cls =
               "inline-flex min-h-10 items-center gap-1.5 rounded-full border px-4 text-sm font-semibold " +
               (a.kind === "book" || a.kind === "official"
-                ? "border-transparent bg-primary text-on-primary hover:brightness-95"
+                ? "border-transparent bg-primary text-on-primary hover:bg-primary-hover"
                 : "border-border bg-surface hover:bg-surface-muted");
             return a.href.startsWith("/") ? (
               <Link key={a.href} href={lp(a.href)} className={cls}>
@@ -488,7 +494,7 @@ function Answer({
                   <button
                     type="button"
                     onClick={() => onAsk(q)}
-                    className="flex min-h-10 w-full items-center justify-between gap-3 rounded-xl border border-border bg-surface px-4 py-2 text-left text-sm hover:bg-surface-muted"
+                    className="flex min-h-10 w-full items-center justify-between gap-3 rounded-md border border-border bg-surface px-4 py-2 text-left text-sm hover:bg-surface-muted"
                   >
                     {q}
                     <span aria-hidden="true" className="text-text-muted">

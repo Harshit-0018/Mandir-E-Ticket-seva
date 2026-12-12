@@ -150,12 +150,12 @@ export default function NaradScreen() {
                 width: 64,
                 height: 64,
                 borderRadius: 20,
-                backgroundColor: c.brand,
+                backgroundColor: c.primary,
                 alignItems: "center",
                 justifyContent: "center",
               }}
             >
-              <VeenaIcon color={c.accent} size={40} />
+              <VeenaIcon color={c.onPrimary} size={40} />
             </View>
             <Text accessibilityRole="header" style={text(22, { fontWeight: "700", textAlign: "center" })}>
               {t("narad.tagline")}
@@ -208,12 +208,12 @@ export default function NaradScreen() {
                       width: 30,
                       height: 30,
                       borderRadius: 15,
-                      backgroundColor: c.brand,
+                      backgroundColor: c.primary,
                       alignItems: "center",
                       justifyContent: "center",
                     }}
                   >
-                    <VeenaIcon color={c.accent} size={18} />
+                    <VeenaIcon color={c.onPrimary} size={18} />
                   </View>
                   <View style={{ flex: 1, gap: space.sm }}>
                     <Text
