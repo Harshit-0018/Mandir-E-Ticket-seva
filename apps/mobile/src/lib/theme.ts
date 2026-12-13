@@ -26,9 +26,17 @@ export const FONT_FILES = {
     700: "DMSans_700Bold",
   },
   bodyHi: { 400: "Hind_400Regular", 500: "Hind_500Medium", 600: "Hind_600SemiBold", 700: "Hind_700Bold" },
-  display: { 500: "Newsreader_500Medium", 600: "Newsreader_600SemiBold" },
-  displayHi: { 500: "NotoSerifDevanagari_500Medium", 600: "NotoSerifDevanagari_600SemiBold" },
-  displayTa: { 500: "NotoSerifTamil_500Medium", 600: "NotoSerifTamil_600SemiBold" },
+  display: { 500: "Newsreader_500Medium", 600: "Newsreader_600SemiBold", 700: "Newsreader_700Bold" },
+  displayHi: {
+    500: "NotoSerifDevanagari_500Medium",
+    600: "NotoSerifDevanagari_600SemiBold",
+    700: "NotoSerifDevanagari_700Bold",
+  },
+  displayTa: {
+    500: "NotoSerifTamil_500Medium",
+    600: "NotoSerifTamil_600SemiBold",
+    700: "NotoSerifTamil_700Bold",
+  },
 } as const;
 
 let fontsReady = false;
@@ -55,14 +63,14 @@ export function withFont(style: StyleProp<TextStyle>, face: "body" | "display" =
   const w = weightOf(flat.fontWeight);
   let family: string;
   if (face === "display") {
-    // The serif reads best lighter than the old display face: bold styles map to semibold, others to medium.
+    // Headings are bold (700), header bars semibold (600), large display lines medium.
     const set =
       fontLocale === "hi"
         ? FONT_FILES.displayHi
         : fontLocale === "ta"
           ? FONT_FILES.displayTa
           : FONT_FILES.display;
-    family = w >= 700 ? set[600] : set[500];
+    family = w >= 700 ? set[700] : w >= 600 ? set[600] : set[500];
   } else {
     // Tamil text: DM Sans has no Tamil glyphs, so leave the family unset and let the phone's Tamil font draw it.
     if (fontLocale === "ta") return { ...flat };

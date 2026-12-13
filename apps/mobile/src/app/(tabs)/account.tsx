@@ -1,7 +1,7 @@
 import { type Locale, LOCALE_NAMES } from "@mds/i18n";
 import { router } from "expo-router";
 import { useState } from "react";
-import { Linking } from "react-native";
+import { Linking, Text, View } from "react-native";
 import { FamilyCard } from "@/components/family";
 import { NotificationsCard } from "@/components/notifications-card";
 import {
@@ -21,9 +21,50 @@ import { WEB_URL } from "@/lib/config";
 import { useI18n } from "@/lib/i18n";
 import { GATE_ROLES } from "@/lib/offline-check";
 import { refreshPushLanguage } from "@/lib/push";
+import { space, useColors, withFont } from "@/lib/theme";
 import { api, problemCode, useSession } from "@/lib/session";
 
 const LANGS: Locale[] = ["en", "hi", "ta"];
+
+/** First name from the account (Google gives the full name); empty when the person never gave one. */
+function firstName(name: string): string {
+  const first = name.trim().split(/\s+/)[0] ?? "";
+  return first.includes("@") ? "" : first;
+}
+
+/** Top of the account tab: a round initial, "Namaste, <first name>" and the email underneath. */
+function ProfileHeader({ name, email }: { name: string; email: string }) {
+  const c = useColors();
+  const { t } = useI18n();
+  const first = firstName(name);
+  const initial = (first || email).charAt(0).toUpperCase();
+  return (
+    <View testID="profile-header" style={{ flexDirection: "row", alignItems: "center", gap: space.md }}>
+      <View
+        accessibilityElementsHidden
+        importantForAccessibility="no-hide-descendants"
+        style={{
+          width: 64,
+          height: 64,
+          borderRadius: 32,
+          backgroundColor: c.primary,
+          alignItems: "center",
+          justifyContent: "center",
+        }}
+      >
+        <Text style={withFont({ color: c.onPrimary, fontSize: 28, fontWeight: "700" }, "display")}>
+          {initial}
+        </Text>
+      </View>
+      <View style={{ flex: 1, gap: 2 }}>
+        <Heading level={2} numberOfLines={2} style={{ fontSize: 26, lineHeight: 32 }}>
+          {first ? t("account.greeting", { name: first }) : t("account.greetingPlain")}
+        </Heading>
+        <Small numberOfLines={1}>{email}</Small>
+      </View>
+    </View>
+  );
+}
 
 export default function AccountScreen() {
   const { t, locale, setLocale } = useI18n();
@@ -66,12 +107,7 @@ export default function AccountScreen() {
           <Button label={t("account.signIn")} onPress={() => router.push("/sign-in")} />
         </Card>
       )}
-      {session.status === "signed-in" && (
-        <Card>
-          <Body>{t("account.signedInAs", { email: session.email })}</Body>
-          <Button kind="secondary" label={t("account.signOut")} onPress={() => void signOut()} />
-        </Card>
-      )}
+      {session.status === "signed-in" && <ProfileHeader name={session.name} email={session.email} />}
       {session.status === "signed-in" && <FamilyCard />}
       {session.status === "signed-in" && <NotificationsCard />}
       {session.status === "signed-in" && session.memberships.some((m) => GATE_ROLES.includes(m.role)) && (
@@ -134,6 +170,10 @@ export default function AccountScreen() {
           { label: t("footer.terms"), role: "link", onPress: () => void Linking.openURL(`${site}/terms`) },
         ]}
       />
+
+      {session.status === "signed-in" && (
+        <Button kind="secondary" label={t("account.signOut")} onPress={() => void signOut()} />
+      )}
     </Screen>
   );
 }

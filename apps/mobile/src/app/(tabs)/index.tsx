@@ -95,7 +95,7 @@ export default function TemplesScreen() {
         >
           {locale === "en" ? t("web.heroEyebrow").toUpperCase() : t("web.heroEyebrow")}
         </Text>
-        <Heading style={{ fontSize: 30, lineHeight: 36, fontWeight: "500" }}>{t("web.heroTitle")}</Heading>
+        <Heading style={{ fontSize: 30, lineHeight: 37 }}>{t("web.heroTitle")}</Heading>
         <Body muted>{t("web.heroSubtitle")}</Body>
       </View>
       <Link href="/trip" asChild>
@@ -130,9 +130,9 @@ export default function TemplesScreen() {
       {error && <Notice tone="error">{t("web.apiUnavailable")}</Notice>}
       {!items && !error && <Loading label={t("bookings.loading")} />}
       {items && (
-        <Small accessibilityLiveRegion="polite">
+        <Heading level={2} accessibilityLiveRegion="polite">
           {items.length === 1 ? t("search.resultsOne") : t("search.results", { count: items.length })}
-        </Small>
+        </Heading>
       )}
       {items?.length === 0 && <Body>{t("search.noResults")}</Body>}
       {items?.map((temple) => (

@@ -10,6 +10,14 @@
 
 ## Log
 
+
+### 2026-12-13 — App: bold headings, keyboard, profile, welcome greeting
+- Headings use bold serif weights (Newsreader / Noto Serif Devanagari / Tamil 700) and larger sizes: temple names, section and forecast headings, screen titles and the results count stand apart from body text.
+- Keyboard no longer hides typing: every scrolling screen adds room and lifts the focused field above the keyboard; Narad ji's question box rises with the keyboard (Android draws edge to edge, so the window is not resized for it).
+- Account tab opens with an initial, "Namaste, <first name>" (from the Google name) and the email; sign out is the last item.
+- Opening greeting: "Har Har Mahadev" with a line of thanks (en/hi/ta), about 2 seconds, tap to skip; skipped in automated test browsers.
+- Verified: format, lint, typecheck, unit tests; E2E 66 passed, 1 known local-only failure (Wikimedia blocked). Keyboard behaviour needs a phone check (web export has no on-screen keyboard).
+
 ### 2026-12-13 — WhatsApp: book darshan and ask Narad ji (ADR-048)
 - New API module `whatsapp`: Meta Cloud API webhook (verify token + signed POST), tap-to-choose booking (temple → darshan → day → time → people → names → confirm) through the same booking service, QR pass sent as an image, upcoming bookings, account linking with the email sign-in code, paid darshan handed to the website, everything else answered by Narad ji in English/Hindi/Tamil.
 - Migration `0017_whatsapp` (`whatsapp_links`, `whatsapp_sessions`, `whatsapp_inbound`). Data export lists linked numbers; account deletion unlinks them. Privacy notice updated (en/hi/ta).

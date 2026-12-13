@@ -3,20 +3,13 @@ import { type MessageKey, SPEECH_LANG } from "@mds/i18n";
 import * as Speech from "expo-speech";
 import { router, useLocalSearchParams } from "expo-router";
 import { type ComponentRef, useCallback, useEffect, useRef, useState } from "react";
-import {
-  KeyboardAvoidingView,
-  Linking,
-  Platform,
-  Pressable,
-  ScrollView,
-  TextInput,
-  View,
-} from "react-native";
+import { Linking, Pressable, ScrollView, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { VeenaIcon } from "@/components/icons";
 import { Button, Notice, Small, Text } from "@/components/ui";
 import { formatDate } from "@/lib/format";
 import { useI18n } from "@/lib/i18n";
+import { useKeyboardOverlap } from "@/lib/keyboard";
 import { api } from "@/lib/session";
 import { radius, space, useColors, withFont } from "@/lib/theme";
 
@@ -38,6 +31,12 @@ export default function NaradScreen() {
   const [busy, setBusy] = useState(false);
   const [speaking, setSpeaking] = useState<number | null>(null);
   const scroller = useRef<ComponentRef<typeof ScrollView>>(null);
+  // The question box sits at the bottom: when the keyboard opens, lift it by exactly the part it would cover.
+  const frame = useRef<ComponentRef<typeof View>>(null);
+  const keyboard = useKeyboardOverlap(frame);
+  useEffect(() => {
+    if (keyboard > 0) setTimeout(() => scroller.current?.scrollToEnd({ animated: true }), 60);
+  }, [keyboard]);
   const insets = useSafeAreaInsets();
 
   useEffect(() => () => void Speech.stop(), []);
@@ -123,11 +122,10 @@ export default function NaradScreen() {
 
   const bubble = { borderRadius: 20, paddingHorizontal: space.lg, paddingVertical: space.md };
   return (
-    <KeyboardAvoidingView
+    <View
+      ref={frame}
       testID="narad-screen"
-      style={{ flex: 1, backgroundColor: c.background }}
-      behavior={Platform.OS === "ios" ? "padding" : undefined}
-      keyboardVerticalOffset={Platform.OS === "ios" ? 90 : 0}
+      style={{ flex: 1, backgroundColor: c.background, paddingBottom: keyboard }}
     >
       <ScrollView
         ref={scroller}
@@ -160,7 +158,7 @@ export default function NaradScreen() {
             <Text
               accessibilityRole="header"
               style={withFont(
-                { color: c.text, fontSize: 28, lineHeight: 34, fontWeight: "500", textAlign: "center" },
+                { color: c.text, fontSize: 28, lineHeight: 34, fontWeight: "700", textAlign: "center" },
                 "display",
               )}
             >
@@ -440,6 +438,6 @@ export default function NaradScreen() {
         </View>
         <Text style={text(11, { color: c.textMuted, textAlign: "center" })}>{t("narad.honesty")}</Text>
       </View>
-    </KeyboardAvoidingView>
+    </View>
   );
 }

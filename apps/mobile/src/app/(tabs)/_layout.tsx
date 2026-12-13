@@ -12,7 +12,7 @@ export default function TabsLayout() {
       screenOptions={{
         headerStyle: { backgroundColor: c.background },
         headerTintColor: c.text,
-        headerTitleStyle: withFont({ fontWeight: "500", fontSize: 21 }, "display"),
+        headerTitleStyle: withFont({ fontWeight: "700", fontSize: 22 }, "display"),
         tabBarActiveTintColor: c.primary,
         tabBarInactiveTintColor: c.textMuted,
         tabBarStyle: {
