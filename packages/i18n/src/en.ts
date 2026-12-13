@@ -975,12 +975,32 @@ export const en = {
   "announce.severity.ADVISORY": "Advisory",
   "announce.severity.URGENT": "Urgent",
   "announce.until": "Until {time}",
+  "temple.emergency.title": "Emergency notice from the temple",
+  "temple.emergency.since":
+    "Since {time}. New bookings are stopped. Existing bookings are not cancelled; please follow the temple staff's instructions.",
   "temple.pausedBanner": "Online booking is paused: {reason}",
 
   // ---- M6: operations (console) ----
   "nav.operations": "Today",
   "nav.crowd": "Crowd",
   "nav.announcements": "Announcements",
+  "emerg.title": "Emergency mode",
+  "emerg.off":
+    "For real emergencies only. It stops every new online booking at once, shows your message at the top of the temple's page on the website and app, and sends it to everyone booked for today (app notification, email, and WhatsApp for those who wrote to us in the last day). Existing bookings are not cancelled.",
+  "emerg.message": "Message to devotees",
+  "emerg.messageHelp": "What happened and what devotees should do. Shown and sent exactly as written.",
+  "emerg.start": "Start emergency mode",
+  "emerg.startConfirm":
+    "Start emergency mode now? Bookings stop and today's devotees are messaged immediately.",
+  "emerg.startYes": "Yes, start now",
+  "emerg.on": "Emergency mode is ON",
+  "emerg.since": "Since {time}, started by {who}.",
+  "emerg.reached": "Devotees reached so far: {push} by app, {email} by email, {whatsapp} by WhatsApp.",
+  "emerg.endMessage": "Message when ending (optional)",
+  "emerg.end": "End emergency mode",
+  "emerg.endConfirm": "End emergency mode? Bookings reopen and today's devotees are told.",
+  "emerg.endYes": "Yes, end now",
+  "emerg.last": "Last emergency: {start} to {end}.",
   "ops.title": "Today at a glance",
   "ops.bookings": "Bookings today",
   "ops.people": "People expected",

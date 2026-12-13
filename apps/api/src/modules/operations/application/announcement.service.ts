@@ -14,6 +14,7 @@ import { DRIZZLE, type Database } from "../../../infra/database/database.module.
 import { LiveBus } from "../../../infra/live/live.module.js";
 import { AuditService } from "../../audit/index.js";
 import { announcements } from "../infra/schema.js";
+import { EmergencyService } from "./emergency.service.js";
 import { PauseService } from "./pause.service.js";
 
 type Actor = Pick<Principal, "userId" | "email">;
@@ -30,6 +31,7 @@ export class AnnouncementService {
     @Inject(Clock) private readonly clock: Clock,
     @Inject(LiveBus) private readonly live: LiveBus,
     @Inject(PauseService) private readonly pauses: PauseService,
+    @Inject(EmergencyService) private readonly emergencies: EmergencyService,
   ) {}
 
   async list(templeId: string): Promise<AnnouncementList> {
@@ -72,7 +74,11 @@ export class AnnouncementService {
 
   /** Announcements and pauses in effect. The crowd module adds its alerts (R3) to make a TempleStatusNow. */
   async statusNow(templeId: string): Promise<Omit<TempleStatusNow, "alerts">> {
-    const [items, pauses] = await Promise.all([this.active(templeId), this.pauses.active(templeId)]);
+    const [items, pauses, emergency] = await Promise.all([
+      this.active(templeId),
+      this.pauses.active(templeId),
+      this.emergencies.publicNow(templeId),
+    ]);
     const whole = pauses.find((p) => p.darshanTypeId === null);
     const typePauses: TempleStatusNow["typePauses"] = {};
     for (const p of pauses) {
@@ -81,6 +87,7 @@ export class AnnouncementService {
       }
     }
     return {
+      emergency,
       announcements: items.map(publicDto),
       pause: whole ? { reason: whole.reason, until: whole.endsAt } : null,
       typePauses,

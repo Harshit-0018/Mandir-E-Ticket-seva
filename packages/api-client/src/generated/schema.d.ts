@@ -864,6 +864,41 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/temples/{templeId}/emergency": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Emergency mode: the one in effect, if any, and recent ones */
+        get: operations["OperationsController_listEmergencies"];
+        put?: never;
+        /** Start emergency mode: stop new bookings, show the notice, tell today's devotees */
+        post: operations["OperationsController_startEmergency"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/temples/{templeId}/emergency/{emergencyId}/end": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** End emergency mode: bookings reopen and today's devotees are told */
+        post: operations["OperationsController_endEmergency"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/temples/{templeId}/pauses": {
         parameters: {
             query?: never;
@@ -5363,6 +5398,170 @@ export interface operations {
             };
         };
     };
+    OperationsController_listEmergencies: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                templeId: unknown;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        current: {
+                            /** Format: uuid */
+                            id: string;
+                            message: string;
+                            /** Format: date-time */
+                            startedAt: string;
+                            startedBy: string;
+                            /** Format: date-time */
+                            endedAt: string | null;
+                            endedBy: string | null;
+                            endMessage: string | null;
+                            notified: {
+                                push: number;
+                                email: number;
+                                whatsapp: number;
+                            };
+                        } | null;
+                        recent: {
+                            /** Format: uuid */
+                            id: string;
+                            message: string;
+                            /** Format: date-time */
+                            startedAt: string;
+                            startedBy: string;
+                            /** Format: date-time */
+                            endedAt: string | null;
+                            endedBy: string | null;
+                            endMessage: string | null;
+                            notified: {
+                                push: number;
+                                email: number;
+                                whatsapp: number;
+                            };
+                        }[];
+                    };
+                };
+            };
+            /** @description Requires temple permission bookings.read */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    OperationsController_startEmergency: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                templeId: unknown;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    message: string;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        message: string;
+                        /** Format: date-time */
+                        startedAt: string;
+                        startedBy: string;
+                        /** Format: date-time */
+                        endedAt: string | null;
+                        endedBy: string | null;
+                        endMessage: string | null;
+                        notified: {
+                            push: number;
+                            email: number;
+                            whatsapp: number;
+                        };
+                    };
+                };
+            };
+            /** @description Requires temple permission bookings.pause */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    OperationsController_endEmergency: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                emergencyId: string;
+                templeId: unknown;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    message?: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        message: string;
+                        /** Format: date-time */
+                        startedAt: string;
+                        startedBy: string;
+                        /** Format: date-time */
+                        endedAt: string | null;
+                        endedBy: string | null;
+                        endMessage: string | null;
+                        notified: {
+                            push: number;
+                            email: number;
+                            whatsapp: number;
+                        };
+                    };
+                };
+            };
+            /** @description Requires temple permission bookings.pause */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     OperationsController_listPauses: {
         parameters: {
             query?: never;
@@ -6939,6 +7138,23 @@ export interface operations {
                             acknowledgedAt: string | null;
                             acknowledgedBy: string | null;
                         }[];
+                        emergency: {
+                            /** Format: uuid */
+                            id: string;
+                            message: string;
+                            /** Format: date-time */
+                            startedAt: string;
+                            startedBy: string;
+                            /** Format: date-time */
+                            endedAt: string | null;
+                            endedBy: string | null;
+                            endMessage: string | null;
+                            notified: {
+                                push: number;
+                                email: number;
+                                whatsapp: number;
+                            };
+                        } | null;
                     };
                 };
             };
@@ -7903,6 +8119,11 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
+                        emergency: {
+                            message: string;
+                            /** Format: date-time */
+                            startedAt: string;
+                        } | null;
                         announcements: {
                             /** Format: uuid */
                             id: string;

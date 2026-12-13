@@ -1,4 +1,4 @@
-import { createHmac, randomBytes } from "node:crypto";
+import { createHmac, randomBytes, randomUUID } from "node:crypto";
 import postgres from "postgres";
 import request from "supertest";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
@@ -13,6 +13,10 @@ import {
   startHarness,
   uniqueEmail,
 } from "../../test-support/harness.js";
+import { TEMPLE_EMERGENCY_STARTED } from "@mds/contracts";
+import { DRIZZLE } from "../../infra/database/database.module.js";
+import type { Tx } from "../../infra/database/transaction.js";
+import { OutboxWriter } from "../outbox/index.js";
 import { WhatsappConversationService } from "./index.js";
 
 /**
@@ -205,6 +209,30 @@ describe("WhatsApp booking and Narad ji", () => {
 
     const mine = await text("my bookings");
     expect(textOf(last(mine))).toContain(ref);
+
+    // Emergency mode (ADR-049): a devotee booked that day who wrote to us recently gets the message here too.
+    const [b] = await sql`select temple_id, local_date as day from bookings where ref = ${ref}`;
+    await h.app.get(DRIZZLE).transaction((tx: Tx) =>
+      h.app.get(OutboxWriter).enqueue(tx, {
+        eventType: TEMPLE_EMERGENCY_STARTED,
+        aggregateType: "temple_emergency",
+        aggregateId: randomUUID(),
+        templeId: b!.temple_id,
+        payload: {
+          emergencyId: randomUUID(),
+          templeId: b!.temple_id,
+          templeSlug: "demo-ganesh-mandir-pune",
+          templeName: "Demo Ganesh Mandir",
+          message: "Queue closed for one hour due to heavy rain.",
+          localDate: b!.day,
+          demo: true,
+        },
+      }),
+    );
+    const before = sent.length;
+    await h.dispatcher.runOnce();
+    const alert = sent.slice(before).find((m) => m.to === phone);
+    expect(alert && textOf(alert)).toMatch(/Emergency at Demo Ganesh Mandir[\s\S]*heavy rain/);
   });
 
   it("handles a repeated delivery of the same message once", async () => {

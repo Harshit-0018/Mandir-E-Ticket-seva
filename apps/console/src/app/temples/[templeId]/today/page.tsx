@@ -13,6 +13,7 @@ import { type FormEvent, useCallback, useEffect, useState } from "react";
 import { AppShell } from "@/components/app-shell";
 import { CurrentCrowdList, formatClock, formatDateTime, istInputToIso } from "@/components/crowd-values";
 import { AlertsCard } from "@/components/crowd-v2";
+import { EmergencyCard } from "@/components/emergency-card";
 import { api } from "@/lib/api";
 import { problemMessage } from "@/lib/errors";
 import { t } from "@/lib/i18n";
@@ -116,6 +117,14 @@ function Today() {
       {!data && !error && <Spinner label={t("common.loading")} />}
       {data && (
         <>
+          {data.emergency && (
+            <EmergencyCard
+              templeId={templeId}
+              canManage={canPause}
+              current={data.emergency}
+              onChange={() => void load()}
+            />
+          )}
           <section
             aria-label={t("ops.bookings")}
             className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6"
@@ -127,6 +136,15 @@ function Today() {
             <Tile label={t("ops.noShow")} value={data.bookings.noShow} />
             <Tile label={t("ops.cancelled")} value={data.bookings.cancelled} />
           </section>
+
+          {!data.emergency && (
+            <EmergencyCard
+              templeId={templeId}
+              canManage={canPause}
+              current={null}
+              onChange={() => void load()}
+            />
+          )}
 
           <AlertsCard
             templeId={templeId}

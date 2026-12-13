@@ -3,6 +3,7 @@ import { OperationsModule } from "../operations/index.js";
 import { PassesModule } from "../passes/index.js";
 import { BookingEmailHandler } from "./application/booking-email.handler.js";
 import { BookingPushHandler } from "./application/booking-push.handler.js";
+import { EmergencyNotifyHandler } from "./application/emergency-notify.handler.js";
 import { BookingService } from "./application/booking.service.js";
 import { HoldSweeper } from "./application/hold-sweeper.js";
 import { IdempotencyService } from "./application/idempotency.service.js";
@@ -33,6 +34,7 @@ export { SavedAttendeesService } from "./application/saved-attendees.service.js"
     HoldSweeper,
     BookingEmailHandler,
     BookingPushHandler,
+    EmergencyNotifyHandler,
     WaitlistService,
     SavedAttendeesService,
     WaitlistEmailHandler,

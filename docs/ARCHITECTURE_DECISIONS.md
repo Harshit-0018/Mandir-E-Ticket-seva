@@ -364,6 +364,14 @@ Implements ADR-024 (i18n) for the website, the DPDP rights in SECURITY_DESIGN §
 7. **Cost and policy**: replies inside the 24-hour customer-service window are free service messages; we send no templates, marketing or messages the person did not start, so this costs nothing unless that changes (which needs founder approval). Business verification and the phone number are the founder's.
 8. **Privacy**: linked numbers are in the data export and removed when the account is deleted; the privacy notice says Meta processes WhatsApp messages. Message text is not stored, only the chat's current step.
 
+## ADR-049 — Emergency mode for temples (ACCEPTED, engineering-owned; founder asked for it 2026-12-13)
+1. **One switch** in the console's *Today* page (permission `bookings.pause`: ops officers, managers, admins), always behind a confirmation. Staff write the message; it is shown and sent exactly as written.
+2. **Starting it**, in one transaction: a whole-temple booking pause whose reason is the message (so holds and confirmations stop through the existing pause checks), a `temple_emergencies` row, an audit entry and an outbox event. At most one active per temple (partial unique index; second start → 409). Existing bookings and passes are never cancelled. **Ending it** lifts that pause, records an optional closing message, audits, and sends a second event.
+3. **Devotees see it first**: `GET /catalog/temples/{slug}/status` (and the live stream) carries `emergency {message, startedAt}`; the website shows it at the top of the temple page as an alert (words and an icon, not colour alone) instead of the plain pause line; the app shows it under the temple's name, refreshed every 30 seconds.
+4. **Who is told**: everyone with a confirmed booking at the temple for today (IST), on start and on end — app notification (`EMERGENCY`, opens the temple), email in their language, and WhatsApp only for linked numbers that wrote to us in the last 23 hours (the free customer-service window; no paid templates, ADR-048). Delivery is best effort and never makes the outbox repeat messages; the counts reached at the start are stored and shown in the console.
+5. **Not included**: gate scanning is unchanged (staff decide at the gate); no automatic red crowd alert (crowd alerts keep their provenance rules, ADR-042); emergency text in Telugu follows with the Telugu work.
+6. Row-level security as every temple table (ADR-043). Migration `0018_emergency_mode`.
+
 ## Sources (checked 2026-11-28)
 - Razorpay Standard Checkout integration steps (orders, signature) — https://razorpay.com/docs/payments/payment-gateway/web-integration/standard/integration-steps/ ; test mode without KYC — https://razorpay.com/docs/payments/quickstart.md
 - Better Auth Google provider and account linking — https://better-auth.com/docs/authentication/google ; https://better-auth.com/docs/concepts/users-accounts

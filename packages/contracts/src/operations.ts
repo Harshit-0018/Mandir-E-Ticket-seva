@@ -93,7 +93,55 @@ export const PublicAnnouncement = Announcement.pick({
 export type PublicAnnouncement = z.infer<typeof PublicAnnouncement>;
 
 /** Public operational status of a temple: announcements in effect and booking pauses. */
+/**
+ * Emergency mode (ADR-049): one switch that stops new bookings at the whole temple, shows a prominent notice
+ * on the website and app, and tells everyone booked for today by app notification, email and WhatsApp.
+ */
+export const StartEmergencyBody = z.object({ message: z.string().trim().min(5).max(500) }).strict();
+export type StartEmergencyBody = z.infer<typeof StartEmergencyBody>;
+
+export const EndEmergencyBody = z.object({ message: z.string().trim().max(500).optional() }).strict();
+export type EndEmergencyBody = z.infer<typeof EndEmergencyBody>;
+
+export const TempleEmergency = z.object({
+  id: z.uuid(),
+  message: z.string(),
+  startedAt: z.iso.datetime(),
+  startedBy: z.string(),
+  endedAt: z.iso.datetime().nullable(),
+  endedBy: z.string().nullable(),
+  endMessage: z.string().nullable(),
+  /** Devotees reached about the start, per channel (filled in as messages go out). */
+  notified: z.object({ push: z.number().int(), email: z.number().int(), whatsapp: z.number().int() }),
+});
+export type TempleEmergency = z.infer<typeof TempleEmergency>;
+
+export const TempleEmergencyList = z.object({
+  current: TempleEmergency.nullable(),
+  recent: z.array(TempleEmergency),
+});
+export type TempleEmergencyList = z.infer<typeof TempleEmergencyList>;
+
+export const PublicEmergency = z.object({ message: z.string(), startedAt: z.iso.datetime() });
+export type PublicEmergency = z.infer<typeof PublicEmergency>;
+
+export const TEMPLE_EMERGENCY_STARTED = "operations.emergency_started";
+export const TEMPLE_EMERGENCY_ENDED = "operations.emergency_ended";
+export const TempleEmergencyPayload = z.object({
+  emergencyId: z.uuid(),
+  templeId: z.uuid(),
+  templeSlug: z.string(),
+  templeName: z.string(),
+  message: z.string(),
+  /** Today at the temple (IST), YYYY-MM-DD: whose devotees are told. */
+  localDate: z.iso.date(),
+  demo: z.boolean(),
+});
+export type TempleEmergencyPayload = z.infer<typeof TempleEmergencyPayload>;
+
 export const TempleStatusNow = z.object({
+  /** Emergency mode in effect (ADR-049), shown above everything else. */
+  emergency: PublicEmergency.nullable(),
   announcements: z.array(PublicAnnouncement),
   /** Pause covering every darshan type, if any. */
   pause: PublicPause.nullable(),
@@ -120,6 +168,8 @@ export const OpsDashboard = z.object({
   announcements: z.array(Announcement),
   /** Crowd alerts in effect (R3), most serious first. */
   alerts: z.array(CrowdAlert),
+  /** Emergency mode in effect (ADR-049). */
+  emergency: TempleEmergency.nullable(),
 });
 export type OpsDashboard = z.infer<typeof OpsDashboard>;
 

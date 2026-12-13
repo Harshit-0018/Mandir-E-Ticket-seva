@@ -5,7 +5,7 @@ import { type ComponentRef, type ReactNode, useEffect, useRef, useState } from "
 import { Image, Linking, Pressable, type ScrollView, View } from "react-native";
 import { Availability } from "@/components/availability";
 import { CrowdCard } from "@/components/crowd-card";
-import { CrowdAlerts, ForecastCard } from "@/components/crowd-outlook";
+import { EmergencyBanner, CrowdAlerts, ForecastCard } from "@/components/crowd-outlook";
 import { CrowdPill } from "@/components/crowd-pill";
 import { ClockIcon, PinIcon, VeenaIcon } from "@/components/icons";
 import {
@@ -181,6 +181,7 @@ export default function TempleScreen() {
             </Text>
           </View>
         )}
+        <EmergencyBanner slug={temple.slug} />
         <CrowdPill slug={temple.slug} />
         <View style={{ flexDirection: "row", gap: space.sm }}>
           <QuickButton
