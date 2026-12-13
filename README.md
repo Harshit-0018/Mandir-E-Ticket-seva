@@ -2,7 +2,7 @@
 
 Smart pilgrimage platform: temple discovery with verified guidance, authorised darshan booking with QR passes, a temple operations console, and honest crowd intelligence
 
-> **Status:** Milestone M0 (foundation) is complete. Product features arrive milestone by milestone; see [`docs/PROGRESS.md`](docs/PROGRESS.md) and [`docs/IMPLEMENTATION_ROADMAP.md`](docs/IMPLEMENTATION_ROADMAP.md)
+
 
 ## Repository layout
 
@@ -16,7 +16,7 @@ Smart pilgrimage platform: temple discovery with verified guidance, authorised d
 | `packages/api-client` | Typed API client generated from OpenAPI |
 | `packages/design-tokens` | Colour/type/spacing tokens → CSS variables + Tailwind theme |
 | `e2e` | Playwright end-to-end and accessibility tests |
-| `docs` | Product, architecture and progress documentation |
+
 
 ## Prerequisites
 - Node.js 24 LTS (≥ 22 works) and pnpm 10 (`corepack enable`)
