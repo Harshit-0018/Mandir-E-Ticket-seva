@@ -2,7 +2,7 @@
 
 import { REPORT_MAX_DAYS, type TempleReport } from "@mds/contracts";
 import type { MessageKey } from "@mds/i18n";
-import { Alert, Badge, Button, PageHeader, Spinner, TextField } from "@mds/ui-web";
+import { Alert, Badge, Button, PageHeader, Spinner, TextField, EmptyState } from "@mds/ui-web";
 import { useParams } from "next/navigation";
 import { type FormEvent, useCallback, useEffect, useState } from "react";
 import { AppShell } from "@/components/app-shell";
@@ -142,7 +142,7 @@ function Reports() {
       )}
       {report &&
         (active.length === 0 ? (
-          <p className="text-text-muted">{t("reports.empty")}</p>
+          <EmptyState title={t("reports.emptyTitle")}>{t("reports.emptyHelp")}</EmptyState>
         ) : (
           <div
             className="relative overflow-x-auto rounded-lg border border-border"

@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { BookingPass, OfflinePack, PASS_IMPLICIT_ASSERTION, ScanOutcome } from "@mds/contracts";
+import { BookingPass, OfflinePack, OpsDashboard, PASS_IMPLICIT_ASSERTION, ScanOutcome } from "@mds/contracts";
 import postgres from "postgres";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { Clock } from "../../common/clock.js";
@@ -220,6 +220,14 @@ describe("ticketing", () => {
     // Admissions show in the temple's bookings list and the audit log; the booking can no longer be cancelled.
     const list = await t.admin.get(`/v1/temples/${t.templeId}/bookings?date=2026-12-07`).expect(200);
     expect(list.body.totals).toMatchObject({ confirmedPax: 3, admitted: 3 });
+
+    // The operations dashboard shows the session filling up and the recent admissions.
+    const dash = OpsDashboard.parse(
+      (await t.admin.get(`/v1/temples/${t.templeId}/dashboard`).expect(200)).body,
+    );
+    expect(dash.admittedLast15m).toBe(3);
+    expect(dash.sessions.find((s) => s.slotId === t.slotId)).toMatchObject({ people: 3, admitted: 3 });
+    expect(dash.sessions.find((s) => s.slotId === t.slotId)!.darshanTypeName).not.toBe("");
     expect((await devotee.get(`/v1/bookings/${ref}`).expect(200)).body).toMatchObject({
       admitted: 3,
       cancellable: false,

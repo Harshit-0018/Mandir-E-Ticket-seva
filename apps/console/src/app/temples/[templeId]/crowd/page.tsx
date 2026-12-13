@@ -15,6 +15,7 @@ import { type FormEvent, useCallback, useEffect, useState } from "react";
 import { AppShell } from "@/components/app-shell";
 import { ClassBadge, CurrentCrowdList, formatClock } from "@/components/crowd-values";
 import { AlertsCard, CounterKeysCard, ForecastCard, HeatTiles, ModelRunsCard } from "@/components/crowd-v2";
+import { QuickCrowd } from "@/components/quick-crowd";
 import { api } from "@/lib/api";
 import { problemMessage } from "@/lib/errors";
 import { t } from "@/lib/i18n";
@@ -169,6 +170,8 @@ function Crowd() {
       {error && <Alert tone="error">{error}</Alert>}
       {notice && <Alert tone="success">{notice}</Alert>}
 
+      {canRecord && <QuickCrowd templeId={templeId} onSaved={() => void load()} />}
+
       {canRecord && (
         <Card>
           <h2 className="text-lg font-semibold">{t("crowdc.record")}</h2>
@@ -262,7 +265,9 @@ function Crowd() {
         {!history ? (
           <Spinner label={t("common.loading")} />
         ) : history.items.length === 0 ? (
-          <p className="mt-2 text-text-muted">{t("crowdc.noHistory")}</p>
+          <p className="mt-2 text-text-muted">
+            {t("crowdc.noHistory")} {canRecord && t("crowdc.noHistoryHelp")}
+          </p>
         ) : (
           <div className="relative mt-3 overflow-x-auto rounded-lg border border-border" tabIndex={0}>
             <table className="w-full min-w-[40rem] text-left text-sm">

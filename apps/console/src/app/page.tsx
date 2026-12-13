@@ -5,6 +5,7 @@ import { Badge, Card, EmptyState, PageHeader } from "@mds/ui-web";
 import Link from "next/link";
 import { AppShell } from "@/components/app-shell";
 import { t } from "@/lib/i18n";
+import { roleHome } from "@/lib/role-home";
 import { useSession } from "@/lib/session";
 
 function Home() {
@@ -38,7 +39,7 @@ function Home() {
                     </Badge>
                   </div>
                   <Link
-                    href={`/temples/${m.templeId}/members`}
+                    href={roleHome(m.role, m.templeId)}
                     className="mt-auto text-sm font-medium text-primary underline-offset-4 hover:underline"
                   >
                     {t("home.openWorkspace")} →

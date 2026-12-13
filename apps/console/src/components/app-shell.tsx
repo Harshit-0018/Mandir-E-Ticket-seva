@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useParams, usePathname, useRouter } from "next/navigation";
 import { useState, type ReactNode } from "react";
 import { signOut } from "@/lib/auth";
+import { roleHome } from "@/lib/role-home";
 import { t } from "@/lib/i18n";
 import { useRequiredMe, useSession } from "@/lib/session";
 
@@ -93,34 +94,37 @@ export function AppShell({ children }: { children: ReactNode }) {
   const current = me.memberships.find((m) => m.templeId === templeId);
   const isPlatform = platformRolesAllow(me.platformRoles, "platform.temples.read");
 
-  const templeLinks = current && (
+  // Each role sees only the sections it can use, grouped by what staff do: today's work, managing the
+  // temple, and records. A gate volunteer sees just Today, Crowd and Scan passes.
+  const can = (p: Parameters<typeof templeRoleAllows>[1]) => !!current && templeRoleAllows(current.role, p);
+  const base = current ? `/temples/${current.templeId}` : "";
+  const todayLinks = current && (
     <>
-      {templeRoleAllows(current.role, "crowd.read") && (
-        <NavLink href={`/temples/${current.templeId}/today`}>{t("nav.operations")}</NavLink>
-      )}
-      {templeRoleAllows(current.role, "crowd.read") && (
-        <NavLink href={`/temples/${current.templeId}/crowd`}>{t("nav.crowd")}</NavLink>
-      )}
-      {templeRoleAllows(current.role, "checkin.perform") && (
-        <NavLink href={`/temples/${current.templeId}/scan`}>{t("nav.scan")}</NavLink>
-      )}
-      {templeRoleAllows(current.role, "bookings.read") && (
-        <NavLink href={`/temples/${current.templeId}/bookings`}>{t("nav.bookings")}</NavLink>
-      )}
-      {templeRoleAllows(current.role, "schedule.read") && (
-        <NavLink href={`/temples/${current.templeId}/schedule`}>{t("nav.schedule")}</NavLink>
-      )}
-      <NavLink href={`/temples/${current.templeId}/announcements`}>{t("nav.announcements")}</NavLink>
-      {templeRoleAllows(current.role, "content.edit") && (
-        <NavLink href={`/temples/${current.templeId}/content`}>{t("nav.content")}</NavLink>
-      )}
-      <NavLink href={`/temples/${current.templeId}/members`}>{t("nav.members")}</NavLink>
-      {templeRoleAllows(current.role, "reports.read") && (
-        <NavLink href={`/temples/${current.templeId}/reports`}>{t("reports.nav")}</NavLink>
-      )}
-      {templeRoleAllows(current.role, "audit.read") && (
-        <NavLink href={`/temples/${current.templeId}/audit`}>{t("nav.audit")}</NavLink>
-      )}
+      {can("crowd.read") && <NavLink href={`${base}/today`}>{t("nav.operations")}</NavLink>}
+      {can("checkin.perform") && <NavLink href={`${base}/scan`}>{t("nav.scan")}</NavLink>}
+      {can("crowd.read") && <NavLink href={`${base}/crowd`}>{t("nav.crowd")}</NavLink>}
+    </>
+  );
+  // Gate staff work from the scanner; the booking and schedule lists are for the office.
+  const office = !!current && current.role !== "gate_staff";
+  const manageLinks = current &&
+    ((office && (can("bookings.read") || can("schedule.read"))) ||
+      can("content.edit") ||
+      can("members.read")) && (
+      <>
+        {office && can("bookings.read") && <NavLink href={`${base}/bookings`}>{t("nav.bookings")}</NavLink>}
+        {office && can("schedule.read") && <NavLink href={`${base}/schedule`}>{t("nav.schedule")}</NavLink>}
+        {can("announcements.manage") && (
+          <NavLink href={`${base}/announcements`}>{t("nav.announcements")}</NavLink>
+        )}
+        {can("content.edit") && <NavLink href={`${base}/content`}>{t("nav.content")}</NavLink>}
+        {can("members.read") && <NavLink href={`${base}/members`}>{t("nav.members")}</NavLink>}
+      </>
+    );
+  const recordLinks = current && (can("reports.read") || can("audit.read")) && (
+    <>
+      {can("reports.read") && <NavLink href={`${base}/reports`}>{t("reports.nav")}</NavLink>}
+      {can("audit.read") && <NavLink href={`${base}/audit`}>{t("nav.audit")}</NavLink>}
     </>
   );
   const platformLinks = isPlatform && (
@@ -218,7 +222,10 @@ export function AppShell({ children }: { children: ReactNode }) {
               <select
                 className="min-h-11 w-full rounded-md border border-border bg-surface px-2 text-sm font-medium"
                 value={current?.templeId ?? ""}
-                onChange={(e) => e.target.value && router.push(`/temples/${e.target.value}/members`)}
+                onChange={(e) => {
+                  const m = me.memberships.find((x) => x.templeId === e.target.value);
+                  if (m) router.push(roleHome(m.role, m.templeId));
+                }}
               >
                 <option value="">{t("nav.switchTemple")}</option>
                 {me.memberships.map((m) => (
@@ -234,7 +241,19 @@ export function AppShell({ children }: { children: ReactNode }) {
             <div className="flex flex-col gap-0.5">
               <NavLink href="/">{t("nav.home")}</NavLink>
             </div>
-            {templeLinks && <NavGroup title={current?.templeName ?? ""}>{templeLinks}</NavGroup>}
+            {current && (
+              <div className="flex flex-col gap-4">
+                <div className="px-3">
+                  <p className="font-semibold">{current.templeName}</p>
+                  <p className="text-xs text-text-muted">
+                    {t("nav.yourRole", { role: t(`role.${current.role}`) })}
+                  </p>
+                </div>
+                {todayLinks && <NavGroup title={t("nav.groupToday")}>{todayLinks}</NavGroup>}
+                {manageLinks && <NavGroup title={t("nav.groupManage")}>{manageLinks}</NavGroup>}
+                {recordLinks && <NavGroup title={t("nav.groupInsights")}>{recordLinks}</NavGroup>}
+              </div>
+            )}
             {platformLinks && <NavGroup title={t("nav.platform")}>{platformLinks}</NavGroup>}
           </nav>
 

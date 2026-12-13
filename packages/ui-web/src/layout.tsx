@@ -51,10 +51,30 @@ export function Badge({
   );
 }
 
-export function EmptyState({ children }: { children: ReactNode }) {
+/**
+ * Nothing to show yet. With a title it explains what to do next and can offer the action that fills it
+ * (a link or button passed as `action`).
+ */
+export function EmptyState({
+  children,
+  title,
+  action,
+}: {
+  children: ReactNode;
+  title?: string;
+  action?: ReactNode;
+}) {
+  if (!title && !action)
+    return (
+      <p className="rounded-lg border border-dashed border-border px-4 py-6 text-center text-sm text-text-muted">
+        {children}
+      </p>
+    );
   return (
-    <p className="rounded-lg border border-dashed border-border px-4 py-6 text-center text-sm text-text-muted">
-      {children}
-    </p>
+    <div className="flex flex-col items-center gap-2 rounded-lg border border-dashed border-border px-4 py-8 text-center">
+      {title && <p className="font-semibold text-text">{title}</p>}
+      <p className="max-w-prose text-sm text-text-muted">{children}</p>
+      {action && <div className="mt-2">{action}</div>}
+    </div>
   );
 }
