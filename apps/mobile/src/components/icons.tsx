@@ -50,3 +50,62 @@ export function VeenaIcon({ color, size = 24 }: P) {
     </Svg>
   );
 }
+
+/** Inline action icons (decorative: the button around them carries the label). */
+export function TrashIcon({ color, size = 20 }: P) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={1.8}>
+      <Path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" />
+    </Svg>
+  );
+}
+export function PinIcon({ color, size = 20 }: P) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={1.8}>
+      <Path d="M12 21s7-6.2 7-12a7 7 0 10-14 0c0 5.8 7 12 7 12z" />
+      <Circle cx={12} cy={9} r={2.5} />
+    </Svg>
+  );
+}
+export function ShareIcon({ color, size = 20 }: P) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={1.8}>
+      <Circle cx={18} cy={5} r={2.5} />
+      <Circle cx={6} cy={12} r={2.5} />
+      <Circle cx={18} cy={19} r={2.5} />
+      <Path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4" />
+    </Svg>
+  );
+}
+export function MicIcon({ color, size = 22 }: P) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={1.8}>
+      <Path d="M12 3a3 3 0 00-3 3v6a3 3 0 006 0V6a3 3 0 00-3-3zM5 11a7 7 0 0014 0M12 18v3" />
+    </Svg>
+  );
+}
+export function SearchIcon({ color, size = 20 }: P) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={2}>
+      <Circle cx={11} cy={11} r={7} />
+      <Path d="M20 20l-4-4" />
+    </Svg>
+  );
+}
+export function ClockIcon({ color, size = 18 }: P) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={1.8}>
+      <Circle cx={12} cy={12} r={9} />
+      <Path d="M12 7v5l3 2" />
+    </Svg>
+  );
+}
+export function RouteIcon({ color, size = 22 }: P) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={1.8}>
+      <Circle cx={6} cy={19} r={2} />
+      <Circle cx={18} cy={5} r={2} />
+      <Path d="M8 19h7a3 3 0 000-6H9a3 3 0 010-6h7" />
+    </Svg>
+  );
+}

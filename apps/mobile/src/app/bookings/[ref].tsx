@@ -2,7 +2,7 @@ import type { Booking, BookingPass } from "@mds/contracts";
 import { formatRupees, type MessageKey } from "@mds/i18n";
 import { useLocalSearchParams } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
-import { Linking, View } from "react-native";
+import { Linking, Share, View } from "react-native";
 import { QrCode } from "@/components/qr";
 import {
   Badge,
@@ -22,6 +22,7 @@ import {
 import { formatDate, formatDateTime, formatTime } from "@/lib/format";
 import { useI18n } from "@/lib/i18n";
 import { cachePass, forgetPass, savedPass } from "@/lib/passes";
+import { clearReminders, syncReminders } from "@/lib/reminders";
 import { api, problemText } from "@/lib/session";
 import { space, useColors } from "@/lib/theme";
 
@@ -55,11 +56,12 @@ export default function BookingScreen() {
       setBooking(fresh.booking);
       setPass(fresh.pass);
       setOffline(false);
+      void syncReminders([fresh.booking], t).catch(() => undefined);
     } catch {
       setOffline(true);
       if (!saved) setMissing(true);
     }
-  }, [ref]);
+  }, [ref, t]);
 
   useEffect(() => {
     void load();
@@ -77,6 +79,7 @@ export default function BookingScreen() {
         setBooking(data);
         setPass(null);
         await forgetPass(ref);
+        await clearReminders(ref).catch(() => undefined);
         setNotice(t("bookings.cancelled"));
         setAsking(false);
       } else setError(problemText(err, t("web.apiUnavailable")));
@@ -84,6 +87,27 @@ export default function BookingScreen() {
       setError(t("web.apiUnavailable"));
     } finally {
       setBusy(false);
+    }
+  }
+
+  /** Sends the booking's details (not the pass) through WhatsApp, or the phone's share sheet without it. */
+  async function share(b: Booking) {
+    const s = b.slot;
+    const lines = [
+      t("bookings.shareText", {
+        temple: s.temple.name,
+        type: s.darshanType.name,
+        date: formatDate(s.localDate, locale),
+        time: formatTime(s.localStart),
+        ref: b.ref,
+      }),
+      ...(s.temple.bookingMode === "DEMO" ? [t("bookings.shareDemo")] : []),
+    ];
+    const message = lines.join("\n");
+    try {
+      await Linking.openURL(`whatsapp://send?text=${encodeURIComponent(message)}`);
+    } catch {
+      await Share.share({ message }).catch(() => undefined);
     }
   }
 
@@ -159,6 +183,9 @@ export default function BookingScreen() {
             )
           }
         />
+      )}
+      {confirmed && (
+        <Button kind="secondary" label={t("bookings.share")} onPress={() => void share(booking)} />
       )}
 
       <Card>

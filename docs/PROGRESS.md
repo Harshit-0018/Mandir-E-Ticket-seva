@@ -11,6 +11,16 @@
 ## Log
 
 
+
+### 2026-12-13 — App: new home screen, temple page, reminders, sharing, voice
+- Temples tab opens on the Kashi photograph with "Find your temple" over it, the search box on top, deity chips and three shortcuts (Plan a trip, Ask Narad ji, Festivals); the article text is gone. Photo credit stays on the image.
+- Temple page: "Today" card (open now / closes or next opening from published timings, crowd pill with its data label, Directions, Ask Narad ji); all sections visible (wrapping chips, no sideways scroll); Book darshan (or the official site) pinned at the bottom; temple name in the title bar after scrolling; duplicate demo badge removed.
+- Calmer soft badges across the app; family members removed with a small trash icon; loading placeholders (skeletons) on temples, temple page and bookings.
+- Darshan reminders: local notifications on the phone 1 day and 2 hours before each confirmed booking (on by default, switch on Account); kept in step with cancellations. Nothing goes through the server.
+- Share on WhatsApp from a booking: details only (never the pass), demo bookings say so.
+- Narad ji voice questions (en-IN, hi-IN, ta-IN) with expo-speech-recognition: the phone's speech service turns speech into text; no audio reaches our server.
+- Verified: lint, typecheck, unit tests (opening-hours logic tested); E2E 66 passed, 1 known local-only failure (Wikimedia blocked). Voice and reminders need a phone check (not available in the web build).
+
 ### 2026-12-13 — App: bold headings, keyboard, profile, welcome greeting
 - Headings use bold serif weights (Newsreader / Noto Serif Devanagari / Tamil 700) and larger sizes: temple names, section and forecast headings, screen titles and the results count stand apart from body text.
 - Keyboard no longer hides typing: every scrolling screen adds room and lifts the focused field above the keyboard; Narad ji's question box rises with the keyboard (Android draws edge to edge, so the window is not resized for it).

@@ -6,4 +6,5 @@ export const HERO_PHOTO = {
   src: "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3a/Varanasi_Munshi_Ghat3.jpg/1280px-Varanasi_Munshi_Ghat3.jpg",
   author: "Marcin Białek",
   licence: "CC BY-SA 3.0",
+  sourcePageUrl: "https://commons.wikimedia.org/wiki/File:Varanasi_Munshi_Ghat3.jpg",
 } as const;

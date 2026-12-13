@@ -7,6 +7,7 @@ import { Linking, Pressable, ScrollView, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { VeenaIcon } from "@/components/icons";
 import { Button, Notice, Small, Text } from "@/components/ui";
+import { VoiceButton } from "@/components/voice-button";
 import { formatDate } from "@/lib/format";
 import { useI18n } from "@/lib/i18n";
 import { useKeyboardOverlap } from "@/lib/keyboard";
@@ -29,6 +30,7 @@ export default function NaradScreen() {
   const [question, setQuestion] = useState("");
   const [turns, setTurns] = useState<Turn[]>([]);
   const [busy, setBusy] = useState(false);
+  const [voiceProblem, setVoiceProblem] = useState<string | null>(null);
   const [speaking, setSpeaking] = useState<number | null>(null);
   const scroller = useRef<ComponentRef<typeof ScrollView>>(null);
   // The question box sits at the bottom: when the keyboard opens, lift it by exactly the part it would cover.
@@ -397,6 +399,15 @@ export default function NaradScreen() {
             padding: 6,
           }}
         >
+          <VoiceButton
+            disabled={busy}
+            onText={(text) => {
+              setVoiceProblem(null);
+              setQuestion(text);
+            }}
+            onFinal={(text) => void ask(text)}
+            onProblem={setVoiceProblem}
+          />
           <TextInput
             accessibilityLabel={t("narad.inputLabel")}
             value={question}
@@ -436,6 +447,9 @@ export default function NaradScreen() {
             <Text style={{ color: c.onPrimary, fontSize: 18, fontWeight: "700" }}>↑</Text>
           </Pressable>
         </View>
+        {voiceProblem && (
+          <Text style={text(13, { color: c.danger, textAlign: "center" })}>{voiceProblem}</Text>
+        )}
         <Text style={text(11, { color: c.textMuted, textAlign: "center" })}>{t("narad.honesty")}</Text>
       </View>
     </View>

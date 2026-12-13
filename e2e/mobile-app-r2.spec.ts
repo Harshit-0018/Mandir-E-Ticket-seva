@@ -76,7 +76,7 @@ test("R2 mobile app: browse, sign in, book and open the saved pass offline", asy
   // 1. Browse and search in the app.
   const app = await freshPage(browser);
   await app.goto(APP);
-  await expect(app.getByRole("heading", { name: "Temples", level: 1 })).toBeVisible();
+  await expect(app.getByRole("heading", { name: "Find your temple" })).toBeVisible();
   await app.getByLabel("Search temples").fill(templeName);
   await app.getByRole("link", { name: templeName }).click();
   await expect(app.getByRole("heading", { name: templeName, level: 1 })).toBeVisible();
@@ -217,7 +217,7 @@ test("R2 mobile app: gate staff admit online, keep admitting offline, and sync w
   const code1 = await latestEmail(devotee, devoteeEmail, /sign-in code/);
   await devotee.getByLabel("6-digit code").fill(/\b(\d{6})\b/.exec(code1)![1]!);
   await devotee.getByRole("button", { name: "Sign in", exact: true }).click();
-  await expect(devotee.getByRole("heading", { name: "Temples" })).toBeVisible();
+  await expect(devotee.getByRole("heading", { name: "Find your temple" })).toBeVisible();
   const token = await devotee.evaluate(() => localStorage.getItem("mds.session"));
   const auth = { authorization: `Bearer ${token}` };
   const hold = await (
@@ -256,7 +256,7 @@ test("R2 mobile app: gate staff admit online, keep admitting offline, and sync w
     .toBe(true);
   await staff.getByLabel("6-digit code").fill(/\b(\d{6})\b/.exec(code2)![1]!);
   await staff.getByRole("button", { name: "Sign in", exact: true }).click();
-  await expect(staff.getByRole("heading", { name: "Temples" })).toBeVisible();
+  await expect(staff.getByRole("heading", { name: "Find your temple" })).toBeVisible();
   await staff.goto(`${APP}/account`);
   await staff.getByRole("button", { name: "Scan passes at the gate" }).click();
   await staff.getByRole("button", { name: "Download today's list" }).click();

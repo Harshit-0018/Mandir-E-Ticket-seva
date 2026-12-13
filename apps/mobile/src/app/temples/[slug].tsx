@@ -1,11 +1,13 @@
 import type { PublicTempleProfile, TimingRow } from "@mds/contracts";
 import type { MessageKey } from "@mds/i18n";
-import { router, useLocalSearchParams } from "expo-router";
-import { useEffect, useState } from "react";
-import { Image, Linking, Pressable, View } from "react-native";
+import { router, useLocalSearchParams, useNavigation } from "expo-router";
+import { type ComponentRef, type ReactNode, useEffect, useRef, useState } from "react";
+import { Image, Linking, Pressable, type ScrollView, View } from "react-native";
 import { Availability } from "@/components/availability";
 import { CrowdCard } from "@/components/crowd-card";
 import { CrowdAlerts, ForecastCard } from "@/components/crowd-outlook";
+import { CrowdPill } from "@/components/crowd-pill";
+import { ClockIcon, PinIcon, VeenaIcon } from "@/components/icons";
 import {
   ActionList,
   Badge,
@@ -15,19 +17,37 @@ import {
   Collapsible,
   Heading,
   Hero,
-  Loading,
   Notice,
   Screen,
   SegmentTabs,
+  Skeleton,
   Small,
   Text,
 } from "@/components/ui";
 import { WEB_URL } from "@/lib/config";
 import { formatDate, formatTime, stateName } from "@/lib/format";
+import { openingState } from "@/lib/opening";
 import { commonsSource } from "@/lib/images";
 import { useI18n } from "@/lib/i18n";
 import { api } from "@/lib/session";
 import { radius, space, useColors } from "@/lib/theme";
+
+type T = ReturnType<typeof useI18n>["t"];
+
+/** "Open now · closes 9:00 PM" or "Closed · opens 4:00 PM / tomorrow 5:00 AM / Sat 8:00 AM". */
+function openingText(t: T, rows: readonly TimingRow[]): { text: string; open: boolean } | null {
+  const st = openingState(rows);
+  if (!st) return null;
+  if (st.open) return { open: true, text: t("temple.openNow", { time: formatTime(st.closes) }) };
+  const time = formatTime(st.opens);
+  const when =
+    st.inDays === 0
+      ? time
+      : st.inDays === 1
+        ? t("temple.tomorrowAt", { time })
+        : `${t(`day.${st.day}` as MessageKey)} ${time}`;
+  return { open: false, text: t("temple.closedNow", { when }) };
+}
 
 function daysLabel(t: ReturnType<typeof useI18n>["t"], days: number[]): string {
   return days.length === 7 ? t("day.everyDay") : days.map((d) => t(`day.${d}` as MessageKey)).join(", ");
@@ -40,6 +60,16 @@ export default function TempleScreen() {
   const [temple, setTemple] = useState<PublicTempleProfile | null>(null);
   const [state, setState] = useState<"loading" | "ok" | "missing" | "error">("loading");
   const [tab, setTab] = useState<"about" | "book" | "crowd" | "timings" | "rules">("about");
+  const navigation = useNavigation();
+  const scroller = useRef<ComponentRef<typeof ScrollView>>(null);
+  const tabsY = useRef(0);
+  const [scrolled, setScrolled] = useState(false);
+  const name = temple ? (temple.content.texts[temple.textsLocale] ?? temple.content.texts.en).name : null;
+
+  // The title bar shows the temple's name once its big title has scrolled away.
+  useEffect(() => {
+    navigation.setOptions({ title: scrolled && name ? name : t("app.temple") });
+  }, [navigation, scrolled, name, t]);
 
   useEffect(() => {
     api
@@ -53,7 +83,12 @@ export default function TempleScreen() {
       .catch(() => setState("error"));
   }, [slug, locale]);
 
-  if (state === "loading") return <Loading label={t("bookings.loading")} />;
+  if (state === "loading")
+    return (
+      <Screen>
+        <Skeleton kind="page" label={t("bookings.loading")} />
+      </Screen>
+    );
   if (!temple)
     return (
       <Screen>
@@ -76,9 +111,30 @@ export default function TempleScreen() {
   const photo = d.media.find((m) => m.primary) ?? d.media[0];
   const mode = temple.bookingMode;
   const open = (url: string) => void Linking.openURL(url);
+  const hours = openingText(t, d.timings);
+  const directions = () =>
+    open(`https://www.google.com/maps/dir/?api=1&destination=${d.location.lat},${d.location.lng}`);
+  const showSection = (key: typeof tab) => {
+    setTab(key);
+    setTimeout(
+      () => scroller.current?.scrollTo({ y: Math.max(0, tabsY.current - space.md), animated: true }),
+      50,
+    );
+  };
+  const officialUrl = mode === "EXTERNAL_OFFICIAL" ? d.links.officialBookingUrl : undefined;
+  const footer = bookable ? (
+    <Button label={t("temple.tabBook")} onPress={() => showSection("book")} />
+  ) : officialUrl ? (
+    <Button label={t("temple.bookOfficial")} onPress={() => open(officialUrl)} />
+  ) : undefined;
 
   return (
-    <Screen testID="temple-screen">
+    <Screen
+      testID="temple-screen"
+      scrollRef={scroller}
+      footer={footer}
+      onScrollY={(y) => setScrolled(y > 260)}
+    >
       {photo && (
         <View style={{ gap: space.xs }}>
           <Image
@@ -98,7 +154,6 @@ export default function TempleScreen() {
         </View>
       )}
       {mode === "DEMO" && <Notice>{t("temple.demoBanner")}</Notice>}
-      {mode === "DEMO" && <Badge label={t("search.demoBadge")} tone="warning" />}
       <Hero title={texts.name} subtitle={`${d.location.city}, ${stateName(d.location.stateCode, locale)}`}>
         <Text style={{ color: c.text, fontSize: 16, lineHeight: 23 }}>{texts.shortDescription}</Text>
         {d.deities.length > 0 && (
@@ -109,17 +164,42 @@ export default function TempleScreen() {
         )}
       </Hero>
 
-      {(mode === "NATIVE" || mode === "DEMO") && (
-        <Button label={t("temple.tabBook")} onPress={() => setTab("book")} />
-      )}
+      <Card testID="temple-today" style={{ gap: space.md }}>
+        <Heading level={3}>{t("temple.today")}</Heading>
+        {hours && (
+          <View style={{ flexDirection: "row", alignItems: "center", gap: space.sm }}>
+            <ClockIcon color={hours.open ? c.success : c.danger} />
+            <Text
+              style={{
+                color: hours.open ? c.success : c.danger,
+                fontWeight: "700",
+                fontSize: 15,
+                flexShrink: 1,
+              }}
+            >
+              {hours.text}
+            </Text>
+          </View>
+        )}
+        <CrowdPill slug={temple.slug} />
+        <View style={{ flexDirection: "row", gap: space.sm }}>
+          <QuickButton
+            icon={<PinIcon color={c.primary} />}
+            label={t("temple.directions")}
+            onPress={directions}
+          />
+          <QuickButton
+            icon={<VeenaIcon color={c.primary} size={20} />}
+            label={t("narad.fab")}
+            onPress={() =>
+              router.push({ pathname: "/narad", params: { temple: temple.slug, templeName: texts.name } })
+            }
+          />
+        </View>
+      </Card>
+
       <ActionList
         items={[
-          {
-            label: t("narad.fab"),
-            hint: t("narad.fabTemple"),
-            onPress: () =>
-              router.push({ pathname: "/narad", params: { temple: temple.slug, templeName: texts.name } }),
-          },
           {
             label: t("bestTime.link"),
             role: "link",
@@ -133,7 +213,9 @@ export default function TempleScreen() {
         ]}
       />
 
-      <SegmentTabs label={t("temple.sections")} items={tabs} value={tab} onChange={setTab} />
+      <View onLayout={(e) => (tabsY.current = e.nativeEvent.layout.y)}>
+        <SegmentTabs wrap label={t("temple.sections")} items={tabs} value={tab} onChange={setTab} />
+      </View>
 
       {tab === "about" && (
         <>
@@ -153,13 +235,7 @@ export default function TempleScreen() {
               {"\n"}
               {d.location.city} {d.location.pincode}
             </Body>
-            <Button
-              kind="secondary"
-              label={t("temple.openGoogleMaps")}
-              onPress={() =>
-                open(`https://www.google.com/maps/dir/?api=1&destination=${d.location.lat},${d.location.lng}`)
-              }
-            />
+            <Button kind="secondary" label={t("temple.openGoogleMaps")} onPress={directions} />
             {d.gates.length > 0 && (
               <View style={{ gap: space.xs, marginTop: space.sm }}>
                 <Heading level={3}>{t("temple.gates")}</Heading>
@@ -262,5 +338,35 @@ export default function TempleScreen() {
         onPress={() => open(`${WEB_URL}${locale === "en" ? "" : `/${locale}`}/temples/${temple.slug}`)}
       />
     </Screen>
+  );
+}
+
+/** Half-width outlined button with an icon, for the temple's "Today" card. */
+function QuickButton({ icon, label, onPress }: { icon: ReactNode; label: string; onPress: () => void }) {
+  const c = useColors();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      onPress={onPress}
+      style={({ pressed }) => ({
+        flex: 1,
+        minHeight: 48,
+        flexDirection: "row",
+        alignItems: "center",
+        justifyContent: "center",
+        gap: space.sm,
+        borderRadius: radius.md,
+        borderWidth: 1,
+        borderColor: c.border,
+        backgroundColor: pressed ? c.surfaceMuted : c.background,
+        paddingHorizontal: space.sm,
+      })}
+    >
+      {icon}
+      <Text style={{ color: c.text, fontWeight: "600", fontSize: 15 }} numberOfLines={1}>
+        {label}
+      </Text>
+    </Pressable>
   );
 }

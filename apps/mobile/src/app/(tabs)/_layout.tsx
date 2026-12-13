@@ -26,7 +26,11 @@ export default function TabsLayout() {
     >
       <Tabs.Screen
         name="index"
-        options={{ title: t("web.navTemples"), tabBarIcon: ({ color }) => <TempleIcon color={color} /> }}
+        options={{
+          title: t("web.navTemples"),
+          headerShown: false,
+          tabBarIcon: ({ color }) => <TempleIcon color={color} />,
+        }}
       />
       <Tabs.Screen
         name="narad"

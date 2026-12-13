@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Linking, Text, View } from "react-native";
 import { FamilyCard } from "@/components/family";
 import { NotificationsCard } from "@/components/notifications-card";
+import { RemindersCard } from "@/components/reminders-card";
 import {
   ActionList,
   Body,
@@ -20,17 +21,12 @@ import {
 import { WEB_URL } from "@/lib/config";
 import { useI18n } from "@/lib/i18n";
 import { GATE_ROLES } from "@/lib/offline-check";
+import { firstName } from "@/lib/format";
 import { refreshPushLanguage } from "@/lib/push";
 import { space, useColors, withFont } from "@/lib/theme";
 import { api, problemCode, useSession } from "@/lib/session";
 
 const LANGS: Locale[] = ["en", "hi", "ta"];
-
-/** First name from the account (Google gives the full name); empty when the person never gave one. */
-function firstName(name: string): string {
-  const first = name.trim().split(/\s+/)[0] ?? "";
-  return first.includes("@") ? "" : first;
-}
 
 /** Top of the account tab: a round initial, "Namaste, <first name>" and the email underneath. */
 function ProfileHeader({ name, email }: { name: string; email: string }) {
@@ -109,6 +105,7 @@ export default function AccountScreen() {
       )}
       {session.status === "signed-in" && <ProfileHeader name={session.name} email={session.email} />}
       {session.status === "signed-in" && <FamilyCard />}
+      {session.status === "signed-in" && <RemindersCard />}
       {session.status === "signed-in" && <NotificationsCard />}
       {session.status === "signed-in" && session.memberships.some((m) => GATE_ROLES.includes(m.role)) && (
         <Card>

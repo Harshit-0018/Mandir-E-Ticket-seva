@@ -1,7 +1,10 @@
 import type { MessageKey } from "@mds/i18n";
-import { type ComponentRef, type ReactNode, useEffect, useRef, useState } from "react";
+import { type ComponentRef, type ReactNode, type RefObject, useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
+  Animated,
+  type DimensionValue,
+  Platform,
   Pressable,
   type PressableProps,
   RefreshControl,
@@ -66,16 +69,27 @@ export function Screen({
   onRefresh,
   refreshing = false,
   testID,
+  footer,
+  onScrollY,
+  scrollRef,
+  topInset = false,
 }: {
   children: ReactNode;
   onRefresh?: () => void;
   refreshing?: boolean;
   testID?: string;
+  /** Pinned below the scrolling content (e.g. the temple page's Book button). */
+  footer?: ReactNode;
+  onScrollY?: (y: number) => void;
+  scrollRef?: RefObject<ComponentRef<typeof ScrollView> | null>;
+  /** Pad for the status bar (screens without a title bar). */
+  topInset?: boolean;
 }) {
   const c = useColors();
   const insets = useSafeAreaInsets();
   const frame = useRef<ComponentRef<typeof View>>(null);
-  const scroller = useRef<ComponentRef<typeof ScrollView>>(null);
+  const ownScroller = useRef<ComponentRef<typeof ScrollView>>(null);
+  const scroller = scrollRef ?? ownScroller;
   const offset = useRef(0);
   const keyboardTop = useKeyboardTop();
   const overlap = useKeyboardOverlap(frame);
@@ -91,23 +105,27 @@ export function Screen({
       });
     }, 60);
     return () => clearTimeout(timer);
-  }, [keyboardTop, overlap]);
+  }, [keyboardTop, overlap, scroller]);
 
   return (
-    <View ref={frame} style={{ flex: 1, backgroundColor: c.background }}>
+    <View
+      ref={frame}
+      style={{ flex: 1, backgroundColor: c.background, paddingTop: topInset ? insets.top : 0 }}
+    >
       <ScrollView
         ref={scroller}
         testID={testID}
         style={{ backgroundColor: c.background }}
         contentContainerStyle={{
           padding: space.lg,
-          paddingBottom: space.xxl + insets.bottom + overlap,
+          paddingBottom: (footer ? space.lg : space.xxl + insets.bottom) + overlap,
           gap: space.lg,
         }}
         keyboardShouldPersistTaps="handled"
         scrollEventThrottle={32}
         onScroll={(e) => {
           offset.current = e.nativeEvent.contentOffset.y;
+          onScrollY?.(offset.current);
         }}
         refreshControl={
           onRefresh ? <RefreshControl refreshing={refreshing} onRefresh={onRefresh} /> : undefined
@@ -115,7 +133,96 @@ export function Screen({
       >
         {children}
       </ScrollView>
+      {footer && overlap === 0 ? (
+        <View
+          style={{
+            paddingHorizontal: space.lg,
+            paddingTop: space.md,
+            paddingBottom: space.md + insets.bottom,
+            backgroundColor: c.surface,
+            borderTopWidth: StyleSheet.hairlineWidth,
+            borderColor: c.border,
+          }}
+        >
+          {footer}
+        </View>
+      ) : null}
     </View>
+  );
+}
+
+/** Grey placeholder blocks shown while something loads, shaped like what is coming. */
+export function Skeleton({ label, kind = "cards" }: { label: string; kind?: "cards" | "page" | "rows" }) {
+  const c = useColors();
+  const pulse = useRef(new Animated.Value(0.55)).current;
+  useEffect(() => {
+    const loop = Animated.loop(
+      Animated.sequence([
+        Animated.timing(pulse, { toValue: 1, duration: 700, useNativeDriver: Platform.OS !== "web" }),
+        Animated.timing(pulse, { toValue: 0.55, duration: 700, useNativeDriver: Platform.OS !== "web" }),
+      ]),
+    );
+    loop.start();
+    return () => loop.stop();
+  }, [pulse]);
+  const block = (h: number, w: DimensionValue = "100%", r: number = radius.md) => (
+    <View style={{ height: h, width: w, borderRadius: r, backgroundColor: c.surfaceMuted }} />
+  );
+  return (
+    <Animated.View
+      accessibilityRole="progressbar"
+      accessibilityLabel={label}
+      style={{ opacity: pulse, gap: space.lg }}
+    >
+      {kind === "page" && (
+        <>
+          {block(220, "100%", radius.lg)}
+          {block(30, "80%")}
+          {block(16, "45%")}
+          {block(52)}
+          {block(120, "100%", radius.lg)}
+        </>
+      )}
+      {kind === "cards" &&
+        [0, 1].map((i) => (
+          <View
+            key={i}
+            style={{
+              gap: space.sm,
+              backgroundColor: c.surface,
+              borderRadius: radius.lg,
+              paddingBottom: space.lg,
+            }}
+          >
+            {block(170, "100%", radius.lg)}
+            <View style={{ paddingHorizontal: space.lg, gap: space.sm }}>
+              {block(22, "70%")}
+              {block(14, "40%")}
+              {block(14, "90%")}
+            </View>
+          </View>
+        ))}
+      {kind === "rows" &&
+        [0, 1, 2].map((i) => (
+          <View
+            key={i}
+            style={{
+              flexDirection: "row",
+              gap: space.md,
+              backgroundColor: c.surface,
+              borderRadius: radius.lg,
+              padding: space.md,
+            }}
+          >
+            {block(64, 56)}
+            <View style={{ flex: 1, gap: space.sm }}>
+              {block(14, "35%")}
+              {block(20, "80%")}
+              {block(14, "50%")}
+            </View>
+          </View>
+        ))}
+    </Animated.View>
   );
 }
 
@@ -290,10 +397,15 @@ export function Badge({ label, tone = "neutral" }: { label: string; tone?: Tone 
             ? c.danger
             : c.textMuted;
   return (
-    <View style={[styles.badge, { borderColor: color }]}>
-      <Text style={{ color, fontSize: 13, fontWeight: "600" }}>{label}</Text>
+    <View style={[styles.badge, { backgroundColor: soft(color) }]}>
+      <Text style={{ color, fontSize: 12, fontWeight: "600" }}>{label}</Text>
     </View>
   );
+}
+
+/** A faint tint of a token colour, for calm badge backgrounds. */
+function soft(hex: string): string {
+  return /^#[0-9a-f]{6}$/i.test(hex) ? `${hex}1F` : "transparent";
 }
 
 /** Inline message. Errors are announced to screen readers. */
@@ -396,10 +508,9 @@ const styles = StyleSheet.create({
   },
   badge: {
     alignSelf: "flex-start",
-    borderWidth: 1,
-    borderRadius: radius.sm,
-    paddingHorizontal: space.sm,
-    paddingVertical: 2,
+    borderRadius: 999,
+    paddingHorizontal: space.sm + 2,
+    paddingVertical: 3,
   },
   input: {
     minHeight: 52,
@@ -426,11 +537,14 @@ export function SegmentTabs<T extends string | number>({
   items,
   value,
   onChange,
+  wrap = false,
 }: {
   label: string;
   items: readonly { key: T; label: string; hint?: string }[];
   value: T;
   onChange: (v: T) => void;
+  /** Lay the options out on as many lines as needed, so every one is visible (no sideways scrolling). */
+  wrap?: boolean;
 }) {
   const c = useColors();
   const ref = useRef<ComponentRef<typeof ScrollView>>(null);
@@ -440,6 +554,47 @@ export function SegmentTabs<T extends string | number>({
     const x = xs.current.get(String(value));
     if (x !== undefined) ref.current?.scrollTo({ x: Math.max(0, x - 24), animated: true });
   }, [value]);
+  const options = items.map((it) => {
+    const on = it.key === value;
+    return (
+      <Pressable
+        key={String(it.key)}
+        accessibilityRole="tab"
+        accessibilityState={{ selected: on }}
+        onPress={() => onChange(it.key)}
+        onLayout={(e) => {
+          xs.current.set(String(it.key), e.nativeEvent.layout.x);
+          if (it.key === value)
+            ref.current?.scrollTo({ x: Math.max(0, e.nativeEvent.layout.x - 24), animated: false });
+        }}
+        style={{
+          minHeight: 44,
+          paddingHorizontal: space.lg,
+          borderRadius: radius.md,
+          alignItems: "center",
+          justifyContent: "center",
+          backgroundColor: on ? c.primary : c.surface,
+          borderWidth: on ? 0 : 1,
+          borderColor: c.border,
+        }}
+      >
+        <Text style={{ color: on ? c.onPrimary : c.text, fontWeight: "600", fontSize: 15 }}>{it.label}</Text>
+        {it.hint ? (
+          <Text style={{ color: on ? c.onPrimary : c.textMuted, fontSize: 12 }}>{it.hint}</Text>
+        ) : null}
+      </Pressable>
+    );
+  });
+  if (wrap)
+    return (
+      <View
+        accessibilityRole="tablist"
+        accessibilityLabel={label}
+        style={{ flexDirection: "row", flexWrap: "wrap", gap: space.sm }}
+      >
+        {options}
+      </View>
+    );
   return (
     <ScrollView
       ref={ref}
@@ -449,39 +604,7 @@ export function SegmentTabs<T extends string | number>({
       accessibilityLabel={label}
       contentContainerStyle={{ gap: space.sm, paddingVertical: 2 }}
     >
-      {items.map((it) => {
-        const on = it.key === value;
-        return (
-          <Pressable
-            key={String(it.key)}
-            accessibilityRole="tab"
-            accessibilityState={{ selected: on }}
-            onPress={() => onChange(it.key)}
-            onLayout={(e) => {
-              xs.current.set(String(it.key), e.nativeEvent.layout.x);
-              if (it.key === value)
-                ref.current?.scrollTo({ x: Math.max(0, e.nativeEvent.layout.x - 24), animated: false });
-            }}
-            style={{
-              minHeight: 44,
-              paddingHorizontal: space.lg,
-              borderRadius: radius.md,
-              alignItems: "center",
-              justifyContent: "center",
-              backgroundColor: on ? c.primary : c.surface,
-              borderWidth: on ? 0 : 1,
-              borderColor: c.border,
-            }}
-          >
-            <Text style={{ color: on ? c.onPrimary : c.text, fontWeight: "600", fontSize: 15 }}>
-              {it.label}
-            </Text>
-            {it.hint ? (
-              <Text style={{ color: on ? c.onPrimary : c.textMuted, fontSize: 12 }}>{it.hint}</Text>
-            ) : null}
-          </Pressable>
-        );
-      })}
+      {options}
     </ScrollView>
   );
 }

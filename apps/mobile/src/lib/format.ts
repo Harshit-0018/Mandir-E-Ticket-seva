@@ -20,3 +20,9 @@ export function commonsThumb(url: string, width: number): string {
 export function istDate(days: number, now = Date.now()): string {
   return new Date(now + 330 * 60_000 + days * 86_400_000).toISOString().slice(0, 10);
 }
+
+/** First name from an account name (Google gives the full name); empty when there is none or it is an email. */
+export function firstName(name: string | null | undefined): string {
+  const first = (name ?? "").trim().split(/\s+/)[0] ?? "";
+  return first.includes("@") ? "" : first;
+}
