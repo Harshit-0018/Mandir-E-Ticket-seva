@@ -2,7 +2,7 @@
 
 import type { GateOptions, ScanOutcome, ScanResult } from "@mds/contracts";
 import type { MessageKey } from "@mds/i18n";
-import { Alert, Badge, Button, PageHeader, SelectField, TextField } from "@mds/ui-web";
+import { Alert, Badge, Button, cx, PageHeader, SelectField, TextField } from "@mds/ui-web";
 import { useParams } from "next/navigation";
 import { type FormEvent, useCallback, useEffect, useRef, useState } from "react";
 import { AppShell } from "@/components/app-shell";
@@ -38,6 +38,52 @@ const STYLE: Record<ScanResult, { cls: string; icon: string }> = {
 
 type Camera = "off" | "starting" | "on" | "blocked" | "unavailable";
 
+/** Solid full-screen colours for gate mode; the icon and words carry the meaning too. */
+const GATE_STYLE: Record<ScanResult, string> = {
+  VALID: "bg-success",
+  ALREADY_USED: "bg-warning",
+  TOO_EARLY: "bg-warning",
+  TOO_LATE: "bg-danger",
+  CANCELLED: "bg-danger",
+  NO_SHOW: "bg-danger",
+  WRONG_TEMPLE: "bg-danger",
+  INVALID: "bg-danger",
+  NOT_FOUND: "bg-danger",
+};
+
+/** A short tone and vibration per result: rising for entry, a single beep for a valid pass, low twice for a refusal. */
+function feedback(kind: "admitted" | "valid" | "refused", sound: boolean) {
+  try {
+    navigator.vibrate?.(kind === "refused" ? [180, 90, 180] : kind === "admitted" ? [60, 40, 60] : 80);
+  } catch {
+    /* no vibration */
+  }
+  if (!sound) return;
+  try {
+    const Ctx =
+      window.AudioContext ??
+      (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+    if (!Ctx) return;
+    const ctx = new Ctx();
+    const notes = kind === "refused" ? [220, 0, 220] : kind === "admitted" ? [660, 880] : [880];
+    notes.forEach((f, i) => {
+      if (!f) return;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.frequency.value = f;
+      osc.type = kind === "refused" ? "square" : "sine";
+      gain.gain.value = 0.12;
+      osc.connect(gain).connect(ctx.destination);
+      const at = ctx.currentTime + i * 0.16;
+      osc.start(at);
+      osc.stop(at + 0.13);
+    });
+    setTimeout(() => void ctx.close(), 1200);
+  } catch {
+    /* audio unavailable */
+  }
+}
+
 function Scanner() {
   const { templeId } = useParams<{ templeId: string }>();
   const [gates, setGates] = useState<GateOptions["items"]>([]);
@@ -55,6 +101,10 @@ function Scanner() {
   const stopLoopRef = useRef<(() => void) | null>(null);
   const admitKey = useRef<string | null>(null);
   const resultRef = useRef<HTMLDivElement>(null);
+  const [gateMode, setGateMode] = useState(false);
+  const [sound, setSound] = useState(true);
+  const [typing, setTyping] = useState(false);
+  const wakeLock = useRef<{ release: () => Promise<void> } | null>(null);
 
   useEffect(() => {
     void api.GET("/v1/temples/{templeId}/gates", { params: { path: { templeId } } }).then(({ data }) => {
@@ -116,6 +166,13 @@ function Scanner() {
     [templeId, gateId],
   );
 
+  // Sound and vibration for every result, so staff need not read the screen in a crowd.
+  useEffect(() => {
+    if (!outcome) return;
+    feedback(outcome.admittedNow ? "admitted" : outcome.result === "VALID" ? "valid" : "refused", sound);
+    // Only when a new result arrives.
+  }, [outcome]);
+
   async function startCamera() {
     setError(null);
     if (!navigator.mediaDevices?.getUserMedia) return setCamera("unavailable");
@@ -141,7 +198,7 @@ function Scanner() {
     }
   }
 
-  async function admit() {
+  async function admit(count = admitCount) {
     if (!scanned || !outcome?.booking) return;
     setBusy("admit");
     setError(null);
@@ -149,7 +206,7 @@ function Scanner() {
     try {
       const { data, error: err } = await api.POST("/v1/temples/{templeId}/check-ins", {
         params: { path: { templeId }, header: { "Idempotency-Key": admitKey.current } },
-        body: { code: scanned, admit: admitCount, deviceId: deviceId(), ...(gateId ? { gateId } : {}) },
+        body: { code: scanned, admit: count, deviceId: deviceId(), ...(gateId ? { gateId } : {}) },
       });
       if (data) {
         setOutcome(data);
@@ -181,8 +238,45 @@ function Scanner() {
     setScanned(null);
     setCode("");
     setError(null);
+    setTyping(false);
     if (camera === "off") void startCamera();
   }
+
+  // Gate mode: full screen, screen kept awake, camera restarted in the big view.
+  async function enterGateMode() {
+    stopCamera();
+    setGateMode(true);
+    try {
+      await document.documentElement.requestFullscreen?.();
+    } catch {
+      /* not allowed: the overlay still covers the page */
+    }
+    try {
+      const nav = navigator as unknown as {
+        wakeLock?: { request: (t: "screen") => Promise<{ release: () => Promise<void> }> };
+      };
+      wakeLock.current = (await nav.wakeLock?.request("screen")) ?? null;
+    } catch {
+      /* screen may dim */
+    }
+  }
+  function exitGateMode() {
+    stopCamera();
+    setGateMode(false);
+    void wakeLock.current?.release().catch(() => undefined);
+    wakeLock.current = null;
+    if (document.fullscreenElement) void document.exitFullscreen().catch(() => undefined);
+  }
+  useEffect(() => {
+    if (gateMode && !outcome) void startCamera();
+    // Start the camera when the gate view opens.
+  }, [gateMode]);
+  // After people are admitted in gate mode, go back to scanning by itself.
+  useEffect(() => {
+    if (!gateMode || !outcome?.admittedNow) return;
+    const id = setTimeout(next, 2500);
+    return () => clearTimeout(id);
+  }, [gateMode, outcome]);
 
   function submit(e: FormEvent) {
     e.preventDefault();
@@ -191,10 +285,171 @@ function Scanner() {
 
   const b = outcome?.booking;
   const style = outcome ? STYLE[outcome.result] : null;
+  const gateName = gates.find((g) => g.id === gateId)?.name;
+
+  if (gateMode)
+    return (
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label={t("gate.dialog")}
+        className="fixed inset-0 z-50 flex flex-col bg-background"
+      >
+        <div className="flex items-center justify-between gap-2 border-b border-border px-4 py-2">
+          <p className="truncate font-semibold">
+            {t("gate.mode")}
+            {gateName ? ` · ${gateName}` : ""}
+          </p>
+          <div className="flex gap-2">
+            <Button size="sm" variant="secondary" onClick={() => setSound((v) => !v)} aria-pressed={sound}>
+              {sound ? t("gate.soundOn") : t("gate.soundOff")}
+            </Button>
+            <Button size="sm" variant="secondary" onClick={exitGateMode}>
+              {t("gate.exit")}
+            </Button>
+          </div>
+        </div>
+
+        <div className="relative flex flex-1 flex-col bg-black">
+          <video
+            ref={videoRef}
+            muted
+            playsInline
+            aria-label={t("scan.videoLabel")}
+            className="absolute inset-0 h-full w-full object-cover"
+          />
+          <div
+            aria-hidden="true"
+            hidden={camera !== "on" && camera !== "starting"}
+            className="pointer-events-none absolute top-1/2 left-1/2 aspect-square w-[70%] max-w-sm -translate-x-1/2 -translate-y-1/2 rounded-2xl border-4 border-white/90"
+          />
+          <div className="relative mt-auto flex flex-col gap-3 bg-gradient-to-t from-black/85 to-transparent p-5 pt-16 text-white">
+            <p className="text-2xl font-bold">{busy === "check" ? t("scan.checking") : t("gate.ready")}</p>
+            <p>{t("gate.point")}</p>
+            {(camera === "blocked" || camera === "unavailable") && (
+              <p className="rounded-md bg-white px-3 py-2 text-danger">
+                {camera === "blocked" ? t("scan.cameraBlocked") : t("scan.noCamera")}
+              </p>
+            )}
+            {camera === "off" && (
+              <Button className="self-start" onClick={() => void startCamera()}>
+                {t("scan.startCamera")}
+              </Button>
+            )}
+            {typing || camera === "blocked" || camera === "unavailable" ? (
+              <form onSubmit={submit} className="flex items-end gap-2 rounded-lg bg-background p-3 text-text">
+                <div className="min-w-0 flex-1">
+                  <TextField
+                    label={t("scan.code")}
+                    value={code}
+                    autoComplete="off"
+                    autoCapitalize="characters"
+                    spellCheck={false}
+                    onChange={(e) => setCode(e.target.value)}
+                  />
+                </div>
+                <Button type="submit" loading={busy === "check"}>
+                  {t("scan.check")}
+                </Button>
+              </form>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setTyping(true)}
+                className="self-start underline underline-offset-4"
+              >
+                {t("gate.typeCode")}
+              </button>
+            )}
+            {error && <p className="rounded-md bg-white px-3 py-2 text-danger">{error}</p>}
+          </div>
+          {outcome && (
+            <div
+              ref={resultRef}
+              tabIndex={-1}
+              role="status"
+              className={cx(
+                "absolute inset-0 z-10 flex flex-col items-center justify-center gap-4 overflow-y-auto p-6 text-center text-background focus:outline-none",
+                GATE_STYLE[outcome.result],
+              )}
+            >
+              <span aria-hidden="true" className="text-8xl leading-none font-bold">
+                {outcome.admittedNow ? "✓" : style?.icon}
+              </span>
+              <p className="text-4xl font-bold">
+                {outcome.admittedNow
+                  ? t("scan.admitted", { count: outcome.admittedNow })
+                  : t(`scan.result.${outcome.result}` as MessageKey)}
+              </p>
+              {outcome.result !== "VALID" && <p className="max-w-md text-lg">{outcome.message}</p>}
+              {b && (
+                <>
+                  <p className="text-2xl font-semibold">
+                    {t("gate.people", { count: b.pax })} · {b.darshanTypeName}
+                  </p>
+                  <p className="text-lg">
+                    {b.localStart}–{b.localEnd} · <span className="font-mono tracking-wider">{b.ref}</span>
+                    {b.demo && <> · {t("scan.demo")}</>}
+                  </p>
+                  <p className="text-xl font-semibold">
+                    {t("scan.remaining", { remaining: b.remaining, pax: b.pax })}
+                  </p>
+                </>
+              )}
+              {outcome.result === "VALID" && b && b.remaining > 0 && !outcome.admittedNow && (
+                <div className="flex w-full max-w-md flex-col gap-3">
+                  <button
+                    type="button"
+                    disabled={busy === "admit"}
+                    onClick={() => void admit(b.remaining)}
+                    className="min-h-20 rounded-xl bg-background text-2xl font-bold text-text shadow-lg active:scale-[0.98] disabled:opacity-60"
+                  >
+                    {t("gate.admitAll", { count: b.remaining })}
+                  </button>
+                  {b.remaining > 1 && (
+                    <div className="flex flex-wrap items-center justify-center gap-2">
+                      <span className="text-sm font-semibold">{t("gate.admitSome")}:</span>
+                      {Array.from({ length: Math.min(b.remaining - 1, 9) }, (_, i) => i + 1).map((n) => (
+                        <button
+                          key={n}
+                          type="button"
+                          disabled={busy === "admit"}
+                          onClick={() => void admit(n)}
+                          className="size-12 rounded-lg border-2 border-background text-lg font-bold"
+                        >
+                          {n}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
+              {error && <p className="rounded-md bg-background px-3 py-2 text-danger">{error}</p>}
+              <button
+                type="button"
+                onClick={next}
+                className="mt-2 min-h-14 w-full max-w-md rounded-xl border-2 border-background text-xl font-semibold"
+              >
+                {t("gate.scanNext")}
+              </button>
+            </div>
+          )}
+        </div>
+      </div>
+    );
 
   return (
     <>
-      <PageHeader title={t("scan.title")} subtitle={t("scan.subtitle")} />
+      <PageHeader
+        title={t("scan.title")}
+        subtitle={t("scan.subtitle")}
+        actions={
+          <div className="flex flex-col items-start gap-1 sm:items-end">
+            <Button onClick={() => void enterGateMode()}>{t("gate.mode")}</Button>
+            <span className="max-w-xs text-xs text-text-muted sm:text-right">{t("gate.modeHelp")}</span>
+          </div>
+        }
+      />
 
       {gates.length > 0 && (
         <div className="max-w-xs">

@@ -865,6 +865,23 @@ export class BookingService {
     return r ?? { confirmed: 0, people: 0, admitted: 0, noShow: 0, cancelled: 0 };
   }
 
+  /** People booked (confirmed or no-show) and admitted per slot on one IST date. */
+  async slotDayStats(
+    templeId: string,
+    date: string,
+  ): Promise<Map<string, { people: number; admitted: number }>> {
+    const rows = await this.db
+      .select({
+        slotId: bookings.slotId,
+        people: sql<number>`coalesce(sum(${bookings.pax}) filter (where ${bookings.status} in ('CONFIRMED','NO_SHOW')), 0)::int`,
+        admitted: sql<number>`coalesce(sum(${bookings.admitted}), 0)::int`,
+      })
+      .from(bookings)
+      .where(and(eq(bookings.templeId, templeId), eq(bookings.localDate, date)))
+      .groupBy(bookings.slotId);
+    return new Map(rows.map((r) => [r.slotId, { people: r.people, admitted: r.admitted }]));
+  }
+
   // ---------- expiry ----------
 
   /** Releases lapsed holds in batches (worker). Safe with several workers. */

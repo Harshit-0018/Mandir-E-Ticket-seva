@@ -2,18 +2,31 @@
 
 import {
   type BookingPause,
+  type DashboardSession,
   type OpsDashboard,
   type ScheduleOverview,
   templeRoleAllows,
 } from "@mds/contracts";
-import { Alert, Badge, Button, Card, PageHeader, SelectField, Spinner, TextField } from "@mds/ui-web";
+import {
+  Alert,
+  Badge,
+  Button,
+  Card,
+  cx,
+  EmptyState,
+  PageHeader,
+  SelectField,
+  Spinner,
+  TextField,
+} from "@mds/ui-web";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { type FormEvent, useCallback, useEffect, useState } from "react";
+import { type FormEvent, type ReactNode, useCallback, useEffect, useState } from "react";
 import { AppShell } from "@/components/app-shell";
 import { CurrentCrowdList, formatClock, formatDateTime, istInputToIso } from "@/components/crowd-values";
 import { AlertsCard } from "@/components/crowd-v2";
 import { EmergencyCard } from "@/components/emergency-card";
+import { QuickCrowd } from "@/components/quick-crowd";
 import { api } from "@/lib/api";
 import { problemMessage } from "@/lib/errors";
 import { t } from "@/lib/i18n";
@@ -21,12 +34,146 @@ import { useSession } from "@/lib/session";
 
 const REFRESH_MS = 30_000;
 
-function Tile({ label, value }: { label: string; value: number }) {
+function Tile({
+  label,
+  value,
+  note,
+  progress,
+  big = false,
+}: {
+  label: string;
+  value: number;
+  note?: string;
+  progress?: number;
+  big?: boolean;
+}) {
   return (
-    <div className="flex flex-col rounded-md border border-border bg-surface p-4">
+    <div className="flex flex-col gap-1 rounded-lg border border-border bg-surface p-4">
       <span className="text-sm text-text-muted">{label}</span>
-      <span className="text-2xl font-semibold tabular-nums">{value}</span>
+      <span className={cx("font-semibold tabular-nums", big ? "text-4xl" : "text-2xl")}>{value}</span>
+      {note && <span className="text-sm text-text-muted">{note}</span>}
+      {progress !== undefined && <Meter value={progress} label={note ?? label} />}
     </div>
+  );
+}
+
+/** A thin bar for "how full" or "how many have entered", with the number also given in words. */
+function Meter({
+  value,
+  label,
+  tone = "primary",
+}: {
+  value: number;
+  label: string;
+  tone?: "primary" | "success";
+}) {
+  const pct = Math.max(0, Math.min(100, Math.round(value * 100)));
+  return (
+    <div
+      role="meter"
+      aria-label={label}
+      aria-valuemin={0}
+      aria-valuemax={100}
+      aria-valuenow={pct}
+      className="mt-1 h-2 overflow-hidden rounded-full bg-surface-muted"
+    >
+      <div
+        className={cx("h-full rounded-full", tone === "success" ? "bg-success" : "bg-primary")}
+        style={{ width: `${pct}%` }}
+      />
+    </div>
+  );
+}
+
+type SessionState = "now" | "done" | "later" | "closed";
+
+function sessionState(s: DashboardSession, now: number): SessionState {
+  if (s.status === "CLOSED") return "closed";
+  if (Date.parse(s.endsAt) <= now) return "done";
+  if (Date.parse(s.startsAt) <= now) return "now";
+  return "later";
+}
+
+const STATE_BADGE: Record<SessionState, "success" | "neutral" | "info" | "warning"> = {
+  now: "success",
+  done: "neutral",
+  later: "info",
+  closed: "warning",
+};
+
+/** A highlighted session (now or next): how full it is and how many have entered. */
+function SessionCard({ s, title, state }: { s: DashboardSession; title: string; state: SessionState }) {
+  const fill = s.capacity > 0 ? s.people / s.capacity : 0;
+  const entered = s.people > 0 ? s.admitted / s.people : 0;
+  return (
+    <div
+      className={cx(
+        "flex flex-col gap-3 rounded-lg border p-4",
+        state === "now" ? "border-success/50 bg-success/5" : "border-border bg-surface",
+      )}
+    >
+      <div className="flex items-center justify-between gap-2">
+        <span className="text-xs font-semibold tracking-wide text-text-muted uppercase">{title}</span>
+        <Badge tone={STATE_BADGE[state]}>{t(`ops.state.${state}`)}</Badge>
+      </div>
+      <div>
+        <p className="text-2xl font-semibold whitespace-nowrap tabular-nums">
+          {s.localStart}–{s.localEnd}
+        </p>
+        <p className="font-medium">{s.darshanTypeName}</p>
+      </div>
+      <div className="flex flex-col gap-1">
+        <span className="text-sm">
+          {t("ops.sessionBooked", { people: s.people, capacity: s.capacity })} ·{" "}
+          {t("ops.percentFull", { percent: Math.round(fill * 100) })}
+        </span>
+        <Meter value={fill} label={t("ops.capacityLabel", { people: s.people, capacity: s.capacity })} />
+      </div>
+      <div className="flex flex-col gap-1">
+        <span className="text-sm">{t("ops.sessionEntered", { admitted: s.admitted })}</span>
+        <Meter
+          value={entered}
+          tone="success"
+          label={t("ops.enteredLabel", { admitted: s.admitted, people: s.people })}
+        />
+      </div>
+    </div>
+  );
+}
+
+/** One line per session in the full list. */
+function SessionRow({ s, state }: { s: DashboardSession; state: SessionState }) {
+  const fill = s.capacity > 0 ? s.people / s.capacity : 0;
+  return (
+    <tr className={cx("border-t border-border", state === "done" && "text-text-muted")}>
+      <td className="py-2 pr-3 font-medium whitespace-nowrap tabular-nums">
+        {s.localStart}–{s.localEnd}
+      </td>
+      <td className="py-2 pr-3">{s.darshanTypeName}</td>
+      <td className="py-2 pr-3">
+        <div className="flex min-w-32 flex-col gap-1">
+          <span className="text-sm tabular-nums">
+            {t("ops.sessionBooked", { people: s.people, capacity: s.capacity })}
+          </span>
+          <Meter value={fill} label={t("ops.capacityLabel", { people: s.people, capacity: s.capacity })} />
+        </div>
+      </td>
+      <td className="py-2 pr-3 tabular-nums">{s.admitted}</td>
+      <td className="py-2">
+        <Badge tone={STATE_BADGE[state]}>{t(`ops.state.${state}`)}</Badge>
+      </td>
+    </tr>
+  );
+}
+
+function QuickLink({ href, children }: { href: string; children: ReactNode }) {
+  return (
+    <Link
+      href={href}
+      className="inline-flex min-h-11 items-center rounded-md border border-border bg-surface px-4 text-sm font-semibold hover:border-text/40"
+    >
+      {children}
+    </Link>
   );
 }
 
@@ -37,6 +184,8 @@ function Today() {
     state.status === "ready" ? state.me.memberships.find((m) => m.templeId === templeId) : undefined;
   const canPause = membership ? templeRoleAllows(membership.role, "bookings.pause") : false;
   const canAck = membership ? templeRoleAllows(membership.role, "crowd.record") : false;
+  const allows = (p: Parameters<typeof templeRoleAllows>[1]) =>
+    membership ? templeRoleAllows(membership.role, p) : false;
 
   const [data, setData] = useState<OpsDashboard | null>(null);
   const [types, setTypes] = useState<ScheduleOverview["darshanTypes"]>([]);
@@ -104,7 +253,7 @@ function Today() {
         title={t("ops.title")}
         subtitle={
           data
-            ? `${data.date} · ${t("ops.updated", { time: formatClock(new Date().toISOString()) })}`
+            ? `${data.date} · ${t("ops.updated", { time: formatClock(new Date().toISOString()) })} · ${t("ops.live")}`
             : undefined
         }
         actions={
@@ -125,17 +274,61 @@ function Today() {
               onChange={() => void load()}
             />
           )}
-          <section
-            aria-label={t("ops.bookings")}
-            className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6"
-          >
+          <nav aria-label={t("ops.quickActions")} className="flex flex-wrap gap-2">
+            {allows("checkin.perform") && (
+              <QuickLink href={`/temples/${templeId}/scan`}>{t("ops.actionScan")}</QuickLink>
+            )}
+            {allows("crowd.record") && (
+              <QuickLink href={`/temples/${templeId}/crowd`}>{t("ops.actionCrowd")}</QuickLink>
+            )}
+            {allows("announcements.manage") && (
+              <QuickLink href={`/temples/${templeId}/announcements`}>{t("ops.actionAnnounce")}</QuickLink>
+            )}
+            {allows("bookings.read") && (
+              <QuickLink href={`/temples/${templeId}/bookings`}>{t("ops.actionBookings")}</QuickLink>
+            )}
+          </nav>
+
+          <section aria-label={t("ops.bookings")} className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+            <Tile big label={t("ops.people")} value={data.bookings.people} />
+            <Tile
+              big
+              label={t("ops.admitted")}
+              value={data.bookings.admitted}
+              note={t("ops.admittedOf", { people: data.bookings.people })}
+              progress={data.bookings.people > 0 ? data.bookings.admitted / data.bookings.people : 0}
+            />
+            <Tile big label={t("ops.entered15")} value={data.admittedLast15m} />
+            <Tile big label={t("ops.lastHour")} value={data.admittedLastHour} />
+          </section>
+          <section aria-label={t("ops.cancelled")} className="grid grid-cols-3 gap-3">
             <Tile label={t("ops.bookings")} value={data.bookings.confirmed} />
-            <Tile label={t("ops.people")} value={data.bookings.people} />
-            <Tile label={t("ops.admitted")} value={data.bookings.admitted} />
-            <Tile label={t("ops.lastHour")} value={data.admittedLastHour} />
             <Tile label={t("ops.noShow")} value={data.bookings.noShow} />
             <Tile label={t("ops.cancelled")} value={data.bookings.cancelled} />
           </section>
+
+          <Sessions sessions={data.sessions} templeId={templeId} canManage={allows("schedule.manage")} />
+
+          <div className={cx("grid gap-6", canAck && "xl:grid-cols-2")}>
+            <Card>
+              <div className="flex flex-wrap items-baseline justify-between gap-2">
+                <h2 className="text-lg font-semibold">{t("crowdc.current")}</h2>
+                <Link href={`/temples/${templeId}/crowd`} className="text-sm underline underline-offset-4">
+                  {t("crowdc.record")}
+                </Link>
+              </div>
+              <div className="mt-3">
+                <CurrentCrowdList crowd={data.crowd} />
+              </div>
+            </Card>
+            {canAck && (
+              <QuickCrowd
+                templeId={templeId}
+                onSaved={() => void load()}
+                detailedHref={`/temples/${templeId}/crowd`}
+              />
+            )}
+          </div>
 
           {!data.emergency && (
             <EmergencyCard
@@ -152,18 +345,6 @@ function Today() {
             initial={data.alerts}
             onChange={() => void load()}
           />
-
-          <Card>
-            <div className="flex flex-wrap items-baseline justify-between gap-2">
-              <h2 className="text-lg font-semibold">{t("crowdc.current")}</h2>
-              <Link href={`/temples/${templeId}/crowd`} className="text-sm underline underline-offset-4">
-                {t("crowdc.record")}
-              </Link>
-            </div>
-            <div className="mt-3">
-              <CurrentCrowdList crowd={data.crowd} />
-            </div>
-          </Card>
 
           <Card>
             <h2 className="text-lg font-semibold">{t("ops.pauses")}</h2>
@@ -281,6 +462,86 @@ function Today() {
         </>
       )}
     </>
+  );
+}
+
+/** Now and next as cards, then a compact list of the coming sessions (all of them on request). */
+function Sessions({
+  sessions,
+  templeId,
+  canManage,
+}: {
+  sessions: DashboardSession[];
+  templeId: string;
+  canManage: boolean;
+}) {
+  const [showAll, setShowAll] = useState(false);
+  const now = Date.now();
+  const rows = sessions.map((s) => ({ s, state: sessionState(s, now) }));
+  const current = rows.filter((r) => r.state === "now");
+  const coming = rows.filter((r) => r.state === "later");
+  const next = coming[0];
+  const visible = showAll ? rows : rows.filter((r) => r.state === "now" || r.state === "later").slice(0, 6);
+  return (
+    <Card className="flex flex-col gap-4">
+      <h2 className="text-lg font-semibold">{t("ops.sessions")}</h2>
+      {sessions.length === 0 ? (
+        <EmptyState
+          title={t("ops.noSessionsTitle")}
+          action={
+            canManage ? (
+              <Link
+                href={`/temples/${templeId}/schedule`}
+                className="inline-flex min-h-11 items-center rounded-md bg-primary px-4 text-sm font-semibold text-on-primary"
+              >
+                {t("ops.openSchedule")}
+              </Link>
+            ) : undefined
+          }
+        >
+          {canManage ? t("ops.noSessions") : t("ops.noSessionsReadOnly")}
+        </EmptyState>
+      ) : (
+        <>
+          <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+            {current.map((r) => (
+              <SessionCard key={r.s.slotId} s={r.s} state="now" title={t("ops.nowSession")} />
+            ))}
+            {current.length === 0 && (
+              <p className="flex items-center rounded-lg border border-dashed border-border p-4 text-text-muted">
+                {next ? t("ops.noSessionNow") : t("ops.allDone")}
+              </p>
+            )}
+            {next && <SessionCard s={next.s} state="later" title={t("ops.nextSession")} />}
+          </div>
+          {visible.length > 0 && (
+            <div className="overflow-x-auto" tabIndex={0} aria-label={t("ops.sessions")}>
+              <table className="w-full text-left text-sm">
+                <thead className="text-text-muted">
+                  <tr>
+                    <th className="py-2 pr-3 font-medium">{t("ops.colTime")}</th>
+                    <th className="py-2 pr-3 font-medium">{t("ops.colDarshan")}</th>
+                    <th className="py-2 pr-3 font-medium">{t("ops.colBooked")}</th>
+                    <th className="py-2 pr-3 font-medium">{t("ops.admitted")}</th>
+                    <th className="py-2 font-medium">{t("ops.colStatus")}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {visible.map((r) => (
+                    <SessionRow key={r.s.slotId} s={r.s} state={r.state} />
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+          {rows.length > visible.length || showAll ? (
+            <Button variant="ghost" className="self-start" onClick={() => setShowAll((v) => !v)}>
+              {showAll ? t("ops.showFewer") : t("ops.showAll", { count: rows.length })}
+            </Button>
+          ) : null}
+        </>
+      )}
+    </Card>
   );
 }
 

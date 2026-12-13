@@ -10,6 +10,15 @@
 
 ## Log
 
+
+### 2026-12-14 — Console: control room, gate mode, one-tap crowd, role-based menu
+- Today is a live control room: quick actions, big tiles (people expected, entered with progress, entered in the last 15 minutes and last hour), "Happening now" and "Next session" cards, and a compact table of the coming sessions (booked against capacity, entered, status; all sessions on request). API: dashboard gains `sessions` and `admittedLast15m` (integration-tested in ticketing).
+- Scanner gate mode: full screen, screen kept awake, camera in the big view, solid result screens with large icon and words, sound and vibration per result, "Admit all N" in one tap (or fewer), back to scanning by itself after an admission. The standard scanner is unchanged.
+- One-tap crowd update (Today and Crowd pages): four level buttons that save at once and a waiting-time stepper; ordinary staff observations, shown to devotees as reported by the temple.
+- Menu by role and task (Today / Manage / Records) with the role shown; gate staff see Today, Scan passes and Crowd. Workspace links open each role's start page (no more 403 on Members for gate staff). Clearer empty states on Today, Bookings, Schedule, Announcements and Reports.
+- Not in this change: offline scanning in gate mode (the existing offline pack is used only by the app).
+- Verified: lint, typecheck, unit tests, API integration tests (ticketing, crowd, operations); E2E 68 passed, 1 known local-only failure (Wikimedia blocked).
+
 ### 2026-12-13 — Telugu, the fourth language (ADR-050)
 - Website in Telugu at `/te` (all 898 website and app messages), app language picker, Narad ji understands and answers Telugu (keywords, months, dates, temple names), WhatsApp chat, push notifications and emergency messages in Telugu, festival calendar in Telugu, Telugu state names, Telugu fields for darshan types and temple texts in the console. Telugu web fonts (Noto Sans/Serif Telugu) self-hosted. Migration `0019_telugu`.
 - Tests: i18n (Telugu coverage and placeholders), Narad unit (Telugu understanding and answers), WhatsApp unit (Telugu detection), calendar integration (Telugu festival texts and search), full integration 159/159, E2E Telugu website journey (language switch, festivals, Narad ji; desktop and phone, accessibility checks).

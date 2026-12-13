@@ -2,7 +2,7 @@
 
 import type { TempleBookingList } from "@mds/contracts";
 import { formatRupees, type MessageKey } from "@mds/i18n";
-import { Alert, Badge, Button, PageHeader, Spinner, TextField } from "@mds/ui-web";
+import { Alert, Badge, Button, PageHeader, Spinner, TextField, EmptyState } from "@mds/ui-web";
 import { useParams } from "next/navigation";
 import { type FormEvent, useCallback, useEffect, useState } from "react";
 import { AppShell } from "@/components/app-shell";
@@ -75,7 +75,7 @@ function Bookings() {
             {t("tbook.totalsEntered", { admitted: data.totals.admitted })}
           </p>
           {data.items.length === 0 ? (
-            <p className="text-text-muted">{t("tbook.empty")}</p>
+            <EmptyState title={t("tbook.emptyTitle")}>{t("tbook.emptyHelp")}</EmptyState>
           ) : (
             <div className="relative overflow-x-auto rounded-lg border border-border" tabIndex={0}>
               <table className="w-full min-w-[44rem] text-left text-sm">

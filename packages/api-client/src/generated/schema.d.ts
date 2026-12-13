@@ -7050,6 +7050,23 @@ export interface operations {
                             cancelled: number;
                         };
                         admittedLastHour: number;
+                        admittedLast15m: number;
+                        sessions: {
+                            /** Format: uuid */
+                            slotId: string;
+                            darshanTypeName: string;
+                            /** Format: date-time */
+                            startsAt: string;
+                            /** Format: date-time */
+                            endsAt: string;
+                            localStart: string;
+                            localEnd: string;
+                            /** @enum {string} */
+                            status: "OPEN" | "CLOSED";
+                            capacity: number;
+                            people: number;
+                            admitted: number;
+                        }[];
                         crowd: {
                             freshnessMinutes: number;
                             zones: {

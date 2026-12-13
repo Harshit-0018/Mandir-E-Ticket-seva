@@ -152,6 +152,8 @@ test("M6 journey: staff crowd reports reach devotees live with provenance → st
   // 5. Ops: pause all bookings from "Today"; devotees see why, live, and no Book buttons; then resume.
   await admin.goto(`${CONSOLE}/temples/${templeId}/today`);
   await expect(admin.getByRole("heading", { name: "Today at a glance" })).toBeVisible();
+  await expect(admin.getByRole("heading", { name: "Darshan sessions today" })).toBeVisible();
+  await expect(admin.getByRole("heading", { name: "Update the crowd" })).toBeVisible();
   await expect(admin.getByText("Online booking is open.")).toBeVisible();
   await admin.getByLabel("Reason shown to devotees").fill("Gate maintenance until noon.");
   await admin.getByRole("button", { name: "Pause bookings" }).click();

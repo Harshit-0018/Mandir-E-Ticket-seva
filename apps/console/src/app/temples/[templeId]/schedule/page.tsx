@@ -52,7 +52,7 @@ function Schedule() {
       {data && data.schedulable && (
         <>
           {data.darshanTypes.length === 0 ? (
-            <EmptyState>{t("sched.empty")}</EmptyState>
+            <EmptyState title={t("sched.empty")}>{t("sched.emptyHelp")}</EmptyState>
           ) : (
             <ul className="flex flex-col gap-3">
               {data.darshanTypes.map((d) => (

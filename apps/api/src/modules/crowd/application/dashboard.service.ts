@@ -3,7 +3,7 @@ import type { OpsDashboard } from "@mds/contracts";
 import { Clock } from "../../../common/clock.js";
 import { BookingService } from "../../booking/index.js";
 import { AnnouncementService, EmergencyService, PauseService } from "../../operations/index.js";
-import { istToday } from "../../scheduling/index.js";
+import { istToday, ScheduleService } from "../../scheduling/index.js";
 import { CheckInStatsService } from "../../ticketing/index.js";
 import { AlertService } from "./alert.service.js";
 import { ObservationService } from "./observation.service.js";
@@ -20,20 +20,61 @@ export class DashboardService {
     @Inject(AnnouncementService) private readonly announcements: AnnouncementService,
     @Inject(AlertService) private readonly alerts: AlertService,
     @Inject(EmergencyService) private readonly emergencies: EmergencyService,
+    @Inject(ScheduleService) private readonly schedule: ScheduleService,
   ) {}
 
   async today(templeId: string): Promise<OpsDashboard> {
     const now = this.clock.now();
     const date = istToday(now);
-    const [bookings, admittedLastHour, crowd, pauses, announcements, alerts, emergency] = await Promise.all([
+    const [
+      bookings,
+      admittedLastHour,
+      admittedLast15m,
+      slots,
+      types,
+      perSlot,
+      crowd,
+      pauses,
+      announcements,
+      alerts,
+      emergency,
+    ] = await Promise.all([
       this.bookings.dayStats(templeId, date),
       this.checkIns.admittedSince(templeId, new Date(now.getTime() - 3_600_000)),
+      this.checkIns.admittedSince(templeId, new Date(now.getTime() - 900_000)),
+      this.schedule.listSlots(templeId, date),
+      this.schedule.overview(templeId),
+      this.bookings.slotDayStats(templeId, date),
       this.observations.current(templeId),
       this.pauses.active(templeId),
       this.announcements.active(templeId),
       this.alerts.active(templeId),
       this.emergencies.current(templeId),
     ]);
-    return { date, bookings, admittedLastHour, crowd, pauses, announcements, alerts, emergency };
+    const typeName = new Map(types.darshanTypes.map((d) => [d.id, d.nameEn]));
+    const sessions = slots.items.map((s) => ({
+      slotId: s.id,
+      darshanTypeName: typeName.get(s.darshanTypeId) ?? "",
+      startsAt: s.startsAt,
+      endsAt: s.endsAt,
+      localStart: s.localStart,
+      localEnd: s.localEnd,
+      status: s.status,
+      capacity: s.capacity,
+      people: perSlot.get(s.id)?.people ?? 0,
+      admitted: perSlot.get(s.id)?.admitted ?? 0,
+    }));
+    return {
+      date,
+      bookings,
+      admittedLastHour,
+      admittedLast15m,
+      sessions,
+      crowd,
+      pauses,
+      announcements,
+      alerts,
+      emergency,
+    };
   }
 }

@@ -204,7 +204,7 @@ function Announcements() {
       {!list ? (
         <Spinner label={t("common.loading")} />
       ) : list.items.length === 0 ? (
-        <EmptyState>{t("ann.empty")}</EmptyState>
+        <EmptyState title={t("ann.emptyTitle")}>{t("ann.emptyHelp")}</EmptyState>
       ) : (
         <ul className="flex flex-col gap-3">
           {list.items.map((a) => (

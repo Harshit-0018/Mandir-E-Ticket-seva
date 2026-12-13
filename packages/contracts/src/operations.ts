@@ -152,6 +152,23 @@ export const TempleStatusNow = z.object({
 });
 export type TempleStatusNow = z.infer<typeof TempleStatusNow>;
 
+/** One darshan session (slot) today, for the operations control room. */
+export const DashboardSession = z.object({
+  slotId: z.uuid(),
+  darshanTypeName: z.string(),
+  startsAt: z.iso.datetime({ offset: true }),
+  endsAt: z.iso.datetime({ offset: true }),
+  localStart: z.string(),
+  localEnd: z.string(),
+  status: z.enum(["OPEN", "CLOSED"]),
+  capacity: z.number().int(),
+  /** People on confirmed (or no-show) bookings for this session. */
+  people: z.number().int(),
+  /** People admitted at the gates for this session so far. */
+  admitted: z.number().int(),
+});
+export type DashboardSession = z.infer<typeof DashboardSession>;
+
 export const OpsDashboard = z.object({
   date: z.iso.date(),
   bookings: z.object({
@@ -163,6 +180,10 @@ export const OpsDashboard = z.object({
   }),
   /** People admitted at the gates in the last 60 minutes. */
   admittedLastHour: z.number().int(),
+  /** People admitted at the gates in the last 15 minutes. */
+  admittedLast15m: z.number().int(),
+  /** Today's darshan sessions in start order. */
+  sessions: z.array(DashboardSession),
   crowd: CurrentCrowd,
   pauses: z.array(BookingPause),
   announcements: z.array(Announcement),
