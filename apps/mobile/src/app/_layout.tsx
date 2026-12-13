@@ -9,15 +9,19 @@ import Hind_600SemiBold from "@expo-google-fonts/hind/600SemiBold/Hind_600SemiBo
 import Hind_700Bold from "@expo-google-fonts/hind/700Bold/Hind_700Bold.ttf";
 import Newsreader_500Medium from "@expo-google-fonts/newsreader/500Medium/Newsreader_500Medium.ttf";
 import Newsreader_600SemiBold from "@expo-google-fonts/newsreader/600SemiBold/Newsreader_600SemiBold.ttf";
+import Newsreader_700Bold from "@expo-google-fonts/newsreader/700Bold/Newsreader_700Bold.ttf";
 import NotoSerifDevanagari_500Medium from "@expo-google-fonts/noto-serif-devanagari/500Medium/NotoSerifDevanagari_500Medium.ttf";
 import NotoSerifDevanagari_600SemiBold from "@expo-google-fonts/noto-serif-devanagari/600SemiBold/NotoSerifDevanagari_600SemiBold.ttf";
+import NotoSerifDevanagari_700Bold from "@expo-google-fonts/noto-serif-devanagari/700Bold/NotoSerifDevanagari_700Bold.ttf";
 import NotoSerifTamil_500Medium from "@expo-google-fonts/noto-serif-tamil/500Medium/NotoSerifTamil_500Medium.ttf";
 import NotoSerifTamil_600SemiBold from "@expo-google-fonts/noto-serif-tamil/600SemiBold/NotoSerifTamil_600SemiBold.ttf";
+import NotoSerifTamil_700Bold from "@expo-google-fonts/noto-serif-tamil/700Bold/NotoSerifTamil_700Bold.ttf";
 import { useFonts } from "expo-font";
 import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { PushHandler } from "@/components/push-handler";
+import { Welcome } from "@/components/welcome";
 import { I18nProvider, useI18n } from "@/lib/i18n";
 import { SessionProvider } from "@/lib/session";
 import { markFontsReady, useColors, withFont } from "@/lib/theme";
@@ -31,7 +35,7 @@ function Navigator() {
         headerStyle: { backgroundColor: c.background },
         headerTintColor: c.text,
         headerShadowVisible: true,
-        headerTitleStyle: withFont({ fontWeight: "500", fontSize: 20 }, "display"),
+        headerTitleStyle: withFont({ fontWeight: "600", fontSize: 20 }, "display"),
         contentStyle: { backgroundColor: c.background },
         headerBackButtonDisplayMode: "minimal",
       }}
@@ -58,10 +62,13 @@ export default function RootLayout() {
     DMSans_700Bold,
     Newsreader_500Medium,
     Newsreader_600SemiBold,
+    Newsreader_700Bold,
     NotoSerifDevanagari_500Medium,
     NotoSerifDevanagari_600SemiBold,
+    NotoSerifDevanagari_700Bold,
     NotoSerifTamil_500Medium,
     NotoSerifTamil_600SemiBold,
+    NotoSerifTamil_700Bold,
     Hind_400Regular,
     Hind_500Medium,
     Hind_600SemiBold,
@@ -77,6 +84,7 @@ export default function RootLayout() {
           <StatusBar style="auto" />
           <Navigator />
           <PushHandler />
+          <Welcome />
         </SessionProvider>
       </I18nProvider>
     </SafeAreaProvider>

@@ -135,7 +135,9 @@ test("R2 mobile app: browse, sign in, book and open the saved pass offline", asy
 
   // 5. Language: the app switches to Hindi.
   await app.goto(`${APP}/account`);
-  await expect(app.getByText(`Signed in as ${email}`)).toBeVisible();
+  // The account opens with a greeting and the email; signing out is the last thing on the page.
+  await expect(app.getByTestId("profile-header").getByText(email)).toBeVisible();
+  await expect(app.getByTestId("profile-header").getByRole("heading")).toHaveText(/^Namaste/);
   await app.getByRole("radio", { name: "हिन्दी" }).click();
   await expect(app.getByRole("heading", { name: "मेरा खाता", level: 1 })).toBeVisible();
   // …and to Tamil.

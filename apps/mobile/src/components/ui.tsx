@@ -16,6 +16,7 @@ import {
   type ViewProps,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { focusedInputBottom, useKeyboardOverlap, useKeyboardTop } from "@/lib/keyboard";
 import { cardShadow, radius, space, TOUCH, useColors, withFont } from "@/lib/theme";
 
 /** Text in the app's body font (Hind), with the weight picked from the style. */
@@ -46,7 +47,7 @@ export function Hero({
       <View style={{ width: 28, height: 1, backgroundColor: c.accent }} />
       <RNText
         accessibilityRole="header"
-        style={withFont({ color: c.text, fontSize: 30, lineHeight: 36, fontWeight: "500" }, "display")}
+        style={withFont({ color: c.text, fontSize: 30, lineHeight: 37, fontWeight: "700" }, "display")}
       >
         {title}
       </RNText>
@@ -56,7 +57,10 @@ export function Hero({
   );
 }
 
-/** Scrollable page with the app background, safe-area padding and optional pull-to-refresh. */
+/**
+ * Scrollable page with the app background, safe-area padding and optional pull-to-refresh. When the keyboard
+ * opens it adds room below the content and scrolls the focused field into view, so typing is never hidden.
+ */
 export function Screen({
   children,
   onRefresh,
@@ -70,24 +74,54 @@ export function Screen({
 }) {
   const c = useColors();
   const insets = useSafeAreaInsets();
+  const frame = useRef<ComponentRef<typeof View>>(null);
+  const scroller = useRef<ComponentRef<typeof ScrollView>>(null);
+  const offset = useRef(0);
+  const keyboardTop = useKeyboardTop();
+  const overlap = useKeyboardOverlap(frame);
+
+  useEffect(() => {
+    if (keyboardTop === null || overlap === 0) return;
+    // Wait a frame for the extra room to be laid out, then lift the focused field above the keyboard.
+    const timer = setTimeout(() => {
+      void focusedInputBottom().then((bottom) => {
+        if (bottom === null) return;
+        const hidden = bottom + space.xl - keyboardTop;
+        if (hidden > 0) scroller.current?.scrollTo({ y: offset.current + hidden, animated: true });
+      });
+    }, 60);
+    return () => clearTimeout(timer);
+  }, [keyboardTop, overlap]);
+
   return (
-    <ScrollView
-      testID={testID}
-      style={{ backgroundColor: c.background }}
-      contentContainerStyle={{ padding: space.lg, paddingBottom: space.xxl + insets.bottom, gap: space.lg }}
-      keyboardShouldPersistTaps="handled"
-      refreshControl={
-        onRefresh ? <RefreshControl refreshing={refreshing} onRefresh={onRefresh} /> : undefined
-      }
-    >
-      {children}
-    </ScrollView>
+    <View ref={frame} style={{ flex: 1, backgroundColor: c.background }}>
+      <ScrollView
+        ref={scroller}
+        testID={testID}
+        style={{ backgroundColor: c.background }}
+        contentContainerStyle={{
+          padding: space.lg,
+          paddingBottom: space.xxl + insets.bottom + overlap,
+          gap: space.lg,
+        }}
+        keyboardShouldPersistTaps="handled"
+        scrollEventThrottle={32}
+        onScroll={(e) => {
+          offset.current = e.nativeEvent.contentOffset.y;
+        }}
+        refreshControl={
+          onRefresh ? <RefreshControl refreshing={refreshing} onRefresh={onRefresh} /> : undefined
+        }
+      >
+        {children}
+      </ScrollView>
+    </View>
   );
 }
 
 export function Heading({ children, level = 1, ...rest }: TextProps & { level?: 1 | 2 | 3 }) {
   const c = useColors();
-  const size = level === 1 ? 24 : level === 2 ? 19 : 17;
+  const size = level === 1 ? 26 : level === 2 ? 22 : 18;
   return (
     <RNText
       accessibilityRole="header"
@@ -97,8 +131,8 @@ export function Heading({ children, level = 1, ...rest }: TextProps & { level?: 
           {
             color: c.text,
             fontSize: size,
-            lineHeight: Math.round(size * 1.2),
-            fontWeight: level === 1 ? "800" : "700",
+            lineHeight: Math.round(size * 1.25),
+            fontWeight: "700",
           },
           rest.style as TextStyle,
         ],
@@ -488,7 +522,7 @@ export function Collapsible({
           justifyContent: "space-between",
         }}
       >
-        <RNText style={withFont({ color: c.text, fontSize: 18, fontWeight: "700" }, "display")}>
+        <RNText style={withFont({ color: c.text, fontSize: 20, fontWeight: "700" }, "display")}>
           {title}
         </RNText>
         <Text style={{ color: c.textMuted, fontSize: 18 }}>{open ? "▴" : "▾"}</Text>
@@ -645,7 +679,7 @@ export function DateBlock({ localDate, locale }: { localDate: string; locale: st
       }}
     >
       <Text style={{ color: c.primary, fontSize: 12, fontWeight: "700" }}>{part({ month: "short" })}</Text>
-      <RNText style={withFont({ color: c.text, fontSize: 28, lineHeight: 32, fontWeight: "500" }, "display")}>
+      <RNText style={withFont({ color: c.text, fontSize: 28, lineHeight: 32, fontWeight: "700" }, "display")}>
         {part({ day: "numeric" })}
       </RNText>
       <Text style={{ color: c.textMuted, fontSize: 12 }}>{part({ weekday: "short" })}</Text>

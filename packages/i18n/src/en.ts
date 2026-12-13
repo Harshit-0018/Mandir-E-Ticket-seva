@@ -572,6 +572,8 @@ export const en = {
   "account.signOut": "Sign out",
   "account.myBookings": "My bookings",
   "account.signedInAs": "Signed in as {email}",
+  "account.greeting": "Namaste, {name}",
+  "account.greetingPlain": "Namaste",
 
   "signin.google": "Continue with Google",
   "signin.or": "or sign in with an email code",
@@ -685,6 +687,9 @@ export const en = {
     "Notifications are blocked for this app. Allow them in your phone's settings, then try again.",
   "app.notifyFailed": "Notifications could not be turned on. Check your internet connection and try again.",
   "app.name": "Mandir Darshan Seva",
+  "app.welcomeSlogan": "Har Har Mahadev",
+  "app.welcomeThanks": "Thank you for choosing Mandir Darshan Seva. May your darshan be peaceful.",
+  "app.welcomeContinue": "Continue",
   "app.booking": "Booking",
   "app.show": "Show",
   "app.openOnWebsite": "Open this temple on the website",
