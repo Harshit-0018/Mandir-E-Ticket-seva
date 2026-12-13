@@ -127,6 +127,13 @@
       "when": 1797138048814,
       "tag": "0017_whatsapp",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1797182958266,
+      "tag": "0018_emergency_mode",
+      "breakpoints": true
     }
   ]
 }

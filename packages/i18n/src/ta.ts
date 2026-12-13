@@ -612,6 +612,9 @@ export const ta: Partial<Record<MessageKey, string>> = {
   "announce.severity.ADVISORY": "அறிவுரை",
   "announce.severity.URGENT": "அவசரம்",
   "announce.until": "{time} வரை",
+  "temple.emergency.title": "கோவிலின் அவசர அறிவிப்பு",
+  "temple.emergency.since":
+    "{time} முதல். புதிய முன்பதிவுகள் நிறுத்தப்பட்டுள்ளன. உள்ள முன்பதிவுகள் ரத்து செய்யப்படவில்லை; கோவில் பணியாளர்களின் வழிகாட்டுதலைப் பின்பற்றுங்கள்.",
   "temple.pausedBanner": "ஆன்லைன் முன்பதிவு நிறுத்தி வைக்கப்பட்டுள்ளது: {reason}",
   "web.language": "மொழி",
   "web.mainNav": "முதன்மை",

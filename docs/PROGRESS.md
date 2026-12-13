@@ -10,6 +10,15 @@
 
 ## Log
 
+### 2026-12-13 — Emergency mode for temples (ADR-049)
+- Console *Today*: **Start emergency mode** (message + confirmation) → every new booking stops, the message appears at the top of the temple page on the website and in the app, and everyone booked for today gets an app notification, an email (their language) and, if they wrote to us on WhatsApp in the last day, a WhatsApp message. **End emergency mode** reopens bookings and tells them. Counts reached are shown; start and end are audited. Existing bookings are never cancelled.
+- API: `GET/POST /v1/temples/{id}/emergency`, `POST …/emergency/{eid}/end`; status/live stream and dashboard carry the emergency. Migration `0018_emergency_mode` (one active per temple, row-level security).
+- Tests: 2 integration (full start → status → bookings refused → push + email → counts → end → reopened → audit; staff only, one active per temple in the database), WhatsApp integration (message to a recently active linked number), E2E in the M6 journey (console switch → devotee sees the alert live → Book buttons gone → end → back), with accessibility checks. Lint, typecheck, format, unit tests passed.
+
+### 2026-12-13 — Photos for 17 more temples
+- Free-licence Wikimedia Commons photos for 17 of the 18 team-researched temples (`real-temple-photos.ts`): author, licence and size from the Commons API, each checked by eye (temple buildings; no deity close-ups or public figures), credit and licence shown under the photo. Shrinathji (Nathdwara) keeps the placeholder: no suitable free photo on Commons.
+- Applied on the next deploy through a reviewed revision, as before. Tests: seed integration (photo on every temple but Shrinathji); all 34 image URLs (originals and 500px thumbnails) loaded in a real browser.
+
 
 
 ### 2026-12-13 — App: new home screen, temple page, reminders, sharing, voice

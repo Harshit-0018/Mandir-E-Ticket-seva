@@ -1,4 +1,4 @@
-import { Body, Controller, Delete, Get, Inject, Param, Post, Put } from "@nestjs/common";
+import { Body, Controller, Delete, Get, HttpCode, Inject, Param, Post, Put } from "@nestjs/common";
 import { ApiOperation, ApiResponse, ApiTags } from "@nestjs/swagger";
 import {
   Announcement,
@@ -7,6 +7,10 @@ import {
   BookingPause,
   BookingPauseList,
   CreatePauseBody,
+  EndEmergencyBody,
+  StartEmergencyBody,
+  TempleEmergency,
+  TempleEmergencyList,
 } from "@mds/contracts";
 import { z } from "zod";
 import { CurrentTempleScope, RequireTemplePermission } from "../../../common/auth/access.js";
@@ -14,6 +18,7 @@ import { CurrentPrincipal, RequestId } from "../../../common/auth/decorators.js"
 import type { Principal } from "../../../common/auth/principal.js";
 import type { TempleScope } from "../../../common/auth/temple-scope.js";
 import { AnnouncementService } from "../application/announcement.service.js";
+import { EmergencyService } from "../application/emergency.service.js";
 import { PauseService } from "../application/pause.service.js";
 
 const Uuid = z.uuid();
@@ -25,7 +30,46 @@ export class OperationsController {
   constructor(
     @Inject(PauseService) private readonly pauses: PauseService,
     @Inject(AnnouncementService) private readonly announcements: AnnouncementService,
+    @Inject(EmergencyService) private readonly emergencies: EmergencyService,
   ) {}
+
+  @Get("emergency")
+  @RequireTemplePermission("bookings.read")
+  @ApiOperation({ summary: "Emergency mode: the one in effect, if any, and recent ones" })
+  @ApiResponse({ status: 200, standardSchema: TempleEmergencyList })
+  listEmergencies(@CurrentTempleScope() scope: TempleScope): Promise<TempleEmergencyList> {
+    return this.emergencies.list(scope.templeId);
+  }
+
+  @Post("emergency")
+  @RequireTemplePermission("bookings.pause")
+  @ApiOperation({
+    summary: "Start emergency mode: stop new bookings, show the notice, tell today's devotees",
+  })
+  @ApiResponse({ status: 201, standardSchema: TempleEmergency })
+  startEmergency(
+    @CurrentTempleScope() scope: TempleScope,
+    @CurrentPrincipal() p: Principal,
+    @Body({ schema: StartEmergencyBody }) body: StartEmergencyBody,
+    @RequestId() requestId?: string,
+  ): Promise<TempleEmergency> {
+    return this.emergencies.start(scope.templeId, p, body, requestId);
+  }
+
+  @Post("emergency/:emergencyId/end")
+  @HttpCode(200)
+  @RequireTemplePermission("bookings.pause")
+  @ApiOperation({ summary: "End emergency mode: bookings reopen and today's devotees are told" })
+  @ApiResponse({ status: 200, standardSchema: TempleEmergency })
+  endEmergency(
+    @CurrentTempleScope() scope: TempleScope,
+    @CurrentPrincipal() p: Principal,
+    @Param("emergencyId", { schema: Uuid }) emergencyId: string,
+    @Body({ schema: EndEmergencyBody }) body: EndEmergencyBody,
+    @RequestId() requestId?: string,
+  ): Promise<TempleEmergency> {
+    return this.emergencies.end(scope.templeId, p, emergencyId, body, requestId);
+  }
 
   @Get("pauses")
   @RequireTemplePermission("bookings.read")

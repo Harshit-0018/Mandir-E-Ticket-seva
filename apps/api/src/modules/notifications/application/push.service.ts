@@ -79,7 +79,7 @@ export class PushService {
   /** Sends one kind of notification to all of a user's phones. Never throws. Returns phones reached. */
   async notify(
     userId: string,
-    kind: Exclude<PushData["kind"], "CROWD_ALERT">,
+    kind: Exclude<PushData["kind"], "CROWD_ALERT" | "EMERGENCY">,
     facts: PushFacts,
     path: string,
   ): Promise<number> {

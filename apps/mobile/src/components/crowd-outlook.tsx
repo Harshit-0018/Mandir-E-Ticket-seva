@@ -284,3 +284,47 @@ export function ForecastCard({ slug }: { slug: string }) {
     </Card>
   );
 }
+
+/** Emergency notice from the temple (ADR-049), refreshed every 30 seconds; nothing when there is none. */
+export function EmergencyBanner({ slug }: { slug: string }) {
+  const { t, locale } = useI18n();
+  const c = useColors();
+  const [emergency, setEmergency] = useState<TempleStatusNow["emergency"]>(null);
+
+  useEffect(() => {
+    let live = true;
+    const load = () =>
+      api
+        .GET("/v1/catalog/temples/{slug}/status", { params: { path: { slug } } })
+        .then(({ data }) => live && data && setEmergency((data as TempleStatusNow).emergency ?? null))
+        .catch(() => undefined);
+    void load();
+    const timer = setInterval(load, 30_000);
+    return () => {
+      live = false;
+      clearInterval(timer);
+    };
+  }, [slug]);
+
+  if (!emergency) return null;
+  return (
+    <View
+      accessibilityRole="alert"
+      accessibilityLiveRegion="assertive"
+      style={{
+        borderWidth: 2,
+        borderColor: c.danger,
+        borderRadius: radius.md,
+        backgroundColor: c.surface,
+        padding: space.md,
+        gap: space.xs,
+      }}
+    >
+      <Text style={{ color: c.danger, fontWeight: "800", fontSize: 17 }}>
+        ⚠️ {t("temple.emergency.title")}
+      </Text>
+      <Body>{emergency.message}</Body>
+      <Small>{t("temple.emergency.since", { time: formatDateTime(emergency.startedAt, locale) })}</Small>
+    </View>
+  );
+}

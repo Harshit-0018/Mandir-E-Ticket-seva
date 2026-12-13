@@ -3,7 +3,7 @@
  * for its darshan type (or the whole temple) while it is in effect; it never touches existing bookings.
  */
 import { sql } from "drizzle-orm";
-import { check, index, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import { check, index, integer, pgTable, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
 import { users } from "../../identity/infra/schema.js";
 import { darshanTypes } from "../../scheduling/infra/schema.js";
 import { temples } from "../../tenancy/infra/schema.js";
@@ -61,5 +61,38 @@ export const announcements = pgTable(
     check("announcements_status_ck", sql`${t.status} in ('DRAFT','PUBLISHED','WITHDRAWN')`),
     check("announcements_range_ck", sql`${t.endsAt} is null or ${t.endsAt} > ${t.startsAt}`),
     check("announcements_published_ck", sql`(${t.status} = 'DRAFT') = (${t.publishedAt} is null)`),
+  ],
+);
+
+/** Emergency mode (ADR-049): at most one active per temple; its booking pause is created and lifted with it. */
+export const templeEmergencies = pgTable(
+  "temple_emergencies",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    templeId: uuid("temple_id")
+      .notNull()
+      .references(() => temples.id),
+    message: text("message").notNull(),
+    pauseId: uuid("pause_id")
+      .notNull()
+      .references(() => bookingPauses.id),
+    startedBy: uuid("started_by")
+      .notNull()
+      .references(() => users.id),
+    startedAt: ts("started_at").notNull().defaultNow(),
+    endedAt: ts("ended_at"),
+    endedBy: uuid("ended_by").references(() => users.id),
+    endMessage: text("end_message"),
+    notifiedPush: integer("notified_push").notNull().default(0),
+    notifiedEmail: integer("notified_email").notNull().default(0),
+    notifiedWhatsapp: integer("notified_whatsapp").notNull().default(0),
+  },
+  (t) => [
+    uniqueIndex("temple_emergencies_one_active_uq")
+      .on(t.templeId)
+      .where(sql`${t.endedAt} is null`),
+    index("temple_emergencies_temple_idx").on(t.templeId, t.startedAt),
+    check("temple_emergencies_end_ck", sql`(${t.endedAt} is null) = (${t.endedBy} is null)`),
+    check("temple_emergencies_message_ck", sql`char_length(${t.message}) between 5 and 500`),
   ],
 );

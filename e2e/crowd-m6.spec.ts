@@ -166,6 +166,23 @@ test("M6 journey: staff crowd reports reach devotees live with provenance → st
   await expect(devotee.getByText("Online booking is paused: Gate maintenance until noon.")).toHaveCount(0);
   await expect(availability.getByRole("link", { name: /^Book / }).first()).toBeVisible();
 
+  // 5b. Emergency mode (ADR-049): one confirmed switch; devotees see the notice first, live; bookings stop.
+  const emergencyText = "Heavy rain: queue closed for one hour.";
+  await admin.getByLabel("Message to devotees").fill(emergencyText);
+  await admin.getByRole("button", { name: "Start emergency mode" }).click();
+  await admin.getByRole("button", { name: "Yes, start now" }).click();
+  await expect(admin.getByRole("heading", { name: /Emergency mode is ON/ })).toBeVisible();
+  const notice = devotee.getByRole("alert").filter({ hasText: "Emergency notice from the temple" });
+  await expect(notice).toContainText(emergencyText);
+  await expect(availability.getByRole("link", { name: /^Book / })).toHaveCount(0);
+  await expectAccessible(admin);
+  await expectAccessible(devotee);
+  await admin.getByRole("button", { name: "End emergency mode" }).click();
+  await admin.getByRole("button", { name: "Yes, end now" }).click();
+  await expect(admin.getByRole("heading", { name: "Emergency mode" })).toBeVisible();
+  await expect(notice).toHaveCount(0);
+  await expect(availability.getByRole("link", { name: /^Book / }).first()).toBeVisible();
+
   // 6. Announcements: published in the console, shown on the temple page live with its importance in words.
   await admin.goto(`${CONSOLE}/temples/${templeId}/announcements`);
   await admin.getByLabel("Title").fill("North gate closed");

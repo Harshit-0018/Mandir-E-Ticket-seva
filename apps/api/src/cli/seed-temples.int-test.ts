@@ -43,8 +43,8 @@ describe("verified real temples seed", () => {
       // The team-researched batch must say on the page that nobody has verified it yet.
       const check = profile.content.sources.find((s) => s.key === "check");
       expect(check?.title.includes("not yet verified")).toBe(!founderVerified);
-      // Founder-verified temples show one credited, licensed Commons photo; the new batch has none yet.
-      if (!founderVerified) {
+      // Every temple shows one credited, licensed Commons photo, except Shrinathji (no suitable free photo yet).
+      if (t.slug === "shrinathji-temple-nathdwara") {
         expect(profile.content.media).toHaveLength(0);
         continue;
       }

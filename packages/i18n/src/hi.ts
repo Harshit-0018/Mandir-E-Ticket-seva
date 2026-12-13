@@ -206,6 +206,9 @@ export const hi: Partial<Record<MessageKey, string>> = {
   "temple.notFoundBody": "हो सकता है यह मंदिर अभी प्रकाशित न हुआ हो, या पता गलत हो।",
   "temple.backToSearch": "मंदिर खोजें",
   "temple.lastPublished": "प्रोफ़ाइल अपडेट {date}",
+  "temple.emergency.title": "मंदिर की आपात सूचना",
+  "temple.emergency.since":
+    "{time} से। नई बुकिंग रोक दी गई है। मौजूदा बुकिंग रद्द नहीं हुई हैं; कृपया मंदिर कर्मचारियों के निर्देश मानें।",
   "temple.pausedBanner": "ऑनलाइन बुकिंग रुकी हुई है: {reason}",
 
   "day.0": "रवि",
