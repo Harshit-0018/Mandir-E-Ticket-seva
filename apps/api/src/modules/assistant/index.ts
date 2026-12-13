@@ -4,6 +4,7 @@ import { CatalogModule } from "../catalog/index.js";
 import { CrowdModule } from "../crowd/index.js";
 import { PlanningModule } from "../planning/index.js";
 import { NaradService } from "./application/narad.service.js";
+export { NaradService };
 import { NaradController } from "./http/narad.controller.js";
 
 /** Narad ji, the grounded pilgrimage assistant (R3, ADR-040). */
@@ -11,5 +12,6 @@ import { NaradController } from "./http/narad.controller.js";
   imports: [CatalogModule, CrowdModule, CalendarModule, PlanningModule],
   controllers: [NaradController],
   providers: [NaradService],
+  exports: [NaradService],
 })
 export class AssistantModule {}

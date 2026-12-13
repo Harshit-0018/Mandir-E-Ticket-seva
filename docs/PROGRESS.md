@@ -1,14 +1,21 @@
 # Progress Log
 
-**Last updated:** 2026-12-10
+**Last updated:** 2026-12-13
 
 ## Current state
 - **Implementation:** M0–M8 complete (foundation; identity, tenancy & audit; catalog & content; scheduling; booking; ticketing & check-in; crowd intelligence & operations; quality pass with Hindi website, account rights, reports and performance budgets; staging release with monitoring, security review and demo script). R2 complete: temple photos, waitlist, the Expo mobile app (devotee flows, offline passes, offline-tolerant staff scanning), Tamil as the third language, and push notifications. R3 so far: festival calendar 2026–2028, Narad ji, and crowd intelligence v2 (hourly forecasts, Green/Yellow/Orange/Red crowd alerts with push, festival-peak warnings, counter devices, model monitoring). Live on free hosting (Render + Vercel + Neon + Upstash, `docs/DEPLOY_FREE.md`).
 - **Documentation:** foundation set approved 2026-11-28 (ADRs ACCEPTED, plus ADR-026 amendments); M6 decisions in ADR-032; M7 decisions in ADR-033; M8 decisions in ADR-034; R2 decisions in ADR-035–037 (`MOBILE.md`); R3 festival calendar ADR-039, Narad ji ADR-040; Tamil and push ADR-041; crowd intelligence v2 ADR-042; production hardening ADR-043 (`BACKUP_RESTORE.md`); `ACCESSIBILITY_AUDIT.md`, `SECURITY_REVIEW.md` (ASVS L2), `DEMO_SCRIPT.md`.
 - **Repository:** https://github.com/Harshit-0018/Mandir-E-Ticket-seva (public).
-- **Next:** Release 1 is feature-complete. Founder: switch on the review site (`DEPLOY_REVIEW.md`), run the demo (`DEMO_SCRIPT.md`) and sign it off; native-speaker review of Hindi. R2 done. Founder: native-speaker review of Hindi and Tamil; free Expo + Firebase setup so push reaches phones (`MOBILE.md`). R3 crowd intelligence v2 done. Production hardening done (ADR-043): row-level security, nonce CSP, error reporting, nightly encrypted backups with a recovery drill, calibrated forecast ranges, saved family members. Founder: `BACKUP_PASSPHRASE` secret, optional free Sentry DSN (`BACKUP_RESTORE.md`, report). Next: pilot readiness done (ADR-046); then Razorpay test-mode payments.
+- **Next:** Release 1 is feature-complete. Founder: switch on the review site (`DEPLOY_REVIEW.md`), run the demo (`DEMO_SCRIPT.md`) and sign it off; native-speaker review of Hindi. R2 done. Founder: native-speaker review of Hindi and Tamil; free Expo + Firebase setup so push reaches phones (`MOBILE.md`). R3 crowd intelligence v2 done. Production hardening done (ADR-043): row-level security, nonce CSP, error reporting, nightly encrypted backups with a recovery drill, calibrated forecast ranges, saved family members. Founder: `BACKUP_PASSPHRASE` secret, optional free Sentry DSN (`BACKUP_RESTORE.md`, report). Pilot readiness done (ADR-046); Razorpay test-mode payments done (ADR-047); WhatsApp booking and Narad ji built (ADR-048) — founder: Meta WhatsApp setup (`DEPLOY_FREE.md`).
 
 ## Log
+
+### 2026-12-13 — WhatsApp: book darshan and ask Narad ji (ADR-048)
+- New API module `whatsapp`: Meta Cloud API webhook (verify token + signed POST), tap-to-choose booking (temple → darshan → day → time → people → names → confirm) through the same booking service, QR pass sent as an image, upcoming bookings, account linking with the email sign-in code, paid darshan handed to the website, everything else answered by Narad ji in English/Hindi/Tamil.
+- Migration `0017_whatsapp` (`whatsapp_links`, `whatsapp_sessions`, `whatsapp_inbound`). Data export lists linked numbers; account deletion unlinks them. Privacy notice updated (en/hi/ta).
+- Off until the four `WHATSAPP_*` values are set in Render (`render.yaml`, `DEPLOY_FREE.md`).
+- Tests: 9 integration tests with a fake Graph API (verify, forged signature, menu, link + free booking + QR, duplicate delivery, paid → website, Narad + language, unlinked number, export + deletion), unit tests for signature, language and config. Full suite: 157 integration tests passed; lint, typecheck, format, unit tests passed.
+- Not done: real-phone test (needs the founder's Meta setup); Hindi/Tamil chat text needs native-speaker review.
 
 ### 2026-12-12 — Website spacing & layout optimisation (look unchanged)
 - Fluid page container: `max-width: 120rem`, `padding-inline: clamp(1rem, 3.2vw, 4rem)`; content now uses ~94% of the window at 1366–1920 px.

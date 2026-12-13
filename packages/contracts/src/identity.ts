@@ -96,6 +96,8 @@ export const AccountExport = z.object({
       registeredAt: z.iso.datetime(),
     }),
   ),
+  /** WhatsApp numbers linked for booking by chat (ADR-048). */
+  whatsappNumbers: z.array(z.object({ number: z.string(), linkedAt: z.iso.datetime() })),
 });
 export type AccountExport = z.infer<typeof AccountExport>;
 

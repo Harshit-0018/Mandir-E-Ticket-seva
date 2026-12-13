@@ -17,6 +17,7 @@ import { LiveModule } from "./infra/live/live.module.js";
 import { SchedulingModule } from "./modules/scheduling/index.js";
 import { BookingModule } from "./modules/booking/index.js";
 import { PaymentsModule } from "./modules/payments/index.js";
+import { WhatsappModule } from "./modules/whatsapp/index.js";
 import { PassesModule } from "./modules/passes/index.js";
 import { TicketingModule } from "./modules/ticketing/index.js";
 import { ClockModule } from "./common/clock.js";
@@ -71,6 +72,7 @@ import { TenancyModule } from "./modules/tenancy/index.js";
     SchedulingModule,
     BookingModule,
     PaymentsModule,
+    WhatsappModule,
     PassesModule,
     TicketingModule,
     OperationsModule,
