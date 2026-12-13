@@ -15993,8 +15993,7 @@
                                     "required": [
                                       "en",
                                       "hi",
-                                      "ta",
-                                      "te"
+                                      "ta"
                                     ],
                                     "additionalProperties": false
                                   },
@@ -17411,8 +17410,7 @@
                                         "required": [
                                           "en",
                                           "hi",
-                                          "ta",
-                                          "te"
+                                          "ta"
                                         ],
                                         "additionalProperties": false
                                       },
@@ -17846,8 +17844,7 @@
                                     "required": [
                                       "en",
                                       "hi",
-                                      "ta",
-                                      "te"
+                                      "ta"
                                     ],
                                     "additionalProperties": false
                                   },
@@ -18085,8 +18082,7 @@
                               "required": [
                                 "en",
                                 "hi",
-                                "ta",
-                                "te"
+                                "ta"
                               ],
                               "additionalProperties": false
                             },
@@ -19121,8 +19117,7 @@
                                     "required": [
                                       "en",
                                       "hi",
-                                      "ta",
-                                      "te"
+                                      "ta"
                                     ],
                                     "additionalProperties": false
                                   },
@@ -19294,8 +19289,7 @@
                                         "required": [
                                           "en",
                                           "hi",
-                                          "ta",
-                                          "te"
+                                          "ta"
                                         ],
                                         "additionalProperties": false
                                       },
@@ -19547,8 +19541,7 @@
                           "required": [
                             "en",
                             "hi",
-                            "ta",
-                            "te"
+                            "ta"
                           ],
                           "additionalProperties": false
                         },

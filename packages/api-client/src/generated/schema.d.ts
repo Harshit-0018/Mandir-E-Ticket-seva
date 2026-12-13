@@ -7153,7 +7153,7 @@ export interface operations {
                                         en: string;
                                         hi: string;
                                         ta: string;
-                                        te: string;
+                                        te?: string;
                                     };
                                     templeFestival: boolean;
                                 };
@@ -7650,7 +7650,7 @@ export interface operations {
                                             en: string;
                                             hi: string;
                                             ta: string;
-                                            te: string;
+                                            te?: string;
                                         };
                                         templeFestival: boolean;
                                     } | null;
@@ -7783,7 +7783,7 @@ export interface operations {
                                         en: string;
                                         hi: string;
                                         ta: string;
-                                        te: string;
+                                        te?: string;
                                     };
                                     templeFestival: boolean;
                                 };
@@ -7860,7 +7860,7 @@ export interface operations {
                                     en: string;
                                     hi: string;
                                     ta: string;
-                                    te: string;
+                                    te?: string;
                                 };
                                 templeFestival: boolean;
                             };
@@ -8214,7 +8214,7 @@ export interface operations {
                                         en: string;
                                         hi: string;
                                         ta: string;
-                                        te: string;
+                                        te?: string;
                                     };
                                     templeFestival: boolean;
                                 };
@@ -8268,7 +8268,7 @@ export interface operations {
                                             en: string;
                                             hi: string;
                                             ta: string;
-                                            te: string;
+                                            te?: string;
                                         };
                                         templeFestival: boolean;
                                     } | null;
@@ -8334,7 +8334,7 @@ export interface operations {
                                 en: string;
                                 hi: string;
                                 ta: string;
-                                te: string;
+                                te?: string;
                             };
                             templeFestival: boolean;
                         } | null;
