@@ -1230,41 +1230,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/v1/temples/{templeId}/gates": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Active entry gates, for the scanner's gate picker */
-        get: operations["CheckInController_listGates"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/temples/{templeId}/check-ins/offline-pack": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Today's (or tomorrow's) pass keys and bookings without names, for scanning without a network */
-        get: operations["CheckInController_offlinePack"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/temples/{templeId}/check-ins/verify": {
+    "/v1/assistant/ask": {
         parameters: {
             query?: never;
             header?: never;
@@ -1273,25 +1239,8 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Check a scanned pass or typed reference without admitting anyone */
-        post: operations["CheckInController_verify"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/temples/{templeId}/check-ins": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Admit people on a pass; refused scans return a non-VALID result */
-        post: operations["CheckInController_admit"];
+        /** Ask Narad ji, the pilgrimage assistant (answers only from verified temple, crowd and festival data) */
+        post: operations["NaradController_ask"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1658,6 +1607,108 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/temples/{templeId}/gates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Active entry gates, for the scanner's gate picker */
+        get: operations["CheckInController_listGates"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/temples/{templeId}/check-ins/offline-pack": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Today's (or tomorrow's) pass keys and bookings without names, for scanning without a network */
+        get: operations["CheckInController_offlinePack"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/temples/{templeId}/check-ins/verify": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Check a scanned pass or typed reference without admitting anyone */
+        post: operations["CheckInController_verify"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/temples/{templeId}/check-ins": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Admit people on a pass; refused scans return a non-VALID result */
+        post: operations["CheckInController_admit"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/trips/plan": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Plan a pilgrimage of 1–5 temples: travel order, days, calmer hours (with data class), festivals, booking links */
+        get: operations["PlanningController_plan"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/catalog/temples/{slug}/best-time": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Best time to visit a temple: opening hours, usual waits, festival days */
+        get: operations["PlanningController_best"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/me/export": {
         parameters: {
             query?: never;
@@ -1701,57 +1752,6 @@ export interface paths {
         };
         /** Platform health: dependencies, background jobs, outbox, recent server errors, totals */
         get: operations["SystemController_status"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/assistant/ask": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Ask Narad ji, the pilgrimage assistant (answers only from verified temple, crowd and festival data) */
-        post: operations["NaradController_ask"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/trips/plan": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Plan a pilgrimage of 1–5 temples: travel order, days, calmer hours (with data class), festivals, booking links */
-        get: operations["PlanningController_plan"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/catalog/temples/{slug}/best-time": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Best time to visit a temple: opening hours, usual waits, festival days */
-        get: operations["PlanningController_best"];
         put?: never;
         post?: never;
         delete?: never;
@@ -6729,16 +6729,26 @@ export interface operations {
             };
         };
     };
-    CheckInController_listGates: {
+    NaradController_ask: {
         parameters: {
             query?: never;
             header?: never;
-            path: {
-                templeId: unknown;
-            };
+            path?: never;
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody: {
+            content: {
+                "application/json": {
+                    question: string;
+                    temple?: string;
+                    /**
+                     * @default en
+                     * @enum {string}
+                     */
+                    locale?: "en" | "hi" | "ta";
+                };
+            };
+        };
         responses: {
             200: {
                 headers: {
@@ -6746,217 +6756,38 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        items: {
-                            /** Format: uuid */
-                            id: string;
+                        answer: string;
+                        sections: {
+                            title: string;
+                            lines: string[];
+                            /** @enum {string} */
+                            tone: "normal" | "notice";
+                            source: {
+                                title: string;
+                                /** Format: uri */
+                                url: string | null;
+                                /** Format: date */
+                                verifiedAt: string | null;
+                            } | null;
+                        }[];
+                        actions: {
+                            /** @enum {string} */
+                            kind: "temple" | "book" | "official" | "directions" | "festivals" | "bookings" | "website" | "trip" | "best-time";
+                            label: string;
+                            href: string;
+                        }[];
+                        suggestions: string[];
+                        temple: {
+                            slug: string;
                             name: string;
-                            accessible: boolean;
-                        }[];
+                        } | null;
+                        intents: ("GREETING" | "HELP" | "TIMINGS" | "CROWD" | "BEST_TIME" | "BOOKING" | "DRESS" | "RULES" | "ACCESSIBILITY" | "FACILITIES" | "DIRECTIONS" | "ABOUT" | "FESTIVALS" | "MY_BOOKINGS" | "TRIP")[];
+                        /** @enum {string} */
+                        locale: "en" | "hi" | "ta";
+                        /** @enum {string} */
+                        understoodBy: "rules" | "none";
                     };
                 };
-            };
-            /** @description Requires temple permission checkin.perform */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    CheckInController_offlinePack: {
-        parameters: {
-            query?: {
-                date?: string;
-            };
-            header?: never;
-            path: {
-                templeId: unknown;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** Format: uuid */
-                        templeId: string;
-                        /** Format: date */
-                        date: string;
-                        /** Format: date-time */
-                        generatedAt: string;
-                        keys: {
-                            kid: string;
-                            publicKey: string;
-                        }[];
-                        bookings: {
-                            ref: string;
-                            status: string;
-                            pax: number;
-                            admitted: number;
-                            darshanTypeName: string;
-                            localStart: string;
-                            localEnd: string;
-                            /** Format: date-time */
-                            opensAt: string;
-                            /** Format: date-time */
-                            closesAt: string;
-                            demo: boolean;
-                        }[];
-                    };
-                };
-            };
-            /** @description Requires temple permission checkin.perform */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    CheckInController_verify: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                templeId: unknown;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": {
-                    code: string;
-                    /** Format: uuid */
-                    gateId?: string;
-                };
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** @enum {string} */
-                        result: "VALID" | "ALREADY_USED" | "CANCELLED" | "NO_SHOW" | "TOO_EARLY" | "TOO_LATE" | "WRONG_TEMPLE" | "INVALID" | "NOT_FOUND";
-                        message: string;
-                        /** @enum {string} */
-                        method: "QR" | "MANUAL";
-                        booking: {
-                            ref: string;
-                            status: string;
-                            darshanTypeName: string;
-                            /** Format: date */
-                            localDate: string;
-                            localStart: string;
-                            localEnd: string;
-                            pax: number;
-                            admitted: number;
-                            remaining: number;
-                            attendees: {
-                                displayName: string;
-                                ageBand: string;
-                            }[];
-                            demo: boolean;
-                        } | null;
-                        window: {
-                            /** Format: date-time */
-                            opensAt: string;
-                            /** Format: date-time */
-                            closesAt: string;
-                        } | null;
-                        /** Format: date-time */
-                        firstAdmittedAt: string | null;
-                        admittedNow: number | null;
-                    };
-                };
-            };
-            /** @description Requires temple permission checkin.perform */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    CheckInController_admit: {
-        parameters: {
-            query?: never;
-            header: {
-                /** @description One per admission attempt; retries replay the result. */
-                "Idempotency-Key": string;
-            };
-            path: {
-                templeId: unknown;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": {
-                    code: string;
-                    admit: number;
-                    /** Format: uuid */
-                    gateId?: string;
-                    deviceId?: string;
-                };
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** @enum {string} */
-                        result: "VALID" | "ALREADY_USED" | "CANCELLED" | "NO_SHOW" | "TOO_EARLY" | "TOO_LATE" | "WRONG_TEMPLE" | "INVALID" | "NOT_FOUND";
-                        message: string;
-                        /** @enum {string} */
-                        method: "QR" | "MANUAL";
-                        booking: {
-                            ref: string;
-                            status: string;
-                            darshanTypeName: string;
-                            /** Format: date */
-                            localDate: string;
-                            localStart: string;
-                            localEnd: string;
-                            pax: number;
-                            admitted: number;
-                            remaining: number;
-                            attendees: {
-                                displayName: string;
-                                ageBand: string;
-                            }[];
-                            demo: boolean;
-                        } | null;
-                        window: {
-                            /** Format: date-time */
-                            opensAt: string;
-                            /** Format: date-time */
-                            closesAt: string;
-                        } | null;
-                        /** Format: date-time */
-                        firstAdmittedAt: string | null;
-                        admittedNow: number | null;
-                    };
-                };
-            };
-            /** @description Requires temple permission checkin.perform */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
             };
         };
     };
@@ -8378,6 +8209,449 @@ export interface operations {
             };
         };
     };
+    CheckInController_listGates: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                templeId: unknown;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            /** Format: uuid */
+                            id: string;
+                            name: string;
+                            accessible: boolean;
+                        }[];
+                    };
+                };
+            };
+            /** @description Requires temple permission checkin.perform */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    CheckInController_offlinePack: {
+        parameters: {
+            query?: {
+                date?: string;
+            };
+            header?: never;
+            path: {
+                templeId: unknown;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        templeId: string;
+                        /** Format: date */
+                        date: string;
+                        /** Format: date-time */
+                        generatedAt: string;
+                        keys: {
+                            kid: string;
+                            publicKey: string;
+                        }[];
+                        bookings: {
+                            ref: string;
+                            status: string;
+                            pax: number;
+                            admitted: number;
+                            darshanTypeName: string;
+                            localStart: string;
+                            localEnd: string;
+                            /** Format: date-time */
+                            opensAt: string;
+                            /** Format: date-time */
+                            closesAt: string;
+                            demo: boolean;
+                        }[];
+                    };
+                };
+            };
+            /** @description Requires temple permission checkin.perform */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    CheckInController_verify: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                templeId: unknown;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    code: string;
+                    /** Format: uuid */
+                    gateId?: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        result: "VALID" | "ALREADY_USED" | "CANCELLED" | "NO_SHOW" | "TOO_EARLY" | "TOO_LATE" | "WRONG_TEMPLE" | "INVALID" | "NOT_FOUND";
+                        message: string;
+                        /** @enum {string} */
+                        method: "QR" | "MANUAL";
+                        booking: {
+                            ref: string;
+                            status: string;
+                            darshanTypeName: string;
+                            /** Format: date */
+                            localDate: string;
+                            localStart: string;
+                            localEnd: string;
+                            pax: number;
+                            admitted: number;
+                            remaining: number;
+                            attendees: {
+                                displayName: string;
+                                ageBand: string;
+                            }[];
+                            demo: boolean;
+                        } | null;
+                        window: {
+                            /** Format: date-time */
+                            opensAt: string;
+                            /** Format: date-time */
+                            closesAt: string;
+                        } | null;
+                        /** Format: date-time */
+                        firstAdmittedAt: string | null;
+                        admittedNow: number | null;
+                    };
+                };
+            };
+            /** @description Requires temple permission checkin.perform */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    CheckInController_admit: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description One per admission attempt; retries replay the result. */
+                "Idempotency-Key": string;
+            };
+            path: {
+                templeId: unknown;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    code: string;
+                    admit: number;
+                    /** Format: uuid */
+                    gateId?: string;
+                    deviceId?: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        result: "VALID" | "ALREADY_USED" | "CANCELLED" | "NO_SHOW" | "TOO_EARLY" | "TOO_LATE" | "WRONG_TEMPLE" | "INVALID" | "NOT_FOUND";
+                        message: string;
+                        /** @enum {string} */
+                        method: "QR" | "MANUAL";
+                        booking: {
+                            ref: string;
+                            status: string;
+                            darshanTypeName: string;
+                            /** Format: date */
+                            localDate: string;
+                            localStart: string;
+                            localEnd: string;
+                            pax: number;
+                            admitted: number;
+                            remaining: number;
+                            attendees: {
+                                displayName: string;
+                                ageBand: string;
+                            }[];
+                            demo: boolean;
+                        } | null;
+                        window: {
+                            /** Format: date-time */
+                            opensAt: string;
+                            /** Format: date-time */
+                            closesAt: string;
+                        } | null;
+                        /** Format: date-time */
+                        firstAdmittedAt: string | null;
+                        admittedNow: number | null;
+                    };
+                };
+            };
+            /** @description Requires temple permission checkin.perform */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    PlanningController_plan: {
+        parameters: {
+            query: {
+                temples: string;
+                from: string;
+                to?: string;
+                locale?: "en" | "hi" | "ta";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: date */
+                        from: string;
+                        /** Format: date */
+                        to: string;
+                        /** Format: date */
+                        requestedTo: string | null;
+                        days: {
+                            /** Format: date */
+                            date: string;
+                            weekday: number;
+                            travel: {
+                                fromSlug: string;
+                                fromName: string;
+                                km: number;
+                                roadKmApprox: number;
+                                hoursApprox: number;
+                                long: boolean;
+                            } | null;
+                            stops: {
+                                temple: {
+                                    slug: string;
+                                    name: string;
+                                    city: string;
+                                    /** @enum {string} */
+                                    stateCode: "AN" | "AP" | "AR" | "AS" | "BR" | "CH" | "CG" | "DH" | "DL" | "GA" | "GJ" | "HR" | "HP" | "JK" | "JH" | "KA" | "KL" | "LA" | "LD" | "MP" | "MH" | "MN" | "ML" | "MZ" | "NL" | "OD" | "PY" | "PB" | "RJ" | "SK" | "TN" | "TS" | "TR" | "UP" | "UK" | "WB";
+                                    lat: number;
+                                    lng: number;
+                                    /** @enum {string} */
+                                    bookingMode: "NATIVE" | "EXTERNAL_OFFICIAL" | "INFO_ONLY" | "DEMO";
+                                };
+                                travel: {
+                                    fromSlug: string;
+                                    fromName: string;
+                                    km: number;
+                                    roadKmApprox: number;
+                                    hoursApprox: number;
+                                    long: boolean;
+                                } | null;
+                                opening: {
+                                    opens: string;
+                                    closes: string;
+                                    label: string;
+                                }[];
+                                timingsKnown: boolean;
+                                timingsNote: string | null;
+                                calmer: {
+                                    /** @enum {string} */
+                                    basis: "FORECAST" | "PATTERN" | "NONE";
+                                    /** @enum {string|null} */
+                                    dataClass: "OBSERVED" | "ESTIMATED" | "HISTORICAL" | "FORECAST" | "SIMULATED" | null;
+                                    /** Format: date-time */
+                                    asOf: string | null;
+                                    hours: {
+                                        hour: number;
+                                        lo: number;
+                                        hi: number;
+                                    }[];
+                                };
+                                festivals: {
+                                    key: string;
+                                    name: string;
+                                    busy: boolean;
+                                    atTemple: boolean;
+                                }[];
+                                booking: {
+                                    /** @enum {string} */
+                                    mode: "NATIVE" | "EXTERNAL_OFFICIAL" | "INFO_ONLY" | "DEMO";
+                                    officialUrl: string | null;
+                                    darshanType: string | null;
+                                    slots: {
+                                        /** Format: uuid */
+                                        slotId: string;
+                                        localStart: string;
+                                        localEnd: string;
+                                        /** @enum {string} */
+                                        state: "AVAILABLE" | "FILLING_FAST" | "FULL";
+                                    }[];
+                                };
+                            }[];
+                            beyondRequested: boolean;
+                        }[];
+                        daysNeeded: number;
+                        spareDays: number;
+                        totalKmApprox: number;
+                        warnings: {
+                            /** @enum {string} */
+                            code: "NOT_ENOUGH_DAYS" | "CLOSED_MOVED" | "BUSY_FESTIVAL" | "LONG_JOURNEY" | "DEMO_TEMPLE";
+                            temple: string | null;
+                            /** Format: date */
+                            date: string | null;
+                            detail: string | null;
+                        }[];
+                        unknown: string[];
+                        /** @enum {string} */
+                        locale: "en" | "hi" | "ta";
+                    };
+                };
+            };
+        };
+    };
+    PlanningController_best: {
+        parameters: {
+            query?: {
+                locale?: "en" | "hi" | "ta";
+            };
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        temple: {
+                            slug: string;
+                            name: string;
+                            city: string;
+                            /** @enum {string} */
+                            stateCode: "AN" | "AP" | "AR" | "AS" | "BR" | "CH" | "CG" | "DH" | "DL" | "GA" | "GJ" | "HR" | "HP" | "JK" | "JH" | "KA" | "KL" | "LA" | "LD" | "MP" | "MH" | "MN" | "ML" | "MZ" | "NL" | "OD" | "PY" | "PB" | "RJ" | "SK" | "TN" | "TS" | "TR" | "UP" | "UK" | "WB";
+                            /** @enum {string} */
+                            bookingMode: "NATIVE" | "EXTERNAL_OFFICIAL" | "INFO_ONLY" | "DEMO";
+                            officialWebsite: string | null;
+                        };
+                        timings: {
+                            days: number[];
+                            opens: string;
+                            closes: string;
+                            label: string;
+                        }[];
+                        timingsNote: string | null;
+                        visitingTips: string | null;
+                        crowd: {
+                            /** @enum {string} */
+                            dataClass: "OBSERVED" | "ESTIMATED" | "HISTORICAL" | "FORECAST" | "SIMULATED";
+                            weeks: number;
+                            /** Format: date-time */
+                            asOf: string;
+                            quietest: {
+                                weekday: number;
+                                hour: number;
+                                p50: number;
+                                p90: number;
+                            }[];
+                            busiest: {
+                                weekday: number;
+                                hour: number;
+                                p50: number;
+                                p90: number;
+                            }[];
+                            byWeekday: {
+                                weekday: number;
+                                p50: number;
+                            }[];
+                        } | null;
+                        nextDays: {
+                            /** Format: date */
+                            date: string;
+                            hours: {
+                                hour: number;
+                                lo: number;
+                                hi: number;
+                            }[];
+                            festival: string | null;
+                            /** @enum {string} */
+                            dataClass: "OBSERVED" | "ESTIMATED" | "HISTORICAL" | "FORECAST" | "SIMULATED";
+                        }[];
+                        festivals: {
+                            key: string;
+                            name: string;
+                            /** Format: date */
+                            startsOn: string;
+                            /** Format: date */
+                            endsOn: string;
+                            busy: boolean;
+                            note: string | null;
+                        }[];
+                        busyMonths: number[];
+                        /** @enum {string} */
+                        locale: "en" | "hi" | "ta";
+                        /** Format: date-time */
+                        generatedAt: string;
+                    };
+                };
+            };
+        };
+    };
     PrivacyController_export: {
         parameters: {
             query?: never;
@@ -8699,280 +8973,6 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
-            };
-        };
-    };
-    NaradController_ask: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": {
-                    question: string;
-                    temple?: string;
-                    /**
-                     * @default en
-                     * @enum {string}
-                     */
-                    locale?: "en" | "hi" | "ta";
-                };
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        answer: string;
-                        sections: {
-                            title: string;
-                            lines: string[];
-                            /** @enum {string} */
-                            tone: "normal" | "notice";
-                            source: {
-                                title: string;
-                                /** Format: uri */
-                                url: string | null;
-                                /** Format: date */
-                                verifiedAt: string | null;
-                            } | null;
-                        }[];
-                        actions: {
-                            /** @enum {string} */
-                            kind: "temple" | "book" | "official" | "directions" | "festivals" | "bookings" | "website" | "trip" | "best-time";
-                            label: string;
-                            href: string;
-                        }[];
-                        suggestions: string[];
-                        temple: {
-                            slug: string;
-                            name: string;
-                        } | null;
-                        intents: ("GREETING" | "HELP" | "TIMINGS" | "CROWD" | "BEST_TIME" | "BOOKING" | "DRESS" | "RULES" | "ACCESSIBILITY" | "FACILITIES" | "DIRECTIONS" | "ABOUT" | "FESTIVALS" | "MY_BOOKINGS" | "TRIP")[];
-                        /** @enum {string} */
-                        locale: "en" | "hi" | "ta";
-                        /** @enum {string} */
-                        understoodBy: "rules" | "none";
-                    };
-                };
-            };
-        };
-    };
-    PlanningController_plan: {
-        parameters: {
-            query: {
-                temples: string;
-                from: string;
-                to?: string;
-                locale?: "en" | "hi" | "ta";
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** Format: date */
-                        from: string;
-                        /** Format: date */
-                        to: string;
-                        /** Format: date */
-                        requestedTo: string | null;
-                        days: {
-                            /** Format: date */
-                            date: string;
-                            weekday: number;
-                            travel: {
-                                fromSlug: string;
-                                fromName: string;
-                                km: number;
-                                roadKmApprox: number;
-                                hoursApprox: number;
-                                long: boolean;
-                            } | null;
-                            stops: {
-                                temple: {
-                                    slug: string;
-                                    name: string;
-                                    city: string;
-                                    /** @enum {string} */
-                                    stateCode: "AN" | "AP" | "AR" | "AS" | "BR" | "CH" | "CG" | "DH" | "DL" | "GA" | "GJ" | "HR" | "HP" | "JK" | "JH" | "KA" | "KL" | "LA" | "LD" | "MP" | "MH" | "MN" | "ML" | "MZ" | "NL" | "OD" | "PY" | "PB" | "RJ" | "SK" | "TN" | "TS" | "TR" | "UP" | "UK" | "WB";
-                                    lat: number;
-                                    lng: number;
-                                    /** @enum {string} */
-                                    bookingMode: "NATIVE" | "EXTERNAL_OFFICIAL" | "INFO_ONLY" | "DEMO";
-                                };
-                                travel: {
-                                    fromSlug: string;
-                                    fromName: string;
-                                    km: number;
-                                    roadKmApprox: number;
-                                    hoursApprox: number;
-                                    long: boolean;
-                                } | null;
-                                opening: {
-                                    opens: string;
-                                    closes: string;
-                                    label: string;
-                                }[];
-                                timingsKnown: boolean;
-                                timingsNote: string | null;
-                                calmer: {
-                                    /** @enum {string} */
-                                    basis: "FORECAST" | "PATTERN" | "NONE";
-                                    /** @enum {string|null} */
-                                    dataClass: "OBSERVED" | "ESTIMATED" | "HISTORICAL" | "FORECAST" | "SIMULATED" | null;
-                                    /** Format: date-time */
-                                    asOf: string | null;
-                                    hours: {
-                                        hour: number;
-                                        lo: number;
-                                        hi: number;
-                                    }[];
-                                };
-                                festivals: {
-                                    key: string;
-                                    name: string;
-                                    busy: boolean;
-                                    atTemple: boolean;
-                                }[];
-                                booking: {
-                                    /** @enum {string} */
-                                    mode: "NATIVE" | "EXTERNAL_OFFICIAL" | "INFO_ONLY" | "DEMO";
-                                    officialUrl: string | null;
-                                    darshanType: string | null;
-                                    slots: {
-                                        /** Format: uuid */
-                                        slotId: string;
-                                        localStart: string;
-                                        localEnd: string;
-                                        /** @enum {string} */
-                                        state: "AVAILABLE" | "FILLING_FAST" | "FULL";
-                                    }[];
-                                };
-                            }[];
-                            beyondRequested: boolean;
-                        }[];
-                        daysNeeded: number;
-                        spareDays: number;
-                        totalKmApprox: number;
-                        warnings: {
-                            /** @enum {string} */
-                            code: "NOT_ENOUGH_DAYS" | "CLOSED_MOVED" | "BUSY_FESTIVAL" | "LONG_JOURNEY" | "DEMO_TEMPLE";
-                            temple: string | null;
-                            /** Format: date */
-                            date: string | null;
-                            detail: string | null;
-                        }[];
-                        unknown: string[];
-                        /** @enum {string} */
-                        locale: "en" | "hi" | "ta";
-                    };
-                };
-            };
-        };
-    };
-    PlanningController_best: {
-        parameters: {
-            query?: {
-                locale?: "en" | "hi" | "ta";
-            };
-            header?: never;
-            path: {
-                slug: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        temple: {
-                            slug: string;
-                            name: string;
-                            city: string;
-                            /** @enum {string} */
-                            stateCode: "AN" | "AP" | "AR" | "AS" | "BR" | "CH" | "CG" | "DH" | "DL" | "GA" | "GJ" | "HR" | "HP" | "JK" | "JH" | "KA" | "KL" | "LA" | "LD" | "MP" | "MH" | "MN" | "ML" | "MZ" | "NL" | "OD" | "PY" | "PB" | "RJ" | "SK" | "TN" | "TS" | "TR" | "UP" | "UK" | "WB";
-                            /** @enum {string} */
-                            bookingMode: "NATIVE" | "EXTERNAL_OFFICIAL" | "INFO_ONLY" | "DEMO";
-                            officialWebsite: string | null;
-                        };
-                        timings: {
-                            days: number[];
-                            opens: string;
-                            closes: string;
-                            label: string;
-                        }[];
-                        timingsNote: string | null;
-                        visitingTips: string | null;
-                        crowd: {
-                            /** @enum {string} */
-                            dataClass: "OBSERVED" | "ESTIMATED" | "HISTORICAL" | "FORECAST" | "SIMULATED";
-                            weeks: number;
-                            /** Format: date-time */
-                            asOf: string;
-                            quietest: {
-                                weekday: number;
-                                hour: number;
-                                p50: number;
-                                p90: number;
-                            }[];
-                            busiest: {
-                                weekday: number;
-                                hour: number;
-                                p50: number;
-                                p90: number;
-                            }[];
-                            byWeekday: {
-                                weekday: number;
-                                p50: number;
-                            }[];
-                        } | null;
-                        nextDays: {
-                            /** Format: date */
-                            date: string;
-                            hours: {
-                                hour: number;
-                                lo: number;
-                                hi: number;
-                            }[];
-                            festival: string | null;
-                            /** @enum {string} */
-                            dataClass: "OBSERVED" | "ESTIMATED" | "HISTORICAL" | "FORECAST" | "SIMULATED";
-                        }[];
-                        festivals: {
-                            key: string;
-                            name: string;
-                            /** Format: date */
-                            startsOn: string;
-                            /** Format: date */
-                            endsOn: string;
-                            busy: boolean;
-                            note: string | null;
-                        }[];
-                        busyMonths: number[];
-                        /** @enum {string} */
-                        locale: "en" | "hi" | "ta";
-                        /** Format: date-time */
-                        generatedAt: string;
-                    };
-                };
             };
         };
     };
