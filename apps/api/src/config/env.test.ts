@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { authBaseUrl, googleSignInEnabled, paymentsEnabled, normalizeRedisUrl, parseEnv } from "./env.js";
+import {
+  authBaseUrl,
+  googleSignInEnabled,
+  paymentsEnabled,
+  whatsappEnabled,
+  normalizeRedisUrl,
+  parseEnv,
+} from "./env.js";
 
 /** Not a real key (built at runtime so secret scanners do not flag the test). */
 const FAKE_KEY = ["fake", "brevo", "key", "for", "tests"].join("-");
@@ -144,5 +151,20 @@ describe("parseEnv", () => {
     expect(paymentsEnabled(parseEnv({ ...valid, ...keys }))).toBe(true);
     expect(() => parseEnv({ ...valid, ...keys, RAZORPAY_KEY_ID: "rzp_live_ABC123" })).toThrow(/test keys/);
     expect(() => parseEnv({ ...valid, RAZORPAY_KEY_ID: keys.RAZORPAY_KEY_ID })).toThrow(/together/);
+  });
+
+  it("turns WhatsApp on only with all four settings (ADR-048)", () => {
+    const keys = {
+      WHATSAPP_ACCESS_TOKEN: "EAAG-token-value",
+      WHATSAPP_PHONE_NUMBER_ID: "123456789012345",
+      WHATSAPP_APP_SECRET: "app-secret-value",
+      WHATSAPP_VERIFY_TOKEN: "verify-token-1",
+    };
+    expect(whatsappEnabled(parseEnv({ ...valid }))).toBe(false);
+    expect(whatsappEnabled(parseEnv({ ...valid, ...keys }))).toBe(true);
+    expect(() => parseEnv({ ...valid, WHATSAPP_ACCESS_TOKEN: keys.WHATSAPP_ACCESS_TOKEN })).toThrow(
+      /together/,
+    );
+    expect(() => parseEnv({ ...valid, ...keys, WHATSAPP_PHONE_NUMBER_ID: "not-a-number" })).toThrow();
   });
 });

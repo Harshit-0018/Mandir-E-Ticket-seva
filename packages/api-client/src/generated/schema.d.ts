@@ -8465,6 +8465,11 @@ export interface operations {
                             /** Format: date-time */
                             registeredAt: string;
                         }[];
+                        whatsappNumbers: {
+                            number: string;
+                            /** Format: date-time */
+                            linkedAt: string;
+                        }[];
                     };
                 };
             };

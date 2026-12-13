@@ -105,5 +105,19 @@ Free and no real money. Without these values paid darshan cannot be booked (the 
 5. Render → API service → **Environment**: add `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET` → **Save** (it redeploys).
 6. Try it: Demo Ganesh Mandir → *Special Darshan (paid)* → hold → pay with the test card or UPI shown in Razorpay's window → the booking appears; cancel it → the refund shows. Live keys (`rzp_live_`) are refused by the server until live payments are approved.
 
+## Optional: book darshan and ask Narad ji on WhatsApp
+Free while you only reply to people who message you (Meta's service messages). Without these four values WhatsApp stays off.
+1. **A phone number** for the business that is **not** already on WhatsApp or WhatsApp Business (a new SIM is fine; it must receive one SMS or call).
+2. business.facebook.com → create a **Meta Business portfolio** (business name, your name, email). Later, **Security Center → Start verification** with business documents (needed to talk to more people and for a green tick; testing works before it).
+3. developers.facebook.com → **My Apps → Create app** → use case **"Connect with customers through WhatsApp"** → pick your business portfolio.
+4. In the app: **WhatsApp → API Setup → Add phone number** → enter the number from step 1, display name "Mandir Darshan Seva", verify with the code. Copy the **Phone number ID** (a long number).
+5. Permanent token: business.facebook.com → **Settings → Users → System users → Add** (Admin) → **Assign assets** → your app (full control) and your WhatsApp account → **Generate new token** → app = yours, expiry **Never**, permissions `whatsapp_business_messaging` and `whatsapp_business_management` → copy the token (shown once).
+6. App secret: developers.facebook.com → your app → **App settings → Basic → App secret → Show** → copy.
+7. Make up a verify token (any long random word, e.g. from a password generator).
+8. Render → API service → **Environment**: add `WHATSAPP_ACCESS_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_APP_SECRET`, `WHATSAPP_VERIFY_TOKEN` → **Save** (it redeploys; wait until it is live).
+9. Back in the app: **WhatsApp → Configuration → Webhook → Edit**: Callback URL `https://<your-api>.onrender.com/v1/whatsapp/webhook`, Verify token = the word from step 7 → **Verify and save**. Then **Webhook fields → messages → Subscribe**.
+10. Publish the app (**App mode: Live**; needs a privacy policy URL: `https://<your-site>/privacy`).
+11. Try it: send "hi" to the number on WhatsApp → **Book darshan** → link with your email code → book Demo Ganesh Mandir → the QR pass arrives. Ask "Somnath timings" for Narad ji. On Render's free plan the first message after a quiet spell can take up to a minute while the server wakes.
+
 ## Mobile app against this server
 Use the Render address directly: `EXPO_PUBLIC_API_URL=<API>` and `EXPO_PUBLIC_WEB_URL=<website>` (`MOBILE.md`).

@@ -67,6 +67,8 @@ export async function createApp(options: CreateAppOptions = {}): Promise<INestAp
   server.all(`${AUTH_BASE_PATH}/*splat`, toNodeHandler(app.get<Auth>(AUTH)));
   // Razorpay webhooks are verified over the exact bytes received (ADR-047), so that route keeps the raw body.
   server.use(`/${API_PREFIX}/payments/webhook`, express.raw({ type: "*/*", limit: "100kb" }));
+  // Meta signs WhatsApp webhooks over the exact bytes too (ADR-048).
+  server.use(`/${API_PREFIX}/whatsapp/webhook`, express.raw({ type: "*/*", limit: "1mb" }));
   server.use(express.json({ limit: "100kb" }));
   server.use(express.urlencoded({ extended: false, limit: "100kb" }));
 

@@ -57,6 +57,27 @@ export const EnvSchema = z
     AUTH_BASE_URL: z.url().optional(),
     /** "Continue with Google" (ADR-045): both set, or neither (the button stays hidden). */
     GOOGLE_CLIENT_ID: z.preprocess((v) => (v === "" ? undefined : v), z.string().trim().min(10).optional()),
+    /** WhatsApp Cloud API (ADR-048): all four or none; off without them. */
+    WHATSAPP_ACCESS_TOKEN: z.preprocess(
+      (v) => (v === "" ? undefined : v),
+      z.string().trim().min(8).optional(),
+    ),
+    WHATSAPP_PHONE_NUMBER_ID: z.preprocess(
+      (v) => (v === "" ? undefined : v),
+      z
+        .string()
+        .regex(/^\d{5,30}$/)
+        .optional(),
+    ),
+    WHATSAPP_APP_SECRET: z.preprocess((v) => (v === "" ? undefined : v), z.string().trim().min(8).optional()),
+    WHATSAPP_VERIFY_TOKEN: z.preprocess(
+      (v) => (v === "" ? undefined : v),
+      z.string().trim().min(8).optional(),
+    ),
+    WHATSAPP_GRAPH_VERSION: z
+      .string()
+      .regex(/^v\d+\.\d+$/)
+      .default("v23.0"),
     /** Razorpay (ADR-047): test keys only (rzp_test_…); live keys need founder approval. All three or none. */
     RAZORPAY_KEY_ID: z.preprocess(
       (v) => (v === "" ? undefined : v),
@@ -190,6 +211,20 @@ export const EnvSchema = z
         message: "Set a key id for TICKET_SIGNING_KEY",
       });
     }
+    const wa = [
+      env.WHATSAPP_ACCESS_TOKEN,
+      env.WHATSAPP_PHONE_NUMBER_ID,
+      env.WHATSAPP_APP_SECRET,
+      env.WHATSAPP_VERIFY_TOKEN,
+    ].filter(Boolean).length;
+    if (wa !== 0 && wa !== 4) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["WHATSAPP_ACCESS_TOKEN"],
+        message:
+          "Set WHATSAPP_ACCESS_TOKEN, WHATSAPP_PHONE_NUMBER_ID, WHATSAPP_APP_SECRET and WHATSAPP_VERIFY_TOKEN together, or none",
+      });
+    }
     const rzp = [env.RAZORPAY_KEY_ID, env.RAZORPAY_KEY_SECRET, env.RAZORPAY_WEBHOOK_SECRET].filter(
       Boolean,
     ).length;
@@ -237,6 +272,19 @@ export function authBaseUrl(env: Pick<Env, "AUTH_BASE_URL" | "NODE_ENV" | "WEB_U
 export function authOrigin(env: Pick<Env, "AUTH_BASE_URL" | "NODE_ENV" | "WEB_URL">): string {
   return new URL(authBaseUrl(env)).origin;
 }
+
+export const whatsappEnabled = (
+  env: Pick<
+    Env,
+    "WHATSAPP_ACCESS_TOKEN" | "WHATSAPP_PHONE_NUMBER_ID" | "WHATSAPP_APP_SECRET" | "WHATSAPP_VERIFY_TOKEN"
+  >,
+): boolean =>
+  Boolean(
+    env.WHATSAPP_ACCESS_TOKEN &&
+    env.WHATSAPP_PHONE_NUMBER_ID &&
+    env.WHATSAPP_APP_SECRET &&
+    env.WHATSAPP_VERIFY_TOKEN,
+  );
 
 export const paymentsEnabled = (
   env: Pick<Env, "RAZORPAY_KEY_ID" | "RAZORPAY_KEY_SECRET" | "RAZORPAY_WEBHOOK_SECRET">,
