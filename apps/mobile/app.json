@@ -50,8 +50,8 @@
         "expo-camera",
         {
           "cameraPermission": "The camera is used by temple staff to scan entry passes at the gate.",
-          "microphonePermission": false,
-          "recordAudioAndroid": false
+          "microphonePermission": "Narad ji uses the microphone only while you ask a question by voice. Your phone turns the speech into text.",
+          "recordAudioAndroid": true
         }
       ],
       [
@@ -61,7 +61,15 @@
           "defaultChannel": "default"
         }
       ],
-      "expo-web-browser"
+      "expo-web-browser",
+      [
+        "expo-speech-recognition",
+        {
+          "microphonePermission": "Narad ji uses the microphone only while you ask a question by voice. Your phone turns the speech into text.",
+          "speechRecognitionPermission": "Your spoken question to Narad ji is turned into text by your phone's speech service.",
+          "androidSpeechServicePackages": ["com.google.android.googlequicksearchbox", "com.google.android.as"]
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true

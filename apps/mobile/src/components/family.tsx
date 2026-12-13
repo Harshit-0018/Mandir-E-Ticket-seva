@@ -2,6 +2,7 @@ import type { AgeBand, SavedAttendee } from "@mds/contracts";
 import type { MessageKey } from "@mds/i18n";
 import { useCallback, useEffect, useState } from "react";
 import { Pressable, View } from "react-native";
+import { TrashIcon } from "@/components/icons";
 import { Body, Button, Card, Choices, Field, Heading, Notice, Small, Text } from "@/components/ui";
 import { useI18n } from "@/lib/i18n";
 import { api } from "@/lib/session";
@@ -124,6 +125,7 @@ export function Check({
 /** Account screen: add and remove family members. */
 export function FamilyCard() {
   const { t } = useI18n();
+  const c = useColors();
   const { items, max, loaded, reload } = useFamily();
   const [name, setName] = useState("");
   const [age, setAge] = useState<AgeBand>("ADULT");
@@ -185,12 +187,22 @@ export function FamilyCard() {
             <Body style={{ flexShrink: 1 }}>
               {p.displayName} · {t(`book.age.${p.ageBand}` as MessageKey)}
             </Body>
-            <Button
-              kind="secondary"
-              label="✕"
+            <Pressable
+              accessibilityRole="button"
               accessibilityLabel={t("family.remove", { name: p.displayName })}
               onPress={() => setConfirm(p.id)}
-            />
+              hitSlop={6}
+              style={({ pressed }) => ({
+                width: 44,
+                height: 44,
+                borderRadius: 22,
+                alignItems: "center",
+                justifyContent: "center",
+                backgroundColor: pressed ? c.surfaceMuted : "transparent",
+              })}
+            >
+              <TrashIcon color={c.textMuted} />
+            </Pressable>
           </View>
         ),
       )}

@@ -14,6 +14,7 @@ import {
   Notice,
   Screen,
   SegmentTabs,
+  Skeleton,
   Small,
   Text,
   untilText,
@@ -21,6 +22,7 @@ import {
 import { formatClock, formatDate, formatTime } from "@/lib/format";
 import { useI18n } from "@/lib/i18n";
 import { savedPasses } from "@/lib/passes";
+import { syncReminders } from "@/lib/reminders";
 import { api, problemText, useSession } from "@/lib/session";
 import { cardShadow, radius, space, useColors } from "@/lib/theme";
 
@@ -49,12 +51,13 @@ export default function BookingsScreen() {
       setItems(b.data.items);
       setWaitlist(w.data?.items ?? []);
       setOffline(false);
+      if (when === "upcoming") void syncReminders(b.data.items, t, { complete: true }).catch(() => undefined);
     } catch {
       // No connection: show the bookings saved on this phone.
       setOffline(true);
       setItems(when === "upcoming" ? (await savedPasses()).map((s) => s.booking) : []);
     }
-  }, [session.status, when]);
+  }, [session.status, when, t]);
 
   useFocusEffect(
     useCallback(() => {
@@ -159,7 +162,7 @@ export default function BookingsScreen() {
         </View>
       )}
 
-      {!items && <Loading label={t("bookings.loading")} />}
+      {!items && <Skeleton kind="rows" label={t("bookings.loading")} />}
       {items?.length === 0 && (
         <Card>
           <Body>{t("bookings.empty")}</Body>
