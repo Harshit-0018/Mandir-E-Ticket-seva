@@ -1,6 +1,7 @@
 import { en, type MessageKey } from "./en";
 import { hi } from "./hi";
 import { ta } from "./ta";
+import { te } from "./te";
 
 export type { MessageKey } from "./en";
 
@@ -20,7 +21,7 @@ export {
 export { formatClock, formatDate, formatDateTime, formatRupees, formatTime, minutesSince } from "./format";
 
 /**
- * Message-key prefixes shown on the devotee website and mobile app. Every key under them has a Hindi and a Tamil message
+ * Message-key prefixes shown on the devotee website and mobile app. Every key under them has a Hindi, a Tamil and a Telugu message
  * (checked by tests); console-only keys fall back to English until the console is translated.
  */
 export const WEBSITE_PREFIXES = [
@@ -57,7 +58,7 @@ export const WEBSITE_PREFIXES = [
   "forTemples.",
 ] as const;
 
-const catalogues: Record<Locale, Partial<Record<MessageKey, string>>> = { en, hi, ta };
+const catalogues: Record<Locale, Partial<Record<MessageKey, string>>> = { en, hi, ta, te };
 
 export function translate(locale: Locale, key: MessageKey, params?: Record<string, string | number>): string {
   return interpolate(catalogues[locale][key] ?? en[key], params);
@@ -79,4 +80,4 @@ export function createTranslator(locale: Locale = "en"): Translator {
   return (key, params) => translate(locale, key, params);
 }
 
-export { en, hi, ta };
+export { en, hi, ta, te };

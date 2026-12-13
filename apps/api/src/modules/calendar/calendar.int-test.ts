@@ -71,6 +71,15 @@ describe("festival calendar", () => {
       endsOn: "2026-06-26",
     });
     expect(amb.temples[0]!.note).toMatch(/[ऀ-ॿ]/);
+    // Telugu (R4): names, descriptions, date notes and temple notes.
+    const te = FestivalList.parse(
+      (await api.get("/v1/catalog/festivals?locale=te&from=2026-06-01&to=2026-06-30").expect(200)).body,
+    );
+    const ambTe = te.items.find((f) => f.key === "ambubachi-mela")!;
+    expect(ambTe).toMatchObject({ name: "అంబుబాచి మేళా", altName: "Ambubachi Mela" });
+    expect(ambTe.description).toMatch(/[\u0C00-\u0C7F]/);
+    expect(ambTe.dateNote).toMatch(/[\u0C00-\u0C7F]/);
+    expect(ambTe.temples[0]!.note).toMatch(/[\u0C00-\u0C7F]/);
     await api.get("/v1/catalog/festivals?temple=Bad Slug").expect(400);
   });
 
@@ -80,6 +89,7 @@ describe("festival calendar", () => {
       "2027-10-29",
     );
     expect((await svc.findByName("दिवाली कब है", "hi"))[0]!.key).toBe("diwali");
+    expect((await svc.findByName("దీపావళి ఎప్పుడు", "te"))[0]!.name).toBe("దీపావళి");
     expect((await svc.findByName("navratri vaishno devi", "en")).map((f) => f.key)).toContain(
       "sharad-navratri",
     );

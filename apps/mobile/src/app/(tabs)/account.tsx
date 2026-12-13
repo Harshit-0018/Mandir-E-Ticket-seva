@@ -26,7 +26,7 @@ import { refreshPushLanguage } from "@/lib/push";
 import { space, useColors, withFont } from "@/lib/theme";
 import { api, problemCode, useSession } from "@/lib/session";
 
-const LANGS: Locale[] = ["en", "hi", "ta"];
+const LANGS: Locale[] = ["en", "hi", "ta", "te"];
 
 /** Top of the account tab: a round initial, "Namaste, <first name>" and the email underneath. */
 function ProfileHeader({ name, email }: { name: string; email: string }) {

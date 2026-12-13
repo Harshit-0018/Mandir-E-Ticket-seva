@@ -5,7 +5,7 @@ import { languageAlternates, localePath } from "@/lib/locale";
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
 export const dynamic = "force-dynamic";
 
-/** Each page in English with its Hindi and Tamil alternates (hreflang), as Google recommends for translated pages. */
+/** Each page in English with its Hindi, Tamil and Telugu alternates (hreflang), as Google recommends for translated pages. */
 function entry(
   path: string,
   extra: Omit<MetadataRoute.Sitemap[number], "url" | "alternates">,

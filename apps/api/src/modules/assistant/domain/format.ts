@@ -16,7 +16,7 @@ export function daysBetween(from: string, to: string): number {
 /** "29 October 2027 (Friday)" / "29 अक्तूबर 2027 (शुक्रवार)": spelled out, easy to read aloud. */
 export function longDate(iso: string, locale: SupportedLocale): string {
   const d = new Date(`${iso}T00:00:00Z`);
-  const tag = locale === "hi" ? "hi-IN" : locale === "ta" ? "ta-IN" : "en-IN";
+  const tag = locale === "hi" ? "hi-IN" : locale === "ta" ? "ta-IN" : locale === "te" ? "te-IN" : "en-IN";
   const date = new Intl.DateTimeFormat(tag, {
     day: "numeric",
     month: "long",
@@ -40,6 +40,10 @@ export function friendlyTime(hhmm: string, locale: SupportedLocale): string {
     const part = h < 4 ? "இரவு" : h < 12 ? "காலை" : h < 16 ? "மதியம்" : h < 20 ? "மாலை" : "இரவு";
     return `${part} ${clock}`;
   }
+  if (locale === "te") {
+    const part = h < 4 ? "రాత్రి" : h < 12 ? "ఉదయం" : h < 16 ? "మధ్యాహ్నం" : h < 20 ? "సాయంత్రం" : "రాత్రి";
+    return `${part} ${clock}`;
+  }
   return `${clock} ${h < 12 ? "am" : "pm"}`;
 }
 
@@ -51,6 +55,6 @@ export function friendlyHour(hour: number, locale: SupportedLocale): string {
 /** Joins a list in the reply's language: "a, b and c" / "a, b और c". */
 export function joinList(items: string[], locale: SupportedLocale): string {
   if (items.length <= 1) return items.join("");
-  const and = locale === "hi" ? " और " : locale === "ta" ? " மற்றும் " : " and ";
+  const and = locale === "hi" ? " और " : locale === "ta" ? " மற்றும் " : locale === "te" ? " మరియు " : " and ";
   return `${items.slice(0, -1).join(", ")}${and}${items.at(-1)}`;
 }

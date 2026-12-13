@@ -51,7 +51,15 @@ export function DarshanTypeForm({
   function submit(e: FormEvent) {
     e.preventDefault();
     const clean: DarshanTypeInputRaw = { ...v };
-    for (const k of ["nameHi", "nameTa", "descriptionEn", "descriptionHi", "descriptionTa"] as const) {
+    for (const k of [
+      "nameHi",
+      "nameTa",
+      "nameTe",
+      "descriptionEn",
+      "descriptionHi",
+      "descriptionTa",
+      "descriptionTe",
+    ] as const) {
       if (!clean[k]?.trim()) delete clean[k];
     }
     onSubmit(clean);
@@ -90,6 +98,13 @@ export function DarshanTypeForm({
           onChange={(e) => set("nameTa", e.target.value)}
         />
         <TextField
+          lang="te"
+          label={`${t("sched.field.nameTe")} ${t("content.optional")}`}
+          value={v.nameTe ?? ""}
+          error={err("nameTe")}
+          onChange={(e) => set("nameTe", e.target.value)}
+        />
+        <TextField
           label={t("sched.field.sortOrder")}
           type="number"
           min={0}
@@ -125,6 +140,16 @@ export function DarshanTypeForm({
             value={v.descriptionTa ?? ""}
             error={err("descriptionTa")}
             onChange={(e) => set("descriptionTa", e.target.value)}
+          />
+        </div>
+        <div className="sm:col-span-2">
+          <TextAreaField
+            lang="te"
+            label={`${t("sched.field.descriptionTe")} ${t("content.optional")}`}
+            rows={2}
+            value={v.descriptionTe ?? ""}
+            error={err("descriptionTe")}
+            onChange={(e) => set("descriptionTe", e.target.value)}
           />
         </div>
         <TextField

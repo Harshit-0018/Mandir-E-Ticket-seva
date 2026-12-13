@@ -191,8 +191,8 @@ export const en = {
   "web.trustBooking": "Authorised bookings only",
   "web.trustBookingBody":
     "We book only where a temple has given written permission; otherwise we link to its official site.",
-  "web.trustLanguages": "English, हिन्दी, தமிழ்",
-  "web.trustLanguagesBody": "The site in three languages, with large text and high-contrast reading.",
+  "web.trustLanguages": "English, हिन्दी, தமிழ், తెలుగు",
+  "web.trustLanguagesBody": "The site in four languages, with large text and high-contrast reading.",
   "web.quickTitle": "Start here",
   "web.qaTemples": "Explore temples",
   "web.qaTemplesBody": "Timings, rules and how to book",
@@ -232,7 +232,7 @@ export const en = {
   "footer.colExplore": "Explore",
   "footer.colVisits": "Your visits",
   "footer.colAbout": "About",
-  "footer.languages": "Available in English, हिन्दी and தமிழ்.",
+  "footer.languages": "Available in English, हिन्दी, தமிழ் and తెలుగు.",
   "footer.photoCredits": "Temple photos from Wikimedia Commons, credited on each page.",
 
   "search.title": "Temples",
@@ -368,6 +368,9 @@ export const en = {
   "content.section.hindiHelp": "Optional. Shown to visitors who choose Hindi. Leave the name empty to skip.",
   "content.section.tamil": "Tamil text",
   "content.section.tamilHelp": "Optional. Shown to visitors who choose Tamil. Leave the name empty to skip.",
+  "content.section.telugu": "Telugu text",
+  "content.section.teluguHelp":
+    "Optional. Shown to visitors who choose Telugu. Leave the name empty to skip.",
   "content.section.location": "Location",
   "content.section.deities": "Deities and tags",
   "content.section.timings": "Timings",
@@ -500,9 +503,11 @@ export const en = {
   "sched.field.nameEn": "Name (English)",
   "sched.field.nameHi": "Name (Hindi)",
   "sched.field.nameTa": "Name (Tamil)",
+  "sched.field.nameTe": "Name (Telugu)",
   "sched.field.descriptionEn": "Description (English)",
   "sched.field.descriptionHi": "Description (Hindi)",
   "sched.field.descriptionTa": "Description (Tamil)",
+  "sched.field.descriptionTe": "Description (Telugu)",
   "sched.field.duration": "Typical darshan duration (minutes)",
   "sched.field.maxGroup": "Maximum group size",
   "sched.field.window": "Show slots for the next (days)",
@@ -1336,7 +1341,7 @@ export const en = {
   // ---- Narad ji, the pilgrimage assistant (R3, ADR-040) ----
   "narad.metaTitle": "Narad ji — your pilgrimage helper",
   "narad.metaDescription":
-    "Ask Narad ji about temple timings, crowds, booking, dress code, help for elderly visitors and festival dates — in English, Hindi or Tamil, by typing or speaking.",
+    "Ask Narad ji about temple timings, crowds, booking, dress code, help for elderly visitors and festival dates — in English, Hindi, Tamil or Telugu, by typing or speaking.",
   "narad.title": "Narad ji",
   "narad.tagline": "Your pilgrimage helper",
   "narad.intro":
@@ -1384,7 +1389,7 @@ export const en = {
   "narad.fabTemple": "Ask Narad ji about this temple",
   "narad.promoTitle": "Meet Narad ji, your pilgrimage helper",
   "narad.promoBody":
-    "Ask in English, Hindi or Tamil, by typing or speaking. Large text, answers read aloud, and every answer shows where it comes from.",
+    "Ask in English, Hindi, Tamil or Telugu, by typing or speaking. Large text, answers read aloud, and every answer shows where it comes from.",
   "narad.promoCta": "Ask Narad ji",
 
   "trip.metaTitle": "Temple trip planner — plan your pilgrimage day by day",
@@ -1523,7 +1528,7 @@ export const en = {
     "Queue length and waiting time from your staff or counters, usual busy hours, forecasts and Green/Yellow/Orange/Red alerts. Always labelled with where the numbers come from.",
   "forTemples.offer.page.title": "A verified temple page",
   "forTemples.offer.page.body":
-    "Timings, rules, dress code, facilities and directions in English, Hindi and Tamil, checked with you before anything is published.",
+    "Timings, rules, dress code, facilities and directions in English, Hindi, Tamil and Telugu, checked with you before anything is published.",
   "forTemples.stepsTitle": "How a pilot works",
   "forTemples.step1.title": "We talk",
   "forTemples.step1.body": "Tell us about your temple, your darshan arrangements and your busiest days.",

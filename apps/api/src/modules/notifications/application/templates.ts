@@ -130,8 +130,8 @@ const dateFmt = new Intl.DateTimeFormat("en-IN", {
 });
 const formatDate = (iso: string) => dateFmt.format(new Date(`${iso}T00:00:00Z`));
 
-// Hindi and Tamil emails are drafted later with native-speaker review; until then they use English.
-const catalogue: Record<SupportedLocale, typeof en> = { en, hi: en, ta: en };
+// Hindi, Tamil and Telugu emails are drafted later with native-speaker review; until then they use English.
+const catalogue: Record<SupportedLocale, typeof en> = { en, hi: en, ta: en, te: en };
 
 export function signInOtpEmail(
   to: string,

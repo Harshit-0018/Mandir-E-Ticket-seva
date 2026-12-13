@@ -34,6 +34,20 @@ describe("understand", () => {
     );
   });
 
+  it("reads Telugu questions and answers in Telugu", () => {
+    const q = understand("తిరుమల ఈ రోజు దర్శన సమయాలు", "en");
+    expect(q).toMatchObject({ intents: ["TIMINGS"], locale: "te", dayOffset: 0 });
+    expect(understand("శ్రీశైలం వృద్ధులకు సులభమా?", "en").intents).toContain("ACCESSIBILITY");
+    expect(understand("2027 దీపావళి ఎప్పుడు?", "en")).toMatchObject({ intents: ["FESTIVALS"], year: 2027 });
+    expect(understand("యాదాద్రిలో ఇప్పుడు రద్దీ ఎంత?", "en").intents).toEqual(["CROWD"]);
+    expect(understand("రేపు ఉత్తమ సమయం", "en")).toMatchObject({ intents: ["BEST_TIME"], dayOffset: 1 });
+    expect(understand("అక్టోబర్ పండుగలు", "en").month).toEqual({ index: 9 });
+    const names = new Map([["tirumala-venkateswara-temple", "Sri Venkateswara Temple, Tirumala"]]);
+    expect(findTemple(understand("తిరుపతి వెంకటేశ్వర దర్శనం", "en").normalized, names)).toBe(
+      "tirumala-venkateswara-temple",
+    );
+  });
+
   it("finds a month in the question (English, Hindi, Tamil), but not the word 'may'", () => {
     expect(understand("festivals in January 2027", "en")).toMatchObject({
       intents: ["FESTIVALS"],
@@ -226,7 +240,11 @@ describe("compose", () => {
       lo: p50 - 5,
       hi: p50 + 5,
       vigilance: "GREEN" as const,
-      festival: { key: "diwali", names: { en: "Diwali", hi: "दिवाली", ta: "தீபாவளி" }, templeFestival: false },
+      festival: {
+        key: "diwali",
+        names: { en: "Diwali", hi: "दिवाली", ta: "தீபாவளி", te: "దీపావళి" },
+        templeFestival: false,
+      },
     });
     const forecast: CrowdForecast = {
       forecast: {
@@ -307,6 +325,14 @@ describe("compose", () => {
     expect(r.locale).toBe("ta");
     expect(r.answer).toContain("காலை 4:00");
     expect(r.actions[0]!.label).toBe("Test Temple திறக்க");
+  });
+
+  it("answers in Telugu", () => {
+    const u = understand("ఈ రోజు సమయాలు", "en");
+    const r = compose({ ...input(""), u, intents: u.intents });
+    expect(r.locale).toBe("te");
+    expect(r.answer).toContain("ఉదయం 4:00");
+    expect(r.actions[0]!.label).toBe("Test Temple తెరవండి");
   });
 
   it("answers in Hindi", () => {

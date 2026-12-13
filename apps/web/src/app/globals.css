@@ -1,7 +1,7 @@
 /* Self-hosted fonts (no third-party requests; CSP font-src 'self'). Each file declares unicode ranges,
-   so a browser only downloads the scripts a page actually uses (Latin, Devanagari, Tamil). */
-/* Interface: DM Sans (Latin), Hind (Devanagari), Noto Sans Tamil. Headings: Newsreader (Latin),
-   Noto Serif Devanagari, Noto Serif Tamil. All OFL-1.1, self-hosted through Fontsource. */
+   so a browser only downloads the scripts a page actually uses (Latin, Devanagari, Tamil, Telugu). */
+/* Interface: DM Sans (Latin), Hind (Devanagari), Noto Sans Tamil, Noto Sans Telugu. Headings: Newsreader
+   (Latin), Noto Serif Devanagari, Noto Serif Tamil, Noto Serif Telugu. All OFL-1.1, self-hosted through Fontsource. */
 @import "@fontsource/dm-sans/400.css";
 @import "@fontsource/dm-sans/500.css";
 @import "@fontsource/dm-sans/600.css";
@@ -11,6 +11,8 @@
 @import "@fontsource/hind/600.css";
 @import "@fontsource/noto-sans-tamil/400.css";
 @import "@fontsource/noto-sans-tamil/600.css";
+@import "@fontsource/noto-sans-telugu/400.css";
+@import "@fontsource/noto-sans-telugu/600.css";
 @import "@fontsource/newsreader/400.css";
 @import "@fontsource/newsreader/500.css";
 @import "@fontsource/newsreader/600.css";
@@ -19,6 +21,8 @@
 @import "@fontsource/noto-serif-devanagari/600.css";
 @import "@fontsource/noto-serif-tamil/500.css";
 @import "@fontsource/noto-serif-tamil/600.css";
+@import "@fontsource/noto-serif-telugu/500.css";
+@import "@fontsource/noto-serif-telugu/600.css";
 @import "tailwindcss";
 @import "@mds/design-tokens/tokens.css";
 @import "@mds/design-tokens/theme.css";
@@ -46,7 +50,8 @@
   }
   /* Indic headings: the serif faces read best a touch heavier and with more line height. */
   :lang(hi) :is(h1, h2, h3),
-  :lang(ta) :is(h1, h2, h3) {
+  :lang(ta) :is(h1, h2, h3),
+  :lang(te) :is(h1, h2, h3) {
     font-weight: 600;
     letter-spacing: 0;
     line-height: 1.35;

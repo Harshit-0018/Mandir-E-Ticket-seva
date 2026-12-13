@@ -350,10 +350,16 @@ importers:
       '@fontsource/noto-sans-tamil':
         specifier: ^5.3.1
         version: 5.3.1
+      '@fontsource/noto-sans-telugu':
+        specifier: ^5.3.1
+        version: 5.3.1
       '@fontsource/noto-serif-devanagari':
         specifier: ^5.3.1
         version: 5.3.1
       '@fontsource/noto-serif-tamil':
+        specifier: ^5.3.1
+        version: 5.3.1
+      '@fontsource/noto-serif-telugu':
         specifier: ^5.3.1
         version: 5.3.1
       '@mds/api-client':
@@ -1705,11 +1711,17 @@ packages:
   '@fontsource/noto-sans-tamil@5.3.1':
     resolution: {integrity: sha512-cAXcviqqdgi8I1dtS8ijIyPN+69aDfVZFthQKUuq8J7KyLSwfmIzy3e24Kz28hHPs5iv6wL2GQkZMuiqSOzZCA==}
 
+  '@fontsource/noto-sans-telugu@5.3.1':
+    resolution: {integrity: sha512-Pt7YnSesEVAEU7X1o+vpfP3FbaHiKtr9Gk+AWKLyXuze3tbneovBmVLReFmJx7SpvqKRt3M+jt64O+jiLzLBVA==}
+
   '@fontsource/noto-serif-devanagari@5.3.1':
     resolution: {integrity: sha512-Vlx+hNzYRKGCyXKMOLjDrqmyznC/ceJkmMkZPfzAtVeQ559AXMplLSA5h3KM8g5jquez76YowLA554RBSugbXQ==}
 
   '@fontsource/noto-serif-tamil@5.3.1':
     resolution: {integrity: sha512-gZK+wm/ueDKLpRVZqHon91ylnx+ZBQl51E/egMKCuAEXyz2UGWYBj+SZwCRNcwK3bLe26eE98c6Bwx1Tyo4oAg==}
+
+  '@fontsource/noto-serif-telugu@5.3.1':
+    resolution: {integrity: sha512-2sFwyMA3Zz+b5B0kPdG7VoLBkcUwwXHqzGYuwTU1yBHdtsaqK+OJ71StGumWoYBJAeKjkNGe/1euGCYAMjQg9Q==}
 
   '@humanfs/core@0.19.2':
     resolution: {integrity: sha512-UhXNm+CFMWcbChXywFwkmhqjs3PRCmcSa/hfBgLIb7oQ5HNb1wS0icWsGtSAUNgefHeI+eBrA8I1fxmbHsGdvA==}
@@ -7932,9 +7944,13 @@ snapshots:
 
   '@fontsource/noto-sans-tamil@5.3.1': {}
 
+  '@fontsource/noto-sans-telugu@5.3.1': {}
+
   '@fontsource/noto-serif-devanagari@5.3.1': {}
 
   '@fontsource/noto-serif-tamil@5.3.1': {}
+
+  '@fontsource/noto-serif-telugu@5.3.1': {}
 
   '@humanfs/core@0.19.2':
     dependencies:

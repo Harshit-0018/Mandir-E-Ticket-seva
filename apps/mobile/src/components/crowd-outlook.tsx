@@ -217,8 +217,8 @@ export function ForecastCard({ slug }: { slug: string }) {
               <Small>
                 ✦{" "}
                 {fest.templeFestival
-                  ? t("crowd.fc.templeFestival", { festival: fest.names[locale] })
-                  : t("crowd.fc.festival", { festival: fest.names[locale] })}
+                  ? t("crowd.fc.templeFestival", { festival: fest.names[locale] ?? fest.names.en })
+                  : t("crowd.fc.festival", { festival: fest.names[locale] ?? fest.names.en })}
               </Small>
             )}
             <Body>

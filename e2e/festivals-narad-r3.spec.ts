@@ -146,3 +146,33 @@ test("R2: the website in Tamil — language switch, festivals and Narad ji", asy
   await expect(page).toHaveURL(/\/narad$/);
   await page.close();
 });
+
+test("R4: the website in Telugu — language switch, festivals and Narad ji", async ({ browser }) => {
+  const page = await freshPage(browser);
+  await page.goto(WEB);
+  await openLanguageMenu(page);
+  await page.getByRole("link", { name: "తెలుగులో చదవండి (Read in Telugu)" }).click();
+  await expect(page).toHaveURL(/\/te$/);
+  await expect(page.locator("html")).toHaveAttribute("lang", "te");
+  await expect(
+    page.getByRole("heading", { name: "ఆలయానికి చేరక ముందే మీ యాత్ర మొదలవుతుంది.", level: 1 }),
+  ).toBeVisible();
+  await expectAccessible(page);
+
+  await (await mainNav(page, "ప్రధాన")).getByRole("link", { name: "పండుగలు" }).click();
+  await expect(page.getByRole("heading", { name: "పండుగల క్యాలెండర్", level: 1 })).toBeVisible();
+  await page.goto(`${WEB}/te/festivals?year=2027&month=10`);
+  await expect(page.getByRole("link", { name: /^దీపావళి/ }).first()).toBeVisible();
+  await expectAccessible(page);
+
+  await page.goto(`${WEB}/te/narad`);
+  await page.getByRole("button", { name: "2027 దీపావళి ఎప్పుడు?" }).click();
+  await expect(page.getByRole("heading", { name: "నారదుడు చెబుతున్నారు" })).toBeFocused();
+  await expect(page.getByText(/దీపావళి.*2027/).first()).toBeVisible();
+  await expectAccessible(page);
+
+  await openLanguageMenu(page);
+  await page.getByRole("link", { name: "Read in English" }).click();
+  await expect(page).toHaveURL(/\/narad$/);
+  await page.close();
+});

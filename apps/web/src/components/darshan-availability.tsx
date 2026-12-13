@@ -286,7 +286,7 @@ export function DarshanAvailability({ slug, isDemo }: { slug: string; isDemo: bo
                   data-festival={recs.festival.key}
                 >
                   <span aria-hidden="true">✦ </span>
-                  {t("rec.festival", { festival: recs.festival.names[locale] })}
+                  {t("rec.festival", { festival: recs.festival.names[locale] ?? recs.festival.names.en })}
                 </p>
               )}
               <ol className="mt-2 flex flex-col gap-2">

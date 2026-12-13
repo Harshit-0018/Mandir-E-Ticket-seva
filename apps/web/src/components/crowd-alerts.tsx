@@ -10,7 +10,7 @@ import { VIG_EDGE, VIG_TINT, VigilanceChip } from "./vigilance";
 
 const hour = (h: number) => formatTime(`${h}:00`);
 
-function title(t: Translator, a: PublicCrowdAlert, locale: "en" | "hi" | "ta"): string {
+function title(t: Translator, a: PublicCrowdAlert, locale: "en" | "hi" | "ta" | "te"): string {
   const zone = a.gate?.name ?? t("crowd.alert.wholeTemple");
   switch (a.kind) {
     case "CROWD_RISING":

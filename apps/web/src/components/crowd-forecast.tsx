@@ -9,7 +9,7 @@ import { classLabel } from "./provenance-badge";
 import { VIG_FILL, VigilanceChip, VigilanceLegend, vigilanceLabel } from "./vigilance";
 
 const CHART_PX = 168;
-const TAG = { en: "en-IN", hi: "hi-IN", ta: "ta-IN" } as const;
+const TAG = { en: "en-IN", hi: "hi-IN", ta: "ta-IN", te: "te-IN" } as const;
 const hourText = (h: number) => formatTime(`${h}:00`).replace(":00", "");
 
 /**
@@ -136,7 +136,7 @@ export function CrowdForecast({ slug, standalone = false }: { slug: string; stan
               </span>
               <span className="sr-only">
                 {vigilanceLabel(t, peak.vigilance)}
-                {fest ? ` · ${fest.names[locale]}` : ""}
+                {fest ? ` · ${fest.names[locale] ?? fest.names.en}` : ""}
               </span>
             </button>
           );
@@ -152,8 +152,8 @@ export function CrowdForecast({ slug, standalone = false }: { slug: string; stan
           >
             <span aria-hidden="true">✦ </span>
             {festival.templeFestival
-              ? t("crowd.fc.templeFestival", { festival: festival.names[locale] })
-              : t("crowd.fc.festival", { festival: festival.names[locale] })}
+              ? t("crowd.fc.templeFestival", { festival: festival.names[locale] ?? festival.names.en })
+              : t("crowd.fc.festival", { festival: festival.names[locale] ?? festival.names.en })}
           </p>
         )}
         <div className="mt-2 grid gap-1 text-sm sm:grid-cols-2">

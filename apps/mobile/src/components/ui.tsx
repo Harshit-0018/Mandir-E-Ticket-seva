@@ -783,7 +783,7 @@ export function untilText(
 export function DateBlock({ localDate, locale }: { localDate: string; locale: string }) {
   const c = useColors();
   const d = new Date(`${localDate}T00:00:00Z`);
-  const tag = locale === "hi" ? "hi-IN" : locale === "ta" ? "ta-IN" : "en-IN";
+  const tag = locale === "hi" ? "hi-IN" : locale === "ta" ? "ta-IN" : locale === "te" ? "te-IN" : "en-IN";
   const part = (o: Intl.DateTimeFormatOptions) =>
     new Intl.DateTimeFormat(tag, { ...o, timeZone: "UTC" }).format(d);
   return (

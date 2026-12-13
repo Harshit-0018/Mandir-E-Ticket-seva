@@ -179,7 +179,7 @@ export const Recommendations = z.object({
   festival: z
     .object({
       key: z.string(),
-      names: z.object({ en: z.string(), hi: z.string(), ta: z.string() }),
+      names: z.object({ en: z.string(), hi: z.string(), ta: z.string(), te: z.string().optional() }),
       templeFestival: z.boolean(),
     })
     .nullable(),
