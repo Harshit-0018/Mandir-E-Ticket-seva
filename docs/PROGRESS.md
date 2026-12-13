@@ -10,6 +10,10 @@
 
 ## Log
 
+### 2026-12-13 — Photos for 17 more temples
+- Free-licence Wikimedia Commons photos for 17 of the 18 team-researched temples (`real-temple-photos.ts`): author, licence and size from the Commons API, each checked by eye (temple buildings; no deity close-ups or public figures), credit and licence shown under the photo. Shrinathji (Nathdwara) keeps the placeholder: no suitable free photo on Commons.
+- Applied on the next deploy through a reviewed revision, as before. Tests: seed integration (photo on every temple but Shrinathji); all 34 image URLs (originals and 500px thumbnails) loaded in a real browser.
+
 
 
 ### 2026-12-13 — App: new home screen, temple page, reminders, sharing, voice
