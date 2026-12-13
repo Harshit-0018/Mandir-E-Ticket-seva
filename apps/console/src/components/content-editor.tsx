@@ -253,6 +253,20 @@ export function ContentEditor({ mode, templeId }: { mode: Mode; templeId: string
             />
           </EditorSection>
 
+          <EditorSection
+            title={t("content.section.telugu")}
+            help={t("content.section.teluguHelp")}
+            collapsible
+          >
+            <TextsFields
+              value={form.te}
+              prefix="texts.te"
+              err={err}
+              onChange={(k, v) => update((f) => void (f.te[k] = v))}
+              lang="te"
+            />
+          </EditorSection>
+
           <EditorSection title={t("content.section.location")}>
             <div className="grid gap-4 sm:grid-cols-2">
               <TextField

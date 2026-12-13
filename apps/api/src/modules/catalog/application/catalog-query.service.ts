@@ -165,19 +165,27 @@ export class CatalogQueryService {
 
   /** Every published temple's slug and names, for finding the temple a question is about (Narad ji). */
   async directory(): Promise<
-    { slug: string; nameEn: string; nameHi: string | null; nameTa: string | null }[]
+    { slug: string; nameEn: string; nameHi: string | null; nameTa: string | null; nameTe: string | null }[]
   > {
     const rows = await this.db.execute<{
       slug: string;
       name_en: string;
       name_hi: string | null;
       name_ta: string | null;
+      name_te: string | null;
     }>(sql`
       select t.slug, p.document->'texts'->'en'->>'name' as name_en, p.document->'texts'->'hi'->>'name' as name_hi,
-             p.document->'texts'->'ta'->>'name' as name_ta
+             p.document->'texts'->'ta'->>'name' as name_ta,
+             p.document->'texts'->'te'->>'name' as name_te
         from temple_profiles p join temples t on t.id = p.temple_id
        where ${PUBLIC} order by t.slug`);
-    return rows.map((r) => ({ slug: r.slug, nameEn: r.name_en, nameHi: r.name_hi, nameTa: r.name_ta }));
+    return rows.map((r) => ({
+      slug: r.slug,
+      nameEn: r.name_en,
+      nameHi: r.name_hi,
+      nameTa: r.name_ta,
+      nameTe: r.name_te,
+    }));
   }
 
   async sitemap(): Promise<{ items: { slug: string; publishedAt: string }[] }> {

@@ -26,7 +26,13 @@ const DIRECTORY_TTL_MS = 60_000;
 export class NaradService {
   private directory: {
     at: number;
-    items: { slug: string; nameEn: string; nameHi: string | null; nameTa: string | null }[];
+    items: {
+      slug: string;
+      nameEn: string;
+      nameHi: string | null;
+      nameTa: string | null;
+      nameTe: string | null;
+    }[];
   } | null = null;
 
   constructor(
@@ -49,7 +55,8 @@ export class NaradService {
 
     // A temple named in the question wins over the page the person is on.
     const names = new Map<string, string>();
-    for (const t of dir) names.set(t.slug, `${t.nameEn} ${t.nameHi ?? ""} ${t.nameTa ?? ""}`);
+    for (const t of dir)
+      names.set(t.slug, `${t.nameEn} ${t.nameHi ?? ""} ${t.nameTa ?? ""} ${t.nameTe ?? ""}`);
     const namedSlug = findTemple(u.normalized, names);
     const slug = namedSlug ?? (dir.some((t) => t.slug === body.temple) ? body.temple! : null);
 
@@ -69,7 +76,7 @@ export class NaradService {
     if (slug && intents.includes("FESTIVALS") && !named.length && !u.month) {
       const own = dir.find((t) => t.slug === slug);
       let rest = u.normalized;
-      for (const n of [own?.nameEn, own?.nameHi, own?.nameTa])
+      for (const n of [own?.nameEn, own?.nameHi, own?.nameTa, own?.nameTe])
         for (const w of (n ?? "").toLowerCase().split(/\s+/))
           if (w.length > 2) rest = rest.split(w).join(" ");
       if (!mentionsFestival(rest)) intents = intents.filter((i) => i !== "FESTIVALS");
@@ -128,7 +135,13 @@ export class NaradService {
             .filter((t) => !t.slug.startsWith("demo-"))
             .slice(0, 4)
             .map((t) =>
-              locale === "hi" ? (t.nameHi ?? t.nameEn) : locale === "ta" ? (t.nameTa ?? t.nameEn) : t.nameEn,
+              locale === "hi"
+                ? (t.nameHi ?? t.nameEn)
+                : locale === "ta"
+                  ? (t.nameTa ?? t.nameEn)
+                  : locale === "te"
+                    ? (t.nameTe ?? t.nameEn)
+                    : t.nameEn,
             )
         : [];
 
@@ -193,7 +206,7 @@ export class NaradService {
     }
     const from = `${y}-${String(mi + 1).padStart(2, "0")}-01`;
     const to = new Date(Date.UTC(y, mi + 1, 0)).toISOString().slice(0, 10);
-    const tag = locale === "hi" ? "hi-IN" : locale === "ta" ? "ta-IN" : "en-IN";
+    const tag = locale === "hi" ? "hi-IN" : locale === "ta" ? "ta-IN" : locale === "te" ? "te-IN" : "en-IN";
     const label = new Intl.DateTimeFormat(tag, { month: "long", year: "numeric", timeZone: "UTC" }).format(
       new Date(`${from}T00:00:00Z`),
     );

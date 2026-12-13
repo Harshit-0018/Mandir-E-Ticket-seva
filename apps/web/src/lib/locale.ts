@@ -2,7 +2,7 @@ import { stateNameIn } from "@mds/contracts";
 import { DEFAULT_LOCALE, isLocale, type Locale, LOCALES } from "@mds/i18n";
 
 /**
- * Website URLs (ADR-033): English at the plain path, Hindi under /hi, Tamil under /ta. `path` starts with "/".
+ * Website URLs (ADR-033): English at the plain path, Hindi under /hi, Tamil under /ta, Telugu under /te. `path` starts with "/".
  */
 export function localePath(locale: Locale, path: string): string {
   if (locale === DEFAULT_LOCALE) return path;

@@ -13,6 +13,7 @@ import {
   drik,
 } from "../domain/festival-data.js";
 import { DATE_NOTES_TA, FESTIVAL_TEMPLE_NOTES_TA, FESTIVALS_TA } from "../domain/festival-data-ta.js";
+import { DATE_NOTES_TE, FESTIVAL_TEMPLE_NOTES_TE, FESTIVALS_TE } from "../domain/festival-data-te.js";
 import { festivals, festivalTemples } from "../infra/schema.js";
 
 type Row = typeof festivals.$inferSelect;
@@ -65,6 +66,7 @@ export class FestivalService {
         nameEn: festivals.nameEn,
         nameHi: festivals.nameHi,
         nameTa: festivals.nameTa,
+        nameTe: festivals.nameTe,
         linked: sql<boolean>`exists (select 1 from ${festivalTemples} ft where ft.festival_key = ${festivals.key} and ft.temple_slug = ${templeSlug})`,
       })
       .from(festivals)
@@ -74,7 +76,7 @@ export class FestivalService {
       .filter((r) => r.linked || r.busy)
       .map((r) => ({
         key: r.key,
-        names: { en: r.nameEn, hi: r.nameHi, ta: r.nameTa ?? r.nameEn },
+        names: { en: r.nameEn, hi: r.nameHi, ta: r.nameTa ?? r.nameEn, te: r.nameTe ?? r.nameEn },
         templeFestival: r.linked,
         startsOn: r.startsOn,
         endsOn: r.endsOn,
@@ -91,6 +93,7 @@ export class FestivalService {
         f.nameEn.toLowerCase(),
         f.nameHi,
         FESTIVALS_TA[f.key]?.name ?? "",
+        FESTIVALS_TE[f.key]?.name ?? "",
         ...aliases(f.key),
       ].some((n) => n.length > 2 && hay.includes(n.toLowerCase().replace(/\s*\(.*\)$/, ""))),
     ).map((f) => f.key);
@@ -113,36 +116,37 @@ export class FestivalService {
         noteEn: festivalTemples.noteEn,
         noteHi: festivalTemples.noteHi,
         noteTa: festivalTemples.noteTa,
+        noteTe: festivalTemples.noteTe,
       })
       .from(festivalTemples)
       .innerJoin(temples, and(eq(temples.slug, festivalTemples.templeSlug), eq(temples.status, "ACTIVE")))
       .innerJoin(templeProfiles, eq(templeProfiles.templeId, temples.id))
       .where(inArray(festivalTemples.festivalKey, [...new Set(rows.map((r) => r.key))]))
       .orderBy(asc(temples.name));
-    // Pick the reader's language; Tamil falls back to English where a text is missing.
-    const pick = (en: string, hi: string, ta: string | null) =>
-      locale === "hi" ? hi : locale === "ta" ? (ta ?? en) : en;
-    const pickNote = (en: string | null, hi: string | null, ta: string | null) =>
-      locale === "hi" ? hi : locale === "ta" ? (ta ?? en) : en;
+    // Pick the reader's language; Tamil and Telugu fall back to English where a text is missing.
+    const pick = (en: string, hi: string, ta: string | null, te: string | null) =>
+      locale === "hi" ? hi : locale === "ta" ? (ta ?? en) : locale === "te" ? (te ?? en) : en;
+    const pickNote = (en: string | null, hi: string | null, ta: string | null, te: string | null) =>
+      locale === "hi" ? hi : locale === "ta" ? (ta ?? en) : locale === "te" ? (te ?? en) : en;
     return rows.map((r) => ({
       id: r.id,
       key: r.key,
-      name: pick(r.nameEn, r.nameHi, r.nameTa),
+      name: pick(r.nameEn, r.nameHi, r.nameTa, r.nameTe),
       // The other well-known name: English for Hindi/Tamil readers, Hindi for English readers.
       altName: locale === "en" ? r.nameHi : r.nameEn,
       startsOn: r.startsOn,
       endsOn: r.endsOn,
       kind: r.kind as Festival["kind"],
       regions: r.regions as Festival["regions"],
-      description: pick(r.descriptionEn, r.descriptionHi, r.descriptionTa),
+      description: pick(r.descriptionEn, r.descriptionHi, r.descriptionTa, r.descriptionTe),
       busy: r.busy,
       dateBasis: r.dateBasis as Festival["dateBasis"],
-      dateNote: pickNote(r.dateNoteEn, r.dateNoteHi, r.dateNoteTa) ?? null,
+      dateNote: pickNote(r.dateNoteEn, r.dateNoteHi, r.dateNoteTa, r.dateNoteTe) ?? null,
       source: { title: r.sourceTitle, url: r.sourceUrl },
       verifiedAt: r.verifiedAt,
       temples: links
         .filter((l) => l.festivalKey === r.key)
-        .map((l) => ({ slug: l.slug, name: l.name, note: pick(l.noteEn, l.noteHi, l.noteTa) })),
+        .map((l) => ({ slug: l.slug, name: l.name, note: pick(l.noteEn, l.noteHi, l.noteTa, l.noteTe) })),
     }));
   }
 
@@ -163,6 +167,7 @@ export class FestivalService {
             nameEn: f.nameEn,
             nameHi: f.nameHi,
             nameTa: FESTIVALS_TA[d.key]?.name ?? null,
+            nameTe: FESTIVALS_TE[d.key]?.name ?? null,
             startsOn: d.startsOn,
             endsOn: d.endsOn ?? d.startsOn,
             kind: f.kind,
@@ -170,11 +175,13 @@ export class FestivalService {
             descriptionEn: f.descriptionEn,
             descriptionHi: f.descriptionHi,
             descriptionTa: FESTIVALS_TA[d.key]?.description ?? null,
+            descriptionTe: FESTIVALS_TE[d.key]?.description ?? null,
             busy: f.busy,
             dateBasis: basis,
             dateNoteEn: d.dateNoteEn ?? (basis === "PANCHANG" ? PANCHANG_NOTE.en : null),
             dateNoteHi: d.dateNoteHi ?? (basis === "PANCHANG" ? PANCHANG_NOTE.hi : null),
             dateNoteTa: d.dateNoteTa ?? (basis === "PANCHANG" ? DATE_NOTES_TA.panchang : null),
+            dateNoteTe: d.dateNoteTe ?? (basis === "PANCHANG" ? DATE_NOTES_TE.panchang : null),
             sourceTitle: src.title,
             sourceUrl: src.url,
             verifiedAt: VERIFIED_AT,
@@ -193,6 +200,10 @@ export class FestivalService {
           noteTa:
             FESTIVAL_TEMPLE_NOTES_TA[`${l.festivalKey}:${l.templeSlug}`] ??
             FESTIVAL_TEMPLE_NOTES_TA[`${l.festivalKey}:*`] ??
+            null,
+          noteTe:
+            FESTIVAL_TEMPLE_NOTES_TE[`${l.festivalKey}:${l.templeSlug}`] ??
+            FESTIVAL_TEMPLE_NOTES_TE[`${l.festivalKey}:*`] ??
             null,
         })),
       );

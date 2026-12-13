@@ -1858,7 +1858,7 @@ export interface operations {
                      * @default en
                      * @enum {string}
                      */
-                    locale?: "en" | "hi" | "ta";
+                    locale?: "en" | "hi" | "ta" | "te";
                 };
             };
         };
@@ -2020,7 +2020,7 @@ export interface operations {
                         email: string;
                         name: string;
                         /** @enum {string} */
-                        preferredLocale: "en" | "hi" | "ta";
+                        preferredLocale: "en" | "hi" | "ta" | "te";
                         platformRoles: ("platform_admin" | "content_reviewer" | "support_agent")[];
                         memberships: {
                             /** Format: uuid */
@@ -2112,7 +2112,7 @@ export interface operations {
                 "application/json": {
                     name?: string;
                     /** @enum {string} */
-                    preferredLocale?: "en" | "hi" | "ta";
+                    preferredLocale?: "en" | "hi" | "ta" | "te";
                 };
             };
         };
@@ -2128,7 +2128,7 @@ export interface operations {
                         email: string;
                         name: string;
                         /** @enum {string} */
-                        preferredLocale: "en" | "hi" | "ta";
+                        preferredLocale: "en" | "hi" | "ta" | "te";
                         platformRoles: ("platform_admin" | "content_reviewer" | "support_agent")[];
                         memberships: {
                             /** Format: uuid */
@@ -2770,7 +2770,7 @@ export interface operations {
                      * @default en
                      * @enum {string}
                      */
-                    locale?: "en" | "hi" | "ta";
+                    locale?: "en" | "hi" | "ta" | "te";
                     /** @enum {boolean} */
                     consent: true;
                     website?: string;
@@ -2909,7 +2909,7 @@ export interface operations {
                 radiusKm?: number;
                 page?: number;
                 pageSize?: number;
-                locale?: "en" | "hi" | "ta";
+                locale?: "en" | "hi" | "ta" | "te";
             };
             header?: never;
             path?: never;
@@ -2953,7 +2953,7 @@ export interface operations {
     CatalogController_profile: {
         parameters: {
             query?: {
-                locale?: "en" | "hi" | "ta";
+                locale?: "en" | "hi" | "ta" | "te";
             };
             header?: never;
             path: {
@@ -2975,9 +2975,9 @@ export interface operations {
                         /** @enum {string} */
                         bookingMode: "NATIVE" | "EXTERNAL_OFFICIAL" | "INFO_ONLY" | "DEMO";
                         /** @enum {string} */
-                        locale: "en" | "hi" | "ta";
+                        locale: "en" | "hi" | "ta" | "te";
                         /** @enum {string} */
-                        textsLocale: "en" | "hi" | "ta";
+                        textsLocale: "en" | "hi" | "ta" | "te";
                         content: {
                             texts: {
                                 en: {
@@ -2999,6 +2999,15 @@ export interface operations {
                                     visitingTips?: string;
                                 };
                                 ta?: {
+                                    name: string;
+                                    shortDescription: string;
+                                    about: string;
+                                    rules?: string;
+                                    dressCode?: string;
+                                    accessibility?: string;
+                                    visitingTips?: string;
+                                };
+                                te?: {
                                     name: string;
                                     shortDescription: string;
                                     about: string;
@@ -3098,7 +3107,7 @@ export interface operations {
     CatalogController_nearby: {
         parameters: {
             query?: {
-                locale?: "en" | "hi" | "ta";
+                locale?: "en" | "hi" | "ta" | "te";
             };
             header?: never;
             path: {
@@ -4075,9 +4084,11 @@ export interface operations {
                             nameEn: string;
                             nameHi?: string;
                             nameTa?: string;
+                            nameTe?: string;
                             descriptionEn?: string;
                             descriptionHi?: string;
                             descriptionTa?: string;
+                            descriptionTe?: string;
                             durationMinutes: number;
                             maxGroupSize: number;
                             bookingWindowDays: number;
@@ -4125,9 +4136,11 @@ export interface operations {
                     nameEn: string;
                     nameHi?: string;
                     nameTa?: string;
+                    nameTe?: string;
                     descriptionEn?: string;
                     descriptionHi?: string;
                     descriptionTa?: string;
+                    descriptionTe?: string;
                     durationMinutes: number;
                     maxGroupSize: number;
                     bookingWindowDays: number;
@@ -4150,9 +4163,11 @@ export interface operations {
                         nameEn: string;
                         nameHi?: string;
                         nameTa?: string;
+                        nameTe?: string;
                         descriptionEn?: string;
                         descriptionHi?: string;
                         descriptionTa?: string;
+                        descriptionTe?: string;
                         durationMinutes: number;
                         maxGroupSize: number;
                         bookingWindowDays: number;
@@ -4206,9 +4221,11 @@ export interface operations {
                             nameEn: string;
                             nameHi?: string;
                             nameTa?: string;
+                            nameTe?: string;
                             descriptionEn?: string;
                             descriptionHi?: string;
                             descriptionTa?: string;
+                            descriptionTe?: string;
                             durationMinutes: number;
                             maxGroupSize: number;
                             bookingWindowDays: number;
@@ -4308,9 +4325,11 @@ export interface operations {
                     nameEn: string;
                     nameHi?: string;
                     nameTa?: string;
+                    nameTe?: string;
                     descriptionEn?: string;
                     descriptionHi?: string;
                     descriptionTa?: string;
+                    descriptionTe?: string;
                     durationMinutes: number;
                     maxGroupSize: number;
                     bookingWindowDays: number;
@@ -4334,9 +4353,11 @@ export interface operations {
                             nameEn: string;
                             nameHi?: string;
                             nameTa?: string;
+                            nameTe?: string;
                             descriptionEn?: string;
                             descriptionHi?: string;
                             descriptionTa?: string;
+                            descriptionTe?: string;
                             durationMinutes: number;
                             maxGroupSize: number;
                             bookingWindowDays: number;
@@ -4449,9 +4470,11 @@ export interface operations {
                             nameEn: string;
                             nameHi?: string;
                             nameTa?: string;
+                            nameTe?: string;
                             descriptionEn?: string;
                             descriptionHi?: string;
                             descriptionTa?: string;
+                            descriptionTe?: string;
                             durationMinutes: number;
                             maxGroupSize: number;
                             bookingWindowDays: number;
@@ -4574,9 +4597,11 @@ export interface operations {
                             nameEn: string;
                             nameHi?: string;
                             nameTa?: string;
+                            nameTe?: string;
                             descriptionEn?: string;
                             descriptionHi?: string;
                             descriptionTa?: string;
+                            descriptionTe?: string;
                             durationMinutes: number;
                             maxGroupSize: number;
                             bookingWindowDays: number;
@@ -4699,9 +4724,11 @@ export interface operations {
                             nameEn: string;
                             nameHi?: string;
                             nameTa?: string;
+                            nameTe?: string;
                             descriptionEn?: string;
                             descriptionHi?: string;
                             descriptionTa?: string;
+                            descriptionTe?: string;
                             durationMinutes: number;
                             maxGroupSize: number;
                             bookingWindowDays: number;
@@ -4808,9 +4835,11 @@ export interface operations {
                             nameEn: string;
                             nameHi?: string;
                             nameTa?: string;
+                            nameTe?: string;
                             descriptionEn?: string;
                             descriptionHi?: string;
                             descriptionTa?: string;
+                            descriptionTe?: string;
                             durationMinutes: number;
                             maxGroupSize: number;
                             bookingWindowDays: number;
@@ -4933,9 +4962,11 @@ export interface operations {
                             nameEn: string;
                             nameHi?: string;
                             nameTa?: string;
+                            nameTe?: string;
                             descriptionEn?: string;
                             descriptionHi?: string;
                             descriptionTa?: string;
+                            descriptionTe?: string;
                             durationMinutes: number;
                             maxGroupSize: number;
                             bookingWindowDays: number;
@@ -5042,9 +5073,11 @@ export interface operations {
                             nameEn: string;
                             nameHi?: string;
                             nameTa?: string;
+                            nameTe?: string;
                             descriptionEn?: string;
                             descriptionHi?: string;
                             descriptionTa?: string;
+                            descriptionTe?: string;
                             durationMinutes: number;
                             maxGroupSize: number;
                             bookingWindowDays: number;
@@ -5234,7 +5267,7 @@ export interface operations {
     AvailabilityController_list: {
         parameters: {
             query?: {
-                locale?: "en" | "hi" | "ta";
+                locale?: "en" | "hi" | "ta" | "te";
             };
             header?: never;
             path: {
@@ -5348,7 +5381,7 @@ export interface operations {
     PublicSlotController_get: {
         parameters: {
             query?: {
-                locale?: "en" | "hi" | "ta";
+                locale?: "en" | "hi" | "ta" | "te";
             };
             header?: never;
             path: {
@@ -6944,7 +6977,7 @@ export interface operations {
                      * @default en
                      * @enum {string}
                      */
-                    locale?: "en" | "hi" | "ta";
+                    locale?: "en" | "hi" | "ta" | "te";
                 };
             };
         };
@@ -6982,7 +7015,7 @@ export interface operations {
                         } | null;
                         intents: ("GREETING" | "HELP" | "TIMINGS" | "CROWD" | "BEST_TIME" | "BOOKING" | "DRESS" | "RULES" | "ACCESSIBILITY" | "FACILITIES" | "DIRECTIONS" | "ABOUT" | "FESTIVALS" | "MY_BOOKINGS" | "TRIP")[];
                         /** @enum {string} */
-                        locale: "en" | "hi" | "ta";
+                        locale: "en" | "hi" | "ta" | "te";
                         /** @enum {string} */
                         understoodBy: "rules" | "none";
                     };
@@ -7120,6 +7153,7 @@ export interface operations {
                                         en: string;
                                         hi: string;
                                         ta: string;
+                                        te: string;
                                     };
                                     templeFestival: boolean;
                                 };
@@ -7616,6 +7650,7 @@ export interface operations {
                                             en: string;
                                             hi: string;
                                             ta: string;
+                                            te: string;
                                         };
                                         templeFestival: boolean;
                                     } | null;
@@ -7748,6 +7783,7 @@ export interface operations {
                                         en: string;
                                         hi: string;
                                         ta: string;
+                                        te: string;
                                     };
                                     templeFestival: boolean;
                                 };
@@ -7824,6 +7860,7 @@ export interface operations {
                                     en: string;
                                     hi: string;
                                     ta: string;
+                                    te: string;
                                 };
                                 templeFestival: boolean;
                             };
@@ -8177,6 +8214,7 @@ export interface operations {
                                         en: string;
                                         hi: string;
                                         ta: string;
+                                        te: string;
                                     };
                                     templeFestival: boolean;
                                 };
@@ -8230,6 +8268,7 @@ export interface operations {
                                             en: string;
                                             hi: string;
                                             ta: string;
+                                            te: string;
                                         };
                                         templeFestival: boolean;
                                     } | null;
@@ -8295,6 +8334,7 @@ export interface operations {
                                 en: string;
                                 hi: string;
                                 ta: string;
+                                te: string;
                             };
                             templeFestival: boolean;
                         } | null;
@@ -8378,7 +8418,7 @@ export interface operations {
                 from?: string;
                 to?: string;
                 temple?: string;
-                locale?: "en" | "hi" | "ta";
+                locale?: "en" | "hi" | "ta" | "te";
                 limit?: number;
             };
             header?: never;
@@ -8667,7 +8707,7 @@ export interface operations {
                 temples: string;
                 from: string;
                 to?: string;
-                locale?: "en" | "hi" | "ta";
+                locale?: "en" | "hi" | "ta" | "te";
             };
             header?: never;
             path?: never;
@@ -8775,7 +8815,7 @@ export interface operations {
                         }[];
                         unknown: string[];
                         /** @enum {string} */
-                        locale: "en" | "hi" | "ta";
+                        locale: "en" | "hi" | "ta" | "te";
                     };
                 };
             };
@@ -8784,7 +8824,7 @@ export interface operations {
     PlanningController_best: {
         parameters: {
             query?: {
-                locale?: "en" | "hi" | "ta";
+                locale?: "en" | "hi" | "ta" | "te";
             };
             header?: never;
             path: {
@@ -8865,7 +8905,7 @@ export interface operations {
                         }[];
                         busyMonths: number[];
                         /** @enum {string} */
-                        locale: "en" | "hi" | "ta";
+                        locale: "en" | "hi" | "ta" | "te";
                         /** Format: date-time */
                         generatedAt: string;
                     };
@@ -8896,7 +8936,7 @@ export interface operations {
                             email: string;
                             name: string;
                             /** @enum {string} */
-                            preferredLocale: "en" | "hi" | "ta";
+                            preferredLocale: "en" | "hi" | "ta" | "te";
                             /** Format: date-time */
                             createdAt: string;
                         };
@@ -8956,7 +8996,7 @@ export interface operations {
                             /** @enum {string} */
                             platform: "android" | "ios";
                             /** @enum {string} */
-                            language: "en" | "hi" | "ta";
+                            language: "en" | "hi" | "ta" | "te";
                             /** Format: date-time */
                             registeredAt: string;
                         }[];

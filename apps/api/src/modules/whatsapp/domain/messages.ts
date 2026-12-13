@@ -1,5 +1,5 @@
-/** Chat text for WhatsApp (ADR-048). Hindi and Tamil drafted by engineering; native-speaker review pending. */
-export type WaLocale = "en" | "hi" | "ta";
+/** Chat text for WhatsApp (ADR-048). Hindi, Tamil and Telugu drafted by engineering; native-speaker review pending. */
+export type WaLocale = "en" | "hi" | "ta" | "te";
 
 const en = {
   welcome:
@@ -38,7 +38,7 @@ const en = {
   holdExpired: "Your hold expired, so the places were released. Type BOOK to start again.",
   error: "Sorry, something went wrong. Please try again, or type MENU.",
   choose: "Choose",
-  more: "Type MENU to start again, or ENGLISH / HINDI / TAMIL to change language.",
+  more: "Type MENU to start again, or ENGLISH / HINDI / TAMIL / TELUGU to change language.",
   sources: "Source",
 };
 type Key = keyof typeof en;
@@ -79,7 +79,7 @@ const hi: Record<Key, string> = {
   holdExpired: "आपकी रोक समाप्त हो गई, जगहें छोड़ दी गईं। फिर शुरू करने के लिए BOOK लिखें।",
   error: "क्षमा करें, कुछ गड़बड़ हुई। फिर कोशिश करें, या MENU लिखें।",
   choose: "चुनें",
-  more: "फिर से शुरू करने के लिए MENU लिखें, भाषा बदलने के लिए ENGLISH / HINDI / TAMIL लिखें।",
+  more: "फिर से शुरू करने के लिए MENU लिखें, भाषा बदलने के लिए ENGLISH / HINDI / TAMIL / TELUGU लिखें।",
   sources: "स्रोत",
 };
 
@@ -120,26 +120,68 @@ const ta: Record<Key, string> = {
   holdExpired: "நேரம் முடிந்ததால் இடங்கள் விடுவிக்கப்பட்டன. மீண்டும் தொடங்க BOOK என்று எழுதுங்கள்.",
   error: "மன்னிக்கவும், ஏதோ தவறு நடந்தது. மீண்டும் முயலுங்கள், அல்லது MENU என்று எழுதுங்கள்.",
   choose: "தேர்ந்தெடு",
-  more: "மீண்டும் தொடங்க MENU, மொழியை மாற்ற ENGLISH / HINDI / TAMIL என்று எழுதுங்கள்.",
+  more: "மீண்டும் தொடங்க MENU, மொழியை மாற்ற ENGLISH / HINDI / TAMIL / TELUGU என்று எழுதுங்கள்.",
   sources: "ஆதாரம்",
 };
 
-const catalogues: Record<WaLocale, Record<Key, string>> = { en, hi, ta };
+const te: Record<Key, string> = {
+  welcome:
+    "🙏 నమస్కారం! నేను మందిర్ దర్శన్ సేవ సహాయకుడిని.\nదర్శనం బుక్ చేయండి, మీ బుకింగ్‌లు చూడండి, లేదా ఆలయాలు, సమయాలు, రద్దీ, పండుగల గురించి నారదుడిని ఏదైనా అడగండి.",
+  menuBook: "దర్శనం బుక్",
+  menuBookings: "నా బుకింగ్‌లు",
+  menuAsk: "నారదుడిని అడగండి",
+  askPrompt: "మీ ప్రశ్న రాయండి, ఉదాహరణకు: “రేపు తిరుమల సమయాలు” లేదా “శ్రీశైలం వెళ్లడానికి ఉత్తమ సమయం”.",
+  linkEmail: "బుకింగ్ కోసం ఈ WhatsAppని మీ ఖాతాకు లింక్ చేద్దాం (ఒక్కసారే). దయచేసి మీ ఈమెయిల్ చిరునామా రాయండి.",
+  linkBadEmail: "ఇది ఈమెయిల్ చిరునామాలా లేదు. దయచేసి మళ్ళీ రాయండి, ఉదా. name@example.com.",
+  linkCodeSent: "{email}కి 6 అంకెల కోడ్ పంపాము. దయచేసి ఆ కోడ్‌ను ఇక్కడ రాయండి.",
+  linkBadCode: "ఆ కోడ్ పని చేయలేదు. ఈమెయిల్ చూసి 6 అంకెలు మళ్ళీ రాయండి, లేదా ఆపడానికి MENU అని రాయండి.",
+  linked: "✅ {email}కి లింక్ అయింది. మీ WhatsApp బుకింగ్‌లు వెబ్‌సైట్, యాప్‌లో కూడా కనిపిస్తాయి.",
+  pickTemple: "ఏ ఆలయం?",
+  noTemples: "ప్రస్తుతం ఏ ఆలయమూ ఇక్కడ ఆన్‌లైన్ బుకింగ్ తీసుకోవడం లేదు.",
+  pickType: "{temple}లో ఏ దర్శనం?",
+  noTypes: "{temple}లో ప్రస్తుతం బుకింగ్‌కు దర్శనం అందుబాటులో లేదు.",
+  pickDate: "ఏ రోజు?",
+  noDates: "బుకింగ్ వ్యవధిలో తెరిచిన రోజులు లేవు. మళ్ళీ మొదలుపెట్టడానికి MENU అని రాయండి.",
+  pickSlot: "{date}న ఏ సమయం?",
+  noSlots: "{date}న ఖాళీ సమయం లేదు. దయచేసి వేరే రోజు ఎంచుకోండి.",
+  pickPax: "ఎంత మంది (మీతో కలిపి)?",
+  held: "⏳ {pax} స్థలం(లు) {min} నిమిషాలు ఉంచాము: {temple}, {type}, {date}, {time}.\nదయచేసి పేర్లు కామాలతో వేరు చేసి రాయండి (ఉదా. సీత, రామ్).",
+  badNames: "దయచేసి సరిగ్గా {pax} పేరు(లు) కామాలతో వేరు చేసి రాయండి.",
+  confirmAsk: "వీరి కోసం బుకింగ్ నిర్ధారించాలా: {names}?",
+  confirm: "నిర్ధారించు",
+  cancel: "రద్దు చేయి",
+  cancelled: "రద్దు చేశాము. మీ స్థలాలు విడుదల చేయబడ్డాయి.",
+  booked:
+    "✅ బుక్ అయింది! రిఫరెన్స్ {ref}\n{temple} · {type}\n{date}, {time} · {pax} వ్యక్తి(లు)\nగేట్ వద్ద కింది QR చూపించండి. వివరాలు: {link}",
+  demo: "గమనిక: ఇది డెమో ఆలయం; బుకింగ్ నిజమైనది కాదు, దీనితో ప్రవేశం ఉండదు.",
+  paid: "ఈ దర్శనానికి రుసుము ఉంది (ఒక్కరికి {price}). దయచేసి బుకింగ్, చెల్లింపును వెబ్‌సైట్‌లో పూర్తి చేయండి: {link}",
+  noBookings: "మీకు రాబోయే బుకింగ్‌లు లేవు.",
+  bookingsHead: "మీ రాబోయే బుకింగ్‌లు:",
+  holdExpired: "సమయం ముగిసినందున స్థలాలు విడుదల చేయబడ్డాయి. మళ్ళీ మొదలుపెట్టడానికి BOOK అని రాయండి.",
+  error: "క్షమించండి, ఏదో తప్పు జరిగింది. మళ్ళీ ప్రయత్నించండి, లేదా MENU అని రాయండి.",
+  choose: "ఎంచుకోండి",
+  more: "మళ్ళీ మొదలుపెట్టడానికి MENU, భాష మార్చడానికి ENGLISH / HINDI / TAMIL / TELUGU అని రాయండి.",
+  sources: "ఆధారం",
+};
+
+const catalogues: Record<WaLocale, Record<Key, string>> = { en, hi, ta, te };
 
 export function wa(locale: WaLocale, key: Key, vars: Record<string, string | number> = {}): string {
   return catalogues[locale][key].replace(/\{(\w+)\}/g, (_, k: string) => String(vars[k] ?? ""));
 }
 
 /** Words that only switch the chat's language. */
-export const LANGUAGE_WORD = /^(english|eng|hindi|हिंदी|tamil|தமிழ்)$/i;
+export const LANGUAGE_WORD = /^(english|eng|hindi|हिंदी|tamil|தமிழ்|telugu|తెలుగు)$/i;
 
 /** Language of a message from its script; otherwise keep the chat's current language. */
 export function detectLocale(text: string, current: WaLocale): WaLocale {
   if (/[ऀ-ॿ]/.test(text)) return "hi";
   if (/[஀-௿]/.test(text)) return "ta";
+  if (/[\u0C00-\u0C7F]/.test(text)) return "te";
   if (/^(english|eng)$/i.test(text.trim())) return "en";
   if (/^(hindi|हिंदी)$/i.test(text.trim())) return "hi";
   if (/^(tamil|தமிழ்)$/i.test(text.trim())) return "ta";
+  if (/^(telugu|తెలుగు)$/i.test(text.trim())) return "te";
   return current;
 }
 

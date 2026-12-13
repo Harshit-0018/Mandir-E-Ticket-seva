@@ -372,6 +372,13 @@ Implements ADR-024 (i18n) for the website, the DPDP rights in SECURITY_DESIGN §
 5. **Not included**: gate scanning is unchanged (staff decide at the gate); no automatic red crowd alert (crowd alerts keep their provenance rules, ADR-042); emergency text in Telugu follows with the Telugu work.
 6. Row-level security as every temple table (ADR-043). Migration `0018_emergency_mode`.
 
+## ADR-050 — Telugu as the fourth language (ACCEPTED, engineering-owned; founder asked for it 2026-12-13)
+1. Telugu (`te`) joins English, Hindi and Tamil everywhere devotees read: website at `/te/…` (language menu, hreflang, sitemap), mobile app language picker, Narad ji, WhatsApp chat, push notifications, emergency messages, festival calendar (names, descriptions, date and temple notes), state names, darshan type names (console fields) and temple texts (console editor section). Email bodies stay English for every language until reviewed copy exists, as for Hindi and Tamil.
+2. **Text**: `packages/i18n/src/te.ts` covers every website and app message (tests check coverage and placeholders, as for Tamil). Drafted by the engineering team in our own words; a native Telugu speaker reviews it before public release. Product names stay in Latin script.
+3. **Narad ji** understands Telugu: script detection (U+0C00–U+0C7F), keyword stems for every intent, Telugu month names, “ఈ రోజు/రేపు”, “ఈ నెల/వచ్చే నెల”, “నుంచి … వరకు” date ranges, and Telugu names for the main temples (Tirumala, Srisailam, Kanaka Durga, Yadadri …). Answers come from the same verified facts; only the wording changes.
+4. **Fonts**: website self-hosts Noto Sans Telugu and Noto Serif Telugu (OFL-1.1, Fontsource; downloaded only for Telugu text by unicode range). The app uses the phone's own Telugu font (no new bundled fonts).
+5. **Data**: migration `0019_telugu` adds nullable `*_te` columns (festivals, festival–temple notes, darshan types; fall back to English) and allows `te` as a user and push-device language. Stored crowd-alert festival names written before this have no Telugu name and fall back to English.
+
 ## Sources (checked 2026-11-28)
 - Razorpay Standard Checkout integration steps (orders, signature) — https://razorpay.com/docs/payments/payment-gateway/web-integration/standard/integration-steps/ ; test mode without KYC — https://razorpay.com/docs/payments/quickstart.md
 - Better Auth Google provider and account linking — https://better-auth.com/docs/authentication/google ; https://better-auth.com/docs/concepts/users-accounts

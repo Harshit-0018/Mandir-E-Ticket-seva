@@ -111,15 +111,15 @@ export async function publishContent(reviewer: Page, templeId: string, name: str
 
 /** Opens the header's language menu (globe button), in any of the site's languages. */
 export async function openLanguageMenu(page: Page) {
-  await page.getByRole("button", { name: /^(Languages|भाषाएँ|மொழிகள்):/ }).click();
+  await page.getByRole("button", { name: /^(Languages|भाषाएँ|மொழிகள்|భాషలు):/ }).click();
 }
 
 /**
  * The header's main navigation. On phones and tablets it sits behind the "Menu" button, which is opened
  * first; on desktop the links are in the header row.
  */
-export async function mainNav(page: Page, name: string | RegExp = /^(Main|मुख्य|முதன்மை)$/) {
-  const menu = page.getByRole("button", { name: /^(Menu|मेनू|பட்டியல்)$/ });
+export async function mainNav(page: Page, name: string | RegExp = /^(Main|मुख्य|முதன்மை|ప్రధాన)$/) {
+  const menu = page.getByRole("button", { name: /^(Menu|मेनू|பட்டியல்|మెనూ)$/ });
   if (await menu.isVisible()) {
     if ((await menu.getAttribute("aria-expanded")) !== "true") await menu.click();
   }
@@ -128,7 +128,7 @@ export async function mainNav(page: Page, name: string | RegExp = /^(Main|मु
 
 /** Opens the header's round account menu. */
 export async function openAccountMenu(page: Page) {
-  await page.getByRole("button", { name: /^(Account|खाता|கணக்கு)$/ }).click();
+  await page.getByRole("button", { name: /^(Account|खाता|கணக்கு|ఖాతా)$/ }).click();
 }
 
 /** Opens one section of a temple page (About, Book darshan, Crowd, Timings, Rules & dress code). */

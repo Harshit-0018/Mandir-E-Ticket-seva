@@ -7,60 +7,63 @@ import type { NaradIntent, SupportedLocale } from "@mds/contracts";
 const RULES: [NaradIntent, RegExp][] = [
   [
     "TRIP",
-    /\b(trip|tour|itinerary|plan|planning|planner|yatra|pilgrimage|journey|route\s+for|visit\s+both)\b|यात्रा|योजना|प्लान|टूर|तीर्थ|பயண|சுற்றுலா|திட்ட|யாத்திரை/,
+    /\b(trip|tour|itinerary|plan|planning|planner|yatra|pilgrimage|journey|route\s+for|visit\s+both)\b|यात्रा|योजना|प्लान|टूर|तीर्थ|பயண|சுற்றுலா|திட்ட|யாத்திரை|యాత్ర|పర్యటన|ప్రణాళిక|ప్లాన్/,
   ],
   [
     "MY_BOOKINGS",
-    /\b(my|meri|mera)\s+(booking|bookings|ticket|tickets|pass)\b|मेरी बुकिंग|मेरा टिकट|मेरी टिकट|என் முன்பதிவு|எனது முன்பதிவு|என் டிக்கெட்|எனது டிக்கெட்/,
+    /\b(my|meri|mera)\s+(booking|bookings|ticket|tickets|pass)\b|मेरी बुकिंग|मेरा टिकट|मेरी टिकट|என் முன்பதிவு|எனது முன்பதிவு|என் டிக்கெட்|எனது டிக்கெட்|నా బుకింగ్|నా టికెట్/,
   ],
   [
     "BEST_TIME",
-    /\b(best|good|right|ideal)\s+(time|day|slot)|less\s+crowd|least\s+crowd|kam\s+bheed|kab\s+jaa?(e|y|u)n?\b|kab\s+jana|when\s+(should|to)\s+(i\s+)?(go|visit)|सबसे अच्छा समय|कम भीड़|कब जा|சிறந்த நேர|கூட்டம் குறை|கூட்டமில்லா|கூட்டம் இல்லா|எப்போது போக|எப்போது செல்ல/,
+    /\b(best|good|right|ideal)\s+(time|day|slot)|less\s+crowd|least\s+crowd|kam\s+bheed|kab\s+jaa?(e|y|u)n?\b|kab\s+jana|when\s+(should|to)\s+(i\s+)?(go|visit)|सबसे अच्छा समय|कम भीड़|कब जा|சிறந்த நேர|கூட்டம் குறை|கூட்டமில்லா|கூட்டம் இல்லா|எப்போது போக|எப்போது செல்ல|ఉత్తమ సమయం|మంచి సమయం|రద్దీ తక్కువ|తక్కువ రద్దీ|ఎప్పుడు వెళ్ల/,
   ],
   [
     "CROWD",
-    /\b(crowd|crowded|rush|busy|queue|line|wait|waiting|bheed|bhid|bheer)\b|भीड़|भीड|कतार|लाइन|इंतज़ार|इंतजार|प्रतीक्षा|கூட்ட|நெரிசல|வரிசை|காத்திரு/,
+    /\b(crowd|crowded|rush|busy|queue|line|wait|waiting|bheed|bhid|bheer)\b|भीड़|भीड|कतार|लाइन|इंतज़ार|इंतजार|प्रतीक्षा|கூட்ட|நெரிசல|வரிசை|காத்திரு|రద్దీ|జనం|క్యూ|వేచి|వరుస/,
   ],
   [
     "TIMINGS",
-    /\b(timing|timings|time|open|opens|opening|close|closes|closing|hours|aarti|darshan\s+time|khul|khulta|khulega|band)\b|समय|खुल|बंद|आरती|टाइम|நேரம்|நேரத்|நேரங்க|திறக்|திறந்|திறப்பு|மூடு|மூடப்|ஆரத்தி/,
+    /\b(timing|timings|time|open|opens|opening|close|closes|closing|hours|aarti|darshan\s+time|khul|khulta|khulega|band)\b|समय|खुल|बंद|आरती|टाइम|நேரம்|நேரத்|நேரங்க|திறக்|திறந்|திறப்பு|மூடு|மூடப்|ஆரத்தி|సమయం|సమయాలు|వేళలు|తెరుస్తా|తెరిచి|మూసి|మూసే|హారతి|టైమ్/,
   ],
   [
     "BOOKING",
-    /\b(book|booking|ticket|tickets|slot|reserve|online\s+darshan|pass)\b|बुक|बुकिंग|टिकट|पास|स्लॉट|முன்பதிவு|டிக்கெட்|புக்கிங்|பதிவு செய்/,
+    /\b(book|booking|ticket|tickets|slot|reserve|online\s+darshan|pass)\b|बुक|बुकिंग|टिकट|पास|स्लॉट|முன்பதிவு|டிக்கெட்|புக்கிங்|பதிவு செய்|బుక్|బుకింగ్|టికెట్|పాస్|స్లాట్/,
   ],
   [
     "DRESS",
-    /\b(dress|wear|clothes|clothing|attire|saree|dhoti|kapde|kapda|pehen|pehne)\b|कपड़े|कपडे|पहन|पोशाक|ड्रेस|உடை|ஆடை|அணிய|அணிவ|வேட்டி|புடவை/,
+    /\b(dress|wear|clothes|clothing|attire|saree|dhoti|kapde|kapda|pehen|pehne)\b|कपड़े|कपडे|पहन|पोशाक|ड्रेस|உடை|ஆடை|அணிய|அணிவ|வேட்டி|புடவை|దుస్తు|బట్టలు|ధరించ|చీర|పంచె/,
   ],
   [
     "RULES",
-    /\b(rule|rules|allowed|allow|permitted|mobile|phone|camera|bag|bags|prohibited|niyam)\b|नियम|मोबाइल|कैमरा|अनुमति|मना|விதி|அனுமதி|கைபேசி|மொபைல்|கேமரா/,
+    /\b(rule|rules|allowed|allow|permitted|mobile|phone|camera|bag|bags|prohibited|niyam)\b|नियम|मोबाइल|कैमरा|अनुमति|मना|விதி|அனுமதி|கைபேசி|மொபைல்|கேமரா|నియమ|అనుమతి|మొబైల్|ఫోన్|కెమెరా|నిషేధ/,
   ],
   [
     "ACCESSIBILITY",
-    /\b(wheelchair|elderly|old\s+age|senior|seniors|disabled|disability|handicap|lift|stairs|steps|walk|walking|buzurg|budhe|divyang)\b|बुजुर्ग|बुज़ुर्ग|व्हीलचेयर|वरिष्ठ|सीढ़ि|सीढी|दिव्यांग|चलना|पैदल|முதியோ|முதியவ|வயதான|மூத்த குடிமக்க|சக்கர நாற்காலி|மாற்றுத்திறனாளி|படிக்கட்டு|படிகள|நடக்க/,
+    /\b(wheelchair|elderly|old\s+age|senior|seniors|disabled|disability|handicap|lift|stairs|steps|walk|walking|buzurg|budhe|divyang)\b|बुजुर्ग|बुज़ुर्ग|व्हीलचेयर|वरिष्ठ|सीढ़ि|सीढी|दिव्यांग|चलना|पैदल|முதியோ|முதியவ|வயதான|மூத்த குடிமக்க|சக்கர நாற்காலி|மாற்றுத்திறனாளி|படிக்கட்டு|படிகள|நடக்க|వృద్ధ|పెద్దవాళ్ల|వీల్‌చైర్|దివ్యాంగ|మెట్లు|నడవ/,
   ],
   [
     "FACILITIES",
-    /\b(toilet|toilets|washroom|bathroom|water|food|prasad|prasadam|locker|cloak|footwear|shoes|parking|facility|facilities|rest)\b|शौचालय|पानी|भोजन|प्रसाद|लॉकर|जूते|चप्पल|पार्किंग|सुविधा|கழிப்பறை|குடிநீர்|தண்ணீர்|உணவு|அன்னதானம்|பிரசாத|லாக்கர்|காலணி|வாகன நிறுத்த|பார்க்கிங்|வசதி/,
+    /\b(toilet|toilets|washroom|bathroom|water|food|prasad|prasadam|locker|cloak|footwear|shoes|parking|facility|facilities|rest)\b|शौचालय|पानी|भोजन|प्रसाद|लॉकर|जूते|चप्पल|पार्किंग|सुविधा|கழிப்பறை|குடிநீர்|தண்ணீர்|உணவு|அன்னதானம்|பிரசாத|லாக்கர்|காலணி|வாகன நிறுத்த|பார்க்கிங்|வசதி|మరుగుదొడ్|టాయిలెట్|తాగునీ|నీళ్ల|భోజన|అన్నదాన|ప్రసాద|లాకర్|చెప్పుల|పార్కింగ్|సౌకర్య|వసతి/,
   ],
   [
     "DIRECTIONS",
-    /\b(reach|route|directions|direction|how\s+to\s+go|how\s+do\s+i\s+get|address|where\s+is|location|map|station|airport|kaise\s+pahunch|kaise\s+jaye)\b|कैसे पहुं|कैसे जाएं|पता|रास्ता|कहां है|कहाँ है|स्टेशन|हवाई अड्डा|எப்படி செல்|எப்படிப் போ|எப்படி போ|முகவரி|எங்கே|செல்லும் வழி|ரயில் நிலைய|விமான நிலைய/,
+    /\b(reach|route|directions|direction|how\s+to\s+go|how\s+do\s+i\s+get|address|where\s+is|location|map|station|airport|kaise\s+pahunch|kaise\s+jaye)\b|कैसे पहुं|कैसे जाएं|पता|रास्ता|कहां है|कहाँ है|स्टेशन|हवाई अड्डा|எப்படி செல்|எப்படிப் போ|எப்படி போ|முகவரி|எங்கே|செல்லும் வழி|ரயில் நிலைய|விமான நிலைய|ఎలా వెళ్ల|ఎలా చేరు|చిరునామా|ఎక్కడ ఉంది|దారి|రైల్వే స్టేషన్|విమానాశ్రయ/,
   ],
   [
     "FESTIVALS",
-    /\b(festival|festivals|utsav|tyohar|parv|mela|celebration|diwali|deepavali|holi|navratri|navaratri|shivratri|shivaratri|janmashtami|ganesh|ganpati|dussehra|dasara|rath\s*yatra|sankranti|ekadashi|ekadasi|onam|pongal|chhath|rakhi|ambubachi|purnima)\b|त्योहार|त्यौहार|उत्सव|पर्व|मेला|दिवाली|दीपावली|होली|नवरात्र|शिवरात्रि|जन्माष्टमी|गणेश|दशहरा|रथ यात्रा|संक्रांति|एकादशी|पूर्णिमा|छठ|திருவிழா|பண்டிகை|உற்சவ|தீபாவளி|பொங்க|நவராத்திரி|சிவராத்திரி|சதுர்த்தி|ஏகாதசி|கார்த்திகை|ஓண|ஜெயந்தி|பௌர்ணமி|சங்கராந்தி/,
+    /\b(festival|festivals|utsav|tyohar|parv|mela|celebration|diwali|deepavali|holi|navratri|navaratri|shivratri|shivaratri|janmashtami|ganesh|ganpati|dussehra|dasara|rath\s*yatra|sankranti|ekadashi|ekadasi|onam|pongal|chhath|rakhi|ambubachi|purnima)\b|त्योहार|त्यौहार|उत्सव|पर्व|मेला|दिवाली|दीपावली|होली|नवरात्र|शिवरात्रि|जन्माष्टमी|गणेश|दशहरा|रथ यात्रा|संक्रांति|एकादशी|पूर्णिमा|छठ|திருவிழா|பண்டிகை|உற்சவ|தீபாவளி|பொங்க|நவராத்திரி|சிவராத்திரி|சதுர்த்தி|ஏகாதசி|கார்த்திகை|ஓண|ஜெயந்தி|பௌர்ணமி|சங்கராந்தி|పండుగ|ఉత్సవ|దీపావళి|హోలీ|నవరాత్రి|శివరాత్రి|చవితి|దసరా|సంక్రాంతి|ఏకాదశి|పౌర్ణమి|జయంతి|ఉగాది|బ్రహ్మోత్సవ/,
   ],
   [
     "ABOUT",
-    /\b(about|history|story|significance|tell\s+me|who\s+is|deity|importance)\b|बारे में|इतिहास|कहानी|महत्व|कौन|பற்றி|வரலா|முக்கியத்துவ/,
+    /\b(about|history|story|significance|tell\s+me|who\s+is|deity|importance)\b|बारे में|इतिहास|कहानी|महत्व|कौन|பற்றி|வரலா|முக்கியத்துவ|గురించి|చరిత్ర|కథ|ప్రాముఖ్యత/,
   ],
-  ["HELP", /\b(help|what\s+can\s+you|madad|sahayata)\b|मदद|सहायता|क्या कर सकते|உதவி|என்ன செய்ய முடியும்/],
+  [
+    "HELP",
+    /\b(help|what\s+can\s+you|madad|sahayata)\b|मदद|सहायता|क्या कर सकते|உதவி|என்ன செய்ய முடியும்|సహాయం|ఏం చేయగలవు/,
+  ],
   [
     "GREETING",
-    /^\s*(hi|hello|hey|namaste|namaskar|pranam|jai\s+shri\s+\w+|radhe\s+radhe|ram\s+ram|good\s+(morning|evening))\b|^\s*(नमस्ते|नमस्कार|प्रणाम|राम राम|जय श्री|राधे राधे|வணக்கம்|நமஸ்காரம்|ஓம் நமசிவாய|கோவிந்தா)/,
+    /^\s*(hi|hello|hey|namaste|namaskar|pranam|jai\s+shri\s+\w+|radhe\s+radhe|ram\s+ram|good\s+(morning|evening))\b|^\s*(नमस्ते|नमस्कार|प्रणाम|राम राम|जय श्री|राधे राधे|வணக்கம்|நமஸ்காரம்|ஓம் நமசிவாய|கோவிந்தா|నమస్కారం|నమస్తే|జై శ్రీ|గోవిందా|ఓం నమః శివాయ)/,
   ],
 ];
 
@@ -144,13 +147,25 @@ const MONTH_WORDS: [string, number][] = [
   ["दिसंबर", 11],
   ["दिसम्बर", 11],
   ["டிசம்பர்", 11],
+  ["జనవరి", 0],
+  ["ఫిబ్రవరి", 1],
+  ["మార్చి", 2],
+  ["ఏప్రిల్", 3],
+  ["మే", 4],
+  ["జూన్", 5],
+  ["జూలై", 6],
+  ["ఆగస్టు", 7],
+  ["సెప్టెంబర్", 8],
+  ["అక్టోబర్", 9],
+  ["నవంబర్", 10],
+  ["డిసెంబర్", 11],
 ];
 const M = `(${[...MONTH_WORDS]
   .sort((a, b) => b[0].length - a[0].length)
   .map(([w]) => w)
   .join("|")})`;
 const D = String.raw`(\d{1,2})(?:st|nd|rd|th)?`;
-const SEP = String.raw`\s*(?:-|–|to|till|until|and|से|तक|முதல்|வரை)\s*`;
+const SEP = String.raw`\s*(?:-|–|to|till|until|and|से|तक|முதல்|வரை|నుంచి|నుండి|వరకు)\s*`;
 const monthIndex = (w: string) => MONTH_WORDS.find(([x]) => x === w)?.[1] ?? 0;
 const validDay = (d: number) => d >= 1 && d <= 31;
 
@@ -184,30 +199,31 @@ export function rangeOf(text: string): TripRange {
 }
 
 const MONTHS: RegExp[] = [
-  /\b(january|jan)\b|जनवरी|ஜனவரி/,
-  /\b(february|feb)\b|फ़रवरी|फरवरी|பிப்ரவரி/,
-  /\b(march|mar)\b|मार्च|மார்ச்/,
-  /\b(april|apr)\b|अप्रैल|ஏப்ரல்/,
+  /\b(january|jan)\b|जनवरी|ஜனவரி|జనవరి/,
+  /\b(february|feb)\b|फ़रवरी|फरवरी|பிப்ரவரி|ఫిబ్రవరి/,
+  /\b(march|mar)\b|मार्च|மார்ச்|మార్చి/,
+  /\b(april|apr)\b|अप्रैल|ஏப்ரல்|ఏప్రిల్/,
   // "May" only with "in"/"of"/a year: "may I…" is not a month.
-  /\b(in|of|during)\s+may\b|\bmay\s+20\d\d\b|मई|மே மாத/,
-  /\b(june|jun)\b|जून|ஜூன்/,
-  /\b(july|jul)\b|जुलाई|ஜூலை/,
-  /\b(august|aug)\b|अगस्त|ஆகஸ்ட்/,
-  /\b(september|sept|sep)\b|सितंबर|सितम्बर|செப்டம்பர்/,
-  /\b(october|oct)\b|अक्टूबर|अक्तूबर|அக்டோபர்/,
-  /\b(november|nov)\b|नवंबर|नवम्बर|நவம்பர்/,
-  /\b(december|dec)\b|दिसंबर|दिसम्बर|டிசம்பர்/,
+  /\b(in|of|during)\s+may\b|\bmay\s+20\d\d\b|मई|மே மாத|మే నెల/,
+  /\b(june|jun)\b|जून|ஜூன்|జూన్/,
+  /\b(july|jul)\b|जुलाई|ஜூலை|జూలై/,
+  /\b(august|aug)\b|अगस्त|ஆகஸ்ட்|ఆగస్టు/,
+  /\b(september|sept|sep)\b|सितंबर|सितम्बर|செப்டம்பர்|సెప్టెంబర్/,
+  /\b(october|oct)\b|अक्टूबर|अक्तूबर|அக்டோபர்|అక్టోబర్/,
+  /\b(november|nov)\b|नवंबर|नवम्बर|நவம்பர்|నవంబర్/,
+  /\b(december|dec)\b|दिसंबर|दिसम्बर|டிசம்பர்|డిసెంబర్/,
 ];
 
 function monthOf(text: string): Understood["month"] {
-  if (/\bnext\s+month\b|agle\s+mahine|अगले महीने|अगला महीना|அடுத்த மாத/.test(text)) return { offset: 1 };
-  if (/\bthis\s+month\b|is\s+mahine|इस महीने|इस माह|இந்த மாத/.test(text)) return { offset: 0 };
+  if (/\bnext\s+month\b|agle\s+mahine|अगले महीने|अगला महीना|அடுத்த மாத|వచ్చే నెల/.test(text)) return { offset: 1 };
+  if (/\bthis\s+month\b|is\s+mahine|इस महीने|इस माह|இந்த மாத|ఈ నెల/.test(text)) return { offset: 0 };
   const i = MONTHS.findIndex((re) => re.test(text));
   return i >= 0 ? { index: i } : null;
 }
 
 const DEVANAGARI = /[ऀ-ॿ]/;
 const TAMIL = /[\u0B80-\u0BFF]/;
+const TELUGU = /[\u0C00-\u0C7F]/;
 
 export function understand(question: string, preferred: SupportedLocale): Understood {
   const normalized = question
@@ -222,23 +238,31 @@ export function understand(question: string, preferred: SupportedLocale): Unders
     set.delete("CROWD");
     // "Best time to visit" is not a question about opening hours.
     if (
-      !/\b(open|opens|close|closes|khul\w*|band|aarti|hours)\b|खुल|बंद|आरती|திற|மூடு|மூடப்|ஆரத்தி/.test(
+      !/\b(open|opens|close|closes|khul\w*|band|aarti|hours)\b|खुल|बंद|आरती|திற|மூடு|மூடப்|ஆரத்தி|తెరుస్తా|తెరిచి|మూసి|హారతి/.test(
         normalized,
       )
     )
       set.delete("TIMINGS");
   }
   const ordered = [...set];
-  const dayOffset = /\b(tomorrow|kal)\b|कल|நாளை/.test(normalized)
+  const dayOffset = /\b(tomorrow|kal)\b|कल|நாளை|రేపు/.test(normalized)
     ? 1
-    : /\b(today|aaj|now|abhi|right\s+now)\b|आज|अभी|இன்று|இன்றைய|இப்போது|இப்பொழுது/.test(normalized)
+    : /\b(today|aaj|now|abhi|right\s+now)\b|आज|अभी|இன்று|இன்றைய|இப்போது|இப்பொழுது|ఈ రోజు|ఈరోజు|ఇప్పుడు/.test(
+          normalized,
+        )
       ? 0
       : null;
   const y = /\b(2026|2027|2028)\b/.exec(normalized);
   return {
     intents: ordered,
     // Answer in the script the question was written in.
-    locale: DEVANAGARI.test(question) ? "hi" : TAMIL.test(question) ? "ta" : preferred,
+    locale: DEVANAGARI.test(question)
+      ? "hi"
+      : TAMIL.test(question)
+        ? "ta"
+        : TELUGU.test(question)
+          ? "te"
+          : preferred,
     dayOffset,
     year: y ? Number(y[1]) : null,
     month: monthOf(normalized),
@@ -263,6 +287,9 @@ export const TEMPLE_ALIASES: Record<string, string[]> = {
     "காசி",
     "விஸ்வநாத",
     "வாரணாசி",
+    "కాశీ",
+    "విశ్వనాథ",
+    "వారణాసి",
   ],
   "tirumala-venkateswara-temple": [
     "tirumala",
@@ -280,6 +307,10 @@ export const TEMPLE_ALIASES: Record<string, string[]> = {
     "ஏழுமலையா",
     "வெங்கடேஸ்வர",
     "பாலாஜி",
+    "తిరుమల",
+    "తిరుపతి",
+    "వెంకటేశ్వర",
+    "శ్రీవారి",
   ],
   "vaishno-devi-shrine-katra": [
     "vaishno",
@@ -309,10 +340,22 @@ export const TEMPLE_ALIASES: Record<string, string[]> = {
     "ஷிர்டி",
     "சாய்பாபா",
     "சாயிபாபா",
+    "షిర్డీ",
+    "సాయిబాబా",
   ],
   "jagannath-temple-puri": ["jagannath", "puri", "जगन्नाथ", "पुरी", "ஜகந்நாத", "பூரி"],
-  "meenakshi-amman-temple-madurai": ["meenakshi", "minakshi", "madurai", "मीनाक्षी", "मदुरै", "மீனாட்சி", "மதுரை"],
-  "somnath-temple-prabhas-patan": ["somnath", "prabhas", "सोमनाथ", "சோமநாத"],
+  "meenakshi-amman-temple-madurai": [
+    "meenakshi",
+    "minakshi",
+    "madurai",
+    "मीनाक्षी",
+    "मदुरै",
+    "மீனாட்சி",
+    "மதுரை",
+    "మీనాక్షి",
+    "మధురై",
+  ],
+  "somnath-temple-prabhas-patan": ["somnath", "prabhas", "सोमनाथ", "சோமநாத", "సోమనాథ్"],
   "mahakaleshwar-jyotirlinga-ujjain": [
     "mahakal",
     "mahakaleshwar",
@@ -374,6 +417,8 @@ export const TEMPLE_ALIASES: Record<string, string[]> = {
     "राम लला",
     "அயோத்தி",
     "ராமர் கோயில்",
+    "అయోధ్య",
+    "రామ మందిర",
   ],
   "baba-baidyanath-dham-deoghar": [
     "baidyanath",
@@ -389,8 +434,17 @@ export const TEMPLE_ALIASES: Record<string, string[]> = {
     "வைத்தியநாத",
     "தேவ்கர்",
   ],
-  "kedarnath-temple": ["kedarnath", "kedar", "केदारनाथ", "केदार", "கேதார்நாத"],
-  "badrinath-temple": ["badrinath", "badri", "badrinarayan", "बद्रीनाथ", "बदरीनाथ", "बद्री", "பத்ரிநாத"],
+  "kedarnath-temple": ["kedarnath", "kedar", "केदारनाथ", "केदार", "கேதார்நாத", "కేదార్‌నాథ్", "కేదారనాథ"],
+  "badrinath-temple": [
+    "badrinath",
+    "badri",
+    "badrinarayan",
+    "बद्रीनाथ",
+    "बदरीनाथ",
+    "बद्री",
+    "பத்ரிநாத",
+    "బద్రీనాథ్",
+  ],
   "omkareshwar-jyotirlinga": [
     "omkareshwar",
     "onkareshwar",
@@ -418,6 +472,8 @@ export const TEMPLE_ALIASES: Record<string, string[]> = {
     "मल्लिकार्जुन",
     "ஸ்ரீசைலம்",
     "மல்லிகார்ஜுன",
+    "శ్రీశైలం",
+    "మల్లికార్జున",
   ],
   "sree-padmanabhaswamy-temple-thiruvananthapuram": [
     "padmanabha",
@@ -438,6 +494,8 @@ export const TEMPLE_ALIASES: Record<string, string[]> = {
     "ஸ்ரீரங்க",
     "திருவரங்க",
     "ரங்கநாத",
+    "శ్రీరంగం",
+    "రంగనాథ",
   ],
   "kanaka-durga-temple-vijayawada": [
     "kanaka durga",
@@ -449,6 +507,10 @@ export const TEMPLE_ALIASES: Record<string, string[]> = {
     "கனக துர்கா",
     "கனகதுர்கா",
     "விஜயவாடா",
+    "కనకదుర్గ",
+    "కనక దుర్గ",
+    "విజయవాడ",
+    "ఇంద్రకీలాద్రి",
   ],
   "dakshineswar-kali-temple-kolkata": ["dakshineswar", "dakshineshwar", "दक्षिणेश्वर", "தட்சிணேஸ்வர"],
   "tulja-bhavani-temple-tuljapur": [
@@ -490,6 +552,8 @@ export const TEMPLE_ALIASES: Record<string, string[]> = {
     "यादगिरिगुट्टा",
     "யாதாத்ரி",
     "யாதகிரி",
+    "యాదాద్రి",
+    "యాదగిరిగుట్ట",
   ],
   "palani-murugan-temple": ["palani", "pazhani", "dhandayuthapani", "पलनी", "पळनी", "பழனி", "தண்டாயுதபாணி"],
 };

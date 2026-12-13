@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createTranslator, en, hi, isLocale, type MessageKey, ta, WEBSITE_PREFIXES } from "./index";
+import { createTranslator, en, hi, isLocale, type MessageKey, ta, te, WEBSITE_PREFIXES } from "./index";
 
 const placeholders = (s: string) => [...s.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort();
 
@@ -61,5 +61,25 @@ describe("Tamil catalogue", () => {
   it("translates to Tamil", () => {
     expect(createTranslator("ta")("bookings.people", { count: 3 })).toBe("3 பேர்");
     expect(isLocale("ta")).toBe(true);
+  });
+});
+
+describe("Telugu catalogue", () => {
+  it("only contains keys that exist in English, with the same placeholders", () => {
+    for (const [k, v] of Object.entries(te)) {
+      expect(k in en, `unknown key ${k}`).toBe(true);
+      expect(placeholders(v), k).toEqual(placeholders(en[k as MessageKey]));
+      expect(v.trim(), k).not.toBe("");
+    }
+  });
+  it("covers every message shown on the website and app", () => {
+    const missing = Object.keys(en).filter(
+      (k) => WEBSITE_PREFIXES.some((p) => k.startsWith(p)) && !(k in te),
+    );
+    expect(missing).toEqual([]);
+  });
+  it("translates to Telugu", () => {
+    expect(createTranslator("te")("bookings.people", { count: 3 })).toBe("3 మంది");
+    expect(isLocale("te")).toBe(true);
   });
 });

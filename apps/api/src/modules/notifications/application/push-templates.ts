@@ -76,9 +76,28 @@ const ta: Copy = {
   }),
 };
 
-const COPY: Record<SupportedLocale, Copy> = { en, hi, ta };
-const DEMO: Record<SupportedLocale, string> = { en: "[Demo] ", hi: "[डेमो] ", ta: "[மாதிரி] " };
-const TAG: Record<SupportedLocale, string> = { en: "en-IN", hi: "hi-IN", ta: "ta-IN" };
+const te: Copy = {
+  BOOKING_CONFIRMED: (f, when) => ({
+    title: "బుకింగ్ నిర్ధారించబడింది",
+    body: `${f.templeName}, ${f.darshanName}, ${when}. మీ ప్రవేశ పాస్ “నా బుకింగ్‌లు”లో ఉంది.`,
+  }),
+  BOOKING_CANCELLED: (f, when) => ({
+    title: "బుకింగ్ రద్దయింది",
+    body: `${f.templeName}, ${f.darshanName}, ${when}, రద్దు చేయబడింది.`,
+  }),
+  BOOKING_REMINDER: (f, when) => ({
+    title: "మీ దర్శనం త్వరలో ఉంది",
+    body: `${f.templeName}, ${f.darshanName}, ${when}. ద్వారాలు 30 నిమిషాల ముందు తెరుస్తారు; మీ పాస్ సిద్ధంగా ఉంచుకోండి.`,
+  }),
+  WAITLIST_OFFER: (f, when) => ({
+    title: "మీ కోసం స్థలాలు ఉంచాము",
+    body: `${f.templeName}, ${f.darshanName}, ${when}. ${f.deadline ?? "చూపిన సమయం"} లోపు బుకింగ్ పూర్తి చేయండి.`,
+  }),
+};
+
+const COPY: Record<SupportedLocale, Copy> = { en, hi, ta, te };
+const DEMO: Record<SupportedLocale, string> = { en: "[Demo] ", hi: "[डेमो] ", ta: "[மாதிரி] ", te: "[డెమో] " };
+const TAG: Record<SupportedLocale, string> = { en: "en-IN", hi: "hi-IN", ta: "ta-IN", te: "te-IN" };
 
 export function pushCopy(
   kind: keyof Copy,
@@ -104,7 +123,7 @@ export interface CrowdAlertFacts {
   /** The day the alert is about (IST), YYYY-MM-DD. */
   localDate: string;
   gateName?: string | null;
-  festival?: { en: string; hi: string; ta: string } | null;
+  festival?: { en: string; hi: string; ta: string; te?: string } | null;
   waitMin?: number | null;
   waitMax?: number | null;
   fromHour?: number | null;
@@ -128,6 +147,12 @@ export const VIGILANCE_WORDS: Record<SupportedLocale, Record<CrowdAlertFacts["vi
     ORANGE: "ஆரஞ்சு: அதிக கூட்டம்",
     RED: "சிவப்பு: மிக அதிக கூட்டம்",
   },
+  te: {
+    GREEN: "ఆకుపచ్చ: సాధారణం",
+    YELLOW: "పసుపు: రద్దీ",
+    ORANGE: "నారింజ: అధిక రద్దీ",
+    RED: "ఎరుపు: విపరీతమైన రద్దీ",
+  },
 };
 
 function hourLabel(h: number, locale: SupportedLocale): string {
@@ -150,10 +175,15 @@ export function crowdAlertCopy(locale: SupportedLocale, f: CrowdAlertFacts): { t
     typeof f.fromHour === "number" && typeof f.toHour === "number"
       ? `${hourLabel(f.fromHour, locale)}–${hourLabel((f.toHour + 1) % 24, locale)}`
       : null;
-  const fest = f.festival ? f.festival[locale] : "";
+  const fest = f.festival ? (f.festival[locale] ?? f.festival.en) : "";
   const demo = f.demo ? DEMO[locale] : "";
   const sim = f.demo
-    ? { en: " (simulated demo data)", hi: " (सिम्युलेटेड डेमो डेटा)", ta: " (மாதிரித் தரவு)" }[locale]
+    ? {
+        en: " (simulated demo data)",
+        hi: " (सिम्युलेटेड डेमो डेटा)",
+        ta: " (மாதிரித் தரவு)",
+        te: " (డెమో అనుకరణ డేటా)",
+      }[locale]
     : "";
   const gate = f.gateName ?? "";
   if (locale === "hi") {
@@ -170,6 +200,22 @@ export function crowdAlertCopy(locale: SupportedLocale, f: CrowdAlertFacts): { t
     return {
       title: `${demo}भीड़ पूर्वानुमान (${v}) · ${f.templeName}`,
       body: `${day}${hours ? `, ${hours}` : ""}: प्रतीक्षा लगभग ${f.waitMax ?? "?"} मिनट तक${sim}। पूर्वानुमान गलत भी हो सकता है।`,
+    };
+  }
+  if (locale === "te") {
+    if (f.kind === "CROWD_RISING")
+      return {
+        title: `${demo}రద్దీ హెచ్చరిక (${v}) · ${f.templeName}`,
+        body: `${gate ? `${gate}: ` : ""}రద్దీ పెరుగుతోంది${wait ? `; ఇప్పుడు వేచి ఉండే సమయం సుమారు ${wait} నిమిషాలు` : ""}${sim}. అదనపు సమయం కేటాయించండి.`,
+      };
+    if (f.kind === "FESTIVAL_PEAK")
+      return {
+        title: `${demo}పండుగ రద్దీ (${v}) · ${fest}`,
+        body: `${day}న ${f.templeName}లో భారీ రద్దీ ఉండే అవకాశం ఉంది. ముందుగానే చేరుకోండి, నీళ్లు తీసుకెళ్లండి.`,
+      };
+    return {
+      title: `${demo}రద్దీ అంచనా (${v}) · ${f.templeName}`,
+      body: `${day}${hours ? `, ${hours}` : ""}: వేచి ఉండే సమయం సుమారు ${f.waitMax ?? "?"} నిమిషాల వరకు${sim}. అంచనాలు తప్పు కావచ్చు.`,
     };
   }
   if (locale === "ta") {

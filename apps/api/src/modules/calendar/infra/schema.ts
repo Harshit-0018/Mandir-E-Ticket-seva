@@ -17,6 +17,8 @@ export const festivals = pgTable(
     nameHi: text("name_hi").notNull(),
     /** Tamil (R2); null falls back to English. */
     nameTa: text("name_ta"),
+    /** Telugu (R4); null falls back to English. */
+    nameTe: text("name_te"),
     startsOn: date("starts_on").notNull(),
     endsOn: date("ends_on").notNull(),
     kind: text("kind").notNull(),
@@ -27,11 +29,13 @@ export const festivals = pgTable(
     descriptionEn: text("description_en").notNull(),
     descriptionHi: text("description_hi").notNull(),
     descriptionTa: text("description_ta"),
+    descriptionTe: text("description_te"),
     busy: boolean("busy").notNull().default(false),
     dateBasis: text("date_basis").notNull(),
     dateNoteEn: text("date_note_en"),
     dateNoteHi: text("date_note_hi"),
     dateNoteTa: text("date_note_ta"),
+    dateNoteTe: text("date_note_te"),
     sourceTitle: text("source_title").notNull(),
     sourceUrl: text("source_url").notNull(),
     verifiedAt: date("verified_at").notNull(),
@@ -56,6 +60,7 @@ export const festivalTemples = pgTable(
     noteEn: text("note_en").notNull(),
     noteHi: text("note_hi").notNull(),
     noteTa: text("note_ta"),
+    noteTe: text("note_te"),
   },
   (t) => [
     primaryKey({ columns: [t.festivalKey, t.templeSlug] }),

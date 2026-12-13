@@ -422,5 +422,132 @@ const ta: Phrases = {
     m < 1 ? "இப்போது" : m < 60 ? `${m} நிமிடங்களுக்கு முன்` : `${Math.floor(m / 60)} மணி நேரத்துக்கு முன்`,
 };
 
-export const PHRASES: Record<SupportedLocale, Phrases> = { en, hi, ta };
+const te: Phrases = {
+  greeting:
+    "నమస్కారం! నేను నారదుడిని. ఒక ఆలయం గురించి అడగండి: దర్శన సమయాలు, రద్దీ, బుకింగ్, ఏ దుస్తులు ధరించాలి, వృద్ధులకు సౌకర్యాలు, లేదా పండుగలు.",
+  help: "ఆలయ దర్శన సమయాలు, ఇప్పుడు రద్దీ ఎంత ఉంది, బుకింగ్ ఎలా చేయాలి, ఏ దుస్తులు ధరించాలి, నియమాలు, వృద్ధులు మరియు దివ్యాంగుల సౌకర్యాలు, ఇతర సౌకర్యాలు, దారి, పండుగ తేదీలు చెప్పగలను.",
+  notUnderstood: "క్షమించండి, నాకు అర్థం కాలేదు. ఇలా అడగవచ్చు: “తిరుమల ఈ రోజు దర్శన సమయాలు” లేదా “2027 దీపావళి ఎప్పుడు?”",
+  whichTemple: "ఏ ఆలయం గురించి అడుగుతున్నారు? దాని పేరు చెప్పండి.",
+  honesty: "ఆలయం లేదా మా బృందం ధృవీకరించిన సమాచారం మాత్రమే చెబుతాను. తెలియనిది తెలియదని స్పష్టంగా చెబుతాను.",
+  timingsTitle: (day) => `దర్శన సమయాలు — ${day}`,
+  timingsAnswer: (temple, day, rows) => `${temple}, ${day}: ${rows}.`,
+  timingsClosed: (temple, day) => `${temple}కి ${day} రోజున దర్శన సమయాలు ఏవీ పేర్కొనలేదు.`,
+  timingsNone: (temple) => `${temple} ఇంకా తన సమయాలను మాకు తెలియజేయలేదు. వెళ్లే ముందు అధికారిక వెబ్‌సైట్ చూడండి.`,
+  today: "ఈ రోజు",
+  tomorrow: "రేపు",
+  crowdTitle: "ఇప్పటి రద్దీ",
+  crowdLevel: (level) => `రద్దీ: ${level}.`,
+  crowdWait: (min, max) =>
+    min === max ? `వేచి ఉండే సమయం: సుమారు ${min} నిమిషాలు.` : `వేచి ఉండే సమయం: సుమారు ${min} నుంచి ${max} నిమిషాలు.`,
+  crowdReported: (ago) => `ఆలయం ${ago} తెలియజేసింది.`,
+  crowdEstimated: (ago, pct) => `ఇది ఒక అంచనా (${pct}% నమ్మకం), ${ago} లెక్కించబడింది.`,
+  crowdSimulated: "ఇది అనుకరణ డెమో డేటా; నిజమైన ఆలయం కాదు.",
+  crowdStale: "ఈ సమాచారం పాతది; రద్దీ మారి ఉండవచ్చు.",
+  crowdNone: (temple) => `${temple} నుంచి ఇటీవల రద్దీ సమాచారం రాలేదు, కాబట్టి ఇప్పటి రద్దీ చెప్పలేను. ఊహించి చెప్పను.`,
+  crowdAnswer: (temple, what) => `${temple}: ${what}`,
+  bestTitle: "తక్కువ రద్దీ సమయాలు",
+  bestFromPattern: (temple, times) => `${temple}లో సాధారణంగా తక్కువగా వేచి ఉండే సమయాలు: ${times}.`,
+  bestPatternBasis: (weeks, simulated) =>
+    simulated
+      ? `${weeks} వారాల అనుకరణ డెమో డేటా నుంచి లెక్కించినది.`
+      : `గత ${weeks} వారాల రద్దీ సమాచారం నుంచి లెక్కించినది. పాత ధోరణి ఒక మార్గదర్శి మాత్రమే, హామీ కాదు.`,
+  bestSlots: (times) => `సూచించిన దర్శన సమయాలు: ${times}.`,
+  bestNone: (temple) =>
+    `${temple}కి తక్కువ రద్దీ సమయాన్ని సూచించడానికి తగినంత పాత సమాచారం నా దగ్గర లేదు. చాలా ఆలయాల్లో వారపు రోజుల తెల్లవారుజాము ప్రశాంతంగా ఉంటుంది; పండుగ రోజుల్లో ఎప్పుడూ రద్దీ ఎక్కువ.`,
+  weekdayHour: (day, time) => `${day} ${time} ప్రాంతంలో`,
+  bestFromForecast: (temple, day, times) => `${temple}లో ${day} తక్కువగా వేచి ఉండే అవకాశం ఉన్న సమయాలు: ${times}.`,
+  bestForecastBasis: (weeks, mae, simulated) =>
+    simulated
+      ? `${weeks} వారాల అనుకరణ డెమో డేటా నుంచి అంచనా.`
+      : `${weeks} వారాల రద్దీ సమాచారం నుంచి అంచనా${mae === null ? "" : `; గత వారం సగటున సుమారు ${Math.max(1, Math.round(mae))} నిమిషాలు తేడా వచ్చింది`}. అంచనా ఒక మార్గదర్శి మాత్రమే, హామీ కాదు.`,
+  festivalDay: (name) => `ఆ రోజు ${name}: సాధారణం కంటే చాలా ఎక్కువ రద్దీ ఉండే అవకాశం ఉంది.`,
+  alertsTitle: "రద్దీ హెచ్చరికలు",
+  alertLine: (colour, what) => `${colour} — ${what}`,
+  vigilance: {
+    GREEN: "ఆకుపచ్చ (సాధారణం)",
+    YELLOW: "పసుపు (రద్దీ, జాగ్రత్తగా ఉండండి)",
+    ORANGE: "నారింజ (అధిక రద్దీ, అదనపు సమయం కేటాయించండి)",
+    RED: "ఎరుపు (విపరీతమైన రద్దీ, వేరే సమయం ఆలోచించండి)",
+  },
+  alertKind: {
+    CROWD_RISING: "ఇప్పుడు రద్దీ పెరుగుతోంది",
+    CROWD_EASING: "రద్దీ తగ్గుతోంది",
+    FESTIVAL_PEAK: "పండుగ రద్దీ ఉండే అవకాశం ఉంది",
+    FORECAST_PEAK: "రద్దీ సమయం అంచనా వేయబడింది",
+  },
+  bookingTitle: "దర్శనం ఎలా బుక్ చేయాలి",
+  bookingHere: (temple) => `${temple} దర్శనాన్ని ఇక్కడే బుక్ చేయవచ్చు. ఆలయ పేజీలో తేదీ, సమయం ఎంచుకోండి.`,
+  bookingDemo: "ఇది ఒక డెమో ఆలయం: ఇక్కడ చేసే బుకింగ్‌లు నిజమైనవి కావు.",
+  bookingOfficial: (temple) => `${temple} తన అధికారిక వెబ్‌సైట్‌లో మాత్రమే బుకింగ్‌లు తీసుకుంటుంది. మేము దీని టికెట్లు అమ్మము.`,
+  bookingInfoOnly: (temple) =>
+    `${temple}కి ఆన్‌లైన్ దర్శన బుకింగ్ గురించి మాకు తెలియదు. ఆలయాన్ని అడగండి లేదా అధికారిక వెబ్‌సైట్ చూడండి.`,
+  dressTitle: "ఏ దుస్తులు ధరించాలి",
+  dressNone: (temple) => `${temple} దుస్తుల నియమాన్ని మాకు తెలియజేయలేదు. సాదా, సంప్రదాయ దుస్తులు ధరించడం సురక్షితం.`,
+  rulesTitle: "ఆలయ నియమాలు",
+  rulesNone: (temple) => `${temple} ఇంకా తన నియమాలను తెలియజేయలేదు. ప్రవేశ ద్వారం వద్ద అడగండి.`,
+  accessTitle: "వృద్ధులు మరియు దివ్యాంగుల కోసం",
+  accessNone: (temple) =>
+    `${temple} వీల్‌చైర్ సౌకర్యం లేదా వృద్ధులకు సహాయం గురించి ఇంకా తెలియజేయలేదు. వెళ్లే ముందు ఆలయానికి ఫోన్ చేయండి.`,
+  accessibleGates: (gates) => `సులభంగా ప్రవేశించగల ద్వారాలు: ${gates}.`,
+  wheelchair: (yes): string => (yes ? "వీల్‌చైర్ సౌకర్యం: ఉంది." : "వీల్‌చైర్ సౌకర్యం: లేదు."),
+  facilitiesTitle: "సౌకర్యాలు",
+  facilitiesNone: (temple) => `${temple} ఇంకా తన సౌకర్యాల జాబితా ఇవ్వలేదు.`,
+  available: "ఉంది",
+  notAvailable: "లేదు",
+  directionsTitle: "దారి",
+  directionsAddress: (address) => `చిరునామా: ${address}.`,
+  aboutTitle: "ఆలయం గురించి",
+  festivalsTitle: "పండుగలు",
+  festivalNext: (name, date, days) =>
+    days === 0
+      ? `${name} ఈ రోజు, ${date}.`
+      : days === 1
+        ? `${name} రేపు, ${date}.`
+        : `${name} ${date}న, ఇంకా ${days} రోజుల్లో.`,
+  festivalPast: (name, date) => `${name} ${date}న జరిగింది.`,
+  festivalNone: "నా దగ్గర 2026, 2027, 2028 సంవత్సరాల పండుగ తేదీలు మాత్రమే ఉన్నాయి.",
+  festivalBusy: "ఈ రోజు ఆలయాల్లో సాధారణంగా భారీ రద్దీ ఉంటుంది. ముందుగానే ప్లాన్ చేసుకోండి.",
+  festivalTempleUpcoming: (temple) => `${temple} రాబోయే పండుగలు:`,
+  festivalUpcoming: "రాబోయే పండుగలు:",
+  festivalMonth: (label) => `${label} పండుగలు`,
+  festivalMonthCount: (label, n) => `${label}లో ${n} పండుగలు ఉన్నాయి.`,
+  festivalMonthNone: (label) => `${label}కి పండుగలు నా దగ్గర లేవు.`,
+  festivalDateNote: "తేదీలు న్యూఢిల్లీ కోసం లెక్కించినవి; కొన్ని ప్రాంతాల్లో పండుగ ఒక రోజు ముందు లేదా తర్వాత రావచ్చు.",
+  myBookings: "మీ బుకింగ్‌లు, ప్రవేశ పాస్‌లు “నా బుకింగ్‌లు”లో ఉన్నాయి. సైన్ ఇన్ చేయాల్సి రావచ్చు.",
+  actTemple: (temple) => `${temple} తెరవండి`,
+  actBook: "దర్శనం బుక్ చేయండి",
+  actOfficial: "అధికారిక బుకింగ్ వెబ్‌సైట్",
+  actDirections: "దారి చూపించు",
+  actFestivals: "పండుగల క్యాలెండర్",
+  actBookings: "నా బుకింగ్‌లు",
+  sTimings: (t) => `${t} ఈ రోజు సమయాలు`,
+  sCrowd: (t) => `${t}లో ఇప్పుడు రద్దీ ఎంత?`,
+  sBest: (t) => `${t} వెళ్లడానికి ఉత్తమ సమయం`,
+  sAccess: (t) => `${t} వృద్ధులకు సులభమా?`,
+  sDress: (t) => `${t}లో ఏ దుస్తులు ధరించాలి?`,
+  sFestivals: (t) => `${t} పండుగలు`,
+  sNextFestival: "తర్వాతి పండుగ ఏది?",
+  sDiwali: "దీపావళి ఎప్పుడు?",
+  sExample1: "తిరుమల ఈ రోజు సమయాలు",
+  sExample2: "శ్రీశైలం వృద్ధులకు సులభమా?",
+  weekdays: ["ఆదివారం", "సోమవారం", "మంగళవారం", "బుధవారం", "గురువారం", "శుక్రవారం", "శనివారం"],
+  facilities: {
+    parking: "పార్కింగ్",
+    toilets: "మరుగుదొడ్లు",
+    drinking_water: "తాగునీరు",
+    wheelchair_access: "వీల్‌చైర్ సౌకర్యం",
+    footwear_stand: "చెప్పుల స్టాండ్",
+    cloakroom: "సామాను గది / లాకర్",
+    prasad_counter: "ప్రసాదం కౌంటర్",
+    first_aid: "ప్రథమ చికిత్స",
+    annadanam: "ఉచిత భోజనం (అన్నదానం)",
+    accommodation: "వసతి",
+  },
+  source: "ఆధారం",
+  levels: { LOW: "తక్కువ", MODERATE: "మధ్యస్థం", HIGH: "ఎక్కువ", VERY_HIGH: "చాలా ఎక్కువ" },
+  overall: "మొత్తం ఆలయం",
+  minutesAgo: (m) => (m < 1 ? "ఇప్పుడే" : m < 60 ? `${m} నిమిషాల క్రితం` : `${Math.floor(m / 60)} గంటల క్రితం`),
+};
+
+export const PHRASES: Record<SupportedLocale, Phrases> = { en, hi, ta, te };
 export type { Phrases };

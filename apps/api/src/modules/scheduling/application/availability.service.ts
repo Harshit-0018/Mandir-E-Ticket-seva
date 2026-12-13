@@ -282,18 +282,30 @@ type Named = {
   nameEn: string;
   nameHi: string | null;
   nameTa: string | null;
+  nameTe: string | null;
   descriptionEn: string | null;
   descriptionHi: string | null;
   descriptionTa: string | null;
+  descriptionTe: string | null;
 };
 
 /** Darshan type name in the reader's language, falling back to English. */
 function localName(t: Named, locale: SupportedLocale): string {
-  return (locale === "hi" ? t.nameHi : locale === "ta" ? t.nameTa : null) || t.nameEn;
+  return (
+    (locale === "hi" ? t.nameHi : locale === "ta" ? t.nameTa : locale === "te" ? t.nameTe : null) || t.nameEn
+  );
 }
 
 function localDescription(t: Named, locale: SupportedLocale): string | null {
   return (
-    (locale === "hi" ? t.descriptionHi : locale === "ta" ? t.descriptionTa : null) || t.descriptionEn || null
+    (locale === "hi"
+      ? t.descriptionHi
+      : locale === "ta"
+        ? t.descriptionTa
+        : locale === "te"
+          ? t.descriptionTe
+          : null) ||
+    t.descriptionEn ||
+    null
   );
 }

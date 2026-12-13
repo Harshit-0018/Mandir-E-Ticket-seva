@@ -4,7 +4,7 @@ import { sitePasswordGate } from "./lib/site-password";
 
 /**
  * Website language routing (ADR-033). English lives at plain paths ("/temples") and Hindi under
- * "/hi" ("/hi/temples"), Tamil under "/ta". Internally every page sits under app/[locale], so plain paths are rewritten
+ * "/hi" ("/hi/temples"), Tamil under "/ta", Telugu under "/te". Internally every page sits under app/[locale], so plain paths are rewritten
  * to "/en/…"; an explicit "/en/…" address redirects to its plain form so each page has one URL.
  */
 const IMG = "https://upload.wikimedia.org";
@@ -13,7 +13,7 @@ export function proxy(req: NextRequest) {
   const locked = sitePasswordGate(req.headers.get("authorization"));
   if (locked) return locked;
   const { pathname, search } = req.nextUrl;
-  for (const l of ["hi", "ta"])
+  for (const l of ["hi", "ta", "te"])
     if (pathname === `/${l}` || pathname.startsWith(`/${l}/`))
       return withCsp(req, (i) => NextResponse.next(i), IMG);
   if (pathname === "/en" || pathname.startsWith("/en/")) {

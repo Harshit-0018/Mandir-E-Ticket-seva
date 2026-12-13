@@ -38,7 +38,7 @@ const INBOUND_KEEP_DAYS = 7;
 const MAX_OTP_SENDS = 3;
 const MAX_CODE_TRIES = 5;
 const EMAIL = /^[^\s@]{1,64}@[^\s@]{1,190}\.[a-z]{2,}$/i;
-const GREETING = /^(hi|hello|hey|menu|start|namaste|namaskar|नमस्ते|வணக்கம்)\W*$/i;
+const GREETING = /^(hi|hello|hey|menu|start|namaste|namaskar|नमस्ते|வணக்கம்|నమస్కారం|నమస్తే)\W*$/i;
 
 /**
  * The WhatsApp conversation (ADR-048): a small state machine over tap-to-choose lists and buttons that books
@@ -554,7 +554,7 @@ const formatRupees = (paise: number, locale: WaLocale) =>
 
 function dateLabel(iso: string, locale: WaLocale): string {
   const d = new Date(`${iso}T00:00:00Z`);
-  const tag = locale === "en" ? "en-IN" : locale === "hi" ? "hi-IN" : "ta-IN";
+  const tag = `${locale}-IN`;
   return new Intl.DateTimeFormat(tag, {
     weekday: "short",
     day: "numeric",

@@ -523,7 +523,7 @@ function bestFromForecast(
       ...best.map(
         (c) => `${friendlyHour(c.hour, locale)}: ${P.crowdWait(Math.round(c.lo), Math.round(c.hi))}`,
       ),
-      ...(festival ? [P.festivalDay(festival.names[locale])] : []),
+      ...(festival ? [P.festivalDay(festival.names[locale] ?? festival.names.en)] : []),
       P.bestForecastBasis(
         input.forecast?.model?.trainingWeeks ?? 0,
         input.forecast?.model?.maeMinutes ?? null,

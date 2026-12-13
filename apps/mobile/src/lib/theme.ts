@@ -40,13 +40,13 @@ export const FONT_FILES = {
 } as const;
 
 let fontsReady = false;
-let fontLocale: "en" | "hi" | "ta" = "en";
+let fontLocale: "en" | "hi" | "ta" | "te" = "en";
 /** Called once the font files have loaded; until then text uses the system font. */
 export function markFontsReady() {
   fontsReady = true;
 }
 /** The app's language decides which script's font files are used (set by the i18n provider). */
-export function setFontLocale(locale: "en" | "hi" | "ta") {
+export function setFontLocale(locale: "en" | "hi" | "ta" | "te") {
   fontLocale = locale;
 }
 
@@ -62,6 +62,8 @@ export function withFont(style: StyleProp<TextStyle>, face: "body" | "display" =
   if (!fontsReady || flat.fontFamily) return flat;
   const w = weightOf(flat.fontWeight);
   let family: string;
+  // Telugu: no bundled Telugu faces, so the phone's own Telugu font draws headings and text.
+  if (fontLocale === "te") return { ...flat };
   if (face === "display") {
     // Headings are bold (700), header bars semibold (600), large display lines medium.
     const set =

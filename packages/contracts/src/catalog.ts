@@ -166,10 +166,57 @@ export const INDIAN_STATES_TA: Record<keyof typeof INDIAN_STATES, string> = {
   WB: "மேற்கு வங்காளம்",
 };
 
+/** Telugu names of the states and union territories, for the Telugu website. */
+export const INDIAN_STATES_TE: Record<keyof typeof INDIAN_STATES, string> = {
+  AN: "అండమాన్ నికోబార్ దీవులు",
+  AP: "ఆంధ్రప్రదేశ్",
+  AR: "అరుణాచల్ ప్రదేశ్",
+  AS: "అస్సాం",
+  BR: "బీహార్",
+  CH: "చండీగఢ్",
+  CG: "ఛత్తీస్‌గఢ్",
+  DH: "దాద్రా నగర్ హవేలీ మరియు డామన్ డయ్యూ",
+  DL: "ఢిల్లీ",
+  GA: "గోవా",
+  GJ: "గుజరాత్",
+  HR: "హర్యానా",
+  HP: "హిమాచల్ ప్రదేశ్",
+  JK: "జమ్మూ కాశ్మీర్",
+  JH: "జార్ఖండ్",
+  KA: "కర్ణాటక",
+  KL: "కేరళ",
+  LA: "లడఖ్",
+  LD: "లక్షద్వీప్",
+  MP: "మధ్యప్రదేశ్",
+  MH: "మహారాష్ట్ర",
+  MN: "మణిపూర్",
+  ML: "మేఘాలయ",
+  MZ: "మిజోరం",
+  NL: "నాగాలాండ్",
+  OD: "ఒడిశా",
+  PY: "పుదుచ్చేరి",
+  PB: "పంజాబ్",
+  RJ: "రాజస్థాన్",
+  SK: "సిక్కిం",
+  TN: "తమిళనాడు",
+  TS: "తెలంగాణ",
+  TR: "త్రిపుర",
+  UP: "ఉత్తరప్రదేశ్",
+  UK: "ఉత్తరాఖండ్",
+  WB: "పశ్చిమ బెంగాల్",
+};
+
 /** State or union-territory name in a supported language. */
-export function stateNameIn(code: string, locale: "en" | "hi" | "ta"): string {
+export function stateNameIn(code: string, locale: "en" | "hi" | "ta" | "te"): string {
   const key = code as keyof typeof INDIAN_STATES;
-  const table = locale === "hi" ? INDIAN_STATES_HI : locale === "ta" ? INDIAN_STATES_TA : INDIAN_STATES;
+  const table =
+    locale === "hi"
+      ? INDIAN_STATES_HI
+      : locale === "ta"
+        ? INDIAN_STATES_TA
+        : locale === "te"
+          ? INDIAN_STATES_TE
+          : INDIAN_STATES;
   return table[key] ?? code;
 }
 export const StateCode = z.enum(
@@ -258,7 +305,12 @@ export const TempleLocation = z.object({
 
 export const TempleContentDocument = z
   .object({
-    texts: z.object({ en: TempleTexts, hi: TempleTexts.optional(), ta: TempleTexts.optional() }),
+    texts: z.object({
+      en: TempleTexts,
+      hi: TempleTexts.optional(),
+      ta: TempleTexts.optional(),
+      te: TempleTexts.optional(),
+    }),
     location: TempleLocation,
     deities: z.array(shortText(60)).max(12).default([]),
     tags: z

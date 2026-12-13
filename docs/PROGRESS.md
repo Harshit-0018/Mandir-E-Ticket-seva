@@ -10,6 +10,11 @@
 
 ## Log
 
+### 2026-12-13 — Telugu, the fourth language (ADR-050)
+- Website in Telugu at `/te` (all 898 website and app messages), app language picker, Narad ji understands and answers Telugu (keywords, months, dates, temple names), WhatsApp chat, push notifications and emergency messages in Telugu, festival calendar in Telugu, Telugu state names, Telugu fields for darshan types and temple texts in the console. Telugu web fonts (Noto Sans/Serif Telugu) self-hosted. Migration `0019_telugu`.
+- Tests: i18n (Telugu coverage and placeholders), Narad unit (Telugu understanding and answers), WhatsApp unit (Telugu detection), calendar integration (Telugu festival texts and search), full integration 159/159, E2E Telugu website journey (language switch, festivals, Narad ji; desktop and phone, accessibility checks).
+- Founder: native-speaker review of Telugu joins the Hindi/Tamil review list.
+
 ### 2026-12-13 — Emergency mode for temples (ADR-049)
 - Console *Today*: **Start emergency mode** (message + confirmation) → every new booking stops, the message appears at the top of the temple page on the website and in the app, and everyone booked for today gets an app notification, an email (their language) and, if they wrote to us on WhatsApp in the last day, a WhatsApp message. **End emergency mode** reopens bookings and tells them. Counts reached are shown; start and end are audited. Existing bookings are never cancelled.
 - API: `GET/POST /v1/temples/{id}/emergency`, `POST …/emergency/{eid}/end`; status/live stream and dashboard carry the emergency. Migration `0018_emergency_mode` (one active per temple, row-level security).

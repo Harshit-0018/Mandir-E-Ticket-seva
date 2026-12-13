@@ -5,7 +5,7 @@ import { MicIcon } from "@/components/icons";
 import { useI18n } from "@/lib/i18n";
 import { useColors } from "@/lib/theme";
 
-const LANG = { en: "en-IN", hi: "hi-IN", ta: "ta-IN" } as const;
+const LANG = { en: "en-IN", hi: "hi-IN", ta: "ta-IN", te: "te-IN" } as const;
 
 /**
  * Narad ji's microphone: the phone's own speech service turns the question into text, which appears in the

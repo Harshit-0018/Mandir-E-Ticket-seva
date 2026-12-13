@@ -80,7 +80,7 @@ export const JoinRequestBody = z
       .default(null),
     interests: z.array(JoinInterest).min(1).max(4),
     message: z.string().trim().max(2000).nullable().default(null),
-    locale: z.enum(["en", "hi", "ta"]).default("en"),
+    locale: z.enum(["en", "hi", "ta", "te"]).default("en"),
     /** Must be true: the person agrees to be contacted about joining. */
     consent: z.literal(true),
     /** Honeypot: real people leave it empty. */

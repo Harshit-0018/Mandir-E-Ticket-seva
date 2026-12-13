@@ -26,7 +26,7 @@ export const pushDevices = pgTable(
     uniqueIndex("push_devices_token_uq").on(t.token),
     index("push_devices_user_idx").on(t.userId),
     check("push_devices_platform_ck", sql`${t.platform} in ('android','ios')`),
-    check("push_devices_locale_ck", sql`${t.locale} in ('en','hi','ta')`),
+    check("push_devices_locale_ck", sql`${t.locale} in ('en','hi','ta','te')`),
     check("push_devices_token_ck", sql`${t.token} ~ '^Expo(nent)?PushToken\\[[A-Za-z0-9_-]{10,200}\\]$'`),
   ],
 );

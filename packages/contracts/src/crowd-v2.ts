@@ -40,7 +40,7 @@ export const FORECAST_HORIZON_DAYS = 14;
 export const FestivalRef = z.object({
   key: z.string(),
   /** Names in every website language, so cached and live views need no extra lookup. */
-  names: z.object({ en: z.string(), hi: z.string(), ta: z.string() }),
+  names: z.object({ en: z.string(), hi: z.string(), ta: z.string(), te: z.string().optional() }),
   /** The festival is this temple's own big occasion (not only a national festival). */
   templeFestival: z.boolean(),
 });
@@ -220,7 +220,9 @@ export const CrowdAlertRaisedPayload = z.object({
   /** Day the alert is about (IST): people booked on this day are told. */
   localDate: z.iso.date(),
   gateName: z.string().nullable(),
-  festival: z.object({ en: z.string(), hi: z.string(), ta: z.string() }).nullable(),
+  festival: z
+    .object({ en: z.string(), hi: z.string(), ta: z.string(), te: z.string().optional() })
+    .nullable(),
   waitMin: z.number().int().nullable(),
   waitMax: z.number().int().nullable(),
   fromHour: z.number().int().nullable(),

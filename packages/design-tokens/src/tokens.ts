@@ -189,12 +189,12 @@ export const colors: Record<ThemeName, ColorTokens> = {
 };
 
 export const typography = {
-  // Latin glyphs come from DM Sans; Devanagari falls through to Hind and Tamil to Noto Sans Tamil.
+  // Latin glyphs come from DM Sans; Devanagari falls through to Hind, Tamil and Telugu to their Noto Sans faces.
   fontSans:
-    '"DM Sans", Hind, "Noto Sans Tamil", "Noto Sans", "Noto Sans Devanagari", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif',
+    '"DM Sans", Hind, "Noto Sans Tamil", "Noto Sans Telugu", "Noto Sans", "Noto Sans Devanagari", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif',
   // Editorial serif for headings; Devanagari and Tamil headings use the matching Noto Serif faces.
   fontSerif:
-    'Newsreader, "Noto Serif Devanagari", "Noto Serif Tamil", "Noto Serif", Georgia, "Times New Roman", serif',
+    'Newsreader, "Noto Serif Devanagari", "Noto Serif Tamil", "Noto Serif Telugu", "Noto Serif", Georgia, "Times New Roman", serif',
   // Base 17px for legibility (elderly users); scale ratio ~1.2.
   size: {
     xs: "0.8125rem",

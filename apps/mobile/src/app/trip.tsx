@@ -104,12 +104,15 @@ export default function TripScreen() {
       cur.includes(slug) ? cur.filter((s) => s !== slug) : cur.length >= MAX ? cur : [...cur, slug],
     );
   const day = (iso: string) =>
-    new Intl.DateTimeFormat(locale === "hi" ? "hi-IN" : locale === "ta" ? "ta-IN" : "en-IN", {
-      weekday: "short",
-      day: "numeric",
-      month: "short",
-      timeZone: "UTC",
-    }).format(new Date(`${iso}T00:00:00Z`));
+    new Intl.DateTimeFormat(
+      locale === "hi" ? "hi-IN" : locale === "ta" ? "ta-IN" : locale === "te" ? "te-IN" : "en-IN",
+      {
+        weekday: "short",
+        day: "numeric",
+        month: "short",
+        timeZone: "UTC",
+      },
+    ).format(new Date(`${iso}T00:00:00Z`));
 
   return (
     <Screen>

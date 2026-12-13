@@ -108,7 +108,7 @@ export default function FestivalsScreen() {
     );
   };
 
-  const intlTag = locale === "hi" ? "hi-IN" : locale === "ta" ? "ta-IN" : "en-IN";
+  const intlTag = locale === "hi" ? "hi-IN" : locale === "ta" ? "ta-IN" : locale === "te" ? "te-IN" : "en-IN";
   const monthFmt = new Intl.DateTimeFormat(intlTag, { month: "short", timeZone: "UTC" });
   const dayFmt = new Intl.DateTimeFormat(intlTag, {
     weekday: "long",

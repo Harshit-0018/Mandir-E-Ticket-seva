@@ -19,6 +19,8 @@ describe("WhatsApp helpers (ADR-048)", () => {
     expect(detectLocale("மீனாட்சி நேரம்", "en")).toBe("ta");
     expect(detectLocale("timings please", "hi")).toBe("hi");
     expect(detectLocale("English", "ta")).toBe("en");
+    expect(detectLocale("తిరుమల సమయాలు", "en")).toBe("te");
+    expect(detectLocale("Telugu", "hi")).toBe("te");
   });
 
   it("fills placeholders and keeps WhatsApp's length limits", () => {

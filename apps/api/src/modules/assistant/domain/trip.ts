@@ -130,7 +130,43 @@ const ta: TripPhrases = {
     `${temple} கூட்டத் தரவு இன்னும் இல்லை, எனவே கூட்டம் குறைந்த நேரத்தைச் சொல்ல முடியாது. தெரிந்தவை இதோ.`,
 };
 
-const TRIP: Record<SupportedLocale, TripPhrases> = { en, hi, ta };
+const te: TripPhrases = {
+  tripAsk:
+    "ఏ ఆలయాలు (5 వరకు), ఏ తేదీలు అని చెప్పండి, రోజువారీ ప్రణాళిక ఇస్తాను. ఉదాహరణ: “మార్చి 10 నుంచి 14 వరకు కాశీ విశ్వనాథ్ మరియు అయోధ్య యాత్ర”.",
+  tripAnswer: (n, temples, from) => `${temples} — ${n} రోజుల యాత్రా ప్రణాళిక, ${from} నుంచి.`,
+  tripTooShort: (need, have) =>
+    `ఈ యాత్రకు సుమారు ${need} రోజులు కావాలి, మీ తేదీల్లో ${have} రోజులు ఉన్నాయి. అదనపు రోజులు జోడించాను.`,
+  tripSpare: (n) => `విశ్రాంతి లేదా ఆలస్యం కోసం ${n} రోజులు మిగిలి ఉన్నాయి.`,
+  dayTitle: (i, date) => `రోజు ${i} — ${date}`,
+  travelDay: (from, to, km, h) =>
+    `${from} నుంచి ${to}: రోడ్డు మార్గంలో సుమారు ${km} కి.మీ., సుమారు ${h} గంటలు (అంచనా). రైలు లేదా విమానం సాధారణంగా మంచిది.`,
+  travelLeg: (from, km, h) => `${from} నుంచి: సుమారు ${km} కి.మీ., రోడ్డు మార్గంలో సుమారు ${h} గంటలు (అంచనా).`,
+  open: (rows) => `తెరిచి ఉండే సమయం: ${rows}.`,
+  openUnknown: "సమయాలు ఇంకా తెలియవు — వెళ్లే ముందు అధికారిక వెబ్‌సైట్ చూడండి.",
+  closedMoved: "ముందు రోజు ఆలయం మూసి ఉన్నందున ఈ రోజుకు మార్చాము.",
+  calmer: (times) => `రద్దీ తక్కువ: సుమారు ${times}.`,
+  basisForecast: (sim) => (sim ? "మా అంచనా నుంచి — అనుకరణ (డెమో) డేటా." : "మా అంచనా నుంచి."),
+  basisPattern: (sim) =>
+    sim ? "ఈ వారపు రోజు సాధారణ నిరీక్షణ నుంచి — అనుకరణ (డెమో) డేటా." : "ఈ వారపు రోజు సాధారణ నిరీక్షణ నుంచి.",
+  noCrowd: "ఈ ఆలయపు రద్దీ డేటా ఇంకా లేదు, కాబట్టి తక్కువ రద్దీ సమయం చెప్పలేను.",
+  festival: (name) => `ఈ రోజు ${name} — చాలా భారీ రద్దీ ఉండవచ్చు.`,
+  bookSlots: (times) => `మందిర్ దర్శన్ సేవలో బుకింగ్: ${times}.`,
+  bookNoSlots: "ఈ రోజు ఇంకా తెరిచిన సమయాలు లేవు.",
+  bookOfficial: "ఆలయ అధికారిక వెబ్‌సైట్‌లో బుక్ చేయండి.",
+  bookInfo: "ఆన్‌లైన్ బుకింగ్ లేదు: నేరుగా దర్శనానికి వెళ్లవచ్చు.",
+  demo: "ఇది ఒక కల్పిత డెమో ఆలయం.",
+  actPlan: "పూర్తి ప్రణాళిక తెరవండి",
+  actPlanner: "యాత్రా ప్లానర్ తెరవండి",
+  actBookAt: (name, time) => `${name} బుక్ చేయండి ${time}`,
+  actOfficialAt: (name) => `${name}: అధికారిక వెబ్‌సైట్`,
+  actBestTime: (name) => `${name} వెళ్లడానికి ఉత్తమ సమయం`,
+  busyDaysTitle: "రాబోయే అధిక రద్దీ రోజులు",
+  busyDay: (name, date) => `${name}: ${date}`,
+  tip: (s) => `ఆలయ సూచన: ${s}`,
+  bestNoData: (temple) => `${temple} రద్దీ డేటా ఇంకా లేదు, కాబట్టి తక్కువ రద్దీ సమయం చెప్పలేను. తెలిసినవి ఇవిగో.`,
+};
+
+const TRIP: Record<SupportedLocale, TripPhrases> = { en, hi, ta, te };
 
 export function tripAsk(locale: SupportedLocale): { answer: string; action: NaradAction } {
   const P = TRIP[locale];

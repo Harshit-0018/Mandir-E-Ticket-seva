@@ -174,7 +174,7 @@ export class TripPlannerService {
       calmer,
       festivals: festivals.map((f) => ({
         key: f.key,
-        name: f.names[locale],
+        name: f.names[locale] ?? f.names.en,
         busy: f.busy,
         atTemple: f.templeFestival,
       })),
