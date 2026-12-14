@@ -82,7 +82,8 @@ test("R2 mobile app: browse, sign in, book and open the saved pass offline", asy
   await expect(app.getByRole("heading", { name: templeName, level: 1 })).toBeVisible();
   // The temple screen is in sections, as on the website.
   await app.getByRole("tab", { name: "Crowd", exact: true }).click();
-  await expect(app.getByText("Crowd right now")).toBeVisible();
+  await expect(app.getByText("Estimated waiting time")).toBeVisible();
+  await expect(app.getByRole("button", { name: "See crowd forecast" })).toBeVisible();
   await app.getByRole("tab", { name: "Book darshan" }).click();
   await expect(
     app.getByText("Demonstration schedule: these slots are part of a fictional demo temple."),

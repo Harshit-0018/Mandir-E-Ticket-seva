@@ -1,14 +1,13 @@
 import Link from "next/link";
-import type { CurrentCrowd, TempleSummary, ZoneCrowd } from "@mds/contracts";
+import type { CrowdOutlook, TempleSummary } from "@mds/contracts";
 import type { MessageKey } from "@mds/i18n";
-import { VigilanceChip } from "@/components/vigilance";
-import { formatClock, minutesSince } from "@/lib/format";
+import { formatClock, formatTime, minutesSince } from "@/lib/format";
+import { waitText } from "@/lib/outlook";
 import { getI18n } from "@/lib/i18n";
 
 export interface FreshCrowd {
   temple: TempleSummary;
-  zone: ZoneCrowd;
-  crowd: CurrentCrowd;
+  outlook: CrowdOutlook;
 }
 
 /**
@@ -19,7 +18,8 @@ export interface FreshCrowd {
 export async function HomeCrowd({ fresh, others }: { fresh: FreshCrowd | null; others: TempleSummary[] }) {
   const { t, lp, locale } = await getI18n();
   const contentLang = locale === "en" ? undefined : "en";
-  const basis = fresh ? (fresh.zone.wait ?? fresh.zone.level) : null;
+  const n = fresh?.outlook.now;
+  const basis = n && n.asOf ? { asOf: n.asOf, source: n.source } : null;
   const now = Date.now();
   const age = (iso: string) => {
     const m = minutesSince(iso, now);
@@ -56,42 +56,31 @@ export async function HomeCrowd({ fresh, others }: { fresh: FreshCrowd | null; o
               <p className="text-sm text-on-primary/85">{fresh.temple.city}</p>
             </div>
             <dl className="grid grid-cols-2 gap-4">
-              {fresh.zone.level && (
-                <div className="flex flex-col gap-1.5">
-                  <dt className="text-xs text-on-primary/85">{t("web.crowdLevel")}</dt>
-                  <dd className="font-serif text-2xl leading-none">
-                    {t(`crowd.level.${fresh.zone.level.value}` as MessageKey)}
-                  </dd>
-                </div>
-              )}
-              {fresh.zone.wait && (
-                <div className="flex flex-col gap-1.5">
-                  <dt className="text-xs text-on-primary/85">{t("crowd.wait")}</dt>
-                  <dd className="font-serif text-2xl leading-none">
-                    {fresh.zone.wait.value.min === fresh.zone.wait.value.max
-                      ? t("crowd.waitExact", { min: fresh.zone.wait.value.min })
-                      : t("crowd.waitRange", fresh.zone.wait.value)}
-                  </dd>
-                </div>
-              )}
-            </dl>
-            {fresh.zone.vigilance && (
-              <div>
-                <VigilanceChip v={fresh.zone.vigilance} />
+              <div className="flex flex-col gap-1.5">
+                <dt className="text-xs text-on-primary/85">{t("outlook.current")}</dt>
+                <dd className="font-serif text-2xl leading-none">
+                  {t(`outlook.level.${n!.level}` as MessageKey)}
+                </dd>
               </div>
+              <div className="flex flex-col gap-1.5">
+                <dt className="text-xs text-on-primary/85">{t("outlook.wait")}</dt>
+                <dd className="font-serif text-2xl leading-none">
+                  {n!.wait ? waitText(t, n!.wait) : t("outlook.waitUnknown")}
+                </dd>
+              </div>
+            </dl>
+            {fresh.outlook.bestWindow && fresh.outlook.bestWindow.date === fresh.outlook.date && (
+              <p className="text-sm">
+                {t("outlook.best")}:{" "}
+                <span className="font-semibold">{formatTime(fresh.outlook.bestWindow.from)}</span>
+              </p>
             )}
-            <p className="text-sm text-on-primary/90" data-data-class={basis.dataClass}>
-              <span className="font-semibold">{t(`crowd.class.${basis.dataClass}` as MessageKey)}</span>
+            <p className="text-sm text-on-primary/90" data-source={basis.source}>
+              <span className="font-semibold">{t(`outlook.source.${basis.source}` as MessageKey)}</span>
               {" · "}
               {t("crowd.asOf", { time: formatClock(basis.asOf, locale), ago: age(basis.asOf) })}
-              {basis.confidence !== undefined && (
-                <>
-                  {" · "}
-                  {t("crowd.confidence", { percent: Math.round(basis.confidence * 100) })}
-                </>
-              )}
             </p>
-            {basis.dataClass === "SIMULATED" && (
+            {basis.source === "SIMULATED" && (
               <p className="rounded-md bg-background px-4 py-3 text-sm text-text">
                 {t("web.crowdSimulatedNote")}
               </p>

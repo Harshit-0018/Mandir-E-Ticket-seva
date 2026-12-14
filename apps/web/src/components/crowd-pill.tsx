@@ -1,30 +1,40 @@
 import type { MessageKey } from "@mds/i18n";
-import { VigilanceChip } from "@/components/vigilance";
-import { getCurrentCrowd } from "@/lib/catalog";
+import { LevelDot } from "@/components/crowd-outlook";
+import { getCrowdOutlook } from "@/lib/catalog";
+import { minutesSince } from "@/lib/format";
 import { getI18n } from "@/lib/i18n";
 
 /**
- * Small crowd status on a temple card: the warning colour in words, where it comes from and how old it is
- * (ADR-017). Shown only when the temple has a fresh whole-temple reading; otherwise nothing — we never guess.
+ * Compact crowd line on a temple card (ADR-051): the level in words with its dot, then where it comes from.
+ * A fresh report shows its age; an expectation says "Expected now"; nothing is shown when nothing is known.
  */
 export async function CrowdPill({ slug }: { slug: string }) {
-  const [crowd, { t }] = await Promise.all([getCurrentCrowd(slug), getI18n()]);
-  const zone = crowd?.zones.find((z) => z.gateId === null);
-  const basis = zone?.wait ?? zone?.level;
-  if (!zone?.vigilance || !basis || basis.stale) return null;
-  const mins = Math.max(0, Math.floor((Date.now() - new Date(basis.asOf).getTime()) / 60_000));
-  const age =
-    mins < 1
-      ? t("crowd.justNow")
-      : mins < 120
-        ? t("crowd.minutesAgo", { minutes: mins })
-        : t("crowd.hoursAgo", { hours: Math.floor(mins / 60) });
+  const [o, { t }] = await Promise.all([getCrowdOutlook(slug), getI18n()]);
+  const n = o?.now;
+  if (!n || n.level === "UNKNOWN" || n.freshness === "STALE") return null;
+  const label = t(`outlook.level.${n.level}` as MessageKey);
+  let detail: string;
+  if (n.freshness === "FRESH" && n.asOf) {
+    const mins = minutesSince(n.asOf, Date.now());
+    const age =
+      mins < 1
+        ? t("crowd.justNow")
+        : mins < 120
+          ? t("crowd.minutesAgo", { minutes: mins })
+          : t("crowd.hoursAgo", { hours: Math.floor(mins / 60) });
+    detail = `${t(`outlook.source.${n.source}` as MessageKey)} · ${age}`;
+  } else {
+    detail = t(n.source === "SIMULATED" ? "outlook.source.SIMULATED" : "outlook.expectedNow");
+  }
   return (
-    <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
-      <VigilanceChip v={zone.vigilance} short />
-      <span className="text-xs text-text-muted" data-data-class={basis.dataClass}>
-        {t(`crowd.class.${basis.dataClass}` as MessageKey)} · {age}
-      </span>
+    <span
+      className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm"
+      data-level={n.level}
+      data-source={n.source}
+    >
+      <LevelDot level={n.level} />
+      <span className="font-medium">{label}</span>
+      <span className="text-xs text-text-muted">{detail}</span>
     </span>
   );
 }

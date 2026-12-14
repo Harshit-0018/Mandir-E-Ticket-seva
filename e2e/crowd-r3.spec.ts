@@ -24,52 +24,39 @@ test.beforeAll(() => {
   );
 });
 
-test("R3: the temple page shows the crowd forecast with its warning colours, in English and Hindi", async ({
+test("R4: the temple page shows the simple crowd forecast, labelled, in English and Hindi", async ({
   browser,
 }) => {
   const page = await freshPage(browser);
   await page.goto(`${WEB}/temples/${SLUG}?tab=crowd`);
-  const fc = page.getByTestId("crowd-forecast");
+  const fc = page.getByRole("region", { name: "Crowd forecast" });
   await expect(fc.getByRole("heading", { name: "Crowd forecast" })).toBeVisible();
   // Demo data is labelled, everywhere.
-  await expect(fc.locator("[data-data-class=SIMULATED]")).toContainText("Simulated demo data");
-  await expect(fc).toContainText("computed from simulated data");
-  await expect(fc.getByTestId("forecast-quietest")).toContainText(
-    /Quietest: \d{1,2}:00 [AP]M, about \d+ min/,
+  await expect(fc).toContainText("This is a demo temple: every crowd value here is simulated.");
+  await expect(fc.getByTestId("outlook-best")).toContainText(/\d{1,2}:00 [AP]M – \d{1,2}:00 [AP]M/);
+  // Levels are always written out, never colour alone.
+  await expect(fc.getByTestId("outlook-now").locator("[data-level]")).toContainText(
+    /Low crowd|Moderate crowd|High crowd|Very high crowd/,
   );
-  await expect(fc.getByTestId("forecast-accuracy")).toContainText(
-    /off by about \d+ min on average; \d+% of hours/,
-  );
-  // The scale is always written out, never colour alone.
-  for (const words of [
-    "Green: Normal",
-    "Yellow: Busy: be aware",
-    "Orange: Very busy",
-    "Red: Extremely crowded",
-  ]) {
-    await expect(fc.getByText(words, { exact: false }).first()).toBeVisible();
-  }
+  expect(await fc.locator("[data-hour]").count()).toBeGreaterThan(8);
 
-  // Another day: the tab is selected and the hourly bars follow it.
-  const tabs = fc.getByRole("tab");
-  expect(await tabs.count()).toBeGreaterThanOrEqual(7);
-  await tabs.nth(2).click();
-  await expect(tabs.nth(2)).toHaveAttribute("aria-selected", "true");
-  const bars = fc.locator("#fc-panel li[data-hour]");
-  expect(await bars.count()).toBeGreaterThan(8);
-  await expect(bars.first()).toHaveAttribute("data-vigilance", /GREEN|YELLOW|ORANGE|RED/);
-  await fc.getByText(/^Hourly forecast for/).click();
-  await expect(fc.getByRole("columnheader", { name: "Expected wait" })).toBeVisible();
+  // Another day: the button is selected and the chart follows it.
+  const days = fc.getByRole("group", { name: "Next seven days" }).getByRole("button");
+  expect(await days.count()).toBe(7);
+  await days.nth(2).click();
+  await expect(days.nth(2)).toHaveAttribute("aria-pressed", "true");
+  await expect(fc.getByRole("heading", { name: /^Crowd by hour: \d+ / })).toBeVisible();
+  await fc.getByText("How we know this").click();
+  await expect(fc).toContainText(/our forecast, updated \d+ /);
+  await expect(fc).toContainText("does not guarantee immediate entry");
+  await expect(fc.getByRole("link", { name: "View darshan availability" })).toBeVisible();
   await expectAccessible(page);
   // Nothing in the forecast widens the page on a phone.
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
 
   await page.goto(`${WEB}/hi/temples/${SLUG}?tab=crowd`);
-  const hi = page.getByTestId("crowd-forecast");
-  await expect(hi.getByRole("heading", { name: "भीड़ का पूर्वानुमान" })).toBeVisible();
-  await expect(
-    hi.locator('[data-vigilance="RED"]', { hasText: "लाल: अत्यधिक भीड़: दूसरा समय सोचें" }).first(),
-  ).toBeVisible();
+  const hi = page.getByRole("region", { name: "भीड़ का पूर्वानुमान" });
+  await expect(hi.getByTestId("outlook-now")).toContainText("अभी की भीड़");
 });
 
 test("R3: a crowd report turns into a live Red alert for devotees, and staff see and acknowledge it", async ({
@@ -105,7 +92,10 @@ test("R3: a crowd report turns into a live Red alert for devotees, and staff see
   await expect(alert).toContainText("Red: Extremely crowded: consider another time");
   await expect(alert).toContainText("Crowd rising at the temple");
   await expect(alert).toContainText("Simulated demo data");
-  await expect(web.locator('[data-zone="temple"]')).toHaveAttribute("data-vigilance", "RED");
+  await expect(web.getByTestId("outlook-now").locator("[data-level]")).toHaveAttribute(
+    "data-level",
+    "VERY_HIGH",
+  );
   await expectAccessible(web);
 
   // Staff see it on Today and mark it as seen.

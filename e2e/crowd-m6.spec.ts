@@ -83,9 +83,11 @@ test("M6 journey: staff crowd reports reach devotees live with provenance → st
   const devotee = await freshPage(browser);
   await devotee.goto(`${WEB}/temples/${slug}`);
   await openTempleTab(devotee, "Crowd");
-  const crowd = devotee.getByRole("region", { name: "Crowd right now" });
-  await expect(crowd.getByText("No recent crowd information from the temple. We never guess.")).toBeVisible();
-  await expect(crowd.getByText("Updates automatically")).toBeVisible();
+  const crowd = devotee.getByRole("region", { name: "Crowd forecast" });
+  const now = crowd.getByTestId("outlook-now");
+  await expect(now).toContainText("Crowd not known");
+  await expect(now).toContainText("No recent information from the temple");
+  await expect(now).toContainText("Not known");
 
   // 2. A late staff report shows as observed with its age; when it is older than the freshness limit it is
   //    marked out of date (freshness shortened to 10 minutes for the test).
@@ -94,10 +96,8 @@ test("M6 journey: staff crowd reports reach devotees live with provenance → st
     data: { metric: "WAIT_MINUTES", value: 40, observedAt: new Date(Date.now() - 25 * 60_000).toISOString() },
   });
   expect(late.status()).toBe(201);
-  await expect(crowd.getByText("40 min")).toBeVisible(); // pushed live, no reload
-  await expect(crowd.getByText("Reported by the temple")).toBeVisible();
-  await expect(crowd.getByText(/\(2[45] min ago\)/)).toBeVisible();
-  await expect(crowd.getByText("Out of date")).toHaveCount(0);
+  await expect(now).toContainText("40 min"); // pushed live, no reload
+  await expect(now).toContainText(/Reported by temple staff · Updated 2[456] min ago/);
   const settings = (s: object) =>
     admin.request.put(`${API}/v1/temples/${templeId}/crowd/settings`, {
       headers: h,
@@ -105,7 +105,7 @@ test("M6 journey: staff crowd reports reach devotees live with provenance → st
     });
   expect((await settings({ freshnessMinutes: 10, levelThresholds: null })).ok()).toBe(true);
   await devotee.reload();
-  await expect(crowd.getByText("Out of date")).toBeVisible();
+  await expect(now).toContainText(/Last report 2[456] min ago; conditions may have changed/);
   await expectAccessible(devotee);
   await admin.goto(`${CONSOLE}/temples/${templeId}/crowd`);
   await expect(admin.getByRole("heading", { name: "What devotees see now" })).toBeVisible();
@@ -121,16 +121,16 @@ test("M6 journey: staff crowd reports reach devotees live with provenance → st
   await admin.getByLabel("Value").fill("450");
   await admin.getByRole("button", { name: "Record", exact: true }).click();
   await expect(admin.getByText("Recorded. The public page shows it now.")).toBeVisible();
-  await expect(crowd.getByText("Estimate").first()).toBeVisible();
-  await expect(crowd.getByRole("listitem").first()).toContainText(/Crowd level: .{0,3}High/);
-  await expect(crowd.getByText(/confidence 80%/).first()).toBeVisible();
-  await expect(crowd.getByText("Out of date")).toHaveCount(0);
+  await expect(now).toContainText("Estimated from the reported queue");
+  await expect(now).toContainText("High crowd");
+  await expect(now).toContainText("Consider visiting later");
 
   // A staff-reported crowd level replaces the estimated one, as observed.
   await admin.getByLabel("What are you reporting?").selectOption("DENSITY_LEVEL");
   await admin.getByLabel("Value").selectOption({ label: "Very high" });
   await admin.getByRole("button", { name: "Record", exact: true }).click();
-  await expect(crowd.getByRole("listitem").first()).toContainText(/Crowd level: .{0,3}Very high/);
+  await expect(now).toContainText("Very high crowd");
+  await expect(now).toContainText("Reported by temple staff");
   await expect(admin.getByRole("table", { name: "Recent reports" }).getByRole("row")).toHaveCount(4);
   await expectAccessible(admin);
 
@@ -138,10 +138,18 @@ test("M6 journey: staff crowd reports reach devotees live with provenance → st
   await admin.getByRole("button", { name: "Generate simulated history" }).click();
   await expect(admin.getByText(/Added \d+ simulated readings\./)).toBeVisible({ timeout: 30_000 });
   await devotee.reload();
-  await expect(devotee.getByRole("heading", { name: "Usual waiting time by day and hour" })).toBeVisible();
-  const heatmap = devotee.getByRole("table", { name: "Usual waiting time by day and hour" });
-  await expect(heatmap.getByRole("rowheader", { name: "Mon" })).toBeVisible();
-  await expect(devotee.locator('[data-data-class="SIMULATED"]').first()).toBeVisible();
+  // The day's chart and seven days now come from the (simulated) usual pattern, and say so.
+  await expect(crowd.getByRole("heading", { name: "Crowd by hour: Today" })).toBeVisible();
+  await crowd
+    .getByRole("button", { name: /^Tue|^Wed|^Thu|^Fri|^Sat|^Sun|^Mon/ })
+    .nth(2)
+    .click();
+  await expect(crowd.getByRole("heading", { name: /^Crowd by hour: \d+ / })).toBeVisible();
+  // Another day is all expectation, whatever the time of day the test runs.
+  expect(await crowd.locator("[data-kind=EXPECTED]").count()).toBeGreaterThan(5);
+  await crowd.getByText("How we know this").click();
+  await expect(crowd).toContainText("the usual crowd for each weekday and hour over the last 8 weeks");
+  await expect(crowd).toContainText("This is a demo temple: every crowd value here is simulated.");
   await openTempleTab(devotee, "Book darshan");
   const availability = devotee.getByRole("region", { name: "Darshan timings and availability" });
   await expect(availability.getByRole("heading", { name: "Suggested times on this day" })).toBeVisible();
