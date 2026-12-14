@@ -41,7 +41,7 @@ function Schedule() {
 
   return (
     <>
-      <PageHeader title={t("sched.title")} subtitle={t("sched.subtitle")} />
+      <PageHeader title={t("sched.title")} help={t("sched.subtitle")} helpLabel={t("console.howItWorks")} />
       {error && <Alert tone="error">{error}</Alert>}
       {notice && <Alert tone="success">{notice}</Alert>}
       {!data && !error && <Spinner label={t("common.loading")} />}

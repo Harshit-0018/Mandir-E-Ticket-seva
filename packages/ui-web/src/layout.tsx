@@ -13,19 +13,54 @@ export function PageHeader({
   title,
   subtitle,
   actions,
+  help,
+  helpLabel = "How this works",
 }: {
   title: string;
   subtitle?: string;
   actions?: ReactNode;
+  /** Explanation kept out of the way behind a "How this works" toggle. */
+  help?: ReactNode;
+  helpLabel?: string;
 }) {
   return (
     <header className="flex flex-col gap-3 border-b border-border pb-5 sm:flex-row sm:items-end sm:justify-between">
       <div className="flex flex-col gap-1">
         <h1 className="text-3xl leading-tight sm:text-4xl">{title}</h1>
         {subtitle && <p className="text-text-muted">{subtitle}</p>}
+        {help && <HowItWorks label={helpLabel}>{help}</HowItWorks>}
       </div>
       {actions}
     </header>
+  );
+}
+
+/** A small "ⓘ How this works" toggle: the explanation is one tap away instead of always on screen. */
+export function HowItWorks({
+  label = "How this works",
+  children,
+  className,
+}: {
+  label?: string;
+  children: ReactNode;
+  className?: string;
+}) {
+  return (
+    <details className={`group ${className ?? ""}`}>
+      <summary className="inline-flex min-h-9 cursor-pointer list-none items-center gap-1.5 rounded-md text-sm font-medium text-text-muted hover:text-text focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none [&::-webkit-details-marker]:hidden">
+        <span
+          aria-hidden="true"
+          className="inline-flex size-5 items-center justify-center rounded-full border border-current text-xs font-semibold"
+        >
+          i
+        </span>
+        {label}
+        <span aria-hidden="true" className="text-xs transition-transform group-open:rotate-180">
+          ▾
+        </span>
+      </summary>
+      <div className="mt-1 max-w-prose text-sm text-text-muted">{children}</div>
+    </details>
   );
 }
 

@@ -1,7 +1,7 @@
 "use client";
 
 import type { MessageKey } from "@mds/i18n";
-import { Alert, Button, Card, cx } from "@mds/ui-web";
+import { Alert, Button, Card, cx, HowItWorks } from "@mds/ui-web";
 import { useState } from "react";
 import { formatClock } from "@/components/crowd-values";
 import { api } from "@/lib/api";
@@ -83,7 +83,7 @@ export function QuickCrowd({
           </a>
         )}
       </div>
-      <p className="-mt-2 text-sm text-text-muted">{t("qc.help")}</p>
+      <HowItWorks label={t("console.howItWorks")}>{t("qc.help")}</HowItWorks>
 
       <fieldset className="flex flex-col gap-2">
         <legend className="mb-2 text-sm font-semibold">{t("qc.level")}</legend>

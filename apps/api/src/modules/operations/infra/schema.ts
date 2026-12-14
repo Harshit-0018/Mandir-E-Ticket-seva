@@ -4,6 +4,7 @@
  */
 import { sql } from "drizzle-orm";
 import { check, index, integer, pgTable, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
+import { templeGates } from "../../catalog/infra/schema.js";
 import { users } from "../../identity/infra/schema.js";
 import { darshanTypes } from "../../scheduling/infra/schema.js";
 import { temples } from "../../tenancy/infra/schema.js";
@@ -94,5 +95,34 @@ export const templeEmergencies = pgTable(
     index("temple_emergencies_temple_idx").on(t.templeId, t.startedAt),
     check("temple_emergencies_end_ck", sql`(${t.endedAt} is null) = (${t.endedBy} is null)`),
     check("temple_emergencies_message_ck", sql`char_length(${t.message}) between 5 and 500`),
+  ],
+);
+
+/** Gate to office alerts (ADR-050): raised by staff at a gate, resolved by anyone on the team. */
+export const staffAlerts = pgTable(
+  "staff_alerts",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    templeId: uuid("temple_id")
+      .notNull()
+      .references(() => temples.id),
+    kind: text("kind").notNull(),
+    gateId: uuid("gate_id").references(() => templeGates.id, { onDelete: "set null" }),
+    note: text("note"),
+    raisedBy: uuid("raised_by")
+      .notNull()
+      .references(() => users.id),
+    raisedAt: ts("raised_at").notNull().defaultNow(),
+    resolvedAt: ts("resolved_at"),
+    resolvedBy: uuid("resolved_by").references(() => users.id),
+  },
+  (t) => [
+    index("staff_alerts_temple_idx").on(t.templeId, t.raisedAt),
+    check(
+      "staff_alerts_kind_ck",
+      sql`${t.kind} in ('CROWD_SURGE','MEDICAL','SECURITY','LOST_PERSON','SCANNER_PROBLEM','OTHER')`,
+    ),
+    check("staff_alerts_note_ck", sql`${t.note} is null or char_length(${t.note}) <= 300`),
+    check("staff_alerts_resolved_ck", sql`(${t.resolvedAt} is null) = (${t.resolvedBy} is null)`),
   ],
 );

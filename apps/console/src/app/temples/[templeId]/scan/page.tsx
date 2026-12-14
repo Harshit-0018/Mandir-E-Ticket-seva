@@ -6,6 +6,7 @@ import { Alert, Badge, Button, cx, PageHeader, SelectField, TextField } from "@m
 import { useParams } from "next/navigation";
 import { type FormEvent, useCallback, useEffect, useRef, useState } from "react";
 import { AppShell } from "@/components/app-shell";
+import { AlertOfficeButton } from "@/components/staff-alerts";
 import { api } from "@/lib/api";
 import { problemMessage } from "@/lib/errors";
 import { t } from "@/lib/i18n";
@@ -295,12 +296,13 @@ function Scanner() {
         aria-label={t("gate.dialog")}
         className="fixed inset-0 z-50 flex flex-col bg-background"
       >
-        <div className="flex items-center justify-between gap-2 border-b border-border px-4 py-2">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border px-4 py-2">
           <p className="truncate font-semibold">
             {t("gate.mode")}
             {gateName ? ` · ${gateName}` : ""}
           </p>
-          <div className="flex gap-2">
+          <div className="flex flex-wrap justify-end gap-2">
+            <AlertOfficeButton templeId={templeId} gateId={gateId} size="sm" />
             <Button size="sm" variant="secondary" onClick={() => setSound((v) => !v)} aria-pressed={sound}>
               {sound ? t("gate.soundOn") : t("gate.soundOff")}
             </Button>
@@ -442,10 +444,14 @@ function Scanner() {
     <>
       <PageHeader
         title={t("scan.title")}
-        subtitle={t("scan.subtitle")}
+        help={t("scan.subtitle")}
+        helpLabel={t("console.howItWorks")}
         actions={
           <div className="flex flex-col items-start gap-1 sm:items-end">
-            <Button onClick={() => void enterGateMode()}>{t("gate.mode")}</Button>
+            <div className="flex flex-wrap gap-2 sm:justify-end">
+              <Button onClick={() => void enterGateMode()}>{t("gate.mode")}</Button>
+              <AlertOfficeButton templeId={templeId} gateId={gateId} />
+            </div>
             <span className="max-w-xs text-xs text-text-muted sm:text-right">{t("gate.modeHelp")}</span>
           </div>
         }

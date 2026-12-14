@@ -97,7 +97,8 @@ function Members() {
     <>
       <PageHeader
         title={`${t("members.title")}${membership ? ` · ${membership.templeName}` : ""}`}
-        subtitle={t("members.subtitle")}
+        help={t("members.subtitle")}
+        helpLabel={t("console.howItWorks")}
       />
       {error && <Alert tone="error">{error}</Alert>}
       {notice && <Alert tone="success">{notice}</Alert>}

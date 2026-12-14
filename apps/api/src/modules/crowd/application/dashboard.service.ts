@@ -2,7 +2,12 @@ import { Inject, Injectable } from "@nestjs/common";
 import type { OpsDashboard } from "@mds/contracts";
 import { Clock } from "../../../common/clock.js";
 import { BookingService } from "../../booking/index.js";
-import { AnnouncementService, EmergencyService, PauseService } from "../../operations/index.js";
+import {
+  AnnouncementService,
+  EmergencyService,
+  PauseService,
+  StaffAlertService,
+} from "../../operations/index.js";
 import { istToday, ScheduleService } from "../../scheduling/index.js";
 import { CheckInStatsService } from "../../ticketing/index.js";
 import { AlertService } from "./alert.service.js";
@@ -21,6 +26,7 @@ export class DashboardService {
     @Inject(AlertService) private readonly alerts: AlertService,
     @Inject(EmergencyService) private readonly emergencies: EmergencyService,
     @Inject(ScheduleService) private readonly schedule: ScheduleService,
+    @Inject(StaffAlertService) private readonly staffAlerts: StaffAlertService,
   ) {}
 
   async today(templeId: string): Promise<OpsDashboard> {
@@ -38,6 +44,7 @@ export class DashboardService {
       announcements,
       alerts,
       emergency,
+      staffAlerts,
     ] = await Promise.all([
       this.bookings.dayStats(templeId, date),
       this.checkIns.admittedSince(templeId, new Date(now.getTime() - 3_600_000)),
@@ -50,6 +57,7 @@ export class DashboardService {
       this.announcements.active(templeId),
       this.alerts.active(templeId),
       this.emergencies.current(templeId),
+      this.staffAlerts.active(templeId),
     ]);
     const typeName = new Map(types.darshanTypes.map((d) => [d.id, d.nameEn]));
     const sessions = slots.items.map((s) => ({
@@ -70,6 +78,7 @@ export class DashboardService {
       admittedLastHour,
       admittedLast15m,
       sessions,
+      staffAlerts,
       crowd,
       pauses,
       announcements,

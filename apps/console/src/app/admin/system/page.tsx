@@ -167,7 +167,7 @@ function Status() {
 export default function SystemStatusPage() {
   return (
     <AppShell>
-      <PageHeader title={t("system.title")} subtitle={t("system.subtitle")} />
+      <PageHeader title={t("system.title")} help={t("system.subtitle")} helpLabel={t("console.howItWorks")} />
       <Status />
     </AppShell>
   );

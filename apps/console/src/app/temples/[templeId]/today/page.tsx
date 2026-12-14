@@ -27,12 +27,14 @@ import { CurrentCrowdList, formatClock, formatDateTime, istInputToIso } from "@/
 import { AlertsCard } from "@/components/crowd-v2";
 import { EmergencyCard } from "@/components/emergency-card";
 import { QuickCrowd } from "@/components/quick-crowd";
+import { AlertOfficeButton, StaffAlertsBanner } from "@/components/staff-alerts";
 import { api } from "@/lib/api";
 import { problemMessage } from "@/lib/errors";
 import { t } from "@/lib/i18n";
 import { useSession } from "@/lib/session";
 
-const REFRESH_MS = 30_000;
+// Gate alerts should reach the office quickly, so the page refreshes every 15 seconds.
+const REFRESH_MS = 15_000;
 
 function Tile({
   label,
@@ -266,6 +268,12 @@ function Today() {
       {!data && !error && <Spinner label={t("common.loading")} />}
       {data && (
         <>
+          <StaffAlertsBanner
+            templeId={templeId}
+            alerts={data.staffAlerts}
+            canResolve={canAck}
+            onChanged={() => void load()}
+          />
           {data.emergency && (
             <EmergencyCard
               templeId={templeId}
@@ -286,6 +294,9 @@ function Today() {
             )}
             {allows("bookings.read") && (
               <QuickLink href={`/temples/${templeId}/bookings`}>{t("ops.actionBookings")}</QuickLink>
+            )}
+            {allows("crowd.record") && !allows("bookings.pause") && (
+              <AlertOfficeButton templeId={templeId} size="sm" />
             )}
           </nav>
 

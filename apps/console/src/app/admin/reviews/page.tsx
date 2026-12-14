@@ -29,7 +29,7 @@ function Reviews() {
 
   return (
     <>
-      <PageHeader title={t("review.title")} subtitle={t("review.subtitle")} />
+      <PageHeader title={t("review.title")} help={t("review.subtitle")} helpLabel={t("console.howItWorks")} />
       {error && <Alert tone="error">{error}</Alert>}
       {!data && !error && <Spinner label={t("common.loading")} />}
       {data && data.items.length === 0 && <EmptyState>{t("review.empty")}</EmptyState>}

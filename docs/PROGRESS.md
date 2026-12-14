@@ -11,6 +11,12 @@
 ## Log
 
 
+
+### 2026-12-14 — Console: home-screen install, gate to office alerts, "How this works"
+- Installable console (PWA): manifest with PNG and maskable icons in the brand colours, opens full screen from the home screen and goes straight to the person's start page when they work at one temple; "Install on this phone" button where the browser offers it, a one-line hint on iPhones. Chrome reports no installability problems.
+- Alert the office (ADR-050): a red button in the scanner and in gate mode; pick what is happening (crowd surge, medical, security, lost person, scanner problem, other) and an optional note; the office sees it at the top of Today (refreshes every 15 seconds now, with a chime) until someone marks it as dealt with. New table `staff_alerts` (migration 0020, row-level security), audited, integration- and E2E-tested.
+- Fewer words on screen: page explanations and long help texts sit behind a small "How this works" toggle (crowd, schedule, bookings, reports, members, audit, scanner and admin pages; quick crowd, model runs, devices, simulation, alert thresholds, time windows, special dates). Warnings and safety text stay visible.
+
 ### 2026-12-14 — Console: control room, gate mode, one-tap crowd, role-based menu
 - Today is a live control room: quick actions, big tiles (people expected, entered with progress, entered in the last 15 minutes and last hour), "Happening now" and "Next session" cards, and a compact table of the coming sessions (booked against capacity, entered, status; all sessions on request). API: dashboard gains `sessions` and `admittedLast15m` (integration-tested in ticketing).
 - Scanner gate mode: full screen, screen kept awake, camera in the big view, solid result screens with large icon and words, sound and vibration per result, "Admit all N" in one tap (or fewer), back to scanning by itself after an admission. The standard scanner is unchanged.

@@ -3,20 +3,37 @@
 import { platformRolesAllow } from "@mds/contracts";
 import { Badge, Card, EmptyState, PageHeader } from "@mds/ui-web";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useEffect } from "react";
 import { AppShell } from "@/components/app-shell";
+import { InstallApp } from "@/components/install-app";
 import { t } from "@/lib/i18n";
 import { roleHome } from "@/lib/role-home";
 import { useSession } from "@/lib/session";
 
 function Home() {
   const { state } = useSession();
+  const router = useRouter();
+  const me0 = state.status === "ready" ? state.me : null;
+
+  // Opened from the home-screen icon: someone who works at one temple goes straight to their start page.
+  useEffect(() => {
+    if (!me0 || !window.location.search.includes("app=1")) return;
+    const only = me0.memberships.length === 1 ? me0.memberships[0] : undefined;
+    if (only && !platformRolesAllow(me0.platformRoles, "platform.temples.read"))
+      router.replace(roleHome(only.role, only.templeId));
+  }, [me0, router]);
+
   if (state.status !== "ready") return null;
   const me = state.me;
   const isPlatform = platformRolesAllow(me.platformRoles, "platform.temples.read");
 
   return (
     <>
-      <PageHeader title={t("home.greeting", { name: me.name ? `, ${me.name}` : "" })} />
+      <PageHeader
+        title={t("home.greeting", { name: me.name ? `, ${me.name}` : "" })}
+        actions={<InstallApp showIosHint />}
+      />
 
       <section aria-labelledby="ws" className="flex flex-col gap-3">
         <h2 id="ws" className="text-lg font-semibold">

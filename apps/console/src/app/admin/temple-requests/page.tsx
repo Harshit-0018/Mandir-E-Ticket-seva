@@ -41,7 +41,11 @@ function Requests() {
 
   return (
     <>
-      <PageHeader title={t("pilot.requests.title")} subtitle={t("pilot.requests.subtitle")} />
+      <PageHeader
+        title={t("pilot.requests.title")}
+        help={t("pilot.requests.subtitle")}
+        helpLabel={t("console.howItWorks")}
+      />
       {error && <Alert tone="error">{error}</Alert>}
       <div className="mb-4 max-w-xs">
         <SelectField

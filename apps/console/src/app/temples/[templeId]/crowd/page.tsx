@@ -9,7 +9,7 @@ import {
   templeRoleAllows,
 } from "@mds/contracts";
 import type { MessageKey } from "@mds/i18n";
-import { Alert, Button, Card, PageHeader, SelectField, Spinner, TextField } from "@mds/ui-web";
+import { Alert, Button, Card, PageHeader, SelectField, Spinner, TextField, HowItWorks } from "@mds/ui-web";
 import { useParams } from "next/navigation";
 import { type FormEvent, useCallback, useEffect, useState } from "react";
 import { AppShell } from "@/components/app-shell";
@@ -166,7 +166,7 @@ function Crowd() {
 
   return (
     <>
-      <PageHeader title={t("crowdc.title")} subtitle={t("crowd.subtitle")} />
+      <PageHeader title={t("crowdc.title")} help={t("crowd.subtitle")} helpLabel={t("console.howItWorks")} />
       {error && <Alert tone="error">{error}</Alert>}
       {notice && <Alert tone="success">{notice}</Alert>}
 
@@ -347,7 +347,7 @@ function Crowd() {
             </fieldset>
             <fieldset className="min-w-0">
               <legend className="mb-1 text-sm font-medium">{t("crowdc.alertThresholds")}</legend>
-              <p className="mb-2 text-xs text-text-muted">{t("crowdc.alertThresholdsHelp")}</p>
+              <HowItWorks label={t("console.howItWorks")}>{t("crowdc.alertThresholdsHelp")}</HowItWorks>
               <div className="grid gap-3 sm:grid-cols-3">
                 {(["yellow", "orange", "red"] as const).map((k) => (
                   <TextField
@@ -376,7 +376,7 @@ function Crowd() {
       {isDemo && canSettings && (
         <Card>
           <h2 className="text-lg font-semibold">{t("crowdc.simulate")}</h2>
-          <p className="mt-1 text-sm text-text-muted">{t("crowdc.simulateHelp")}</p>
+          <HowItWorks label={t("console.howItWorks")}>{t("crowdc.simulateHelp")}</HowItWorks>
           <Button
             variant="secondary"
             className="mt-3"

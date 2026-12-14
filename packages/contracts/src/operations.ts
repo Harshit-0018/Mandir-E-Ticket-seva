@@ -125,6 +125,46 @@ export type TempleEmergencyList = z.infer<typeof TempleEmergencyList>;
 export const PublicEmergency = z.object({ message: z.string(), startedAt: z.iso.datetime() });
 export type PublicEmergency = z.infer<typeof PublicEmergency>;
 
+/** Gate to office (ADR-050): what staff at a gate can flag for the office team. */
+export const StaffAlertKind = z.enum([
+  "CROWD_SURGE",
+  "MEDICAL",
+  "SECURITY",
+  "LOST_PERSON",
+  "SCANNER_PROBLEM",
+  "OTHER",
+]);
+export type StaffAlertKind = z.infer<typeof StaffAlertKind>;
+
+export const RaiseStaffAlertBody = z
+  .object({
+    kind: StaffAlertKind,
+    gateId: z.uuid().nullable().optional(),
+    note: z.string().trim().max(300).optional(),
+  })
+  .strict();
+export type RaiseStaffAlertBody = z.infer<typeof RaiseStaffAlertBody>;
+
+export const StaffAlert = z.object({
+  id: z.uuid(),
+  kind: StaffAlertKind,
+  gateName: z.string().nullable(),
+  note: z.string().nullable(),
+  raisedAt: z.iso.datetime(),
+  raisedBy: z.string(),
+  resolvedAt: z.iso.datetime().nullable(),
+  resolvedBy: z.string().nullable(),
+});
+export type StaffAlert = z.infer<typeof StaffAlert>;
+
+export const StaffAlertList = z.object({
+  /** Not yet resolved, newest first (only the last 12 hours). */
+  active: z.array(StaffAlert),
+  /** Resolved in the last 12 hours, newest first. */
+  recent: z.array(StaffAlert),
+});
+export type StaffAlertList = z.infer<typeof StaffAlertList>;
+
 export const TEMPLE_EMERGENCY_STARTED = "operations.emergency_started";
 export const TEMPLE_EMERGENCY_ENDED = "operations.emergency_ended";
 export const TempleEmergencyPayload = z.object({
@@ -182,6 +222,8 @@ export const OpsDashboard = z.object({
   admittedLastHour: z.number().int(),
   /** People admitted at the gates in the last 15 minutes. */
   admittedLast15m: z.number().int(),
+  /** Unresolved alerts raised by gate staff for the office. */
+  staffAlerts: z.array(StaffAlert),
   /** Today's darshan sessions in start order. */
   sessions: z.array(DashboardSession),
   crowd: CurrentCrowd,

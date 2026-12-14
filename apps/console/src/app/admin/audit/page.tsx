@@ -15,7 +15,11 @@ export default function PlatformAuditPage() {
   );
   return (
     <AppShell>
-      <PageHeader title={t("audit.platformTitle")} subtitle={t("audit.subtitle")} />
+      <PageHeader
+        title={t("audit.platformTitle")}
+        help={t("audit.subtitle")}
+        helpLabel={t("console.howItWorks")}
+      />
       <AuditTable load={load} />
     </AppShell>
   );

@@ -8,7 +8,17 @@ import {
   templeRoleAllows,
 } from "@mds/contracts";
 import type { MessageKey } from "@mds/i18n";
-import { Alert, Badge, Button, Card, PageHeader, SelectField, Spinner, TextField } from "@mds/ui-web";
+import {
+  Alert,
+  Badge,
+  Button,
+  Card,
+  PageHeader,
+  SelectField,
+  Spinner,
+  TextField,
+  HowItWorks,
+} from "@mds/ui-web";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { type FormEvent, type ReactNode, useCallback, useEffect, useState } from "react";
@@ -39,7 +49,7 @@ function Panel({ title, help, children }: { title: string; help?: string; childr
     <Card className="flex flex-col gap-4">
       <div>
         <h2 className="text-lg font-semibold">{title}</h2>
-        {help && <p className="mt-1 text-sm text-text-muted">{help}</p>}
+        {help && <HowItWorks label={t("console.howItWorks")}>{help}</HowItWorks>}
       </div>
       {children}
     </Card>
@@ -116,7 +126,7 @@ function DarshanTypeDetail() {
       >
         ← {t("sched.back")}
       </Link>
-      <PageHeader title={d.nameEn} subtitle={t("sched.subtitle")} />
+      <PageHeader title={d.nameEn} help={t("sched.subtitle")} helpLabel={t("console.howItWorks")} />
       {notice && <Alert tone="success">{notice}</Alert>}
 
       <Card className="flex flex-col gap-3">
