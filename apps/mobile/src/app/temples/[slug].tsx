@@ -4,8 +4,8 @@ import { router, useLocalSearchParams, useNavigation } from "expo-router";
 import { type ComponentRef, type ReactNode, useEffect, useRef, useState } from "react";
 import { Image, Linking, Pressable, type ScrollView, View } from "react-native";
 import { Availability } from "@/components/availability";
-import { CrowdCard } from "@/components/crowd-card";
-import { EmergencyBanner, CrowdAlerts, ForecastCard } from "@/components/crowd-outlook";
+import { CrowdStatusCard, useOutlook } from "@/components/crowd-forecast";
+import { EmergencyBanner, CrowdAlerts } from "@/components/crowd-outlook";
 import { CrowdPill } from "@/components/crowd-pill";
 import { ClockIcon, PinIcon, VeenaIcon } from "@/components/icons";
 import {
@@ -13,6 +13,7 @@ import {
   Badge,
   Body,
   Button,
+  Loading,
   Card,
   Collapsible,
   Heading,
@@ -54,12 +55,14 @@ function daysLabel(t: ReturnType<typeof useI18n>["t"], days: number[]): string {
 }
 
 export default function TempleScreen() {
-  const { slug } = useLocalSearchParams<{ slug: string }>();
+  const { slug, tab: initialTab } = useLocalSearchParams<{ slug: string; tab?: string }>();
   const { t, locale } = useI18n();
   const c = useColors();
   const [temple, setTemple] = useState<PublicTempleProfile | null>(null);
   const [state, setState] = useState<"loading" | "ok" | "missing" | "error">("loading");
-  const [tab, setTab] = useState<"about" | "book" | "crowd" | "timings" | "rules">("about");
+  const [tab, setTab] = useState<"about" | "book" | "crowd" | "timings" | "rules">(
+    initialTab === "book" || initialTab === "crowd" ? initialTab : "about",
+  );
   const navigation = useNavigation();
   const scroller = useRef<ComponentRef<typeof ScrollView>>(null);
   const tabsY = useRef(0);
@@ -300,8 +303,11 @@ export default function TempleScreen() {
       {tab === "crowd" && (
         <>
           <CrowdAlerts slug={temple.slug} />
-          <CrowdCard slug={temple.slug} />
-          <ForecastCard slug={temple.slug} />
+          <CrowdNow slug={temple.slug} />
+          <Button
+            label={t("outlook.open")}
+            onPress={() => router.push({ pathname: "/crowd/[slug]", params: { slug: temple.slug } })}
+          />
         </>
       )}
 
@@ -370,4 +376,17 @@ function QuickButton({ icon, label, onPress }: { icon: ReactNode; label: string;
       </Text>
     </Pressable>
   );
+}
+
+/** The crowd-now card on the temple's Crowd section; the full forecast is one tap away. */
+function CrowdNow({ slug }: { slug: string }) {
+  const { t } = useI18n();
+  const { data, error } = useOutlook(slug);
+  if (!data)
+    return error ? (
+      <Notice tone="error">{t("outlook.error")}</Notice>
+    ) : (
+      <Loading label={t("outlook.loading")} />
+    );
+  return <CrowdStatusCard outlook={data.outlook} savedAt={data.savedAt} />;
 }

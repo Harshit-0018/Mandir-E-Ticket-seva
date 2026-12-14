@@ -402,3 +402,20 @@ Implements ADR-024 (i18n) for the website, the DPDP rights in SECURITY_DESIGN §
 **Decision.** A `staff_alerts` table in the operations module (temple-scoped, row-level security like every temple table). Anyone with `crowd.record` (gate staff, operations officers, managers, admins) raises an alert from the scanner with a kind (CROWD_SURGE, MEDICAL, SECURITY, LOST_PERSON, SCANNER_PROBLEM, OTHER), the selected gate and an optional note (≤ 300 characters); anyone with `crowd.record` marks it as dealt with. Open alerts ride on the operations dashboard (`staffAlerts`), which the Today page polls every 15 seconds and chimes on a new one. Raising the same kind at the same gate while one is open returns the open alert (no duplicates from repeated taps). Alerts drop off the screens after 12 hours. Raising and resolving are audited. Nothing leaves the console: SMS or WhatsApp to managers would cost money and needs founder approval first.
 
 **Alternatives.** A separate staff app (rejected: the console already runs on the phone and installs to the home screen); WebSockets/server push (not needed at a 15-second poll for a handful of staff screens; can be added later via the existing live bus).
+
+
+## ADR-051 — Simple crowd outlook for devotees (ACCEPTED, engineering-owned; founder asked for it 2026-12-14)
+
+**Context.** The crowd tab showed a live panel, a 14-day forecast with four warning colours and model accuracy, and a weekday heatmap. Devotees found it too complex. The founder's redesign asks for one answer: how crowded is it now, how long is the wait, when is the best time, and what about the next seven days.
+
+**Decision.**
+1. One public read model, `GET /v1/catalog/temples/{slug}/crowd/outlook` (`CrowdOutlook` in `packages/contracts`), built by pure rules in `crowd/domain/outlook.ts` from data we already hold. No new tables and no new model.
+2. Five levels: LOW, MODERATE, HIGH, VERY_HIGH, UNKNOWN. A wait in minutes maps to a level with the temple's own thresholds (the existing `alertWaitMinutes` yellow/orange/red values, set in the console). When a report carries both a level and a wait, the more crowded one wins, so a short queue never hides a long wait.
+3. "Now" is chosen in this order: a fresh whole-temple report; else the most crowded fresh gate; else the expectation for this hour (labelled forecast, usual pattern or simulated, never as a report); else the last report marked as out of date; else UNKNOWN. Every value carries its source (OBSERVED, STAFF_REPORTED, ESTIMATED, FORECAST, HISTORICAL, SIMULATED, UNAVAILABLE), `asOf`, age and freshness. Simulated values are called simulated even when old.
+4. Waits are ranges from the data itself (a report's range, the forecast's 80% range, or the usual pattern's median to 90th percentile), rounded to 5 minutes. Nothing is invented; with no data the wait is "Not known".
+5. Today's hours: reports for hours already past, the fresh report for this hour, expectations for the rest, only within published opening hours. Seven days use the busiest expected open hour. Best time is the calmest one or two open hours left today, else tomorrow.
+6. Bookings are never used as occupancy. Low crowd is not a promise of entry; the page says so.
+7. Website and app share the same order: status, wait, advice, best time, hourly chart (reports and expectations drawn differently, with a "Now" line), seven days, booking or official link, then a collapsed "How we know this". The app caches the last outlook for offline use and shows when it was saved. Model accuracy figures are no longer shown to devotees (still in the console).
+8. "Notify me when crowd is low" is deferred: not shown until it is built.
+
+**Supersedes** the devotee-facing parts of ADR-042 (forecast panel and heatmap). The forecast job, alerts and console views are unchanged.

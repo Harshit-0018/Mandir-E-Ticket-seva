@@ -1,6 +1,6 @@
 # Progress Log
 
-**Last updated:** 2026-12-13
+**Last updated:** 2026-12-14
 
 ## Current state
 - **Implementation:** M0–M8 complete (foundation; identity, tenancy & audit; catalog & content; scheduling; booking; ticketing & check-in; crowd intelligence & operations; quality pass with Hindi website, account rights, reports and performance budgets; staging release with monitoring, security review and demo script). R2 complete: temple photos, waitlist, the Expo mobile app (devotee flows, offline passes, offline-tolerant staff scanning), Tamil as the third language, and push notifications. R3 so far: festival calendar 2026–2028, Narad ji, and crowd intelligence v2 (hourly forecasts, Green/Yellow/Orange/Red crowd alerts with push, festival-peak warnings, counter devices, model monitoring). Live on free hosting (Render + Vercel + Neon + Upstash, `docs/DEPLOY_FREE.md`).
@@ -9,6 +9,12 @@
 - **Next:** Release 1 is feature-complete. Founder: switch on the review site (`DEPLOY_REVIEW.md`), run the demo (`DEMO_SCRIPT.md`) and sign it off; native-speaker review of Hindi. R2 done. Founder: native-speaker review of Hindi and Tamil; free Expo + Firebase setup so push reaches phones (`MOBILE.md`). R3 crowd intelligence v2 done. Production hardening done (ADR-043): row-level security, nonce CSP, error reporting, nightly encrypted backups with a recovery drill, calibrated forecast ranges, saved family members. Founder: `BACKUP_PASSPHRASE` secret, optional free Sentry DSN (`BACKUP_RESTORE.md`, report). Pilot readiness done (ADR-046); Razorpay test-mode payments done (ADR-047); WhatsApp booking and Narad ji built (ADR-048) — founder: Meta WhatsApp setup (`DEPLOY_FREE.md`).
 
 ## Log
+
+### 2026-12-14 — Simple crowd forecast for devotees, phases 1–2 (ADR-051)
+- One outlook endpoint `GET /catalog/temples/{slug}/crowd/outlook`: five levels with each temple's thresholds, source and freshness on every value, best time today, today by hour, seven days.
+- Website crowd tab, directory and home cards, and the app (new crowd screen, status on the temple's Crowd tab, offline copy) redesigned around it. Old forecast panel, heatmap and live panel removed.
+- Deferred: "Notify me when crowd is low" (not shown). Not started: console Crowd Control Centre (phase 3) and Narad ji/integration (phase 4).
+- Tests: outlook unit 14, crowd integration (outlook empty/staff/stale/simulated/404), full integration 169/169, E2E crowd journeys updated.
 
 
 

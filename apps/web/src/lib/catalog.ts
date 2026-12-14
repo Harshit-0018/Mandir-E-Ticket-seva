@@ -1,6 +1,6 @@
 import type {
+  CrowdOutlook,
   CatalogFacets,
-  CurrentCrowd,
   PublicTempleProfile,
   SitemapEntries,
   TempleSearchResult,
@@ -63,13 +63,14 @@ export const getNearby = async (slug: string) =>
 export const getSitemap = async () => (await get<SitemapEntries>("sitemap", [CATALOG_TAG]))?.items ?? [];
 
 /** Current crowd for a temple card; cached for a minute, and null (nothing shown) if it cannot be loaded. */
-export async function getCurrentCrowd(slug: string): Promise<CurrentCrowd | null> {
+/** Simple crowd outlook (ADR-051), cached for a minute. */
+export async function getCrowdOutlook(slug: string): Promise<CrowdOutlook | null> {
   try {
-    const res = await fetch(`${SERVER_API_URL}/v1/catalog/temples/${slug}/crowd`, {
+    const res = await fetch(`${SERVER_API_URL}/v1/catalog/temples/${slug}/crowd/outlook`, {
       next: { revalidate: 60 },
       headers: { accept: "application/json" },
     });
-    return res.ok ? ((await res.json()) as CurrentCrowd) : null;
+    return res.ok ? ((await res.json()) as CrowdOutlook) : null;
   } catch {
     return null;
   }

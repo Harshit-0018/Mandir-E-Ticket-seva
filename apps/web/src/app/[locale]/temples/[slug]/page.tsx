@@ -8,7 +8,7 @@ import type { MessageKey, Translator } from "@mds/i18n";
 import { Alert, Badge } from "@mds/ui-web";
 import { AnnouncementsBanner } from "@/components/announcements-banner";
 import { CrowdAlerts } from "@/components/crowd-alerts";
-import { CrowdPanel } from "@/components/crowd-panel";
+import { CrowdOutlookPanel } from "@/components/crowd-outlook";
 import { DarshanAvailability } from "@/components/darshan-availability";
 import { FestivalCard } from "@/components/festival-card";
 import { TempleLiveProvider } from "@/components/temple-live";
@@ -435,7 +435,15 @@ export default async function TemplePage({ params, searchParams }: Props) {
                   )}
                 </Section>
               ))}
-            {tab === "crowd" && <CrowdPanel slug={temple.slug} bookable={bookable} />}
+            {tab === "crowd" && (
+              <CrowdOutlookPanel
+                slug={temple.slug}
+                bookable={bookable}
+                officialUrl={
+                  temple.bookingMode === "EXTERNAL_OFFICIAL" ? (d.links.officialBookingUrl ?? null) : null
+                }
+              />
+            )}
             {tab === "timings" && (
               <>
                 {d.timings.length > 0 && (

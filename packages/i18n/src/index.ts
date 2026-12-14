@@ -26,6 +26,7 @@ export { formatClock, formatDate, formatDateTime, formatRupees, formatTime, minu
  */
 export const WEBSITE_PREFIXES = [
   "web.",
+  "outlook.",
   "search.",
   "temple.",
   "day.",

@@ -2,6 +2,7 @@ import { Controller, Get, Header, Inject, Logger, Param, Query, Req, Res } from 
 import { ApiOperation, ApiProduces, ApiResponse, ApiTags } from "@nestjs/swagger";
 import {
   CrowdForecast,
+  CrowdOutlook,
   CrowdPattern,
   CurrentCrowd,
   type LiveEventType,
@@ -17,6 +18,7 @@ import { AlertService } from "../application/alert.service.js";
 import { ForecastService } from "../application/forecast.service.js";
 import { InsightsService } from "../application/insights.service.js";
 import { ObservationService } from "../application/observation.service.js";
+import { OutlookService } from "../application/outlook.service.js";
 import { PublicTempleResolver } from "../application/public-temple.resolver.js";
 
 const Slug = z
@@ -52,6 +54,7 @@ export class PublicCrowdController {
     @Inject(LiveBus) private readonly live: LiveBus,
     @Inject(AlertService) private readonly alerts: AlertService,
     @Inject(ForecastService) private readonly forecasts: ForecastService,
+    @Inject(OutlookService) private readonly outlooks: OutlookService,
   ) {}
 
   private async statusNow(templeId: string): Promise<TempleStatusNow> {
@@ -68,6 +71,17 @@ export class PublicCrowdController {
   @ApiResponse({ status: 200, standardSchema: CurrentCrowd })
   async current(@Param("slug", { schema: Slug }) slug: string): Promise<CurrentCrowd> {
     return this.observations.current(await this.temples.idOf(slug));
+  }
+
+  @Get("crowd/outlook")
+  @Header("Cache-Control", SHORT)
+  @ApiOperation({
+    summary:
+      "Simple crowd outlook (ADR-051): five-state level now with its source and freshness, waiting range, advice, best window, today by hour and the next seven days",
+  })
+  @ApiResponse({ status: 200, standardSchema: CrowdOutlook })
+  async outlook(@Param("slug", { schema: Slug }) slug: string): Promise<CrowdOutlook> {
+    return this.outlooks.outlook(await this.temples.idOf(slug));
   }
 
   @Get("crowd/pattern")

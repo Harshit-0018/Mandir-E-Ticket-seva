@@ -1,6 +1,13 @@
 import { randomUUID } from "node:crypto";
 import type { AddressInfo } from "node:net";
-import { CurrentCrowd, CrowdPattern, OpsDashboard, Recommendations, TempleStatusNow } from "@mds/contracts";
+import {
+  CrowdOutlook,
+  CurrentCrowd,
+  CrowdPattern,
+  OpsDashboard,
+  Recommendations,
+  TempleStatusNow,
+} from "@mds/contracts";
 import postgres from "postgres";
 import request from "supertest";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
@@ -250,6 +257,56 @@ describe("crowd intelligence & operations", () => {
     expect(n).toBe(3);
   });
 
+  it("gives one simple outlook: nothing invented, staff reports labelled, stale after the freshness limit (ADR-051)", async () => {
+    const { templeId, slug, admin } = await setupTemple();
+    const api = request(h.app.getHttpServer());
+    const now = new Date();
+    vi.spyOn(clock, "now").mockReturnValue(now);
+    const empty = CrowdOutlook.parse(
+      (await api.get(`/v1/catalog/temples/${slug}/crowd/outlook`).expect(200)).body,
+    );
+    expect(empty.now).toMatchObject({
+      level: "UNKNOWN",
+      source: "UNAVAILABLE",
+      wait: null,
+      freshness: "NONE",
+    });
+    expect(empty.advice).toBe("UNKNOWN");
+    expect(empty.days).toHaveLength(7);
+    expect(empty.days.every((d) => d.level === "UNKNOWN")).toBe(true);
+    expect(empty.bestWindow).toBeNull();
+
+    await admin
+      .put(`/v1/temples/${templeId}/crowd/settings`)
+      .set("origin", ORIGIN)
+      .send({ nominalThroughputPerMinute: 10, freshnessMinutes: 30, levelThresholds: null })
+      .expect(200);
+    await record(admin, templeId, { metric: "DENSITY_LEVEL", value: 3 }).expect(201);
+    await record(admin, templeId, { metric: "WAIT_MINUTES", value: 40 }).expect(201);
+    const fresh = CrowdOutlook.parse(
+      (await api.get(`/v1/catalog/temples/${slug}/crowd/outlook`).expect(200)).body,
+    );
+    expect(fresh.now).toMatchObject({
+      level: "HIGH",
+      source: "STAFF_REPORTED",
+      freshness: "FRESH",
+      zone: null,
+    });
+    expect(fresh.now.wait).not.toBeNull();
+    // This hour's bar is the report itself, marked as actual.
+    expect(fresh.today.find((h) => h.hour === fresh.hourNow)).toMatchObject({
+      kind: "ACTUAL",
+      level: "HIGH",
+    });
+
+    vi.spyOn(clock, "now").mockReturnValue(new Date(now.getTime() + 45 * 60_000));
+    const old = CrowdOutlook.parse(
+      (await api.get(`/v1/catalog/temples/${slug}/crowd/outlook`).expect(200)).body,
+    );
+    expect(old.now).toMatchObject({ level: "HIGH", freshness: "STALE", ageMinutes: 45 });
+    await api.get(`/v1/catalog/temples/no-such-temple/crowd/outlook`).expect(404);
+  });
+
   it("validates observations and enforces roles", async () => {
     const { templeId, admin, invite } = await setupTemple();
     await record(admin, templeId, { metric: "DENSITY_LEVEL", value: 7 }).expect(400);
@@ -328,6 +385,15 @@ describe("crowd intelligence & operations", () => {
     const pattern = CrowdPattern.parse(
       (await api.get(`/v1/catalog/temples/${slug}/crowd/pattern`).expect(200)).body,
     );
+    // The outlook built from it is simulated from end to end, and says so.
+    const outlook = CrowdOutlook.parse(
+      (await api.get(`/v1/catalog/temples/${slug}/crowd/outlook`).expect(200)).body,
+    );
+    expect(outlook.demo).toBe(true);
+    expect(outlook.basis).toMatchObject({ kind: "PATTERN", dataClass: "SIMULATED" });
+    expect(["SIMULATED", "UNAVAILABLE"]).toContain(outlook.now.source);
+    expect(outlook.today.filter((x) => x.dataClass).every((x) => x.dataClass === "SIMULATED")).toBe(true);
+    expect(outlook.days.filter((d) => d.level !== "UNKNOWN").length).toBeGreaterThan(0);
     expect(pattern.pattern).toMatchObject({
       dataClass: "SIMULATED",
       method: "hourly-p50-p90-v1",

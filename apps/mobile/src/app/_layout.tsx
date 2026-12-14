@@ -47,6 +47,7 @@ function Navigator() {
       <Stack.Screen name="auth" options={{ headerShown: false, animation: "none" }} />
       <Stack.Screen name="payment" options={{ headerShown: false, animation: "none" }} />
       <Stack.Screen name="best-time/[slug]" options={{ title: t("bestTime.crumb") }} />
+      <Stack.Screen name="crowd/[slug]" options={{ title: t("outlook.title") }} />
       <Stack.Screen name="bookings/[ref]" options={{ title: t("app.booking") }} />
       <Stack.Screen name="scanner" options={{ title: t("scan.title") }} />
       <Stack.Screen name="sign-in" options={{ title: t("signin.title"), presentation: "modal" }} />

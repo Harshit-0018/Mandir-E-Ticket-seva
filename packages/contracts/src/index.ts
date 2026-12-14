@@ -12,6 +12,7 @@ export * from "./booking.js";
 export * from "./ticketing.js";
 export * from "./crowd.js";
 export * from "./crowd-v2.js";
+export * from "./crowd-outlook.js";
 export * from "./operations.js";
 export * from "./reports.js";
 export * from "./system.js";

@@ -8,7 +8,7 @@ import { whenLabel } from "@/components/festival-card";
 import { HomeCrowd, type FreshCrowd } from "@/components/home-crowd";
 import { NaradIcon } from "@/components/narad-icon";
 import { SearchForm } from "@/components/search-form";
-import { CatalogUnavailableError, getCurrentCrowd, getFacets, searchTemples } from "@/lib/catalog";
+import { CatalogUnavailableError, getCrowdOutlook, getFacets, searchTemples } from "@/lib/catalog";
 import { getUpcomingFestivals, istToday } from "@/lib/festivals";
 import { HERO_PHOTO } from "@/lib/hero-photo";
 import { getI18n } from "@/lib/i18n";
@@ -36,13 +36,14 @@ async function loadHome() {
 async function freshCrowds(temples: TempleSummary[]): Promise<FreshCrowd[]> {
   const found = await Promise.all(
     temples.map(async (temple) => {
-      const crowd = await getCurrentCrowd(temple.slug);
-      const zone = crowd?.zones.find((z) => z.gateId === null);
-      const basis = zone?.wait ?? zone?.level;
-      return crowd && zone?.vigilance && basis && !basis.stale ? { temple, zone, crowd } : null;
+      const outlook = await getCrowdOutlook(temple.slug);
+      // Only a fresh report counts as "crowd now" on the home page; expectations stay on temple pages.
+      return outlook && outlook.now.freshness === "FRESH" && outlook.now.level !== "UNKNOWN"
+        ? { temple, outlook }
+        : null;
     }),
   );
-  const rank = (f: FreshCrowd) => ((f.zone.wait ?? f.zone.level)?.dataClass === "OBSERVED" ? 0 : 1);
+  const rank = (f: FreshCrowd) => (f.outlook.now.source === "SIMULATED" ? 1 : 0);
   return found.filter((x) => x !== null).sort((a, b) => rank(a) - rank(b));
 }
 
