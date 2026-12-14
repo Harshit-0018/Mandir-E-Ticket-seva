@@ -76,6 +76,14 @@ test("M1 journey: platform onboarding → invitation → temple admin manages me
   await expect(admin.getByRole("cell", { name: "temple.created" })).toBeVisible();
   await expectAccessible(admin);
 
+  // 5b. Someone who is not a member of this temple (here the platform admin) sees no data from it.
+  const templeId = /\/temples\/([0-9a-f-]{36})\//.exec(admin.url())![1]!;
+  await platform.goto(`${CONSOLE}/temples/${templeId}/today`);
+  await expect(
+    platform.getByRole("heading", { name: "You do not have access to this temple" }),
+  ).toBeVisible();
+  await expectAccessible(platform);
+
   // 6. Signing out ends the session.
   await admin.getByRole("button", { name: "Sign out" }).click();
   await expect(admin).toHaveURL(/\/sign-in/);
