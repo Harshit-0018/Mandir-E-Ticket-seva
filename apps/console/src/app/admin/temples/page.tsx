@@ -80,7 +80,11 @@ function Temples() {
 
   return (
     <>
-      <PageHeader title={t("temples.title")} subtitle={t("temples.subtitle")} />
+      <PageHeader
+        title={t("temples.title")}
+        help={t("temples.subtitle")}
+        helpLabel={t("console.howItWorks")}
+      />
       {error && <Alert tone="error">{error}</Alert>}
       {notice && <Alert tone="success">{notice}</Alert>}
 

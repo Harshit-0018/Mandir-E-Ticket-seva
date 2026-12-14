@@ -43,7 +43,7 @@ function Bookings() {
 
   return (
     <>
-      <PageHeader title={t("tbook.title")} subtitle={t("tbook.subtitle")} />
+      <PageHeader title={t("tbook.title")} help={t("tbook.subtitle")} helpLabel={t("console.howItWorks")} />
       <form onSubmit={submit} className="flex flex-wrap items-end gap-3">
         <div className="w-44">
           <TextField

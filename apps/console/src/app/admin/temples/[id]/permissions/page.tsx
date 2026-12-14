@@ -81,7 +81,8 @@ function Permissions() {
     <>
       <PageHeader
         title={t("pilot.permissionsTitle", { name: temple?.name ?? "" })}
-        subtitle={t("pilot.permissionsSubtitle")}
+        help={t("pilot.permissionsSubtitle")}
+        helpLabel={t("console.howItWorks")}
       />
       {error && <Alert tone="error">{error}</Alert>}
       {notice && <Alert tone="success">{notice}</Alert>}

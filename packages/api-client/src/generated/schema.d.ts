@@ -864,6 +864,41 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/temples/{templeId}/staff-alerts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Alerts raised by gate staff for the office: open ones and those resolved recently */
+        get: operations["OperationsController_listStaffAlerts"];
+        put?: never;
+        /** Alert the office from a gate (an open alert of the same kind and gate is returned) */
+        post: operations["OperationsController_raiseStaffAlert"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/temples/{templeId}/staff-alerts/{alertId}/resolve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Mark a gate alert as dealt with */
+        post: operations["OperationsController_resolveStaffAlert"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/temples/{templeId}/emergency": {
         parameters: {
             query?: never;
@@ -5431,6 +5466,156 @@ export interface operations {
             };
         };
     };
+    OperationsController_listStaffAlerts: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                templeId: unknown;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        active: {
+                            /** Format: uuid */
+                            id: string;
+                            /** @enum {string} */
+                            kind: "CROWD_SURGE" | "MEDICAL" | "SECURITY" | "LOST_PERSON" | "SCANNER_PROBLEM" | "OTHER";
+                            gateName: string | null;
+                            note: string | null;
+                            /** Format: date-time */
+                            raisedAt: string;
+                            raisedBy: string;
+                            /** Format: date-time */
+                            resolvedAt: string | null;
+                            resolvedBy: string | null;
+                        }[];
+                        recent: {
+                            /** Format: uuid */
+                            id: string;
+                            /** @enum {string} */
+                            kind: "CROWD_SURGE" | "MEDICAL" | "SECURITY" | "LOST_PERSON" | "SCANNER_PROBLEM" | "OTHER";
+                            gateName: string | null;
+                            note: string | null;
+                            /** Format: date-time */
+                            raisedAt: string;
+                            raisedBy: string;
+                            /** Format: date-time */
+                            resolvedAt: string | null;
+                            resolvedBy: string | null;
+                        }[];
+                    };
+                };
+            };
+            /** @description Requires temple permission crowd.read */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    OperationsController_raiseStaffAlert: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                templeId: unknown;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    kind: "CROWD_SURGE" | "MEDICAL" | "SECURITY" | "LOST_PERSON" | "SCANNER_PROBLEM" | "OTHER";
+                    /** Format: uuid */
+                    gateId?: string | null;
+                    note?: string;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        /** @enum {string} */
+                        kind: "CROWD_SURGE" | "MEDICAL" | "SECURITY" | "LOST_PERSON" | "SCANNER_PROBLEM" | "OTHER";
+                        gateName: string | null;
+                        note: string | null;
+                        /** Format: date-time */
+                        raisedAt: string;
+                        raisedBy: string;
+                        /** Format: date-time */
+                        resolvedAt: string | null;
+                        resolvedBy: string | null;
+                    };
+                };
+            };
+            /** @description Requires temple permission crowd.record */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    OperationsController_resolveStaffAlert: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                alertId: string;
+                templeId: unknown;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        /** @enum {string} */
+                        kind: "CROWD_SURGE" | "MEDICAL" | "SECURITY" | "LOST_PERSON" | "SCANNER_PROBLEM" | "OTHER";
+                        gateName: string | null;
+                        note: string | null;
+                        /** Format: date-time */
+                        raisedAt: string;
+                        raisedBy: string;
+                        /** Format: date-time */
+                        resolvedAt: string | null;
+                        resolvedBy: string | null;
+                    };
+                };
+            };
+            /** @description Requires temple permission crowd.record */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     OperationsController_listEmergencies: {
         parameters: {
             query?: never;
@@ -7051,6 +7236,20 @@ export interface operations {
                         };
                         admittedLastHour: number;
                         admittedLast15m: number;
+                        staffAlerts: {
+                            /** Format: uuid */
+                            id: string;
+                            /** @enum {string} */
+                            kind: "CROWD_SURGE" | "MEDICAL" | "SECURITY" | "LOST_PERSON" | "SCANNER_PROBLEM" | "OTHER";
+                            gateName: string | null;
+                            note: string | null;
+                            /** Format: date-time */
+                            raisedAt: string;
+                            raisedBy: string;
+                            /** Format: date-time */
+                            resolvedAt: string | null;
+                            resolvedBy: string | null;
+                        }[];
                         sessions: {
                             /** Format: uuid */
                             slotId: string;

@@ -394,3 +394,11 @@ Implements ADR-024 (i18n) for the website, the DPDP rights in SECURITY_DESIGN §
 - TRAI DLT requirements (provider summary) — https://plivo.com/docs/messaging/concepts/dlt-registration-process
 - DPDP Rules 2025 timeline — https://www.barandbench.com/view-point/meity-notifies-final-digital-personal-data-protection-rules-2025
 - WhatsApp Cloud API messages, interactive lists/buttons, media upload, webhooks and signature (checked 2026-12-13) — https://developers.facebook.com/docs/whatsapp/cloud-api ; pricing (service messages free in the customer-service window) — https://developers.facebook.com/docs/whatsapp/pricing
+
+## ADR-050 — Gate to office alerts (ACCEPTED, engineering-owned; founder asked for it 2026-12-14)
+
+**Context.** Staff at a gate see trouble first (a crowd surge, someone unwell, a lost child, a broken scanner) but the office team watching the console had no way to hear about it except a phone call.
+
+**Decision.** A `staff_alerts` table in the operations module (temple-scoped, row-level security like every temple table). Anyone with `crowd.record` (gate staff, operations officers, managers, admins) raises an alert from the scanner with a kind (CROWD_SURGE, MEDICAL, SECURITY, LOST_PERSON, SCANNER_PROBLEM, OTHER), the selected gate and an optional note (≤ 300 characters); anyone with `crowd.record` marks it as dealt with. Open alerts ride on the operations dashboard (`staffAlerts`), which the Today page polls every 15 seconds and chimes on a new one. Raising the same kind at the same gate while one is open returns the open alert (no duplicates from repeated taps). Alerts drop off the screens after 12 hours. Raising and resolving are audited. Nothing leaves the console: SMS or WhatsApp to managers would cost money and needs founder approval first.
+
+**Alternatives.** A separate staff app (rejected: the console already runs on the phone and installs to the home screen); WebSockets/server push (not needed at a 15-second poll for a handful of staff screens; can be added later via the existing live bus).

@@ -185,6 +185,21 @@ test("M6 journey: staff crowd reports reach devotees live with provenance → st
   await expect(notice).toHaveCount(0);
   await expect(availability.getByRole("link", { name: /^Book / }).first()).toBeVisible();
 
+  // 5c. Gate to office (ADR-050): raised from the scanner, shown on Today, marked as dealt with.
+  await admin.goto(`${CONSOLE}/temples/${templeId}/scan`);
+  await admin.getByRole("button", { name: "Alert the office" }).click();
+  const alertDialog = admin.getByRole("dialog", { name: "Alert the office" });
+  await alertDialog.getByRole("button", { name: "Lost person" }).click();
+  await alertDialog.getByLabel("Note (optional)").fill("Child in a red shirt near the shoe stand");
+  await alertDialog.getByRole("button", { name: "Send to the office" }).click();
+  await expect(alertDialog.getByText("Sent. The office can see it now.")).toBeVisible();
+  await admin.goto(`${CONSOLE}/temples/${templeId}/today`);
+  const gateAlerts = admin.getByRole("alert").filter({ hasText: "Alerts from the gates" });
+  await expect(gateAlerts).toContainText("Child in a red shirt near the shoe stand");
+  await expectAccessible(admin);
+  await gateAlerts.getByRole("button", { name: "Mark as dealt with" }).click();
+  await expect(gateAlerts).toHaveCount(0);
+
   // 6. Announcements: published in the console, shown on the temple page live with its importance in words.
   await admin.goto(`${CONSOLE}/temples/${templeId}/announcements`);
   await admin.getByLabel("Title").fill("North gate closed");

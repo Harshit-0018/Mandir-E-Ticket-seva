@@ -106,7 +106,11 @@ function Reports() {
 
   return (
     <>
-      <PageHeader title={t("reports.title")} subtitle={t("reports.subtitle")} />
+      <PageHeader
+        title={t("reports.title")}
+        help={t("reports.subtitle")}
+        helpLabel={t("console.howItWorks")}
+      />
       <form onSubmit={submit} className="flex flex-wrap items-end gap-3">
         <div className="w-44">
           <TextField

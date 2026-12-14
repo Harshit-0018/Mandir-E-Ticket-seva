@@ -5,6 +5,7 @@ import { Alert, Button, cx, Spinner } from "@mds/ui-web";
 import Link from "next/link";
 import { useParams, usePathname, useRouter } from "next/navigation";
 import { useState, type ReactNode } from "react";
+import { InstallApp } from "@/components/install-app";
 import { signOut } from "@/lib/auth";
 import { roleHome } from "@/lib/role-home";
 import { t } from "@/lib/i18n";
@@ -258,6 +259,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           </nav>
 
           <div className="mt-auto flex flex-col gap-3 border-t border-border px-3 pt-4 text-sm">
+            <InstallApp />
             <span className="truncate text-text-muted" title={me.email}>
               {me.email}
             </span>

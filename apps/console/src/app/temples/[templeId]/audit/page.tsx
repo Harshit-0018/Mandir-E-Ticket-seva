@@ -19,7 +19,7 @@ export default function TempleAuditPage() {
   );
   return (
     <AppShell>
-      <PageHeader title={t("audit.title")} subtitle={t("audit.subtitle")} />
+      <PageHeader title={t("audit.title")} help={t("audit.subtitle")} helpLabel={t("console.howItWorks")} />
       <AuditTable load={load} />
     </AppShell>
   );

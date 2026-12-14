@@ -11,7 +11,7 @@ import type {
   Vigilance,
 } from "@mds/contracts";
 import type { MessageKey } from "@mds/i18n";
-import { Alert, Badge, Button, Card, SelectField, Spinner, TextField } from "@mds/ui-web";
+import { Alert, Badge, Button, Card, SelectField, Spinner, TextField, HowItWorks } from "@mds/ui-web";
 import { type FormEvent, useCallback, useEffect, useState } from "react";
 import { api, API_URL } from "@/lib/api";
 import { problemMessage } from "@/lib/errors";
@@ -347,7 +347,7 @@ export function ModelRunsCard({ templeId }: { templeId: string }) {
   return (
     <Card>
       <h2 className="text-lg font-semibold">{t("crowdc.model")}</h2>
-      <p className="mt-1 text-sm text-text-muted">{t("crowdc.modelHelp")}</p>
+      <HowItWorks label={t("console.howItWorks")}>{t("crowdc.modelHelp")}</HowItWorks>
       {!runs ? (
         <Spinner label={t("common.loading")} />
       ) : runs.items.length === 0 ? (
@@ -463,7 +463,7 @@ export function CounterKeysCard({ templeId }: { templeId: string }) {
   return (
     <Card>
       <h2 className="text-lg font-semibold">{t("crowdc.devices")}</h2>
-      <p className="mt-1 text-sm text-text-muted">{t("crowdc.devicesHelp")}</p>
+      <HowItWorks label={t("console.howItWorks")}>{t("crowdc.devicesHelp")}</HowItWorks>
       {error && <Alert tone="error">{error}</Alert>}
       {fresh && (
         <div className="mt-3 rounded-md border border-warning/60 bg-warning/10 p-3" role="status">

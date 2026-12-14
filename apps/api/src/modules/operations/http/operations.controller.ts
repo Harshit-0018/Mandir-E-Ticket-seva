@@ -8,6 +8,9 @@ import {
   BookingPauseList,
   CreatePauseBody,
   EndEmergencyBody,
+  RaiseStaffAlertBody,
+  StaffAlert,
+  StaffAlertList,
   StartEmergencyBody,
   TempleEmergency,
   TempleEmergencyList,
@@ -20,6 +23,7 @@ import type { TempleScope } from "../../../common/auth/temple-scope.js";
 import { AnnouncementService } from "../application/announcement.service.js";
 import { EmergencyService } from "../application/emergency.service.js";
 import { PauseService } from "../application/pause.service.js";
+import { StaffAlertService } from "../application/staff-alert.service.js";
 
 const Uuid = z.uuid();
 
@@ -31,7 +35,47 @@ export class OperationsController {
     @Inject(PauseService) private readonly pauses: PauseService,
     @Inject(AnnouncementService) private readonly announcements: AnnouncementService,
     @Inject(EmergencyService) private readonly emergencies: EmergencyService,
+    @Inject(StaffAlertService) private readonly staffAlerts: StaffAlertService,
   ) {}
+
+  @Get("staff-alerts")
+  @RequireTemplePermission("crowd.read")
+  @ApiOperation({
+    summary: "Alerts raised by gate staff for the office: open ones and those resolved recently",
+  })
+  @ApiResponse({ status: 200, standardSchema: StaffAlertList })
+  listStaffAlerts(@CurrentTempleScope() scope: TempleScope): Promise<StaffAlertList> {
+    return this.staffAlerts.list(scope.templeId);
+  }
+
+  @Post("staff-alerts")
+  @RequireTemplePermission("crowd.record")
+  @ApiOperation({
+    summary: "Alert the office from a gate (an open alert of the same kind and gate is returned)",
+  })
+  @ApiResponse({ status: 201, standardSchema: StaffAlert })
+  raiseStaffAlert(
+    @CurrentTempleScope() scope: TempleScope,
+    @CurrentPrincipal() p: Principal,
+    @Body({ schema: RaiseStaffAlertBody }) body: RaiseStaffAlertBody,
+    @RequestId() requestId?: string,
+  ): Promise<StaffAlert> {
+    return this.staffAlerts.raise(scope.templeId, p, body, requestId);
+  }
+
+  @Post("staff-alerts/:alertId/resolve")
+  @HttpCode(200)
+  @RequireTemplePermission("crowd.record")
+  @ApiOperation({ summary: "Mark a gate alert as dealt with" })
+  @ApiResponse({ status: 200, standardSchema: StaffAlert })
+  resolveStaffAlert(
+    @CurrentTempleScope() scope: TempleScope,
+    @CurrentPrincipal() p: Principal,
+    @Param("alertId", { schema: Uuid }) alertId: string,
+    @RequestId() requestId?: string,
+  ): Promise<StaffAlert> {
+    return this.staffAlerts.resolve(scope.templeId, p, alertId, requestId);
+  }
 
   @Get("emergency")
   @RequireTemplePermission("bookings.read")
