@@ -20,6 +20,7 @@ import {
   RecordObservationBody,
   SimulateBody,
   SimulateResult,
+  CrowdOutlook,
 } from "@mds/contracts";
 import { z } from "zod";
 import { AppException } from "../../../common/app-exception.js";
@@ -27,6 +28,7 @@ import { CurrentTempleScope, RequireTemplePermission } from "../../../common/aut
 import { CurrentPrincipal, RequestId } from "../../../common/auth/decorators.js";
 import type { Principal } from "../../../common/auth/principal.js";
 import type { TempleScope } from "../../../common/auth/temple-scope.js";
+import { OutlookService } from "../application/outlook.service.js";
 import { Clock } from "../../../common/clock.js";
 import { AlertService } from "../application/alert.service.js";
 import { CounterService } from "../application/counter.service.js";
@@ -58,6 +60,7 @@ export class CrowdController {
     @Inject(ForecastService) private readonly forecasts: ForecastService,
     @Inject(AlertService) private readonly alerts: AlertService,
     @Inject(CounterService) private readonly counters: CounterService,
+    @Inject(OutlookService) private readonly outlooks: OutlookService,
   ) {}
 
   @Get("dashboard")
@@ -66,6 +69,14 @@ export class CrowdController {
   @ApiResponse({ status: 200, standardSchema: OpsDashboard })
   today(@CurrentTempleScope() scope: TempleScope): Promise<OpsDashboard> {
     return this.dashboard.today(scope.templeId);
+  }
+
+  @Get("crowd/outlook")
+  @RequireTemplePermission("crowd.read")
+  @ApiOperation({ summary: "The crowd outlook devotees see on the website and app (ADR-051)" })
+  @ApiResponse({ status: 200, standardSchema: CrowdOutlook })
+  outlook(@CurrentTempleScope() scope: TempleScope): Promise<CrowdOutlook> {
+    return this.outlooks.outlook(scope.templeId);
   }
 
   @Get("crowd/current")

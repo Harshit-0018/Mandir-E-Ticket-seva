@@ -14,6 +14,7 @@ import { useParams } from "next/navigation";
 import { type FormEvent, useCallback, useEffect, useState } from "react";
 import { AppShell } from "@/components/app-shell";
 import { ClassBadge, CurrentCrowdList, formatClock } from "@/components/crowd-values";
+import { DevoteeOutlook } from "@/components/devotee-outlook";
 import { AlertsCard, CounterKeysCard, ForecastCard, HeatTiles, ModelRunsCard } from "@/components/crowd-v2";
 import { QuickCrowd } from "@/components/quick-crowd";
 import { api } from "@/lib/api";
@@ -252,7 +253,8 @@ function Crowd() {
 
       <Card>
         <h2 className="text-lg font-semibold">{t("crowdc.current")}</h2>
-        <div className="mt-3">
+        <div className="mt-3 flex flex-col gap-3">
+          <DevoteeOutlook templeId={templeId} version={current?.generatedAt ?? ""} />
           {current ? <CurrentCrowdList crowd={current} /> : <Spinner label={t("common.loading")} />}
         </div>
       </Card>

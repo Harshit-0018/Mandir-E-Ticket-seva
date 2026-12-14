@@ -1175,7 +1175,7 @@ export const en = {
   "crowdc.model.trained": "{weeks} weeks · {points} hourly points",
   "crowdc.alertThresholds": "Waiting time for crowd alert colours (minutes)",
   "crowdc.alertThresholdsHelp":
-    "Used with the crowd level. Alerts are raised at Orange and Red; devotees booked for the day are notified.",
+    "Used with the crowd level. Alerts are raised at Orange and Red; devotees booked for the day are notified. The same three figures set what devotees see: Moderate from Yellow, High from Orange, Very high from Red.",
   "crowdc.yellow": "Yellow from",
   "crowdc.orange": "Orange from",
   "crowdc.red": "Red from",

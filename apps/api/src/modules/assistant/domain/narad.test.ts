@@ -1,6 +1,7 @@
 import {
   TempleContentDocument,
   type CrowdForecast,
+  type CrowdOutlookBrief,
   type CrowdPattern,
   type CurrentCrowd,
   type PublicCrowdAlert,
@@ -204,6 +205,57 @@ describe("compose", () => {
     const r = compose(input("is it crowded", { crowd }));
     expect(r.answer).toContain("20 to 30 minutes");
     expect(r.answer).toContain("SIMULATED");
+  });
+
+  it("gives the same whole-temple level devotees see on the website", () => {
+    const asOf = new Date(now.getTime() - 5 * 60_000).toISOString();
+    const crowd: CurrentCrowd = {
+      freshnessMinutes: 30,
+      generatedAt: now.toISOString(),
+      zones: [
+        {
+          gateId: null,
+          name: null,
+          level: {
+            value: "LOW",
+            dataClass: "ESTIMATED",
+            asOf,
+            sourceIds: [],
+            confidence: 0.9,
+            method: "queue-thresholds-v1",
+            stale: false,
+          },
+          wait: {
+            value: { min: 240, max: 240 },
+            dataClass: "OBSERVED",
+            asOf,
+            sourceIds: [],
+            confidence: 1,
+            method: "direct-observation",
+            stale: false,
+          },
+          vigilance: "RED",
+        },
+      ],
+    };
+    const outlook: CrowdOutlookBrief = {
+      now: {
+        level: "VERY_HIGH",
+        wait: { min: 240, max: 240 },
+        source: "STAFF_REPORTED",
+        dataClass: "OBSERVED",
+        asOf,
+        ageMinutes: 5,
+        freshness: "FRESH",
+        zone: null,
+      },
+      advice: "LONG_WAIT",
+      bestWindow: null,
+      demo: false,
+    };
+    const r = compose(input("is it crowded", { crowd, outlook }));
+    expect(r.answer).toContain("Crowd: very high.");
+    expect(r.answer).not.toContain("Crowd: low.");
   });
 
   it("recommends quieter hours from the historical pattern", () => {

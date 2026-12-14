@@ -8,3 +8,7 @@ onlyBuiltDependencies:
   - sharp
   - "@tailwindcss/oxide"
   - unrs-resolver
+
+# Security: patched cross-spawn for Expo CLI (GHSA command/argument injection on Windows); same major.
+overrides:
+  "cross-spawn@>=7.0.0 <7.1.2": "^7.1.2"

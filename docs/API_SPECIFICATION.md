@@ -69,6 +69,7 @@
 | GET | `/temples/{id}/darshan-types` | Darshan types & rules | public |
 | GET | `/temples/{id}/availability?darshanTypeId&date` | Slots with availability state | public |
 | GET | `/catalog/temples/{slug}/crowd/outlook` | Simple crowd outlook (ADR-051): level now with source and freshness, wait range, advice, best time, today by hour, seven days | public |
+| GET | `/temples/{id}/crowd/outlook` | The outlook devotees see (ADR-051), for staff (`crowd.read`) | crowd.read |
 | GET | `/temples/{id}/crowd/current` | Current snapshot(s) per zone, provenanced | public |
 | GET | `/temples/{id}/crowd/patterns?weeks=8` | Weekday × hour heatmap, provenanced | public |
 | GET | `/temples/{id}/recommendations?darshanTypeId&date` | Top slot suggestions with reasons | public |

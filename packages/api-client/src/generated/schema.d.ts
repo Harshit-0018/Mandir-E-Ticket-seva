@@ -1334,6 +1334,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/temples/{templeId}/crowd/outlook": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The crowd outlook devotees see on the website and app (ADR-051) */
+        get: operations["CrowdController_outlook"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/temples/{templeId}/crowd/current": {
         parameters: {
             query?: never;
@@ -7422,6 +7439,143 @@ export interface operations {
                                 whatsapp: number;
                             };
                         } | null;
+                    };
+                };
+            };
+            /** @description Requires temple permission crowd.read */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    CrowdController_outlook: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                templeId: unknown;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        timezone: "Asia/Kolkata";
+                        /** Format: date */
+                        date: string;
+                        hourNow: number;
+                        openNow: boolean | null;
+                        opensAt: string | null;
+                        now: {
+                            /** @enum {string} */
+                            level: "LOW" | "MODERATE" | "HIGH" | "VERY_HIGH" | "UNKNOWN";
+                            wait: {
+                                min: number;
+                                max: number;
+                            } | null;
+                            /** @enum {string} */
+                            source: "OBSERVED" | "STAFF_REPORTED" | "ESTIMATED" | "FORECAST" | "HISTORICAL" | "SIMULATED" | "UNAVAILABLE";
+                            /** @enum {string|null} */
+                            dataClass: "OBSERVED" | "ESTIMATED" | "HISTORICAL" | "FORECAST" | "SIMULATED" | null;
+                            /** Format: date-time */
+                            asOf: string | null;
+                            ageMinutes: number | null;
+                            /** @enum {string} */
+                            freshness: "FRESH" | "STALE" | "NONE";
+                            zone: string | null;
+                        };
+                        /** @enum {string} */
+                        advice: "GOOD_TIME" | "EXPECT_WAIT" | "GO_LATER" | "LONG_WAIT" | "CLOSED_NOW" | "CLOSED_TODAY" | "UNKNOWN";
+                        bestWindow: {
+                            /** Format: date */
+                            date: string;
+                            from: string;
+                            to: string;
+                            /** @enum {string} */
+                            level: "LOW" | "MODERATE" | "HIGH" | "VERY_HIGH" | "UNKNOWN";
+                        } | null;
+                        today: {
+                            hour: number;
+                            /** @enum {string} */
+                            level: "LOW" | "MODERATE" | "HIGH" | "VERY_HIGH" | "UNKNOWN";
+                            waitMinutes: number | null;
+                            /** @enum {string} */
+                            kind: "ACTUAL" | "EXPECTED";
+                            /** @enum {string|null} */
+                            dataClass: "OBSERVED" | "ESTIMATED" | "HISTORICAL" | "FORECAST" | "SIMULATED" | null;
+                            past: boolean;
+                        }[];
+                        days: {
+                            /** Format: date */
+                            date: string;
+                            weekday: number;
+                            /** @enum {string} */
+                            level: "LOW" | "MODERATE" | "HIGH" | "VERY_HIGH" | "UNKNOWN";
+                            closed: boolean;
+                            peakHour: number | null;
+                            calmHour: number | null;
+                            festival: {
+                                key: string;
+                                names: {
+                                    en: string;
+                                    hi: string;
+                                    ta: string;
+                                    te?: string;
+                                };
+                                templeFestival: boolean;
+                            } | null;
+                            /** @enum {string|null} */
+                            dataClass: "OBSERVED" | "ESTIMATED" | "HISTORICAL" | "FORECAST" | "SIMULATED" | null;
+                            hours: {
+                                hour: number;
+                                /** @enum {string} */
+                                level: "LOW" | "MODERATE" | "HIGH" | "VERY_HIGH" | "UNKNOWN";
+                                waitMinutes: number | null;
+                                /** @enum {string} */
+                                kind: "ACTUAL" | "EXPECTED";
+                                /** @enum {string|null} */
+                                dataClass: "OBSERVED" | "ESTIMATED" | "HISTORICAL" | "FORECAST" | "SIMULATED" | null;
+                                past: boolean;
+                            }[];
+                        }[];
+                        festivalToday: {
+                            key: string;
+                            names: {
+                                en: string;
+                                hi: string;
+                                ta: string;
+                                te?: string;
+                            };
+                            templeFestival: boolean;
+                        } | null;
+                        basis: {
+                            /** @enum {string|null} */
+                            dataClass: "OBSERVED" | "ESTIMATED" | "HISTORICAL" | "FORECAST" | "SIMULATED" | null;
+                            /** @enum {string} */
+                            kind: "FORECAST" | "PATTERN" | "NONE";
+                            /** Format: date-time */
+                            updatedAt: string | null;
+                            weeks: number | null;
+                            stale: boolean;
+                        };
+                        thresholds: {
+                            moderate: number;
+                            high: number;
+                            veryHigh: number;
+                        };
+                        freshnessMinutes: number;
+                        demo: boolean;
+                        /** Format: date-time */
+                        generatedAt: string;
                     };
                 };
             };

@@ -131,6 +131,10 @@ test("M6 journey: staff crowd reports reach devotees live with provenance → st
   await admin.getByRole("button", { name: "Record", exact: true }).click();
   await expect(now).toContainText("Very high crowd");
   await expect(now).toContainText("Reported by temple staff");
+  // Staff see the same headline in the console.
+  const seen = admin.getByTestId("devotee-outlook");
+  await expect(seen).toHaveAttribute("data-level", "VERY_HIGH");
+  await expect(seen).toContainText("Reported by temple staff");
   await expect(admin.getByRole("table", { name: "Recent reports" }).getByRole("row")).toHaveCount(4);
   await expectAccessible(admin);
 

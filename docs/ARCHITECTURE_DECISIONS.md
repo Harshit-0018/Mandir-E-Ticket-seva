@@ -419,3 +419,5 @@ Implements ADR-024 (i18n) for the website, the DPDP rights in SECURITY_DESIGN §
 8. "Notify me when crowd is low" is deferred: not shown until it is built.
 
 **Supersedes** the devotee-facing parts of ADR-042 (forecast panel and heatmap). The forecast job, alerts and console views are unchanged.
+
+**Addendum (2026-12-14, phases 3–4).** The console keeps its own crowd tools; it only shows the devotee headline from the same read model (`GET /v1/temples/{id}/crowd/outlook`, `crowd.read`). Narad ji takes its whole-temple level from the outlook too, so every platform gives the same level for the same moment.

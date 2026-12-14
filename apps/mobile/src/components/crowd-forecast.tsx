@@ -1,7 +1,7 @@
 import type { CrowdOutlook, OutlookDay, OutlookLevel } from "@mds/contracts";
 import type { MessageKey, Translator } from "@mds/i18n";
 import { useEffect, useState } from "react";
-import { View } from "react-native";
+import { AppState, View } from "react-native";
 import { Body, Card, Heading, Small, Text } from "@/components/ui";
 import { formatDate, formatDateTime, formatTime } from "@/lib/format";
 import { useI18n } from "@/lib/i18n";
@@ -87,10 +87,15 @@ export function useOutlook(slug: string): { data: Loaded | null; error: boolean 
       }
     };
     void load();
-    const timer = setInterval(load, 120_000);
+    // Staff updates reach the app within a minute, and at once when the app comes back to the front.
+    const timer = setInterval(load, 60_000);
+    const sub = AppState.addEventListener("change", (state) => {
+      if (state === "active") void load();
+    });
     return () => {
       live = false;
       clearInterval(timer);
+      sub.remove();
     };
   }, [slug]);
   return { data, error };

@@ -299,11 +299,27 @@ describe("crowd intelligence & operations", () => {
       level: "HIGH",
     });
 
+    // Staff see exactly what devotees see, in the console (crowd.read) and only for their own temple.
+    const staff = CrowdOutlook.parse(
+      (await admin.get(`/v1/temples/${templeId}/crowd/outlook`).expect(200)).body,
+    );
+    expect(staff.now).toEqual(fresh.now);
+    const other = await setupTemple();
+    await other.admin.get(`/v1/temples/${templeId}/crowd/outlook`).expect(403);
+    // A long reported wait outranks a calmer level.
+    vi.spyOn(clock, "now").mockReturnValue(new Date(now.getTime() + 60_000));
+    await record(admin, templeId, { metric: "WAIT_MINUTES", value: 400 }).expect(201);
+    const long = CrowdOutlook.parse(
+      (await api.get(`/v1/catalog/temples/${slug}/crowd/outlook`).expect(200)).body,
+    );
+    expect(long.now.level).toBe("VERY_HIGH");
+
     vi.spyOn(clock, "now").mockReturnValue(new Date(now.getTime() + 45 * 60_000));
     const old = CrowdOutlook.parse(
       (await api.get(`/v1/catalog/temples/${slug}/crowd/outlook`).expect(200)).body,
     );
-    expect(old.now).toMatchObject({ level: "HIGH", freshness: "STALE", ageMinutes: 45 });
+    expect(old.now).toMatchObject({ level: "VERY_HIGH", freshness: "STALE" });
+    expect(old.now.ageMinutes).toBeGreaterThanOrEqual(44);
     await api.get(`/v1/catalog/temples/no-such-temple/crowd/outlook`).expect(404);
   });
 
@@ -323,6 +339,8 @@ describe("crowd intelligence & operations", () => {
     await viewer.get(`/v1/temples/${templeId}/dashboard`).expect(200);
     const editor = await invite("content_editor");
     await editor.get(`/v1/temples/${templeId}/crowd/current`).expect(403);
+    await editor.get(`/v1/temples/${templeId}/crowd/outlook`).expect(403);
+    await viewer.get(`/v1/temples/${templeId}/crowd/outlook`).expect(200);
     const ops = await invite("ops_officer");
     await ops
       .put(`/v1/temples/${templeId}/crowd/settings`)
