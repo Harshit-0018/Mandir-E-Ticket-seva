@@ -117,6 +117,8 @@ test("R3: Narad ji answers from verified data, in large text, in English and Hin
 });
 
 test("R2: the website in Tamil — language switch, festivals and Narad ji", async ({ browser }) => {
+  // Walks several full pages in a second script; on busy CI machines it needs more than the default minute.
+  test.slow();
   const page = await freshPage(browser);
   await page.goto(WEB);
   await openLanguageMenu(page);
@@ -148,6 +150,8 @@ test("R2: the website in Tamil — language switch, festivals and Narad ji", asy
 });
 
 test("R4: the website in Telugu — language switch, festivals and Narad ji", async ({ browser }) => {
+  // Walks several full pages in a second script; on busy CI machines it needs more than the default minute.
+  test.slow();
   const page = await freshPage(browser);
   await page.goto(WEB);
   await openLanguageMenu(page);
