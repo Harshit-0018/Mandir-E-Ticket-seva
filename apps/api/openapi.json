@@ -16688,6 +16688,571 @@
         ]
       }
     },
+    "/v1/temples/{templeId}/crowd/outlook": {
+      "get": {
+        "operationId": "CrowdController_outlook",
+        "parameters": [
+          {
+            "name": "templeId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "timezone": {
+                      "type": "string",
+                      "enum": [
+                        "Asia/Kolkata"
+                      ]
+                    },
+                    "date": {
+                      "type": "string",
+                      "format": "date",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                    },
+                    "hourNow": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 23
+                    },
+                    "openNow": {
+                      "nullable": true,
+                      "type": "boolean"
+                    },
+                    "opensAt": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "now": {
+                      "type": "object",
+                      "properties": {
+                        "level": {
+                          "type": "string",
+                          "enum": [
+                            "LOW",
+                            "MODERATE",
+                            "HIGH",
+                            "VERY_HIGH",
+                            "UNKNOWN"
+                          ]
+                        },
+                        "wait": {
+                          "nullable": true,
+                          "type": "object",
+                          "properties": {
+                            "min": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 9007199254740991
+                            },
+                            "max": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 9007199254740991
+                            }
+                          },
+                          "required": [
+                            "min",
+                            "max"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "source": {
+                          "type": "string",
+                          "enum": [
+                            "OBSERVED",
+                            "STAFF_REPORTED",
+                            "ESTIMATED",
+                            "FORECAST",
+                            "HISTORICAL",
+                            "SIMULATED",
+                            "UNAVAILABLE"
+                          ]
+                        },
+                        "dataClass": {
+                          "nullable": true,
+                          "type": "string",
+                          "enum": [
+                            "OBSERVED",
+                            "ESTIMATED",
+                            "HISTORICAL",
+                            "FORECAST",
+                            "SIMULATED"
+                          ]
+                        },
+                        "asOf": {
+                          "nullable": true,
+                          "type": "string",
+                          "format": "date-time",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                        },
+                        "ageMinutes": {
+                          "nullable": true,
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "freshness": {
+                          "type": "string",
+                          "enum": [
+                            "FRESH",
+                            "STALE",
+                            "NONE"
+                          ]
+                        },
+                        "zone": {
+                          "nullable": true,
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "level",
+                        "wait",
+                        "source",
+                        "dataClass",
+                        "asOf",
+                        "ageMinutes",
+                        "freshness",
+                        "zone"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "advice": {
+                      "type": "string",
+                      "enum": [
+                        "GOOD_TIME",
+                        "EXPECT_WAIT",
+                        "GO_LATER",
+                        "LONG_WAIT",
+                        "CLOSED_NOW",
+                        "CLOSED_TODAY",
+                        "UNKNOWN"
+                      ]
+                    },
+                    "bestWindow": {
+                      "nullable": true,
+                      "type": "object",
+                      "properties": {
+                        "date": {
+                          "type": "string",
+                          "format": "date",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                        },
+                        "from": {
+                          "type": "string"
+                        },
+                        "to": {
+                          "type": "string"
+                        },
+                        "level": {
+                          "type": "string",
+                          "enum": [
+                            "LOW",
+                            "MODERATE",
+                            "HIGH",
+                            "VERY_HIGH",
+                            "UNKNOWN"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "date",
+                        "from",
+                        "to",
+                        "level"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "today": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "hour": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 23
+                          },
+                          "level": {
+                            "type": "string",
+                            "enum": [
+                              "LOW",
+                              "MODERATE",
+                              "HIGH",
+                              "VERY_HIGH",
+                              "UNKNOWN"
+                            ]
+                          },
+                          "waitMinutes": {
+                            "nullable": true,
+                            "type": "number",
+                            "minimum": 0
+                          },
+                          "kind": {
+                            "type": "string",
+                            "enum": [
+                              "ACTUAL",
+                              "EXPECTED"
+                            ]
+                          },
+                          "dataClass": {
+                            "nullable": true,
+                            "type": "string",
+                            "enum": [
+                              "OBSERVED",
+                              "ESTIMATED",
+                              "HISTORICAL",
+                              "FORECAST",
+                              "SIMULATED"
+                            ]
+                          },
+                          "past": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "hour",
+                          "level",
+                          "waitMinutes",
+                          "kind",
+                          "dataClass",
+                          "past"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "days": {
+                      "minItems": 7,
+                      "maxItems": 7,
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "date": {
+                            "type": "string",
+                            "format": "date",
+                            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                          },
+                          "weekday": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 6
+                          },
+                          "level": {
+                            "type": "string",
+                            "enum": [
+                              "LOW",
+                              "MODERATE",
+                              "HIGH",
+                              "VERY_HIGH",
+                              "UNKNOWN"
+                            ]
+                          },
+                          "closed": {
+                            "type": "boolean"
+                          },
+                          "peakHour": {
+                            "nullable": true,
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 23
+                          },
+                          "calmHour": {
+                            "nullable": true,
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 23
+                          },
+                          "festival": {
+                            "nullable": true,
+                            "type": "object",
+                            "properties": {
+                              "key": {
+                                "type": "string"
+                              },
+                              "names": {
+                                "type": "object",
+                                "properties": {
+                                  "en": {
+                                    "type": "string"
+                                  },
+                                  "hi": {
+                                    "type": "string"
+                                  },
+                                  "ta": {
+                                    "type": "string"
+                                  },
+                                  "te": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "en",
+                                  "hi",
+                                  "ta"
+                                ],
+                                "additionalProperties": false
+                              },
+                              "templeFestival": {
+                                "type": "boolean"
+                              }
+                            },
+                            "required": [
+                              "key",
+                              "names",
+                              "templeFestival"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "dataClass": {
+                            "nullable": true,
+                            "type": "string",
+                            "enum": [
+                              "OBSERVED",
+                              "ESTIMATED",
+                              "HISTORICAL",
+                              "FORECAST",
+                              "SIMULATED"
+                            ]
+                          },
+                          "hours": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "hour": {
+                                  "type": "integer",
+                                  "minimum": 0,
+                                  "maximum": 23
+                                },
+                                "level": {
+                                  "type": "string",
+                                  "enum": [
+                                    "LOW",
+                                    "MODERATE",
+                                    "HIGH",
+                                    "VERY_HIGH",
+                                    "UNKNOWN"
+                                  ]
+                                },
+                                "waitMinutes": {
+                                  "nullable": true,
+                                  "type": "number",
+                                  "minimum": 0
+                                },
+                                "kind": {
+                                  "type": "string",
+                                  "enum": [
+                                    "ACTUAL",
+                                    "EXPECTED"
+                                  ]
+                                },
+                                "dataClass": {
+                                  "nullable": true,
+                                  "type": "string",
+                                  "enum": [
+                                    "OBSERVED",
+                                    "ESTIMATED",
+                                    "HISTORICAL",
+                                    "FORECAST",
+                                    "SIMULATED"
+                                  ]
+                                },
+                                "past": {
+                                  "type": "boolean"
+                                }
+                              },
+                              "required": [
+                                "hour",
+                                "level",
+                                "waitMinutes",
+                                "kind",
+                                "dataClass",
+                                "past"
+                              ],
+                              "additionalProperties": false
+                            }
+                          }
+                        },
+                        "required": [
+                          "date",
+                          "weekday",
+                          "level",
+                          "closed",
+                          "peakHour",
+                          "calmHour",
+                          "festival",
+                          "dataClass",
+                          "hours"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "festivalToday": {
+                      "nullable": true,
+                      "type": "object",
+                      "properties": {
+                        "key": {
+                          "type": "string"
+                        },
+                        "names": {
+                          "type": "object",
+                          "properties": {
+                            "en": {
+                              "type": "string"
+                            },
+                            "hi": {
+                              "type": "string"
+                            },
+                            "ta": {
+                              "type": "string"
+                            },
+                            "te": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "en",
+                            "hi",
+                            "ta"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "templeFestival": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "key",
+                        "names",
+                        "templeFestival"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "basis": {
+                      "type": "object",
+                      "properties": {
+                        "dataClass": {
+                          "nullable": true,
+                          "type": "string",
+                          "enum": [
+                            "OBSERVED",
+                            "ESTIMATED",
+                            "HISTORICAL",
+                            "FORECAST",
+                            "SIMULATED"
+                          ]
+                        },
+                        "kind": {
+                          "type": "string",
+                          "enum": [
+                            "FORECAST",
+                            "PATTERN",
+                            "NONE"
+                          ]
+                        },
+                        "updatedAt": {
+                          "nullable": true,
+                          "type": "string",
+                          "format": "date-time",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                        },
+                        "weeks": {
+                          "nullable": true,
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        "stale": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "dataClass",
+                        "kind",
+                        "updatedAt",
+                        "weeks",
+                        "stale"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "thresholds": {
+                      "type": "object",
+                      "properties": {
+                        "moderate": {
+                          "type": "number"
+                        },
+                        "high": {
+                          "type": "number"
+                        },
+                        "veryHigh": {
+                          "type": "number"
+                        }
+                      },
+                      "required": [
+                        "moderate",
+                        "high",
+                        "veryHigh"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "freshnessMinutes": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "demo": {
+                      "type": "boolean"
+                    },
+                    "generatedAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                    }
+                  },
+                  "required": [
+                    "timezone",
+                    "date",
+                    "hourNow",
+                    "openNow",
+                    "opensAt",
+                    "now",
+                    "advice",
+                    "bestWindow",
+                    "today",
+                    "days",
+                    "festivalToday",
+                    "basis",
+                    "thresholds",
+                    "freshnessMinutes",
+                    "demo",
+                    "generatedAt"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Requires temple permission crowd.read"
+          }
+        },
+        "summary": "The crowd outlook devotees see on the website and app (ADR-051)",
+        "tags": [
+          "crowd"
+        ]
+      }
+    },
     "/v1/temples/{templeId}/crowd/current": {
       "get": {
         "operationId": "CrowdController_current",

@@ -3,6 +3,7 @@ import type {
   BookingMode,
   ContentSection,
   CrowdForecast,
+  CrowdOutlookBrief,
   CrowdPattern,
   CurrentCrowd,
   Festival,
@@ -61,6 +62,8 @@ export interface ComposeInput {
   nowMs: number;
   temple: TempleFacts | null;
   crowd: CurrentCrowd | null;
+  /** The devotee-facing outlook (ADR-051): its level for the whole temple wins, so Narad ji agrees with the website. */
+  outlook?: CrowdOutlookBrief | null;
   pattern: CrowdPattern | null;
   /** Stored forecast (R3); preferred over the pattern for "best time" when it covers the day. */
   forecast?: CrowdForecast | null;
@@ -201,7 +204,12 @@ function templeAnswer(
       let notice = false;
       for (const z of zones.slice(0, 4)) {
         const parts: string[] = [];
-        if (z.level) parts.push(P.crowdLevel(P.levels[z.level.value] ?? z.level.value));
+        const o = input.outlook?.now;
+        const level =
+          z.gateId === null && o && o.zone === null && o.freshness !== "NONE" && o.level !== "UNKNOWN"
+            ? o.level
+            : z.level?.value;
+        if (level) parts.push(P.crowdLevel(P.levels[level] ?? level));
         if (z.wait) parts.push(P.crowdWait(z.wait.value.min, z.wait.value.max));
         const p = z.wait ?? z.level!;
         const ago = P.minutesAgo(Math.max(0, Math.round((input.nowMs - Date.parse(p.asOf)) / 60_000)));

@@ -10,6 +10,12 @@
 
 ## Log
 
+### 2026-12-14 — Simple crowd forecast, phases 3–4: console compatibility and integration (ADR-051)
+- Console kept as it is (forecast grid, observations, quick update, alerts, model runs). Added only: "What devotees see now" now opens with the exact headline devotees get (`GET /temples/{id}/crowd/outlook`, `crowd.read`), refreshed after each staff update; alert-threshold help says the same figures set devotee levels.
+- Narad ji's whole-temple crowd level now comes from the same outlook, so website, app, console and Narad ji agree. The app refreshes the outlook every minute and when it returns to the front.
+- Security: staff endpoint permission and tenant checks tested; Expo CLI's `cross-spawn` pinned to a patched 7.x (no critical/high advisories left; 6 moderate and 1 low remain in build tooling).
+- Tests: unit (all packages, incl. Narad consistency), integration 169/169, E2E 67 passed (M8 fails locally only: Wikimedia blocked), builds for web, console, API and Android/iOS bundles, Python checks.
+
 ### 2026-12-14 — Simple crowd forecast for devotees, phases 1–2 (ADR-051)
 - One outlook endpoint `GET /catalog/temples/{slug}/crowd/outlook`: five levels with each temple's thresholds, source and freshness on every value, best time today, today by hour, seven days.
 - Website crowd tab, directory and home cards, and the app (new crowd screen, status on the temple's Crowd tab, offline copy) redesigned around it. Old forecast panel, heatmap and live panel removed.
