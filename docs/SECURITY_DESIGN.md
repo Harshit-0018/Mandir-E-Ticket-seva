@@ -61,3 +61,6 @@ DPDP Rules were notified on 13–14 Nov 2025 with phased commencement; most data
 - Encrypted backups; restore drills.
 - Audit log append-only; admin access to production data requires break-glass procedure (logged).
 - Incident response contacts & runbooks in `docs/runbooks/` (Stage 12).
+
+## Access matrix test (Dec 2026)
+`apps/api/src/modules/tenancy/access-matrix.int-test.ts` reads every `/v1/temples/{templeId}/…` route and its required permission from `apps/api/openapi.json` and checks that (1) an administrator of another temple gets 403 on all of them and (2) gate staff, viewers, content editors and operations officers get 403 exactly where `templeRoleAllows` says no. New endpoints are covered automatically. The console mirrors this with a page check (another temple, or a page outside the role, shows an explanation instead of the page); the API remains the enforcement point, with row-level security underneath (ADR-043).

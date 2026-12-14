@@ -36,6 +36,17 @@ import { useSession } from "@/lib/session";
 // Gate alerts should reach the office quickly, so the page refreshes every 15 seconds.
 const REFRESH_MS = 15_000;
 
+/** "2026-12-14" → "Monday, 14 December 2026" (the temple's own date, in Indian time). */
+function formatDay(date: string): string {
+  return new Intl.DateTimeFormat("en-IN", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    timeZone: "Asia/Kolkata",
+  }).format(new Date(`${date}T12:00:00+05:30`));
+}
+
 function Tile({
   label,
   value,
@@ -255,7 +266,7 @@ function Today() {
         title={t("ops.title")}
         subtitle={
           data
-            ? `${data.date} · ${t("ops.updated", { time: formatClock(new Date().toISOString()) })} · ${t("ops.live")}`
+            ? `${formatDay(data.date)} · ${t("ops.updated", { time: formatClock(new Date().toISOString()) })} · ${t("ops.live")}`
             : undefined
         }
         actions={

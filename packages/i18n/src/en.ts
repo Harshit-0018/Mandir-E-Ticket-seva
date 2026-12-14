@@ -1091,6 +1091,16 @@ export const en = {
   "nav.groupManage": "Manage",
   "nav.groupInsights": "Records",
   "nav.yourRole": "Your role: {role}",
+  "nav.resize": "Resize the menu",
+  "nav.resizeHint": "Drag to resize the menu. Double-click to reset.",
+  "access.templeTitle": "You do not have access to this temple",
+  "access.temple":
+    "Your account is not a member of this temple's console, so its information is not shown. If you should have access, ask that temple's administrator to invite you.",
+  "access.roleTitle": "This page is not part of your role",
+  "access.role":
+    "Your role here is {role}. This page is for other members of the temple team. Ask your temple administrator if you need it.",
+  "access.goStart": "Go to my start page",
+  "access.goHome": "Go to the home page",
   "ann.emptyTitle": "No announcements yet",
   "ann.emptyHelp":
     "Use announcements for gate changes, timing changes or festival notices. They appear on the temple's page and in the app.",
