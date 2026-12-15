@@ -727,7 +727,8 @@ export const en = {
   "app.show": "Show",
   "app.openOnWebsite": "Open this temple on the website",
   "app.openOnWebsiteHint": "Opens the full temple page, with sources and facilities, in your browser",
-  "app.slowStart": "Still loading. If the app has not been used for a while, the server can take up to a minute to start.",
+  "app.slowStart":
+    "Still loading. If the app has not been used for a while, the server can take up to a minute to start.",
   "app.offlineBookings": "You are offline. Showing the upcoming bookings saved on this phone.",
   "app.offlinePass":
     "You are offline. This pass was saved on your phone and works at the gate without internet.",
