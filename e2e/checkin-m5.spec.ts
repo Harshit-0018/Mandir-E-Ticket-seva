@@ -1,4 +1,5 @@
 import { execFileSync } from "node:child_process";
+import { readFileSync } from "node:fs";
 import { randomUUID } from "node:crypto";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -216,6 +217,30 @@ test("M5 journey: devotee's QR pass is scanned by camera at the gate → partial
     await setup.request.get(`${API}/v1/temples/${templeId}/bookings?date=${booking.slot.localDate}`)
   ).json();
   expect(list.totals).toMatchObject({ confirmedPax: 2, admitted: 2 });
+
+  // 8. The console's booking list: summary, status filter, details panel and a CSV export without names.
+  await setup.goto(`${CONSOLE}/temples/${templeId}/bookings`);
+  await setup.getByLabel("Date", { exact: true }).fill(booking.slot.localDate);
+  const summary = setup.getByLabel("Summary for this date");
+  await expect(summary.locator("div", { hasText: "People entered" })).toHaveText(/People entered\s*2$/);
+  await expect(summary.locator("div", { hasText: "Confirmed" })).toHaveText(/Confirmed\s*1$/);
+  await setup.getByRole("button", { name: /^Cancelled/ }).click();
+  await expect(setup.getByText("No bookings match")).toBeVisible();
+  await setup.getByRole("button", { name: /^All/ }).click();
+  await setup.getByRole("button", { name: `Open booking ${ref}` }).click();
+  const panel = setup.getByRole("dialog", { name: ref });
+  await expect(panel).toContainText("2 of 2 people entered");
+  await expect(panel).toContainText("Gopal Iyer");
+  await expectAccessible(setup);
+  await setup.keyboard.press("Escape");
+  await expect(panel).toHaveCount(0);
+  const [download] = await Promise.all([
+    setup.waitForEvent("download"),
+    setup.getByRole("button", { name: "Export CSV" }).click(),
+  ]);
+  const csv = readFileSync((await download.path())!, "utf8");
+  expect(csv).toContain(ref);
+  expect(csv).not.toContain("Meera");
 
   expect(pageErrors).toEqual([]);
 });

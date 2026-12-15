@@ -1,13 +1,15 @@
 "use client";
 
 import { platformRolesAllow, templeRoleAllows } from "@mds/contracts";
-import { Alert, Button, cx, Spinner } from "@mds/ui-web";
+import { Alert, cx, Spinner } from "@mds/ui-web";
 import Link from "next/link";
 import { useParams, usePathname, useRouter } from "next/navigation";
 import { type KeyboardEvent, type PointerEvent, useEffect, useRef, useState, type ReactNode } from "react";
 import { AccessDenied } from "@/components/access-denied";
 import { InstallApp } from "@/components/install-app";
 import { signOut } from "@/lib/auth";
+import { type ConsoleTheme } from "@/lib/console-theme";
+import { applyCollapsed, applySidebarWidth, applyTheme, currentTheme, SIDEBAR } from "@/lib/shell-prefs";
 import { pageAllowed, roleHome } from "@/lib/role-home";
 import { t } from "@/lib/i18n";
 import { useRequiredMe, useSession } from "@/lib/session";
@@ -50,22 +52,26 @@ function NavIcon({ name }: { name: string }) {
   );
 }
 
-function NavLink({ href, icon, children }: { href: string; icon: string; children: ReactNode }) {
+function NavLink({ href, icon, children }: { href: string; icon: string; children: string }) {
   const pathname = usePathname();
-  const active = pathname === href;
+  const active = pathname === href || (href !== "/" && pathname.startsWith(`${href}/`));
   return (
     <Link
       href={href}
       aria-current={active ? "page" : undefined}
+      title={children}
       className={cx(
-        "relative flex min-h-10 items-center gap-3 rounded-md px-3 text-[0.94rem] font-medium transition-colors",
+        "group relative flex min-h-10 items-center gap-3 rounded-md px-3 text-[0.94rem] font-medium transition-colors",
+        "lg:collapsed:justify-center lg:collapsed:px-0",
         active
-          ? "bg-surface text-primary shadow-sm before:absolute before:inset-y-2 before:left-0 before:w-1 before:rounded-full before:bg-primary"
+          ? "bg-primary/12 text-text before:absolute before:inset-y-2 before:left-0 before:w-[3px] before:rounded-full before:bg-primary"
           : "text-text-muted hover:bg-surface hover:text-text",
       )}
     >
-      <NavIcon name={icon} />
-      <span className="truncate">{children}</span>
+      <span className={cx(active ? "text-primary" : "text-text-muted group-hover:text-text")}>
+        <NavIcon name={icon} />
+      </span>
+      <span className="truncate lg:collapsed:sr-only">{children}</span>
     </Link>
   );
 }
@@ -77,9 +83,9 @@ function NavGroup({ title, children }: { title: string; children: ReactNode }) {
     <div role="group" aria-labelledby={id} className="flex flex-col gap-0.5">
       <p
         id={id}
-        className="flex items-center gap-2 px-3 pb-1.5 text-xs font-bold tracking-[0.14em] text-primary uppercase"
+        className="flex items-center gap-2 px-3 pb-1.5 text-[0.7rem] font-bold tracking-[0.14em] text-primary uppercase lg:collapsed:px-2"
       >
-        {title}
+        <span className="lg:collapsed:sr-only">{title}</span>
         <span aria-hidden="true" className="h-px flex-1 bg-primary/25" />
       </p>
       {children}
@@ -250,88 +256,120 @@ export function AppShell({ children }: { children: ReactNode }) {
         ? "role"
         : null;
 
-  const signOutButton = (
-    <Button
-      variant="secondary"
-      size="sm"
-      onClick={async () => {
-        await signOut();
-        await refresh();
-        router.replace("/sign-in");
-      }}
-    >
-      {t("common.signOut")}
-    </Button>
+  const doSignOut = async () => {
+    await signOut();
+    await refresh();
+    router.replace("/sign-in");
+  };
+  const initial = (me.name || me.email).charAt(0).toUpperCase();
+
+  const brand = (
+    <Link href="/" className="flex min-w-0 items-center gap-2.5">
+      <Mark />
+      <span className="flex min-w-0 flex-col leading-tight lg:collapsed:sr-only">
+        <span className="font-serif text-base font-semibold whitespace-nowrap">
+          {t("common.productName")}
+        </span>
+        <span className="text-[0.66rem] font-semibold tracking-[0.14em] text-text-muted uppercase">
+          {t("common.console")}
+        </span>
+      </span>
+    </Link>
   );
 
   return (
-    <div
-      className="min-h-dvh lg:grid lg:grid-cols-[var(--sidebar-w)_minmax(0,1fr)]"
-      style={{ ["--sidebar-w" as string]: `${width.value}px` }}
-    >
-      {/* Small screens: a bar with the name and a menu button. */}
-      <header className="sticky top-0 z-30 flex items-center justify-between gap-3 border-b border-border bg-background px-4 py-3 lg:hidden">
-        <Link href="/" className="flex items-center gap-2.5">
-          <Mark />
-          <span className="flex flex-col leading-tight">
-            <span className="font-serif text-lg whitespace-nowrap">{t("common.productName")}</span>
-            <span className="text-[0.7rem] font-semibold tracking-[0.12em] text-text-muted uppercase">
-              {t("common.console")}
-            </span>
-          </span>
-        </Link>
-        <button
-          type="button"
-          aria-expanded={menuOpen}
-          aria-controls="console-nav"
-          onClick={() => {
-            setOpenedAt(pathname);
-            setMenuOpen((o) => !o);
-          }}
-          className="inline-flex min-h-11 items-center gap-2 rounded-md border border-border px-3 text-sm font-semibold hover:border-text/40"
-        >
-          <svg
-            aria-hidden="true"
-            width="18"
-            height="18"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.8"
+    <div className="min-h-dvh lg:grid lg:grid-cols-[var(--sidebar-w,272px)_minmax(0,1fr)] lg:collapsed:grid-cols-[4.25rem_minmax(0,1fr)]">
+      <a
+        href="#main"
+        className="sr-only z-50 rounded-md bg-primary px-4 py-2 font-semibold text-on-primary focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
+      >
+        {t("nav.skip")}
+      </a>
+      {/* Phones and tablets: a bar with the name, the theme switch and a menu button. */}
+      <header className="sticky top-0 z-30 flex items-center justify-between gap-3 border-b border-border bg-sidebar/95 px-4 py-2.5 backdrop-blur lg:hidden">
+        {brand}
+        <div className="flex items-center gap-1.5">
+          <ThemeToggle compact />
+          <button
+            type="button"
+            aria-expanded={menuOpen}
+            aria-controls="console-nav"
+            onClick={() => {
+              setOpenedAt(pathname);
+              setMenuOpen((o) => !o);
+            }}
+            className="inline-flex min-h-11 items-center gap-2 rounded-md border border-border px-3 text-sm font-semibold hover:bg-surface"
           >
-            {menuOpen ? <path d="M6 6l12 12M18 6L6 18" /> : <path d="M4 7h16M4 12h16M4 17h16" />}
-          </svg>
-          {t("nav.menu")}
-        </button>
+            <svg
+              aria-hidden="true"
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+            >
+              <path d="M4 7h16M4 12h16M4 17h16" />
+            </svg>
+            {t("nav.menu")}
+          </button>
+        </div>
       </header>
 
-      {/* Sidebar on large screens; the same panel opens from the menu button on small ones. */}
-      <div className="relative lg:border-r lg:border-border lg:bg-surface-muted">
+      {/* Small screens: the menu slides over the page, with a backdrop that closes it. */}
+      {menuOpen && (
+        <div
+          aria-hidden="true"
+          className="animate-fade fixed inset-0 z-40 bg-black/50 lg:hidden"
+          onClick={() => setMenuOpen(false)}
+        />
+      )}
+
+      <div className="relative lg:border-r lg:border-border lg:bg-sidebar">
         <ResizeHandle width={width} />
         <aside
           id="console-nav"
+          aria-label={t("nav.menuLabel")}
+          onKeyDown={(e) => {
+            if (e.key === "Escape" && menuOpen) setMenuOpen(false);
+          }}
           className={cx(
-            "flex-col gap-6 border-border bg-surface-muted px-3 py-5 lg:sticky lg:top-0 lg:flex lg:h-dvh lg:overflow-y-auto",
-            menuOpen ? "flex border-b" : "hidden",
+            "flex-col gap-5 bg-sidebar px-3 py-4 lg:sticky lg:top-0 lg:flex lg:h-dvh lg:overflow-y-auto lg:collapsed:px-2",
+            menuOpen
+              ? "animate-drawer fixed inset-y-0 left-0 z-50 flex w-[min(20rem,86vw)] overflow-y-auto border-r border-border shadow-2xl lg:static lg:w-auto lg:animate-none lg:shadow-none"
+              : "hidden",
           )}
         >
-          <Link href="/" className="hidden items-center gap-2.5 px-3 lg:flex">
-            <Mark />
-            <span className="flex flex-col leading-tight">
-              <span className="font-serif text-lg whitespace-nowrap">{t("common.productName")}</span>
-              <span className="text-[0.7rem] font-semibold tracking-[0.12em] text-text-muted uppercase">
-                {t("common.console")}
-              </span>
-            </span>
-          </Link>
+          <div className="flex items-center justify-between gap-2 px-1 lg:collapsed:flex-col lg:collapsed:px-0">
+            {brand}
+            <CollapseButton />
+            <button
+              type="button"
+              onClick={() => setMenuOpen(false)}
+              aria-label={t("nav.close")}
+              className="inline-flex size-10 items-center justify-center rounded-md text-text-muted hover:bg-surface hover:text-text lg:hidden"
+            >
+              <svg
+                aria-hidden="true"
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+              >
+                <path d="M6 6l12 12M18 6L6 18" />
+              </svg>
+            </button>
+          </div>
 
-          {me.memberships.length > 0 && (
-            <label className="flex flex-col gap-1.5 px-3 text-sm">
-              <span className="text-[0.7rem] font-semibold tracking-[0.12em] text-text-muted uppercase">
+          {me.memberships.length > 1 && (
+            <label className="flex flex-col gap-1.5 px-1 text-sm lg:collapsed:hidden">
+              <span className="text-[0.66rem] font-semibold tracking-[0.14em] text-text-muted uppercase">
                 {t("nav.switchTemple")}
               </span>
               <select
-                className="min-h-11 w-full rounded-md border border-border bg-surface px-2 text-sm font-medium"
+                className="min-h-10 w-full rounded-md border border-border bg-surface px-2 text-sm font-medium"
                 value={current?.templeId ?? ""}
                 onChange={(e) => {
                   const m = me.memberships.find((x) => x.templeId === e.target.value);
@@ -356,12 +394,26 @@ export function AppShell({ children }: { children: ReactNode }) {
             </div>
             {current && (
               <div className="flex flex-col gap-4">
-                <div className="mx-1 flex flex-col gap-1.5 rounded-lg border border-border bg-surface px-3 py-2.5">
+                <div className="mx-1 flex flex-col gap-1.5 rounded-lg border border-border bg-surface px-3 py-2.5 lg:collapsed:hidden">
                   <p className="leading-snug font-semibold">{current.templeName}</p>
-                  <p className="self-start rounded-full bg-primary/10 px-2 py-0.5 text-xs font-semibold text-primary">
-                    {t("nav.yourRole", { role: t(`role.${current.role}`) })}
-                  </p>
+                  <div className="flex flex-wrap gap-1.5">
+                    <span className="rounded-full bg-primary/12 px-2 py-0.5 text-xs font-semibold text-primary">
+                      {t("nav.yourRole", { role: t(`role.${current.role}`) })}
+                    </span>
+                    {current.bookingMode === "DEMO" && (
+                      <span className="rounded-full border border-warning/50 px-2 py-0.5 text-xs font-semibold text-warning">
+                        {t("home.demoShort")}
+                      </span>
+                    )}
+                  </div>
                 </div>
+                <span
+                  aria-hidden="true"
+                  title={current.templeName}
+                  className="mx-auto hidden size-9 items-center justify-center rounded-md border border-border bg-surface font-serif font-semibold text-primary lg:collapsed:flex"
+                >
+                  {current.templeName.charAt(0)}
+                </span>
                 {todayLinks && <NavGroup title={t("nav.groupToday")}>{todayLinks}</NavGroup>}
                 {manageLinks && <NavGroup title={t("nav.groupManage")}>{manageLinks}</NavGroup>}
                 {recordLinks && <NavGroup title={t("nav.groupInsights")}>{recordLinks}</NavGroup>}
@@ -370,59 +422,160 @@ export function AppShell({ children }: { children: ReactNode }) {
             {platformLinks && <NavGroup title={t("nav.platform")}>{platformLinks}</NavGroup>}
           </nav>
 
-          <div className="mt-auto flex flex-col gap-3 border-t border-border px-3 pt-4 text-sm">
-            <InstallApp />
-            <div className="flex min-w-0 items-center gap-2.5">
+          <div className="mt-auto flex flex-col gap-3 border-t border-border px-1 pt-4 text-sm">
+            <div className="lg:collapsed:hidden">
+              <InstallApp />
+            </div>
+            <div className="hidden lg:block">
+              <ThemeToggle />
+            </div>
+            <div className="flex min-w-0 items-center gap-2.5 lg:collapsed:flex-col">
               <span
                 aria-hidden="true"
+                title={me.name || me.email}
                 className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-semibold text-on-primary"
               >
-                {(me.name || me.email).charAt(0).toUpperCase()}
+                {initial}
               </span>
-              <span className="flex min-w-0 flex-col">
+              <span className="flex min-w-0 flex-1 flex-col lg:collapsed:hidden">
                 {me.name && <span className="truncate font-semibold">{me.name}</span>}
                 <span className="truncate text-xs text-text-muted" title={me.email}>
                   {me.email}
                 </span>
               </span>
+              <button
+                type="button"
+                onClick={() => void doSignOut()}
+                aria-label={t("common.signOut")}
+                title={t("common.signOut")}
+                className="inline-flex size-9 shrink-0 items-center justify-center rounded-md text-text-muted hover:bg-surface hover:text-danger"
+              >
+                <svg
+                  aria-hidden="true"
+                  width="17"
+                  height="17"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <path d="M14 4h5v16h-5M10 8l-4 4 4 4M6 12h10" />
+                </svg>
+              </button>
             </div>
-            <div>{signOutButton}</div>
           </div>
         </aside>
       </div>
 
-      <main className="mx-auto flex w-full max-w-7xl min-w-0 flex-col gap-6 px-4 py-8 sm:px-6 lg:px-10 lg:py-10">
+      <main
+        id="main"
+        tabIndex={-1}
+        className="mx-auto flex w-full max-w-[100rem] min-w-0 flex-col gap-6 px-4 py-6 sm:px-6 lg:px-8 lg:py-8 2xl:px-10"
+      >
         {denied ? <AccessDenied kind={denied} role={current?.role} templeId={templeId} /> : children}
       </main>
     </div>
   );
 }
 
-const SIDEBAR = { min: 224, max: 440, initial: 272, key: "mds.sidebarWidth" };
-
 type Width = { value: number; set: (w: number) => void; reset: () => void };
 
-/** Sidebar width chosen by dragging, kept in this browser. */
+/** Sidebar width chosen by dragging, kept in this browser (the server reads it for the first paint). */
 function useSidebarWidth(): Width {
-  const [value, setValue] = useState(SIDEBAR.initial);
+  const [value, setValue] = useState<number>(SIDEBAR.initial);
   useEffect(() => {
-    try {
-      const saved = Number(localStorage.getItem(SIDEBAR.key));
-      if (saved >= SIDEBAR.min && saved <= SIDEBAR.max) setValue(saved);
-    } catch {
-      /* storage unavailable */
-    }
+    const v = parseInt(getComputedStyle(document.documentElement).getPropertyValue("--sidebar-w"), 10);
+    if (v >= SIDEBAR.min && v <= SIDEBAR.max) setValue(v);
   }, []);
   const set = (w: number) => {
     const v = Math.round(Math.min(SIDEBAR.max, Math.max(SIDEBAR.min, w)));
     setValue(v);
-    try {
-      localStorage.setItem(SIDEBAR.key, String(v));
-    } catch {
-      /* storage unavailable */
-    }
+    applySidebarWidth(v);
   };
   return { value, set, reset: () => set(SIDEBAR.initial) };
+}
+
+/** Folds the desktop menu down to icons, or opens it again. */
+function CollapseButton() {
+  const [collapsed, setCollapsed] = useState(false);
+  useEffect(() => {
+    setCollapsed(document.documentElement.dataset.sidebar === "collapsed");
+  }, []);
+  const toggle = () => {
+    applyCollapsed(!collapsed);
+    setCollapsed(!collapsed);
+  };
+  return (
+    <button
+      type="button"
+      onClick={toggle}
+      aria-label={collapsed ? t("nav.expand") : t("nav.collapse")}
+      title={collapsed ? t("nav.expand") : t("nav.collapse")}
+      aria-pressed={collapsed}
+      className="hidden size-9 shrink-0 items-center justify-center rounded-md text-text-muted hover:bg-surface hover:text-text lg:inline-flex"
+    >
+      <svg
+        aria-hidden="true"
+        width="18"
+        height="18"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.7"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
+        <path d="M4 5h16v14H4zM9 5v14" />
+        <path d={collapsed ? "M13 10l2 2-2 2" : "M16 10l-2 2 2 2"} />
+      </svg>
+    </button>
+  );
+}
+
+/** Dark (the default) or warm ivory light theme, remembered in this browser. */
+export function ThemeToggle({ compact = false }: { compact?: boolean }) {
+  const [theme, setTheme] = useState<ConsoleTheme>("dark");
+  useEffect(() => setTheme(currentTheme()), []);
+  const next: ConsoleTheme = theme === "dark" ? "light" : "dark";
+  const label = next === "light" ? t("ctheme.toLight") : t("ctheme.toDark");
+  const icon =
+    next === "light"
+      ? "M12 4V2M12 22v-2M4 12H2M22 12h-2M5.6 5.6 4.2 4.2M19.8 19.8l-1.4-1.4M5.6 18.4l-1.4 1.4M19.8 4.2l-1.4 1.4M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8z"
+      : "M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z";
+  return (
+    <button
+      type="button"
+      onClick={() => {
+        applyTheme(next);
+        setTheme(next);
+      }}
+      aria-label={label}
+      title={label}
+      className={cx(
+        "inline-flex min-h-9 items-center gap-2 rounded-md text-sm font-medium text-text-muted hover:bg-surface hover:text-text",
+        compact
+          ? "size-11 justify-center border border-border"
+          : "w-full px-2 lg:collapsed:justify-center lg:collapsed:px-0",
+      )}
+    >
+      <svg
+        aria-hidden="true"
+        width="17"
+        height="17"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.7"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
+        <path d={icon} />
+      </svg>
+      {!compact && <span className="lg:collapsed:sr-only">{label}</span>}
+    </button>
+  );
 }
 
 /** The sidebar's right edge: drag it (or focus it and use the arrow keys) to make the menu wider or narrower. */
@@ -465,7 +618,7 @@ function ResizeHandle({ width }: { width: Width }) {
       onPointerCancel={onUp}
       onDoubleClick={width.reset}
       onKeyDown={onKey}
-      className="group absolute inset-y-0 -right-1.5 z-40 hidden w-3 cursor-col-resize touch-none focus-visible:outline-none lg:block"
+      className="group absolute inset-y-0 -right-1.5 z-40 hidden w-3 cursor-col-resize touch-none focus-visible:outline-none lg:block lg:collapsed:hidden"
     >
       <span
         aria-hidden="true"

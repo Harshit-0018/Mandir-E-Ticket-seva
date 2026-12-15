@@ -1,6 +1,6 @@
 # Design System (v2 — "Heritage")
 
-**Status:** v2 chosen by the founder on 2026-12-10 from the Varanasi-sunset homepage reference. Implemented across the whole product in four parts (PRs #51, #55, #56, #57): website, mobile app and temple/platform console. Light theme re-sampled from the reference (warm peach-cream) on 2026-12-10; light/dark/match-device switch on the website.
+**Status:** v2 chosen by the founder on 2026-12-10 from the Varanasi-sunset homepage reference. Implemented across the whole product in four parts (PRs #51, #55, #56, #57): website, mobile app and temple/platform console. Light theme re-sampled from the reference (warm peach-cream) on 2026-12-10; light/dark/match-device switch on the website. Console themes (ADR-057, 2026-12-15): warm charcoal dark (default) and warm ivory light, defined in `apps/console/src/lib/console-theme.ts` on top of the shared tokens; they change only neutrals and the accent (salmon #E5A595 on dark, terracotta #9C3D2D on ivory) and add a `sidebar` shade, keeping provenance, crowd-level and alert colours shared.
 **Last updated:** 2026-12-12
 
 ## v2 at a glance
