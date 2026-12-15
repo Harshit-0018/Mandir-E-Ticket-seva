@@ -8,7 +8,7 @@ import {
   RECOMMENDATION_METHOD,
   type Recommendations,
 } from "@mds/contracts";
-import { and, eq, gte, isNotNull, lte } from "drizzle-orm";
+import { and, eq, gte, isNotNull, lte, sql } from "drizzle-orm";
 import { Clock } from "../../../common/clock.js";
 import { DRIZZLE, type Database } from "../../../infra/database/database.module.js";
 import { AvailabilityService } from "../../scheduling/index.js";
@@ -60,6 +60,9 @@ export class InsightsService {
         samples.map((r) => ({ asOf: r.asOf, wait: (r.waitMin! + r.waitMax!) / 2, sourceIds: r.sourceIds })),
         new Set(simulated.map((r) => r.id)),
       );
+      // Two recomputes for the same temple (the sweep and a seed run, say) take turns, so the second
+      // never inserts rows the first has just written.
+      await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${`crowd-stats:${templeId}`}))`);
       await tx.delete(crowdHourlyStats).where(eq(crowdHourlyStats.templeId, templeId));
       if (cells.length) {
         await tx.insert(crowdHourlyStats).values(
