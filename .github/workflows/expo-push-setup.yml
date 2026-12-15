@@ -17,6 +17,8 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version-file: .nvmrc
+          # The script needs plain Node only; without this, setup-node looks for pnpm to cache.
+          package-manager-cache: false
       - name: Connect Expo to Firebase
         env:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
