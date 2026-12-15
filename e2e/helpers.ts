@@ -39,6 +39,8 @@ export async function signInViaUi(page: Page, email: string) {
 }
 
 export async function expectAccessible(page: Page) {
+  // Next.js streams page metadata, so the <title> can arrive a moment after the content; scan once it is there.
+  await page.waitForFunction(() => document.title.trim().length > 0, undefined, { timeout: 10_000 });
   const results = await new AxeBuilder({ page }).withTags(WCAG).analyze();
   expect(results.violations.map((v) => `${v.id}: ${v.nodes[0]?.target}`)).toEqual([]);
 }
