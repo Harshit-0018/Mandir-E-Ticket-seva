@@ -42,3 +42,4 @@ yarn-error.*
 dist-web/
 dist-native/
 .claude/
+google-services.json

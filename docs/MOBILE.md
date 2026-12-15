@@ -27,15 +27,15 @@ tokens and English/Hindi text as the website (ADR-005, ADR-036).
   Expo project id; never on the web.
 
 ## Switch on push notifications (founder, free, about 20 minutes)
-1. **Expo:** sign up at expo.dev (free) → *Create a project* named `mandir-darshan-seva` → copy its
-   **Project ID** and send it to Claude (it is not a secret). Claude adds it to `app.json`.
+1. **Expo:** project `mandir-darshan-seva` created; its Project ID is in `app.json` (`extra.eas.projectId`).
 2. **Firebase (Android delivery, free):** console.firebase.google.com → *Add project* → *Add app → Android*,
    package `com.mandirdarshanseva.app` → download **google-services.json**.
-3. In expo.dev → your project → **Environment variables** → add a **file** variable named
-   `GOOGLE_SERVICES_JSON` (environments *preview* and *production*, visibility *secret*) → upload that file.
+3. GitHub → repository → *Settings → Secrets and variables → Actions* → new secret `GOOGLE_SERVICES_JSON` with the
+   file's whole text. The "Android test app (APK)" workflow writes it into the build (never committed). For EAS
+   builds instead, add a **file** environment variable `GOOGLE_SERVICES_JSON` in expo.dev.
 4. Firebase → ⚙ *Project settings* → *Service accounts* → **Generate new private key** → in expo.dev → project →
    **Credentials → Android → FCM V1 service account key** → upload it. Never paste these files into chat.
-5. Build the app (step below). Install it, sign in, *Account → Turn on notifications*, book a demo darshan:
+5. Run the "Android test app (APK)" workflow (or an EAS build). Install it, sign in, *Account → Turn on notifications*, book a demo darshan:
    the notification arrives in a few seconds.
 iPhone notifications need the paid Apple Developer account — waits for founder approval.
 
