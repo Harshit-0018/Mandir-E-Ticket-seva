@@ -7,7 +7,8 @@ import { TenancyService } from "../modules/tenancy/index.js";
 import { temples } from "../modules/tenancy/infra/schema.js";
 import { mediaFor } from "./real-temple-photos.js";
 import { ALL_REAL_TEMPLES } from "./more-temples.js";
-import { TEMPLE_TRANSLATIONS, type TranslatedLocale } from "./temple-translations/index.js";
+import { isDeepStrictEqual } from "node:util";
+import { REVIEWED_LOCALES, TEMPLE_TRANSLATIONS, type TranslatedLocale } from "./temple-translations/index.js";
 
 /**
  * Publishes the real temples (the founder-verified 15, then the team-researched batch in more-temples.ts)
@@ -79,10 +80,17 @@ function withTranslations(
   const added: TranslatedLocale[] = [];
   for (const locale of Object.keys(TEMPLE_TRANSLATIONS) as TranslatedLocale[]) {
     const translated = TEMPLE_TRANSLATIONS[locale][slug];
-    if (!translated || out[locale]) continue;
-    out[locale] = translated;
-    outStatus[locale] = "MACHINE";
-    added.push(locale);
+    if (!translated) continue;
+    const reviewed = REVIEWED_LOCALES.includes(locale);
+    if (!out[locale]) {
+      out[locale] = translated;
+      outStatus[locale] = reviewed ? "REVIEWED" : "MACHINE";
+      added.push(locale);
+    } else if (reviewed && outStatus[locale] === "MACHINE" && isDeepStrictEqual(out[locale], translated)) {
+      // Native speakers checked exactly this text: mark it reviewed. Edited text is left for the console.
+      outStatus[locale] = "REVIEWED";
+      added.push(locale);
+    }
   }
   return { texts: out, translationStatus: outStatus, added };
 }
@@ -104,7 +112,7 @@ async function addMissingTranslations(
   const submitted = await content.submit(templeId, actor);
   await content.review(submitted.working!.id, actor, {
     decision: "approve",
-    comment: `Added machine translations (${added.join(", ")}) of the English texts, marked for native-speaker review (15 Dec 2026)`,
+    comment: `Translations updated (${added.join(", ")}): machine translations added; Tamil and Telugu marked as checked by native speakers (founder, 15 Dec 2026)`,
   });
   return added;
 }

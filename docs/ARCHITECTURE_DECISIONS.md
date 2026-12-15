@@ -437,3 +437,5 @@ _Numbering note (2026-12-15): first recorded as a second "ADR-050" by mistake; r
 
 **Consequences.** Facts are unchanged from the English, but wording may be awkward or wrong until reviewed; the note makes that visible. Native-speaker review is on the founder's list.
 
+**Update (2026-12-15).** The founder confirmed native-speaker review of the Tamil and Telugu translations; they are now `REVIEWED`. Hindi is still `MACHINE`.
+

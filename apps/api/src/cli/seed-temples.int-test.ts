@@ -107,8 +107,10 @@ describe("verified real temples seed", () => {
     expect(hi.textsLocale).toBe("hi");
     expect(hi.textsMachineTranslated).toBe(true);
     expect(hi.content.texts.hi?.name).toBe("श्री वेंकटेश्वर स्वामी मंदिर, तिरुमला");
-    expect(hi.content.translationStatus).toEqual({ hi: "MACHINE", ta: "MACHINE", te: "MACHINE" });
-    expect((await get("te")).content.texts.te?.name).toBe("శ్రీ వేంకటేశ్వర స్వామి ఆలయం, తిరుమల");
+    expect(hi.content.translationStatus).toEqual({ hi: "MACHINE", ta: "REVIEWED", te: "REVIEWED" });
+    const te = await get("te");
+    expect(te.textsMachineTranslated).toBe(false);
+    expect(te.content.texts.te?.name).toBe("శ్రీ వేంకటేశ్వర స్వామి ఆలయం, తిరుమల");
     const en = await get("en");
     expect(en.textsLocale).toBe("en");
     expect(en.textsMachineTranslated).toBe(false);
@@ -134,7 +136,26 @@ describe("verified real temples seed", () => {
     const after = await get("hi");
     expect(after.content.texts.hi?.name).toBe("श्री वेंकटेश्वर स्वामी मंदिर (जाँचा गया)");
     expect(after.textsMachineTranslated).toBe(false);
-    expect(after.content.translationStatus).toEqual({ hi: "REVIEWED", ta: "MACHINE", te: "MACHINE" });
+    expect(after.content.translationStatus).toEqual({ hi: "REVIEWED", ta: "REVIEWED", te: "REVIEWED" });
+    expect(await seedRealTemples(h.app, actor)).toEqual([]);
+
+    // A temple published before the review (Tamil/Telugu still MACHINE, text unchanged) is marked checked;
+    // a translation someone has since edited is left alone.
+    const kashi = "kashi-vishwanath-temple-varanasi";
+    const k = PublicTempleProfile.parse((await api.get(`/v1/catalog/temples/${kashi}`).expect(200)).body);
+    const kDoc = (await content.getState(k.id)).published!.document as Record<string, unknown> & {
+      texts: Record<string, Record<string, unknown>>;
+    };
+    await content.saveDraft(k.id, actor, {
+      ...kDoc,
+      texts: { ...kDoc.texts, te: { ...kDoc.texts.te, visitingTips: "మార్చిన వచనం" } },
+      translationStatus: { hi: "MACHINE", ta: "MACHINE", te: "MACHINE" },
+    });
+    const sub2 = await content.submit(k.id, actor);
+    await content.review(sub2.working!.id, actor, { decision: "approve" });
+    expect(await seedRealTemples(h.app, actor)).toEqual([`${kashi} (ta)`]);
+    const k2 = PublicTempleProfile.parse((await api.get(`/v1/catalog/temples/${kashi}`).expect(200)).body);
+    expect(k2.content.translationStatus).toEqual({ hi: "MACHINE", ta: "REVIEWED", te: "MACHINE" });
     expect(await seedRealTemples(h.app, actor)).toEqual([]);
   });
 

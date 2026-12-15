@@ -11,3 +11,9 @@ export const TEMPLE_TRANSLATIONS: Record<TranslatedLocale, Record<string, Temple
   ta: TA,
   te: TE,
 };
+
+/**
+ * Languages whose temple translations native speakers have checked (founder, 15 Dec 2026: Tamil and Telugu
+ * reviewed). Their text here is published as REVIEWED; Hindi stays MACHINE until it is checked.
+ */
+export const REVIEWED_LOCALES: readonly TranslatedLocale[] = ["ta", "te"];
