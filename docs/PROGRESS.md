@@ -10,6 +10,9 @@
 
 ## Log
 
+### 2026-12-15 — Tamil and Telugu temple translations checked
+- Founder confirmed that native speakers of Tamil and Telugu checked the temple translations. They are now published as `REVIEWED` (no machine-translation note); the next deploy marks the existing ones through a reviewed content revision, but only where the text is unchanged. Hindi stays `MACHINE` until reviewed. Seed integration test updated (new, promoted and edited cases).
+
 ### 2026-12-15 — Temple texts in Hindi, Tamil and Telugu (ADR-053); security fixes; docs housekeeping
 - All 33 real temples now have Hindi, Tamil and Telugu texts (name, description, about, rules, dress code, accessibility, tips), machine-translated by Claude from the English. They are marked `MACHINE` until a native speaker checks them: the website and app show a note with a link to the English, and the console has "Checked by a native speaker" to clear it. Added through the normal content workflow on the next deploy (`db:seed:temples`); text written or checked by people is never replaced. Search and lists use the page language, and names are searchable in all four scripts. Demo temples stay English.
 - Security: dependency overrides for minimatch (Expo fingerprint, Sentry bundler) and esbuild (drizzle-kit's loader); `pnpm audit --prod` down from 7 to 3 moderate, all css-what under react-native-svg (fix needs an ESM-only major that breaks css-select; it only parses the app's own SVGs). drizzle-kit, Expo export/prebuild and fingerprint checked with the new versions.
