@@ -8,6 +8,7 @@ import { AppShell } from "@/components/app-shell";
 import { api } from "@/lib/api";
 import { problemMessage } from "@/lib/errors";
 import { t } from "@/lib/i18n";
+import { systemHealthy } from "@/lib/system-health";
 
 const clock = new Intl.DateTimeFormat("en-IN", {
   timeZone: "Asia/Kolkata",
@@ -48,8 +49,7 @@ function Status() {
     keyof SystemStatus["checks"],
     SystemStatus["checks"]["database"],
   ][];
-  const healthy =
-    checks.every(([, c]) => c.ok) && data.jobs.every((j) => j.status !== "LATE") && data.outbox.failed === 0;
+  const healthy = systemHealthy(data);
 
   return (
     <div className="flex flex-col gap-6">

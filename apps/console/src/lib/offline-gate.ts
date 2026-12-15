@@ -1,6 +1,7 @@
 "use client";
 
 import type { OfflinePack } from "@mds/contracts";
+import { needsTomorrow } from "./late-gate";
 import type { QueuedAdmission, SyncProblem } from "@mds/pass-check";
 import { api } from "@/lib/api";
 
@@ -34,14 +35,27 @@ export const queued = () => read<QueuedAdmission[]>(QUEUE) ?? [];
 export const problems = () => read<SyncProblem[]>(PROBLEMS) ?? [];
 export const clearProblems = () => write(PROBLEMS, []);
 
-/** Saves today's list for this temple. Returns null when there is no network. */
+/** Saves today's list for this temple (with early tomorrow late at night). Returns null without network. */
 export async function downloadPack(templeId: string): Promise<OfflinePack | null> {
   try {
-    const { data } = await api.GET("/v1/temples/{templeId}/check-ins/offline-pack", {
-      params: { path: { templeId } },
-    });
-    if (data) write(packKey(templeId), data);
-    return data ?? null;
+    const get = (date?: string) =>
+      api.GET("/v1/temples/{templeId}/check-ins/offline-pack", {
+        params: { path: { templeId }, ...(date ? { query: { date } } : {}) },
+      });
+    const { data } = await get();
+    if (!data) return null;
+    let pack = data;
+    if (needsTomorrow()) {
+      const next = new Date(`${data.date}T12:00:00Z`);
+      next.setUTCDate(next.getUTCDate() + 1);
+      const { data: more } = await get(next.toISOString().slice(0, 10));
+      if (more) {
+        const refs = new Set(data.bookings.map((b) => b.ref));
+        pack = { ...data, bookings: [...data.bookings, ...more.bookings.filter((b) => !refs.has(b.ref))] };
+      }
+    }
+    write(packKey(templeId), pack);
+    return pack;
   } catch {
     return null;
   }

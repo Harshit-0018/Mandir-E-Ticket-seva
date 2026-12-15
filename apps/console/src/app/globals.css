@@ -17,6 +17,14 @@
 @import "@mds/design-tokens/theme.css";
 @source "../../../../packages/ui-web/src";
 
+/* The console's own sidebar shade (ADR-057); the palettes come from src/lib/console-theme.ts. */
+/* `collapsed:` styles apply while the menu is folded down to icons (desktop only). */
+@custom-variant collapsed (&:where([data-sidebar="collapsed"] *));
+
+@theme inline {
+  --color-sidebar: var(--mds-color-sidebar);
+}
+
 @layer base {
   html {
     font-family: var(--mds-font-sans);
@@ -36,8 +44,26 @@
     letter-spacing: -0.01em;
     text-wrap: balance;
   }
-  :root {
-    color-scheme: light dark;
+  body {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  /* Thin, quiet scrollbars that follow the theme. */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--mds-color-border) transparent;
+  }
+  ::selection {
+    background: color-mix(in srgb, var(--mds-color-primary) 30%, transparent);
+  }
+  /* Native controls (date pickers, selects) take the page's colours. */
+  input,
+  select,
+  textarea {
+    color-scheme: inherit;
+  }
+  select {
+    background-color: var(--mds-color-surface);
   }
   /* Tables: tabular figures so columns of numbers line up. */
   table {
@@ -56,6 +82,7 @@
   }
   tbody tr {
     border-top: 1px solid var(--mds-color-border);
+    transition: background-color var(--mds-motion-fast) ease;
   }
   tbody tr:hover {
     background: color-mix(in srgb, var(--mds-color-surface-muted) 60%, transparent);
@@ -64,4 +91,34 @@
     outline: 3px solid var(--mds-color-focus-ring);
     outline-offset: 2px;
   }
+}
+
+@layer components {
+  /* Cards lift slightly off the page; the dark theme relies on shade rather than shadow. */
+  section.rounded-lg.border.bg-surface {
+    box-shadow: 0 1px 2px rgb(30 20 10 / 0.04);
+  }
+  [data-theme="dark"] section.rounded-lg.border.bg-surface {
+    box-shadow: none;
+  }
+}
+
+@keyframes drawer-in {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+.animate-drawer {
+  animation: drawer-in var(--mds-motion-base) var(--mds-motion-easing);
+}
+.animate-fade {
+  animation: fade-in var(--mds-motion-base) ease;
 }

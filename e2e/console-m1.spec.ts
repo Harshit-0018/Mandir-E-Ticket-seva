@@ -77,6 +77,22 @@ test("M1 journey: platform onboarding → invitation → temple admin manages me
   await expectAccessible(admin);
 
   // 5b. Someone who is not a member of this temple (here the platform admin) sees no data from it.
+  // 5a. Display preferences: the ivory light theme and the folded menu are remembered after a reload.
+  const html = admin.locator("html");
+  await expect(html).toHaveAttribute("data-theme", "dark");
+  await admin.getByRole("button", { name: "Light theme" }).click();
+  await expect(html).toHaveAttribute("data-theme", "light");
+  await admin.getByRole("button", { name: "Collapse menu" }).click();
+  await expect(html).toHaveAttribute("data-sidebar", "collapsed");
+  await admin.reload();
+  await expect(html).toHaveAttribute("data-theme", "light");
+  await expect(html).toHaveAttribute("data-sidebar", "collapsed");
+  await expectAccessible(admin);
+  await admin.getByRole("button", { name: "Expand menu" }).click();
+  await admin.getByRole("button", { name: "Dark theme" }).click();
+  await expect(html).toHaveAttribute("data-sidebar", "expanded");
+  await expect(html).toHaveAttribute("data-theme", "dark");
+
   const templeId = /\/temples\/([0-9a-f-]{36})\//.exec(admin.url())![1]!;
   await platform.goto(`${CONSOLE}/temples/${templeId}/today`);
   await expect(

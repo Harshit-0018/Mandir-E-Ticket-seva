@@ -139,12 +139,17 @@ test("M4 journey: devotee books a darshan slot → confirmation email → temple
 
   // 5. Temple staff see it, with attendee names, in the console.
   await admin.getByRole("link", { name: "Bookings", exact: true }).click();
-  await admin.getByLabel("Date").fill(tomorrow);
-  await admin.getByRole("button", { name: "Show bookings" }).click();
-  await expect(admin.getByText("1 confirmed bookings · 2 people")).toBeVisible();
-  await expect(admin.getByRole("rowheader", { name: ref })).toBeVisible();
-  await expect(admin.getByText("Asha Devi (Adult)")).toBeVisible();
+  await admin.getByLabel("Date", { exact: true }).fill(tomorrow);
+  const summary = admin.getByLabel("Summary for this date");
+  const figure = (name: string) => summary.locator("div", { hasText: name });
+  await expect(figure("Confirmed")).toHaveText(/Confirmed\s*1$/);
+  await expect(figure("People expected")).toHaveText(/People expected\s*2$/);
+  await admin.getByRole("button", { name: `Open booking ${ref}` }).click();
+  const panel = admin.getByRole("dialog", { name: ref });
+  await expect(panel).toContainText("Asha Devi");
+  await expect(panel).toContainText("Adult");
   await expectAccessible(admin);
+  await panel.getByRole("button", { name: "Close" }).click();
 
   // 6. The devotee cancels (with confirmation); places are released.
   await devotee.getByRole("link", { name: `General Darshan · ${templeName}` }).click();
@@ -156,8 +161,10 @@ test("M4 journey: devotee books a darshan slot → confirmation email → temple
   await expect(devotee.getByRole("button", { name: "Cancel booking" })).toHaveCount(0);
   await latestEmail(devotee, devoteeEmail, /Booking cancelled/);
 
-  await admin.getByRole("button", { name: "Show bookings" }).click();
-  await expect(admin.getByText("0 confirmed bookings · 0 people")).toBeVisible();
+  await admin.getByRole("button", { name: "Refresh" }).click();
+  await expect(figure("Confirmed")).toHaveText(/Confirmed\s*0$/);
+  await expect(figure("Cancelled")).toHaveText(/Cancelled\s*1$/);
+  await expect(figure("People expected")).toHaveText(/People expected\s*0$/);
 
   expect(pageErrors).toEqual([]);
 });
