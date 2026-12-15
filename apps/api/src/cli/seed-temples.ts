@@ -7,13 +7,15 @@ import { TenancyService } from "../modules/tenancy/index.js";
 import { temples } from "../modules/tenancy/infra/schema.js";
 import { mediaFor } from "./real-temple-photos.js";
 import { ALL_REAL_TEMPLES } from "./more-temples.js";
+import { TEMPLE_TRANSLATIONS, type TranslatedLocale } from "./temple-translations/index.js";
 
 /**
  * Publishes the real temples (the founder-verified 15, then the team-researched batch in more-temples.ts)
  * through the normal workflow (create → draft → submit → approve),
  * so validation (provenance on every section, booking-mode link rules), audit and the public projection apply
  * exactly as for any temple. Idempotent: temples whose slug exists keep their content (edit them in the console),
- * except that a published temple with no photo gets one reviewed revision adding its Commons photo.
+ * except that a published temple with no photo gets one reviewed revision adding its Commons photo, and one
+ * with a language missing gets a reviewed revision adding the machine translation, marked MACHINE (ADR-053).
  */
 export async function seedRealTemples(app: INestApplicationContext, actor: Principal): Promise<string[]> {
   const db = app.get<Database>(DRIZZLE);
@@ -24,6 +26,8 @@ export async function seedRealTemples(app: INestApplicationContext, actor: Princ
     const [existing] = await db.select({ id: temples.id }).from(temples).where(eq(temples.slug, t.slug));
     if (existing) {
       if (await addMissingPhoto(content, existing.id, actor, t.slug)) created.push(`${t.slug} (photo)`);
+      const added = await addMissingTranslations(content, existing.id, actor, t.slug);
+      if (added.length) created.push(`${t.slug} (${added.join(", ")})`);
       continue;
     }
     const temple = await tenancy.createTemple(actor, {
@@ -31,10 +35,14 @@ export async function seedRealTemples(app: INestApplicationContext, actor: Princ
       name: t.name,
       bookingMode: t.bookingMode,
     });
-    await content.saveDraft(temple.id, actor, { ...t.content, media: mediaFor(t.slug) } as Record<
-      string,
-      unknown
-    >);
+    const base = t.content as { texts: Record<string, unknown> };
+    const { texts, translationStatus } = withTranslations(t.slug, base.texts, {});
+    await content.saveDraft(temple.id, actor, {
+      ...t.content,
+      texts,
+      translationStatus,
+      media: mediaFor(t.slug),
+    } as Record<string, unknown>);
     const state = await content.submit(temple.id, actor);
     await content.review(state.working!.id, actor, {
       decision: "approve",
@@ -58,4 +66,45 @@ async function addMissingPhoto(content: ContentService, templeId: string, actor:
     comment: "Added a freely licensed Wikimedia Commons photo with credit (4 Dec 2026)",
   });
   return true;
+}
+
+/** Adds the machine translations a temple lacks; never replaces a language someone already wrote or checked. */
+function withTranslations(
+  slug: string,
+  texts: Record<string, unknown>,
+  status: Record<string, unknown>,
+): { texts: Record<string, unknown>; translationStatus: Record<string, unknown>; added: TranslatedLocale[] } {
+  const out = { ...texts };
+  const outStatus = { ...status };
+  const added: TranslatedLocale[] = [];
+  for (const locale of Object.keys(TEMPLE_TRANSLATIONS) as TranslatedLocale[]) {
+    const translated = TEMPLE_TRANSLATIONS[locale][slug];
+    if (!translated || out[locale]) continue;
+    out[locale] = translated;
+    outStatus[locale] = "MACHINE";
+    added.push(locale);
+  }
+  return { texts: out, translationStatus: outStatus, added };
+}
+
+/** One reviewed revision adding missing languages, when the temple is published and nobody is editing it. */
+async function addMissingTranslations(
+  content: ContentService,
+  templeId: string,
+  actor: Principal,
+  slug: string,
+): Promise<TranslatedLocale[]> {
+  const state = await content.getState(templeId);
+  const doc = state.published?.document as
+    { texts: Record<string, unknown>; translationStatus?: Record<string, unknown> } | undefined;
+  if (!doc || state.working) return [];
+  const { texts, translationStatus, added } = withTranslations(slug, doc.texts, doc.translationStatus ?? {});
+  if (!added.length) return [];
+  await content.saveDraft(templeId, actor, { ...doc, texts, translationStatus } as Record<string, unknown>);
+  const submitted = await content.submit(templeId, actor);
+  await content.review(submitted.working!.id, actor, {
+    decision: "approve",
+    comment: `Added machine translations (${added.join(", ")}) of the English texts, marked for native-speaker review (15 Dec 2026)`,
+  });
+  return added;
 }

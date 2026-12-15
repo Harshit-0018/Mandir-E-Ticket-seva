@@ -73,7 +73,7 @@ export default async function TemplesPage({
   let facets: Awaited<ReturnType<typeof getFacets>> | null = null;
   try {
     [data, facets] = await Promise.all([
-      searchTemples({ q: query.q, state: query.state, deity: query.deity, page }, PAGE_SIZE),
+      searchTemples({ q: query.q, state: query.state, deity: query.deity, page }, PAGE_SIZE, locale),
       getFacets(),
     ]);
   } catch (e) {

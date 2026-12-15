@@ -6,6 +6,7 @@ import type {
   TempleSearchResult,
   TempleSummary,
 } from "@mds/contracts";
+import type { Locale } from "@mds/i18n";
 import { SERVER_API_URL } from "./api";
 
 /** Cache tags. The API's outbox handler revalidates these when content is published. */
@@ -37,8 +38,13 @@ export interface SearchParams {
   page?: number;
 }
 
-export async function searchTemples(params: SearchParams, pageSize = 20): Promise<TempleSearchResult> {
+export async function searchTemples(
+  params: SearchParams,
+  pageSize = 20,
+  locale: Locale = "en",
+): Promise<TempleSearchResult> {
   const qs = new URLSearchParams();
+  if (locale !== "en") qs.set("locale", locale);
   if (params.q) qs.set("q", params.q);
   if (params.state) qs.set("state", params.state);
   if (params.deity) qs.set("deity", params.deity);
@@ -56,9 +62,26 @@ export const getFacets = async () =>
 export const getTemple = (slug: string) =>
   get<PublicTempleProfile>(`temples/${encodeURIComponent(slug)}?locale=en`, [templeTag(slug), CATALOG_TAG]);
 
-export const getNearby = async (slug: string) =>
-  (await get<{ items: TempleSummary[] }>(`temples/${encodeURIComponent(slug)}/nearby`, [CATALOG_TAG]))
-    ?.items ?? [];
+export const getNearby = async (slug: string, locale: Locale = "en") =>
+  (
+    await get<{ items: TempleSummary[] }>(`temples/${encodeURIComponent(slug)}/nearby?locale=${locale}`, [
+      CATALOG_TAG,
+    ])
+  )?.items ?? [];
+
+/**
+ * The temple's texts in the page language when they exist, else English (ADR-053). `machine` is true for a
+ * machine translation nobody has checked yet, which the page must say.
+ */
+export function templeTexts(temple: PublicTempleProfile, locale: Locale) {
+  const d = temple.content;
+  const textsLocale = d.texts[locale] ? locale : "en";
+  return {
+    texts: d.texts[textsLocale] ?? d.texts.en,
+    textsLocale,
+    machine: textsLocale !== "en" && d.translationStatus[textsLocale] === "MACHINE",
+  };
+}
 
 export const getSitemap = async () => (await get<SitemapEntries>("sitemap", [CATALOG_TAG]))?.items ?? [];
 

@@ -52,6 +52,8 @@ export interface ContentForm {
   hi: TextsForm;
   ta: TextsForm;
   te: TextsForm;
+  /** Translation status per language (ADR-053): "" = written by people, MACHINE = not yet checked. */
+  translation: Record<"hi" | "ta" | "te", "" | "MACHINE" | "REVIEWED">;
   location: {
     lat: string;
     lng: string;
@@ -122,6 +124,7 @@ export function emptyForm(): ContentForm {
     hi: emptyTexts(),
     ta: emptyTexts(),
     te: emptyTexts(),
+    translation: { hi: "", ta: "", te: "" },
     location: { lat: "", lng: "", addressLine: "", city: "", district: "", stateCode: "", pincode: "" },
     deities: "",
     tags: "",
@@ -163,6 +166,11 @@ export function fromDocument(raw: unknown): ContentForm {
   form.hi = textsFrom(texts.hi);
   form.ta = textsFrom(texts.ta);
   form.te = textsFrom(texts.te);
+  const status = obj(d.translationStatus);
+  for (const l of ["hi", "ta", "te"] as const) {
+    const v = status[l];
+    form.translation[l] = v === "MACHINE" || v === "REVIEWED" ? v : "";
+  }
   const loc = obj(d.location);
   for (const k of Object.keys(form.location) as (keyof ContentForm["location"])[])
     form.location[k] = str(loc[k]);
@@ -255,6 +263,12 @@ export function toDocument(form: ContentForm): Record<string, unknown> {
   const hasHindi = Object.values(form.hi).some((v) => v.trim());
   const hasTamil = Object.values(form.ta).some((v) => v.trim());
   const hasTelugu = Object.values(form.te).some((v) => v.trim());
+  const present = { hi: hasHindi, ta: hasTamil, te: hasTelugu };
+  const translationStatus = Object.fromEntries(
+    (["hi", "ta", "te"] as const)
+      .filter((l) => present[l] && form.translation[l] !== "")
+      .map((l) => [l, form.translation[l]]),
+  );
   return {
     texts: {
       en: textsTo(form.en),
@@ -262,6 +276,7 @@ export function toDocument(form: ContentForm): Record<string, unknown> {
       ...(hasTamil ? { ta: textsTo(form.ta) } : {}),
       ...(hasTelugu ? { te: textsTo(form.te) } : {}),
     },
+    translationStatus,
     location: compact({
       lat: num(form.location.lat),
       lng: num(form.location.lng),

@@ -592,6 +592,9 @@ export const te: Partial<Record<MessageKey, string>> = {
   "web.mainNav": "ప్రధాన",
   "web.pagination": "పేజీలు",
   "web.languageName": "తెలుగు",
+  "web.machineTranslationNote":
+    "ఇది ఇంగ్లీష్ నుండి యంత్ర అనువాదం; మాతృభాషీయులు ఇంకా తనిఖీ చేయలేదు, కొన్ని వివరాలు తప్పుగా ఉండవచ్చు.",
+  "web.readInEnglish": "ఇంగ్లీష్\u200cలో చదవండి",
   "web.contentLanguageNote": "ఆలయ వివరాలు ప్రస్తుతానికి ఇంగ్లీష్‌లో ఉన్నాయి.",
   "web.offline": "మీరు ఆఫ్‌లైన్‌లో ఉన్నారు. తెరిచిన పేజీలు పని చేస్తాయి; బుకింగ్, ప్రత్యక్ష రద్దీ నవీకరణలకు కనెక్షన్ అవసరం.",
   "web.backOnline": "మీరు మళ్ళీ ఆన్‌లైన్‌లో ఉన్నారు.",

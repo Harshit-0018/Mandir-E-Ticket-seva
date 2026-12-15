@@ -51,7 +51,7 @@ export default async function TripPlannerPage({ searchParams }: { searchParams: 
   let temples: PickerTemple[] = [];
   let unavailable = false;
   try {
-    temples = (await allTemples()).map((x) => ({
+    temples = (await allTemples(locale)).map((x) => ({
       slug: x.slug,
       name: x.name,
       place: `${x.city}, ${stateName(x.stateCode, locale)}`,

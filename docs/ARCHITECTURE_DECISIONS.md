@@ -395,7 +395,9 @@ Implements ADR-024 (i18n) for the website, the DPDP rights in SECURITY_DESIGN §
 - DPDP Rules 2025 timeline — https://www.barandbench.com/view-point/meity-notifies-final-digital-personal-data-protection-rules-2025
 - WhatsApp Cloud API messages, interactive lists/buttons, media upload, webhooks and signature (checked 2026-12-13) — https://developers.facebook.com/docs/whatsapp/cloud-api ; pricing (service messages free in the customer-service window) — https://developers.facebook.com/docs/whatsapp/pricing
 
-## ADR-050 — Gate to office alerts (ACCEPTED, engineering-owned; founder asked for it 2026-12-14)
+## ADR-052 — Gate to office alerts (ACCEPTED, engineering-owned; founder asked for it 2026-12-14)
+
+_Numbering note (2026-12-15): first recorded as a second "ADR-050" by mistake; renumbered to ADR-052. The decision is unchanged._
 
 **Context.** Staff at a gate see trouble first (a crowd surge, someone unwell, a lost child, a broken scanner) but the office team watching the console had no way to hear about it except a phone call.
 
@@ -421,3 +423,17 @@ Implements ADR-024 (i18n) for the website, the DPDP rights in SECURITY_DESIGN §
 **Supersedes** the devotee-facing parts of ADR-042 (forecast panel and heatmap). The forecast job, alerts and console views are unchanged.
 
 **Addendum (2026-12-14, phases 3–4).** The console keeps its own crowd tools; it only shows the devotee headline from the same read model (`GET /v1/temples/{id}/crowd/outlook`, `crowd.read`). Narad ji takes its whole-temple level from the outlook too, so every platform gives the same level for the same moment.
+
+## ADR-053 — Machine-translated temple texts, marked until checked (ACCEPTED, engineering-owned; founder asked for it 2026-12-15)
+
+**Context.** The website and app speak Hindi, Tamil and Telugu, but every temple's own texts (name, description, about, rules, dress code, accessibility, tips) were English only. Native-speaker review will take time.
+
+**Decision.**
+1. The 33 real temples get Hindi, Tamil and Telugu texts translated by Claude from the English (`apps/api/src/cli/temple-translations/`). The fictional demo temples stay English.
+2. `TempleContentDocument.translationStatus` records, per language, `MACHINE` (not yet checked) or `REVIEWED` (checked by a native speaker). No entry means people wrote it. The public profile adds `textsMachineTranslated`.
+3. Visitors see a machine translation with a note saying so and a link to the English page; screen readers get the right language. Search and lists use the page language; names in all four languages are searchable.
+4. Translations are added by `db:seed:temples` through the normal content workflow (draft → submit → approve, audited). A language that already exists is never replaced, so text written or checked by people is safe. The console shows "Checked by a native speaker" for machine translations; ticking it removes the note.
+5. Timings labels, gate names, facility notes and sources stay English for now.
+
+**Consequences.** Facts are unchanged from the English, but wording may be awkward or wrong until reviewed; the note makes that visible. Native-speaker review is on the founder's list.
+

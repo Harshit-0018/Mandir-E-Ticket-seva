@@ -224,6 +224,11 @@ export const StateCode = z.enum(
 );
 export type StateCode = z.infer<typeof StateCode>;
 
+export const TranslatedLocale = z.enum(["hi", "ta", "te"]);
+export type TranslatedLocale = z.infer<typeof TranslatedLocale>;
+export const TranslationStatus = z.enum(["MACHINE", "REVIEWED"]);
+export type TranslationStatus = z.infer<typeof TranslationStatus>;
+
 export const TempleTexts = z.object({
   name: shortText(160),
   shortDescription: shortText(300),
@@ -327,6 +332,11 @@ export const TempleContentDocument = z
       .default({}),
     sources: z.array(Source).min(1).max(30),
     provenance: z.partialRecord(ContentSection, SectionProvenance).default({}),
+    /**
+     * Who wrote each translation of `texts` (ADR-053): MACHINE until a native speaker has checked it (REVIEWED).
+     * A language without an entry was written by people.
+     */
+    translationStatus: z.partialRecord(TranslatedLocale, TranslationStatus).default({}),
   })
   .superRefine((d, ctx) => {
     const keys = new Set(d.sources.map((s) => s.key));
@@ -481,6 +491,8 @@ export const PublicTempleProfile = z.object({
   locale: SupportedLocale,
   /** Locale actually used for texts (falls back to en when the requested one is missing). */
   textsLocale: SupportedLocale,
+  /** The texts shown are a machine translation nobody has checked yet: say so and offer the English (ADR-053). */
+  textsMachineTranslated: z.boolean(),
   content: TempleContentDocument,
   publishedAt: z.iso.datetime(),
 });

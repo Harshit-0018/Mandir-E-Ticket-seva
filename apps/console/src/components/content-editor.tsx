@@ -241,6 +241,10 @@ export function ContentEditor({ mode, templeId }: { mode: Mode; templeId: string
               onChange={(k, v) => update((f) => void (f.hi[k] = v))}
               lang="hi"
             />
+            <MachineTranslationToggle
+              status={form.translation.hi}
+              onChange={(v) => update((f) => void (f.translation.hi = v))}
+            />
           </EditorSection>
 
           <EditorSection title={t("content.section.tamil")} help={t("content.section.tamilHelp")} collapsible>
@@ -250,6 +254,10 @@ export function ContentEditor({ mode, templeId }: { mode: Mode; templeId: string
               err={err}
               onChange={(k, v) => update((f) => void (f.ta[k] = v))}
               lang="ta"
+            />
+            <MachineTranslationToggle
+              status={form.translation.ta}
+              onChange={(v) => update((f) => void (f.translation.ta = v))}
             />
           </EditorSection>
 
@@ -264,6 +272,10 @@ export function ContentEditor({ mode, templeId }: { mode: Mode; templeId: string
               err={err}
               onChange={(k, v) => update((f) => void (f.te[k] = v))}
               lang="te"
+            />
+            <MachineTranslationToggle
+              status={form.translation.te}
+              onChange={(v) => update((f) => void (f.translation.te = v))}
             />
           </EditorSection>
 
@@ -820,5 +832,30 @@ function Rows<T>({
         + {t("content.add")}
       </Button>
     </div>
+  );
+}
+
+/**
+ * Shown only for a machine translation (ADR-053): ticking it records that a native speaker has checked the
+ * text, and the website and app stop showing the "machine translation" note.
+ */
+function MachineTranslationToggle({
+  status,
+  onChange,
+}: {
+  status: "" | "MACHINE" | "REVIEWED";
+  onChange: (v: "MACHINE" | "REVIEWED") => void;
+}) {
+  if (status === "") return null;
+  return (
+    <label className="mt-2 flex min-h-12 items-center gap-2 text-sm font-medium">
+      <input
+        type="checkbox"
+        className="size-4"
+        checked={status === "REVIEWED"}
+        onChange={(e) => onChange(e.target.checked ? "REVIEWED" : "MACHINE")}
+      />
+      {t("content.translationChecked")}
+    </label>
   );
 }

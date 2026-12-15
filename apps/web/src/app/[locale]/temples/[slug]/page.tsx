@@ -15,7 +15,7 @@ import { TempleLiveProvider } from "@/components/temple-live";
 import { ProvenanceNote } from "@/components/provenance-note";
 import { TempleCard } from "@/components/temple-card";
 import { TempleMark } from "@/components/temple-mark";
-import { getNearby, getTemple } from "@/lib/catalog";
+import { getNearby, getTemple, templeTexts } from "@/lib/catalog";
 import { formatDate, formatTime } from "@/lib/format";
 import { getUpcomingFestivals, istToday } from "@/lib/festivals";
 import { getI18n } from "@/lib/i18n";
@@ -35,9 +35,9 @@ const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const [temple, { t, lp }] = await Promise.all([getTemple(slug), getI18n()]);
+  const [temple, { t, lp, locale }] = await Promise.all([getTemple(slug), getI18n()]);
   if (!temple) return { title: t("temple.notFoundTitle"), robots: { index: false } };
-  const texts = temple.content.texts.en;
+  const { texts } = templeTexts(temple, locale);
   const image = primaryImage(temple);
   return {
     title: texts.name,
@@ -163,15 +163,16 @@ export default async function TemplePage({ params, searchParams }: Props) {
   const { slug } = await params;
   const [temple, { t, lp, locale }] = await Promise.all([getTemple(slug), getI18n()]);
   if (!temple) notFound();
-  const contentLang = locale === "en" ? undefined : "en";
+  const { texts, textsLocale, machine } = templeTexts(temple, locale);
+  // Mark English text inside a Hindi/Tamil/Telugu page so screen readers switch voice.
+  const contentLang = textsLocale === locale ? undefined : "en";
   const [nearby, festivals] = await Promise.all([
-    getNearby(slug).catch(() => []),
+    getNearby(slug, locale).catch(() => []),
     getUpcomingFestivals(locale, 3, slug),
   ]);
   const today = istToday();
 
   const d = temple.content;
-  const texts = d.texts.en;
   const image = primaryImage(temple);
   const { lat, lng } = d.location;
   const isDemo = temple.bookingMode === "DEMO";
@@ -199,6 +200,14 @@ export default async function TemplePage({ params, searchParams }: Props) {
 
         {isDemo && <Alert tone="info">{t("temple.demoBanner")}</Alert>}
         {contentLang && <p className="text-sm text-text-muted">{t("web.contentLanguageNote")}</p>}
+        {machine && (
+          <p className="text-sm text-text-muted" data-testid="machine-translation-note">
+            {t("web.machineTranslationNote")}{" "}
+            <Link href={`/temples/${temple.slug}`} hrefLang="en" className="underline underline-offset-2">
+              {t("web.readInEnglish")}
+            </Link>
+          </p>
+        )}
         <AnnouncementsBanner />
         <CrowdAlerts />
 
