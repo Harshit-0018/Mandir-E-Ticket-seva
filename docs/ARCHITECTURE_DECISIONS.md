@@ -441,6 +441,8 @@ _Numbering note (2026-12-15): first recorded as a second "ADR-050" by mistake; r
 
 **Update (2026-12-15, labels).** `TempleTexts` gains optional `place` (address line, town, district), `timingLabels` (same order as `timings`) and `timingsNote`; the 33 real temples have them in Hindi, Tamil and Telugu. Temple summaries carry `textsLocale` and the translated town and district. Deity names are translated for display by a dictionary in `@mds/i18n` (`deityName`); filters keep the English name. Because the new labels have not been checked, a language that receives them goes back to `MACHINE` (Tamil and Telugu included) until a native speaker ticks it again in the console; the console keeps these fields when an editor saves the form (editing them there is not built yet). Real temples publish no gate names, so none are translated.
 
+**Update (2026-12-15, review).** The founder confirmed native-speaker review of the Hindi, Tamil and Telugu translations including the labels; all three are `REVIEWED` (`REVIEWED_LOCALES` in the seed data).
+
 ## ADR-054 — "Notify me when crowd is low" (ACCEPTED, engineering-owned; founder asked for it 2026-12-15)
 
 **Context.** The crowd redesign (ADR-051) asked for a low-crowd notification and allowed it to be deferred until push notifications worked; they now do (Expo + Firebase connected).

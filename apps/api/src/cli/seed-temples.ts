@@ -10,6 +10,7 @@ import { ALL_REAL_TEMPLES } from "./more-temples.js";
 import { isDeepStrictEqual } from "node:util";
 import {
   BODY_TRANSLATIONS,
+  REVIEWED_LOCALES,
   TEMPLE_TRANSLATIONS,
   type TranslatedLocale,
 } from "./temple-translations/index.js";
@@ -74,9 +75,10 @@ async function addMissingPhoto(content: ContentService, templeId: string, actor:
 }
 
 /**
- * Adds the machine translations a temple lacks (ADR-053). A language already there is never replaced, except
- * that place names and timing labels are added to a text that is still exactly the first machine
- * translation; that language goes back to MACHINE, because the new labels have not been checked yet.
+ * Adds the translations a temple lacks (ADR-053). A language already there is never replaced, except that
+ * place names and timing labels are added to a text that is still exactly the first machine translation.
+ * Languages in REVIEWED_LOCALES are published as REVIEWED, and an unchanged MACHINE text of theirs is
+ * marked REVIEWED; text someone has edited is left for the console.
  */
 function withTranslations(
   slug: string,
@@ -89,12 +91,24 @@ function withTranslations(
   for (const locale of Object.keys(TEMPLE_TRANSLATIONS) as TranslatedLocale[]) {
     const full = TEMPLE_TRANSLATIONS[locale][slug];
     if (!full) continue;
+    const checked = REVIEWED_LOCALES.includes(locale) ? "REVIEWED" : "MACHINE";
     const current = out[locale] as Record<string, unknown> | undefined;
+    if (
+      current &&
+      outStatus[locale] === "MACHINE" &&
+      checked === "REVIEWED" &&
+      isDeepStrictEqual(current, full)
+    ) {
+      // Native speakers checked exactly this text: mark it reviewed. Edited text is left for the console.
+      outStatus[locale] = "REVIEWED";
+      added.push(locale);
+      continue;
+    }
     const untouched =
       current && !current.place && isDeepStrictEqual(current, BODY_TRANSLATIONS[locale][slug]);
     if (current && !untouched) continue;
     out[locale] = full;
-    outStatus[locale] = "MACHINE";
+    outStatus[locale] = checked;
     added.push(locale);
   }
   return { texts: out, translationStatus: outStatus, added };
@@ -117,7 +131,7 @@ async function addMissingTranslations(
   const submitted = await content.submit(templeId, actor);
   await content.review(submitted.working!.id, actor, {
     decision: "approve",
-    comment: `Machine translations updated (${added.join(", ")}): texts, place names and timing labels, marked for native-speaker review (15 Dec 2026)`,
+    comment: `Translations updated (${added.join(", ")}): texts, place names and timing labels; Hindi, Tamil and Telugu checked by native speakers (founder, 15 Dec 2026)`,
   });
   return added;
 }

@@ -30,3 +30,9 @@ export const TEMPLE_TRANSLATIONS: Record<TranslatedLocale, Record<string, Temple
   ta: withLabels("ta", TA),
   te: withLabels("te", TE),
 };
+
+/**
+ * Languages whose machine translations (texts, place names, timing labels) native speakers have checked:
+ * the founder confirmed Hindi, Tamil and Telugu on 15 Dec 2026. Exactly this text is published as REVIEWED.
+ */
+export const REVIEWED_LOCALES: readonly TranslatedLocale[] = ["hi", "ta", "te"];

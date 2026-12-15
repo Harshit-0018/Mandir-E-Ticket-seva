@@ -10,6 +10,9 @@
 
 ## Log
 
+### 2026-12-15 — Hindi, Tamil and Telugu temple translations checked
+- Founder confirmed that native speakers checked the Hindi, Tamil and Telugu temple translations, including the new place names and timing labels. They are published as `REVIEWED` (no machine-translation note); the next deploy marks existing ones through a reviewed content revision, only where the text is unchanged. Seed integration tests updated (4/4).
+
 ### 2026-12-15 — Low-crowd notifications (ADR-054), offline gate scanning in the console (ADR-055), translated places and labels (ADR-053)
 - **"Notify me when crowd is low"** in the app's crowd screen: one push the first time today that the temple's own reading is low (never a forecast), in the phone's language, with its source; closes itself at midnight IST; up to 5 temples. API `GET/POST /v1/me/crowd-watches`, `DELETE …/{slug}`; migration `0021_crowd_watches`; export and account deletion include it.
 - **Console gate mode works offline:** the day's list (no names) is saved in the browser; passes are checked against it without network ("Checked offline"), admissions are queued and sent when the network returns. Offline logic shared with the app in `packages/pass-check`.
