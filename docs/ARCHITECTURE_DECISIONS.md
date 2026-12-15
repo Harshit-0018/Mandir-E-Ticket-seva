@@ -463,3 +463,9 @@ _Numbering note (2026-12-15): first recorded as a second "ADR-050" by mistake; r
 2. The console downloads the day's offline pack (keys and bookings without names, ADR-037) when the scanner opens and whenever the browser comes back online, and keeps it in localStorage. When the browser is offline or a request fails for lack of network, the pass is checked against that list ("Checked offline"); admissions are queued with their idempotency keys and sent automatically when the network returns (and every 30 seconds), so a retry never admits twice. Refusals from the server after sync are listed until dismissed.
 3. The server stays authoritative. Two offline devices could each admit the same person before syncing; the server then reports the second as already used, as in the app.
 
+## ADR-056 — Keeping the free API awake (ACCEPTED, engineering-owned; founder reported slow first load 2026-12-15)
+
+**Context.** The API runs on Render's free plan (ADR-038), which stops a web service after 15 minutes without traffic; the next request waits about a minute. The founder saw the app take long to load the first time. While the API sleeps, its background jobs (outbox emails and pushes, reminders, crowd sweep, low-crowd notifications) also stop.
+
+**Decision.** A scheduled GitHub Actions workflow (`keep-awake.yml`, public repository, so free) pings `/v1/health/live` every 10 minutes. One always-on free service uses about 744 of Render's 750 free hours a month. GitHub may delay scheduled runs, so an occasional cold start can remain; the app says "the server can take up to a minute to start" when loading takes over 6 seconds. The lasting fix is a paid always-on instance (Render Starter, about US$7 a month), which needs founder approval.
+
