@@ -1,0 +1,24 @@
+# Keeps the free Render API awake (ADR-056). Render's free plan stops a web service after 15 minutes without
+# traffic and the next visitor waits about a minute; the background jobs (notifications, crowd sweep, outbox)
+# also stop while it sleeps. A ping every 10 minutes keeps it running: one service uses about 744 of the
+# 750 free instance hours a month. GitHub may delay scheduled runs, so an occasional cold start can remain.
+name: Keep the API awake
+
+on:
+  schedule:
+    - cron: "3,13,23,33,43,53 * * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Ping the API
+        env:
+          API_URL: ${{ vars.API_URL || 'https://mandir-darshan-seva-api.onrender.com' }}
+        run: |
+          code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 90 --retry 2 --retry-delay 15 "$API_URL/v1/health/live" || echo 000)
+          echo "API answered $code"

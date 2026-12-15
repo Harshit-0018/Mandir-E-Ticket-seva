@@ -19,6 +19,7 @@ import {
   type ViewProps,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useI18n } from "@/lib/i18n";
 import { focusedInputBottom, useKeyboardOverlap, useKeyboardTop } from "@/lib/keyboard";
 import { cardShadow, radius, space, TOUCH, useColors, withFont } from "@/lib/theme";
 
@@ -485,12 +486,26 @@ export function Choices<T extends string | number>({
   );
 }
 
+/** After this long, say why: the free server may be starting up (ADR-056). */
+const SLOW_MS = 6000;
+
 export function Loading({ label }: { label: string }) {
   const c = useColors();
+  const { t } = useI18n();
+  const [slow, setSlow] = useState(false);
+  useEffect(() => {
+    const id = setTimeout(() => setSlow(true), SLOW_MS);
+    return () => clearTimeout(id);
+  }, []);
   return (
     <View accessibilityLabel={label} style={{ padding: space.xl, alignItems: "center", gap: space.sm }}>
       <ActivityIndicator color={c.primary} />
       <Small>{label}</Small>
+      {slow && (
+        <Small style={{ textAlign: "center" }} accessibilityLiveRegion="polite">
+          {t("app.slowStart")}
+        </Small>
+      )}
     </View>
   );
 }

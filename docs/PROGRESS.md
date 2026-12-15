@@ -10,6 +10,9 @@
 
 ## Log
 
+### 2026-12-15 — Faster first load (ADR-056)
+- The slow first open was Render's free plan putting the API to sleep after 15 minutes. A GitHub workflow now pings it every 10 minutes (free), which also keeps notifications and crowd jobs running. The app explains the wait if loading takes over 6 seconds (en/hi/ta/te). Lasting fix (paid always-on, about US$7/month) awaits approval.
+
 ### 2026-12-15 — Hindi, Tamil and Telugu temple translations checked
 - Founder confirmed that native speakers checked the Hindi, Tamil and Telugu temple translations, including the new place names and timing labels. They are published as `REVIEWED` (no machine-translation note); the next deploy marks existing ones through a reviewed content revision, only where the text is unchanged. Seed integration tests updated (4/4).
 
