@@ -30,7 +30,8 @@ jobs:
       EXPO_PUBLIC_API_URL: ${{ inputs.api_url }}
       EXPO_PUBLIC_WEB_URL: ${{ inputs.web_url }}
       EXPO_NO_TELEMETRY: "1"
-      GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
+      # Not named GOOGLE_SERVICES_JSON: Expo reads a variable of that name as a file path.
+      FIREBASE_ANDROID_CONFIG: ${{ secrets.GOOGLE_SERVICES_JSON }}
       NODE_ENV: production
     steps:
       - uses: actions/checkout@v5
@@ -50,10 +51,10 @@ jobs:
       # Push notifications on Android need Firebase's google-services.json. It comes from the repository
       # secret GOOGLE_SERVICES_JSON (never committed); without it the app builds as before, without push.
       - name: Add Firebase config for push notifications
-        if: ${{ env.GOOGLE_SERVICES_JSON != '' }}
+        if: ${{ env.FIREBASE_ANDROID_CONFIG != '' }}
         working-directory: apps/mobile
         run: |
-          printf '%s' "$GOOGLE_SERVICES_JSON" > google-services.json
+          printf '%s' "$FIREBASE_ANDROID_CONFIG" > google-services.json
           node -e 'const f="app.json",j=require("./"+f);j.expo.android.googleServicesFile="./google-services.json";require("fs").writeFileSync(f,JSON.stringify(j,null,2))'
       - name: Generate the Android project
         working-directory: apps/mobile
