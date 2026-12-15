@@ -237,6 +237,14 @@ export const TempleTexts = z.object({
   dressCode: optionalText(1500),
   accessibility: optionalText(2000),
   visitingTips: optionalText(2000),
+  /** Place names in this language (ADR-053); English comes from `location`. */
+  place: z
+    .object({ addressLine: optionalText(300), city: shortText(100), district: shortText(100) })
+    .optional(),
+  /** Labels of `timings` in the same order (ADR-053); a missing label shows the English one. */
+  timingLabels: z.array(shortText(120)).max(30).optional(),
+  /** `timingsNote` in this language. */
+  timingsNote: optionalText(1000),
 });
 export type TempleTexts = z.infer<typeof TempleTexts>;
 
@@ -450,6 +458,8 @@ export const TempleSummary = z.object({
   slug: z.string(),
   name: z.string(),
   shortDescription: z.string(),
+  /** Language of name, description and place (ADR-053): the one asked for, or English when missing. */
+  textsLocale: SupportedLocale,
   city: z.string(),
   district: z.string(),
   stateCode: StateCode,

@@ -26,7 +26,8 @@ import {
   uniqueSlug,
 } from "../../test-support/harness.js";
 import { addDays, istToday } from "../scheduling/index.js";
-import { SimulatorService } from "./index.js";
+import { type CapturePushSender, PUSH_SENDER } from "../notifications/index.js";
+import { CrowdWatchService, SimulatorService } from "./index.js";
 
 const key = () => randomUUID();
 
@@ -255,6 +256,82 @@ describe("crowd intelligence & operations", () => {
         { n: number },
       ];
     expect(n).toBe(3);
+  });
+
+  it("notifies once when the crowd turns low, from a fresh report only, and closes the request (ADR-054)", async () => {
+    const { templeId, slug, admin } = await setupTemple();
+    const watches = h.app.get(CrowdWatchService);
+    const push = h.app.get(PUSH_SENDER) as CapturePushSender;
+    const now = new Date();
+    vi.spyOn(clock, "now").mockReturnValue(now);
+    const me = await signIn(h, uniqueEmail("watch"));
+    await request(h.app.getHttpServer()).post("/v1/me/crowd-watches").send({ templeSlug: slug }).expect(401);
+    const refused = await me
+      .post("/v1/me/crowd-watches")
+      .set("origin", ORIGIN)
+      .send({ templeSlug: slug })
+      .expect(409);
+    expect(refused.body.code).toBe("PUSH_NOT_ENABLED");
+    const token = `ExponentPushToken[${randomUUID().replace(/-/g, "").slice(0, 22)}]`;
+    await me
+      .post("/v1/me/push-devices")
+      .set("origin", ORIGIN)
+      .send({ token, platform: "android" })
+      .expect(204);
+    await me
+      .post("/v1/me/crowd-watches")
+      .set("origin", ORIGIN)
+      .send({ templeSlug: "no-such-temple" })
+      .expect(404);
+    const w = await me
+      .post("/v1/me/crowd-watches")
+      .set("origin", ORIGIN)
+      .send({ templeSlug: slug })
+      .expect(201);
+    const endOfDay = new Date(Date.parse(`${istToday(now)}T00:00:00+05:30`) + 86_400_000).toISOString();
+    expect(w.body).toMatchObject({ templeSlug: slug, expiresAt: endOfDay });
+    await me.post("/v1/me/crowd-watches").set("origin", ORIGIN).send({ templeSlug: slug }).expect(201);
+    expect((await me.get("/v1/me/crowd-watches").expect(200)).body.items).toHaveLength(1);
+    const sentToMe = () => push.sent.filter((m) => m.to === token);
+
+    // No reading, then a busy one: nothing is sent. The forecast or usual pattern never counts.
+    expect(await watches.sweep()).toBe(0);
+    await record(admin, templeId, { metric: "WAIT_MINUTES", value: 90 }).expect(201);
+    expect(await watches.sweep()).toBe(0);
+    await h.dispatcher.runOnce();
+    expect(sentToMe()).toHaveLength(0);
+
+    // A later staff report says it is calm: one push, labelled, opening the crowd screen.
+    vi.spyOn(clock, "now").mockReturnValue(new Date(now.getTime() + 60_000));
+    await record(admin, templeId, { metric: "WAIT_MINUTES", value: 5 }).expect(201);
+    expect(await watches.sweep()).toBe(1);
+    await h.dispatcher.runOnce();
+    expect(sentToMe()).toHaveLength(1);
+    expect(sentToMe()[0]).toMatchObject({
+      title: expect.stringMatching(/^\[Demo\] Crowd is low now · Test Temple$/),
+      data: { kind: "CROWD_LOW", path: `/crowd/${slug}` },
+    });
+    expect(sentToMe()[0]!.body).toContain("About 5 min wait; reported by temple staff.");
+    expect((await me.get("/v1/me/crowd-watches").expect(200)).body.items).toEqual([]);
+    expect(await watches.sweep()).toBe(0);
+    await h.dispatcher.runOnce();
+    expect(sentToMe()).toHaveLength(1);
+
+    // Cancelling, and requests that run out at the end of the day.
+    await me.post("/v1/me/crowd-watches").set("origin", ORIGIN).send({ templeSlug: slug }).expect(201);
+    await me.delete(`/v1/me/crowd-watches/${slug}`).set("origin", ORIGIN).expect(204);
+    expect((await me.get("/v1/me/crowd-watches").expect(200)).body.items).toEqual([]);
+    await me.post("/v1/me/crowd-watches").set("origin", ORIGIN).send({ templeSlug: slug }).expect(201);
+    vi.spyOn(clock, "now").mockReturnValue(new Date(Date.parse(endOfDay) + 60_000));
+    expect((await me.get("/v1/me/crowd-watches").expect(200)).body.items).toEqual([]);
+    expect(await watches.sweep()).toBe(0);
+    // The data export lists open requests; account deletion removes them all.
+    vi.spyOn(clock, "now").mockReturnValue(new Date(now.getTime() + 120_000));
+    await me.post("/v1/me/crowd-watches").set("origin", ORIGIN).send({ templeSlug: slug }).expect(201);
+    const exported = await me.get("/v1/me/export").expect(200);
+    expect(exported.body.crowdWatches).toEqual([
+      expect.objectContaining({ templeSlug: slug, expiresAt: endOfDay }),
+    ]);
   });
 
   it("gives one simple outlook: nothing invented, staff reports labelled, stale after the freshness limit (ADR-051)", async () => {

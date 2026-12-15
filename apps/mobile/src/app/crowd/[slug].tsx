@@ -10,14 +10,15 @@ import {
   useOutlook,
   WeekCard,
 } from "@/components/crowd-forecast";
+import { NotifyWhenLow } from "@/components/notify-low";
 import { Button, Collapsible, Heading, Loading, Notice, Screen } from "@/components/ui";
 import { useI18n } from "@/lib/i18n";
 import { api } from "@/lib/session";
 
 /**
  * Crowd forecast screen (ADR-051), in the order a devotee needs it: crowd now, waiting time and what to do;
- * the best time today; the next few hours; seven days on request; then booking. Low-crowd notifications
- * are not offered yet (they need a new subscription service), so no button promises them.
+ * the best time today; the next few hours; seven days on request; then booking and "notify me when crowd
+ * is low" (ADR-054).
  */
 export default function CrowdScreen() {
   const { slug } = useLocalSearchParams<{ slug: string }>();
@@ -66,6 +67,7 @@ export default function CrowdScreen() {
           onPress={() => void WebBrowser.openBrowserAsync(official)}
         />
       )}
+      <NotifyWhenLow slug={slug} level={o.now.level} />
       <Collapsible title={t("outlook.howTitle")}>
         <HowWeKnow outlook={o} />
       </Collapsible>

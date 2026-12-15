@@ -98,6 +98,10 @@ export const AccountExport = z.object({
   ),
   /** WhatsApp numbers linked for booking by chat (ADR-048). */
   whatsappNumbers: z.array(z.object({ number: z.string(), linkedAt: z.iso.datetime() })),
+  /** Open "notify me when crowd is low" requests (ADR-054). */
+  crowdWatches: z.array(
+    z.object({ templeSlug: z.string(), createdAt: z.iso.datetime(), expiresAt: z.iso.datetime() }),
+  ),
 });
 export type AccountExport = z.infer<typeof AccountExport>;
 

@@ -1,5 +1,5 @@
 import { type OfflinePack, PASS_IMPLICIT_ASSERTION, type ScanResult } from "@mds/contracts";
-import { verifyPass } from "./paseto";
+import { verifyPass } from "./paseto.js";
 
 export interface QueuedAdmission {
   key: string;

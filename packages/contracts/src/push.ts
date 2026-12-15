@@ -27,6 +27,7 @@ export const PushData = z.object({
     "WAITLIST_OFFER",
     "CROWD_ALERT",
     "EMERGENCY",
+    "CROWD_LOW",
   ]),
   /** App route, e.g. /bookings/AB12CD, /book?slot=…&hold=… or /temples/{slug} (crowd alerts, R3) */
   path: z.string().startsWith("/"),

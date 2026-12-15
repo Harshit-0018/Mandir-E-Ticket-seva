@@ -107,18 +107,37 @@ describe("verified real temples seed", () => {
     expect(hi.textsLocale).toBe("hi");
     expect(hi.textsMachineTranslated).toBe(true);
     expect(hi.content.texts.hi?.name).toBe("श्री वेंकटेश्वर स्वामी मंदिर, तिरुमला");
-    expect(hi.content.translationStatus).toEqual({ hi: "MACHINE", ta: "REVIEWED", te: "REVIEWED" });
+    expect(hi.content.translationStatus).toEqual({ hi: "MACHINE", ta: "MACHINE", te: "MACHINE" });
+    // Place names and timing note travel with the texts (no timing labels: Tirumala publishes none).
+    expect(hi.content.texts.hi?.place).toEqual({
+      addressLine: "तिरुमला पहाड़ियाँ",
+      city: "तिरुमला",
+      district: "तिरुपति",
+    });
+    expect(hi.content.texts.hi?.timingsNote).toMatch(/^दर्शन का समय रोज़ बदलता है/);
     const te = await get("te");
-    expect(te.textsMachineTranslated).toBe(false);
+    expect(te.textsMachineTranslated).toBe(true);
     expect(te.content.texts.te?.name).toBe("శ్రీ వేంకటేశ్వర స్వామి ఆలయం, తిరుమల");
     const en = await get("en");
     expect(en.textsLocale).toBe("en");
     expect(en.textsMachineTranslated).toBe(false);
-    // Searching in Tamil finds the temple by its Tamil name.
+    // Searching in Tamil finds the temple by its Tamil name, and the card shows the Tamil town.
     const ta = await api.get(`/v1/catalog/temples?q=${encodeURIComponent("திருமலை")}&locale=ta`).expect(200);
-    expect(ta.body.items[0]).toMatchObject({ slug, name: "ஸ்ரீ வேங்கடேஸ்வர சுவாமி கோயில், திருமலை" });
+    expect(ta.body.items[0]).toMatchObject({
+      slug,
+      name: "ஸ்ரீ வேங்கடேஸ்வர சுவாமி கோயில், திருமலை",
+      city: "திருமலை",
+      district: "திருப்பதி",
+    });
+    // Timing labels follow the order of the English timings.
+    const kashiSlug = "kashi-vishwanath-temple-varanasi";
+    const kashiHi = PublicTempleProfile.parse(
+      (await api.get(`/v1/catalog/temples/${kashiSlug}?locale=hi`).expect(200)).body,
+    );
+    expect(kashiHi.content.texts.hi?.timingLabels).toHaveLength(kashiHi.content.timings.length);
+    expect(kashiHi.content.texts.hi?.timingLabels?.[1]).toBe("सामान्य दर्शन");
 
-    // A reviewed Hindi text and a temple published before translations existed.
+    // A Hindi text checked and edited by a person is never replaced; a missing language is added back.
     const content = h.app.get(ContentService);
     const doc = (await content.getState(hi.id)).published!.document as Record<string, unknown> & {
       texts: Record<string, unknown>;
@@ -136,26 +155,40 @@ describe("verified real temples seed", () => {
     const after = await get("hi");
     expect(after.content.texts.hi?.name).toBe("श्री वेंकटेश्वर स्वामी मंदिर (जाँचा गया)");
     expect(after.textsMachineTranslated).toBe(false);
-    expect(after.content.translationStatus).toEqual({ hi: "REVIEWED", ta: "REVIEWED", te: "REVIEWED" });
+    expect(after.content.translationStatus).toEqual({ hi: "REVIEWED", ta: "MACHINE", te: "MACHINE" });
     expect(await seedRealTemples(h.app, actor)).toEqual([]);
 
-    // A temple published before the review (Tamil/Telugu still MACHINE, text unchanged) is marked checked;
-    // a translation someone has since edited is left alone.
-    const kashi = "kashi-vishwanath-temple-varanasi";
-    const k = PublicTempleProfile.parse((await api.get(`/v1/catalog/temples/${kashi}`).expect(200)).body);
+    // A temple published with the first translations (body only, Tamil checked): place names and timing
+    // labels are added where the body is unchanged, and that language goes back to MACHINE because the
+    // new labels are unchecked; a translation someone has since edited is left alone.
+    const k = PublicTempleProfile.parse((await api.get(`/v1/catalog/temples/${kashiSlug}`).expect(200)).body);
     const kDoc = (await content.getState(k.id)).published!.document as Record<string, unknown> & {
       texts: Record<string, Record<string, unknown>>;
     };
+    const bodyOnly = (t: Record<string, unknown>) => {
+      const { place: _p, timingLabels: _l, timingsNote: _n, ...rest } = t;
+      return rest;
+    };
     await content.saveDraft(k.id, actor, {
       ...kDoc,
-      texts: { ...kDoc.texts, te: { ...kDoc.texts.te, visitingTips: "మార్చిన వచనం" } },
-      translationStatus: { hi: "MACHINE", ta: "MACHINE", te: "MACHINE" },
+      texts: {
+        en: kDoc.texts.en,
+        hi: bodyOnly(kDoc.texts.hi!),
+        ta: bodyOnly(kDoc.texts.ta!),
+        te: { ...bodyOnly(kDoc.texts.te!), visitingTips: "మార్చిన వచనం" },
+      },
+      translationStatus: { hi: "MACHINE", ta: "REVIEWED", te: "MACHINE" },
     });
     const sub2 = await content.submit(k.id, actor);
     await content.review(sub2.working!.id, actor, { decision: "approve" });
-    expect(await seedRealTemples(h.app, actor)).toEqual([`${kashi} (ta)`]);
-    const k2 = PublicTempleProfile.parse((await api.get(`/v1/catalog/temples/${kashi}`).expect(200)).body);
-    expect(k2.content.translationStatus).toEqual({ hi: "MACHINE", ta: "REVIEWED", te: "MACHINE" });
+    expect(await seedRealTemples(h.app, actor)).toEqual([`${kashiSlug} (hi, ta)`]);
+    const k2 = PublicTempleProfile.parse(
+      (await api.get(`/v1/catalog/temples/${kashiSlug}`).expect(200)).body,
+    );
+    expect(k2.content.translationStatus).toEqual({ hi: "MACHINE", ta: "MACHINE", te: "MACHINE" });
+    expect(k2.content.texts.ta?.place?.city).toBe("வாரணாசி");
+    expect(k2.content.texts.te?.place).toBeUndefined();
+    expect(k2.content.texts.te?.visitingTips).toBe("మార్చిన వచనం");
     expect(await seedRealTemples(h.app, actor)).toEqual([]);
   });
 

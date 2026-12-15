@@ -1,5 +1,5 @@
 import type { PublicTempleProfile, TimingRow } from "@mds/contracts";
-import type { MessageKey } from "@mds/i18n";
+import { deityName, type MessageKey } from "@mds/i18n";
 import { router, useLocalSearchParams, useNavigation } from "expo-router";
 import { type ComponentRef, type ReactNode, useEffect, useRef, useState } from "react";
 import { Image, Linking, Pressable, type ScrollView, View } from "react-native";
@@ -103,6 +103,8 @@ export default function TempleScreen() {
 
   const d = temple.content;
   const texts = d.texts[temple.textsLocale] ?? d.texts.en;
+  // Place names in the app language when translated (ADR-053); English otherwise.
+  const city = texts.place?.city ?? d.location.city;
   const bookable = temple.bookingMode === "NATIVE" || temple.bookingMode === "DEMO";
   const tabs = [
     { key: "about" as const, label: t("temple.about") },
@@ -157,10 +159,12 @@ export default function TempleScreen() {
         </View>
       )}
       {mode === "DEMO" && <Notice>{t("temple.demoBanner")}</Notice>}
-      <Hero title={texts.name} subtitle={`${d.location.city}, ${stateName(d.location.stateCode, locale)}`}>
+      <Hero title={texts.name} subtitle={`${city}, ${stateName(d.location.stateCode, locale)}`}>
         <Text style={{ color: c.text, fontSize: 16, lineHeight: 23 }}>{texts.shortDescription}</Text>
         {d.deities.length > 0 && (
-          <Text style={{ color: c.textMuted, fontWeight: "600", fontSize: 14 }}>{d.deities.join(" · ")}</Text>
+          <Text style={{ color: c.textMuted, fontWeight: "600", fontSize: 14 }}>
+            {d.deities.map((x) => deityName(x, locale)).join(" · ")}
+          </Text>
         )}
         {temple.textsLocale !== locale && (
           <Text style={{ color: c.textMuted, fontSize: 14 }}>{t("web.contentLanguageNote")}</Text>
@@ -240,9 +244,9 @@ export default function TempleScreen() {
           )}
           <Collapsible title={t("temple.gettingThere")} initiallyOpen>
             <Body>
-              {d.location.addressLine}
+              {texts.place?.addressLine ?? d.location.addressLine}
               {"\n"}
-              {d.location.city} {d.location.pincode}
+              {city} {d.location.pincode}
             </Body>
             <Button kind="secondary" label={t("temple.openGoogleMaps")} onPress={directions} />
             {d.gates.length > 0 && (
@@ -321,13 +325,13 @@ export default function TempleScreen() {
           <Heading level={2}>{t("temple.timings")}</Heading>
           {d.timings.map((r: TimingRow, i) => (
             <View key={i} style={{ gap: 2 }}>
-              <Body style={{ fontWeight: "600" }}>{r.label}</Body>
+              <Body style={{ fontWeight: "600" }}>{texts.timingLabels?.[i] ?? r.label}</Body>
               <Small>
                 {daysLabel(t, r.days)} · {formatTime(r.opens)} – {formatTime(r.closes)}
               </Small>
             </View>
           ))}
-          {d.timingsNote && <Small>{d.timingsNote}</Small>}
+          {(texts.timingsNote ?? d.timingsNote) && <Small>{texts.timingsNote ?? d.timingsNote}</Small>}
         </Card>
       )}
 

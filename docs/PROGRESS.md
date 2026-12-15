@@ -10,6 +10,12 @@
 
 ## Log
 
+### 2026-12-15 — Low-crowd notifications (ADR-054), offline gate scanning in the console (ADR-055), translated places and labels (ADR-053)
+- **"Notify me when crowd is low"** in the app's crowd screen: one push the first time today that the temple's own reading is low (never a forecast), in the phone's language, with its source; closes itself at midnight IST; up to 5 temples. API `GET/POST /v1/me/crowd-watches`, `DELETE …/{slug}`; migration `0021_crowd_watches`; export and account deletion include it.
+- **Console gate mode works offline:** the day's list (no names) is saved in the browser; passes are checked against it without network ("Checked offline"), admissions are queued and sent when the network returns. Offline logic shared with the app in `packages/pass-check`.
+- **Translated places and labels:** town, district, address line, timing labels and timing notes of the 33 real temples in Hindi, Tamil and Telugu; deity names translated for display everywhere; temple cards show the translated town. These labels are machine translations, so Tamil and Telugu temple pages show the "machine translation" note again until a native speaker ticks them in the console.
+- Tests: crowd integration (watch lifecycle: needs a phone, idempotent, busy → nothing, low staff report → one labelled push, closed, cancel, expiry, export), seed integration (labels, summaries in the page language, untouched texts get labels, edited ones kept), console content-model (labels kept on save), i18n (deity names), E2E check-in journey now admits one person offline and syncs.
+
 ### 2026-12-15 — Tamil and Telugu temple translations checked
 - Founder confirmed that native speakers of Tamil and Telugu checked the temple translations. They are now published as `REVIEWED` (no machine-translation note); the next deploy marks the existing ones through a reviewed content revision, but only where the text is unchanged. Hindi stays `MACHINE` until reviewed. Seed integration test updated (new, promoted and edited cases).
 

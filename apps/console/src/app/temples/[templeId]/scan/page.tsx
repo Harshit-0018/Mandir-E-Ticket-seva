@@ -1,6 +1,6 @@
 "use client";
 
-import type { GateOptions, ScanOutcome, ScanResult } from "@mds/contracts";
+import type { GateOptions, OfflinePack, ScanOutcome, ScanResult } from "@mds/contracts";
 import type { MessageKey } from "@mds/i18n";
 import { Alert, Badge, Button, cx, PageHeader, SelectField, TextField } from "@mds/ui-web";
 import { useParams } from "next/navigation";
@@ -10,7 +10,18 @@ import { AlertOfficeButton } from "@/components/staff-alerts";
 import { api } from "@/lib/api";
 import { problemMessage } from "@/lib/errors";
 import { t } from "@/lib/i18n";
+import {
+  clearProblems,
+  downloadPack,
+  isOffline,
+  loadPack,
+  problems as savedProblems,
+  queueAdmission,
+  queued,
+  sync,
+} from "@/lib/offline-gate";
 import { deviceId, startQrLoop } from "@/lib/qr-scanner";
+import { checkOffline, type SyncProblem } from "@mds/pass-check";
 
 const timeFmt = new Intl.DateTimeFormat("en-IN", {
   hour: "numeric",
@@ -105,6 +116,12 @@ function Scanner() {
   const [gateMode, setGateMode] = useState(false);
   const [sound, setSound] = useState(true);
   const [typing, setTyping] = useState(false);
+  // Offline-tolerant scanning (ADR-055): the day's list on this device, and admissions waiting to be sent.
+  const [pack, setPack] = useState<OfflinePack | null>(null);
+  const [offlineResult, setOfflineResult] = useState(false);
+  const [pending, setPending] = useState(0);
+  const [refused, setRefused] = useState<SyncProblem[]>([]);
+  const [synced, setSynced] = useState<number | null>(null);
   const wakeLock = useRef<{ release: () => Promise<void> } | null>(null);
 
   useEffect(() => {
@@ -129,6 +146,67 @@ function Scanner() {
   }, []);
   useEffect(() => stopCamera, [stopCamera]);
 
+  const refreshPack = useCallback(async () => {
+    const fresh = await downloadPack(templeId);
+    setPack(fresh ?? loadPack(templeId));
+  }, [templeId]);
+  const flush = useCallback(async () => {
+    if (!queued().length) return setPending(0);
+    const r = await sync(deviceId());
+    setPending(r.left);
+    if (r.sent) setSynced(r.sent);
+    setRefused(savedProblems());
+  }, []);
+  useEffect(() => {
+    setPack(loadPack(templeId));
+    setPending(queued().length);
+    setRefused(savedProblems());
+    void refreshPack();
+    void flush();
+    const online = () => void refreshPack().then(flush);
+    window.addEventListener("online", online);
+    const timer = window.setInterval(() => void flush(), 30_000);
+    return () => {
+      window.removeEventListener("online", online);
+      window.clearInterval(timer);
+    };
+  }, [templeId, refreshPack, flush]);
+
+  /** Decides from the saved list when there is no network. Returns false when there is no list. */
+  function checkLocally(code: string): boolean {
+    const saved = loadPack(templeId);
+    if (!saved) return false;
+    const r = checkOffline(code, saved, queued());
+    const b = r.booking;
+    setScanned(code);
+    setOfflineResult(true);
+    setOutcome({
+      result: r.result,
+      message: t("scanner.offlineHelp"),
+      method: code.startsWith("v4.public.") ? "QR" : "MANUAL",
+      booking: b
+        ? {
+            ref: b.ref,
+            status: b.status,
+            darshanTypeName: b.darshanTypeName,
+            localDate: saved.date,
+            localStart: b.localStart,
+            localEnd: b.localEnd,
+            pax: b.pax,
+            admitted: b.pax - r.remaining,
+            remaining: r.remaining,
+            attendees: [],
+            demo: b.demo,
+          }
+        : null,
+      window: b ? { opensAt: b.opensAt, closesAt: b.closesAt } : null,
+      firstAdmittedAt: null,
+      admittedNow: null,
+    });
+    setAdmitCount(Math.max(1, r.remaining));
+    return true;
+  }
+
   const check = useCallback(
     async (value: string) => {
       const trimmed = value.trim();
@@ -136,7 +214,13 @@ function Scanner() {
       setBusy("check");
       setError(null);
       setOutcome(null);
+      setOfflineResult(false);
       admitKey.current = null;
+      if (navigator.onLine === false) {
+        if (!checkLocally(trimmed)) setError(t("scanner.offlineNoList"));
+        setBusy(null);
+        return;
+      }
       try {
         const { data, error: err } = await api.POST("/v1/temples/{templeId}/check-ins/verify", {
           params: { path: { templeId } },
@@ -158,8 +242,9 @@ function Scanner() {
             );
           requestAnimationFrame(() => resultRef.current?.focus());
         } else setError(problemMessage(err));
-      } catch {
-        setError(t("common.networkError"));
+      } catch (e) {
+        if (!isOffline(e)) setError(t("common.networkError"));
+        else if (!checkLocally(trimmed)) setError(t("scanner.offlineNoList"));
       } finally {
         setBusy(null);
       }
@@ -204,6 +289,7 @@ function Scanner() {
     setBusy("admit");
     setError(null);
     admitKey.current ??= crypto.randomUUID();
+    if (offlineResult) return admitOffline(count);
     try {
       const { data, error: err } = await api.POST("/v1/temples/{templeId}/check-ins", {
         params: { path: { templeId }, header: { "Idempotency-Key": admitKey.current } },
@@ -212,6 +298,8 @@ function Scanner() {
       if (data) {
         setOutcome(data);
         admitKey.current = null;
+        // Keep the saved list current, so a later offline check knows who has already entered.
+        if (data.admittedNow) void refreshPack();
         if (data.admittedNow)
           setHistory((h) =>
             [
@@ -227,15 +315,39 @@ function Scanner() {
         admitKey.current = null;
         setError(problemMessage(err));
       }
-    } catch {
+    } catch (e) {
+      // The network dropped between the check and the admission: admit from the saved list instead.
+      if (isOffline(e) && loadPack(templeId)) return admitOffline(count);
       setError(t("common.networkError")); // the same key is reused on retry, so a retry cannot admit twice
     } finally {
       setBusy(null);
     }
   }
 
+  /** Queues the admission with its idempotency key; it is sent when the network returns. */
+  function admitOffline(count: number) {
+    const b = outcome?.booking;
+    if (!scanned || !b) return setBusy(null);
+    const key = admitKey.current ?? crypto.randomUUID();
+    queueAdmission({ key, templeId, code: scanned, ref: b.ref, admit: count, at: new Date().toISOString() });
+    admitKey.current = null;
+    setPending(queued().length);
+    setOfflineResult(true);
+    setOutcome({
+      ...outcome!,
+      result: "VALID",
+      booking: { ...b, admitted: b.admitted + count, remaining: b.remaining - count },
+      admittedNow: count,
+    });
+    setHistory((h) =>
+      [{ at: Date.now(), text: `${b.ref}: ${t("scanner.admittedOffline", { count })}` }, ...h].slice(0, 10),
+    );
+    setBusy(null);
+  }
+
   function next() {
     setOutcome(null);
+    setOfflineResult(false);
     setScanned(null);
     setCode("");
     setError(null);
@@ -286,6 +398,13 @@ function Scanner() {
 
   const b = outcome?.booking;
   const style = outcome ? STYLE[outcome.result] : null;
+  const listLine = pack
+    ? t("scanner.listSaved", {
+        date: dateFmt.format(new Date(`${pack.date}T00:00:00Z`)),
+        count: pack.bookings.length,
+        time: timeFmt.format(new Date(pack.generatedAt)),
+      })
+    : t("scanner.listMissing");
   const gateName = gates.find((g) => g.id === gateId)?.name;
 
   if (gateMode)
@@ -297,10 +416,16 @@ function Scanner() {
         className="fixed inset-0 z-50 flex flex-col bg-background"
       >
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border px-4 py-2">
-          <p className="truncate font-semibold">
-            {t("gate.mode")}
-            {gateName ? ` · ${gateName}` : ""}
-          </p>
+          <div className="min-w-0">
+            <p className="truncate font-semibold">
+              {t("gate.mode")}
+              {gateName ? ` · ${gateName}` : ""}
+            </p>
+            <p className="truncate text-xs text-text-muted" data-testid="gate-offline-status">
+              {listLine}
+              {pending > 0 && <> · {t("scanner.pending", { count: pending })}</>}
+            </p>
+          </div>
           <div className="flex flex-wrap justify-end gap-2">
             <AlertOfficeButton templeId={templeId} gateId={gateId} size="sm" />
             <Button size="sm" variant="secondary" onClick={() => setSound((v) => !v)} aria-pressed={sound}>
@@ -383,6 +508,11 @@ function Scanner() {
                   ? t("scan.admitted", { count: outcome.admittedNow })
                   : t(`scan.result.${outcome.result}` as MessageKey)}
               </p>
+              {offlineResult && (
+                <p className="rounded-md bg-background px-3 py-1 font-semibold text-text">
+                  {t("scanner.checkedOffline")}
+                </p>
+              )}
               {outcome.result !== "VALID" && <p className="max-w-md text-lg">{outcome.message}</p>}
               {b && (
                 <>
@@ -481,6 +611,54 @@ function Scanner() {
         </div>
       )}
 
+      <section
+        aria-labelledby="offline-title"
+        className="flex flex-col gap-2 rounded-lg border border-border p-4"
+        data-testid="offline-list"
+      >
+        <h2 id="offline-title" className="font-semibold">
+          {t("scanner.offlineTitle")}
+        </h2>
+        <p className="text-sm text-text-muted">{listLine}</p>
+        <div className="flex flex-wrap items-center gap-2">
+          <Button size="sm" variant="secondary" onClick={() => void refreshPack()}>
+            {t("scanner.download")}
+          </Button>
+          {pending > 0 && (
+            <>
+              <span className="text-sm font-medium">{t("scanner.pending", { count: pending })}</span>
+              <Button size="sm" variant="secondary" onClick={() => void flush()}>
+                {t("scanner.syncNow")}
+              </Button>
+            </>
+          )}
+        </div>
+        {synced !== null && <Alert tone="success">{t("scanner.synced", { count: synced })}</Alert>}
+        {refused.length > 0 && (
+          <Alert tone="error">
+            <p className="font-semibold">{t("scanner.problemsTitle")}</p>
+            <ul className="mt-1 list-disc pl-5">
+              {refused.map((r, i) => (
+                <li key={`${r.ref}-${i}`}>
+                  <span className="font-mono">{r.ref}</span> ({r.admit}): {r.message || r.result}
+                </li>
+              ))}
+            </ul>
+            <Button
+              size="sm"
+              variant="secondary"
+              className="mt-2"
+              onClick={() => {
+                clearProblems();
+                setRefused([]);
+              }}
+            >
+              {t("scanner.dismiss")}
+            </Button>
+          </Alert>
+        )}
+      </section>
+
       <div className="grid gap-6 lg:grid-cols-2">
         <section className="flex min-w-0 flex-col gap-4">
           <div
@@ -551,6 +729,7 @@ function Scanner() {
                   ? t("scan.admitted", { count: outcome.admittedNow })
                   : t(`scan.result.${outcome.result}` as MessageKey)}
               </p>
+              {offlineResult && <Badge tone="warning">{t("scanner.checkedOffline")}</Badge>}
               {outcome.result !== "VALID" && <p>{outcome.message}</p>}
               {b && (
                 <>

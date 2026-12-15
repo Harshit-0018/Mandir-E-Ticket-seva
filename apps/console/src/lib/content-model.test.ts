@@ -64,13 +64,27 @@ describe("content form model", () => {
   it("keeps translation status, and drops it for a language that was removed", () => {
     const form = fromDocument({
       ...complete,
-      texts: { en: complete.texts.en, hi: { name: "मंदिर", shortDescription: "छोटा", about: "विवरण" } },
+      texts: {
+        en: complete.texts.en,
+        hi: {
+          name: "मंदिर",
+          shortDescription: "छोटा",
+          about: "विवरण",
+          place: { city: "नगर", district: "ज़िला" },
+          timingLabels: ["सुबह"],
+        },
+      },
       translationStatus: { hi: "MACHINE", ta: "MACHINE" },
     });
     expect(form.translation).toEqual({ hi: "MACHINE", ta: "MACHINE", te: "" });
     form.translation.hi = "REVIEWED";
     const out = toDocument(form);
     expect(out.translationStatus).toEqual({ hi: "REVIEWED" });
+    // Place names and timing labels are kept when the form is saved.
+    expect((out.texts as { hi: Record<string, unknown> }).hi).toMatchObject({
+      place: { city: "नगर", district: "ज़िला" },
+      timingLabels: ["सुबह"],
+    });
     expect(TempleContentDocument.safeParse(out).success).toBe(true);
   });
 

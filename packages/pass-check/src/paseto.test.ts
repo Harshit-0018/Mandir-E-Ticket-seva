@@ -1,7 +1,7 @@
 /// <reference types="node" />
 import { generateKeyPairSync, sign } from "node:crypto";
 import { describe, expect, it } from "vitest";
-import { pae, verifyPass, verifyV4 } from "./paseto";
+import { pae, verifyPass, verifyV4 } from "./paseto.js";
 
 // Official PASETO v4.public test vector 4-S-2 (paseto-standard/test-vectors), as in the API's tests.
 const PUBLIC = Uint8Array.from(

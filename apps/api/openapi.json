@@ -712,7 +712,9 @@
                         "ACCOUNT_HAS_STAFF_ACCESS",
                         "REPORT_RANGE_TOO_LONG",
                         "SLOT_HAS_PLACES",
-                        "WAITLIST_LIMIT_REACHED"
+                        "WAITLIST_LIMIT_REACHED",
+                        "PUSH_NOT_ENABLED",
+                        "CROWD_WATCH_LIMIT"
                       ]
                     },
                     "detail": {
@@ -2674,6 +2676,15 @@
                           "shortDescription": {
                             "type": "string"
                           },
+                          "textsLocale": {
+                            "type": "string",
+                            "enum": [
+                              "en",
+                              "hi",
+                              "ta",
+                              "te"
+                            ]
+                          },
                           "city": {
                             "type": "string"
                           },
@@ -2763,6 +2774,7 @@
                           "slug",
                           "name",
                           "shortDescription",
+                          "textsLocale",
                           "city",
                           "district",
                           "stateCode",
@@ -2923,6 +2935,43 @@
                                 "visitingTips": {
                                   "type": "string",
                                   "maxLength": 2000
+                                },
+                                "place": {
+                                  "type": "object",
+                                  "properties": {
+                                    "addressLine": {
+                                      "type": "string",
+                                      "maxLength": 300
+                                    },
+                                    "city": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 100
+                                    },
+                                    "district": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 100
+                                    }
+                                  },
+                                  "required": [
+                                    "city",
+                                    "district"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                "timingLabels": {
+                                  "maxItems": 30,
+                                  "type": "array",
+                                  "items": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 120
+                                  }
+                                },
+                                "timingsNote": {
+                                  "type": "string",
+                                  "maxLength": 1000
                                 }
                               },
                               "required": [
@@ -2965,6 +3014,43 @@
                                 "visitingTips": {
                                   "type": "string",
                                   "maxLength": 2000
+                                },
+                                "place": {
+                                  "type": "object",
+                                  "properties": {
+                                    "addressLine": {
+                                      "type": "string",
+                                      "maxLength": 300
+                                    },
+                                    "city": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 100
+                                    },
+                                    "district": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 100
+                                    }
+                                  },
+                                  "required": [
+                                    "city",
+                                    "district"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                "timingLabels": {
+                                  "maxItems": 30,
+                                  "type": "array",
+                                  "items": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 120
+                                  }
+                                },
+                                "timingsNote": {
+                                  "type": "string",
+                                  "maxLength": 1000
                                 }
                               },
                               "required": [
@@ -3007,6 +3093,43 @@
                                 "visitingTips": {
                                   "type": "string",
                                   "maxLength": 2000
+                                },
+                                "place": {
+                                  "type": "object",
+                                  "properties": {
+                                    "addressLine": {
+                                      "type": "string",
+                                      "maxLength": 300
+                                    },
+                                    "city": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 100
+                                    },
+                                    "district": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 100
+                                    }
+                                  },
+                                  "required": [
+                                    "city",
+                                    "district"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                "timingLabels": {
+                                  "maxItems": 30,
+                                  "type": "array",
+                                  "items": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 120
+                                  }
+                                },
+                                "timingsNote": {
+                                  "type": "string",
+                                  "maxLength": 1000
                                 }
                               },
                               "required": [
@@ -3049,6 +3172,43 @@
                                 "visitingTips": {
                                   "type": "string",
                                   "maxLength": 2000
+                                },
+                                "place": {
+                                  "type": "object",
+                                  "properties": {
+                                    "addressLine": {
+                                      "type": "string",
+                                      "maxLength": 300
+                                    },
+                                    "city": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 100
+                                    },
+                                    "district": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 100
+                                    }
+                                  },
+                                  "required": [
+                                    "city",
+                                    "district"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                "timingLabels": {
+                                  "maxItems": 30,
+                                  "type": "array",
+                                  "items": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 120
+                                  }
+                                },
+                                "timingsNote": {
+                                  "type": "string",
+                                  "maxLength": 1000
                                 }
                               },
                               "required": [
@@ -3557,6 +3717,15 @@
                           "shortDescription": {
                             "type": "string"
                           },
+                          "textsLocale": {
+                            "type": "string",
+                            "enum": [
+                              "en",
+                              "hi",
+                              "ta",
+                              "te"
+                            ]
+                          },
                           "city": {
                             "type": "string"
                           },
@@ -3646,6 +3815,7 @@
                           "slug",
                           "name",
                           "shortDescription",
+                          "textsLocale",
                           "city",
                           "district",
                           "stateCode",
@@ -21435,6 +21605,157 @@
         ]
       }
     },
+    "/v1/me/crowd-watches": {
+      "get": {
+        "operationId": "CrowdWatchController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "templeSlug": {
+                            "type": "string"
+                          },
+                          "templeName": {
+                            "type": "string"
+                          },
+                          "createdAt": {
+                            "type": "string",
+                            "format": "date-time",
+                            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                          },
+                          "expiresAt": {
+                            "type": "string",
+                            "format": "date-time",
+                            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                          }
+                        },
+                        "required": [
+                          "templeSlug",
+                          "templeName",
+                          "createdAt",
+                          "expiresAt"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "items"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "summary": "Temples I asked to be told about when the crowd is low today",
+        "tags": [
+          "crowd"
+        ]
+      },
+      "post": {
+        "operationId": "CrowdWatchController_watch",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "templeSlug": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 120
+                  }
+                },
+                "required": [
+                  "templeSlug"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "templeSlug": {
+                      "type": "string"
+                    },
+                    "templeName": {
+                      "type": "string"
+                    },
+                    "createdAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                    },
+                    "expiresAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                    }
+                  },
+                  "required": [
+                    "templeSlug",
+                    "templeName",
+                    "createdAt",
+                    "expiresAt"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "summary": "Tell me once today when the crowd at this temple is low",
+        "tags": [
+          "crowd"
+        ]
+      }
+    },
+    "/v1/me/crowd-watches/{slug}": {
+      "delete": {
+        "operationId": "CrowdWatchController_unwatch",
+        "parameters": [
+          {
+            "name": "slug",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "maxLength": 80,
+              "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "summary": "Stop waiting for a low crowd at this temple",
+        "tags": [
+          "crowd"
+        ]
+      }
+    },
     "/v1/catalog/festivals": {
       "get": {
         "operationId": "FestivalController_list",
@@ -23649,6 +23970,33 @@
                         ],
                         "additionalProperties": false
                       }
+                    },
+                    "crowdWatches": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "templeSlug": {
+                            "type": "string"
+                          },
+                          "createdAt": {
+                            "type": "string",
+                            "format": "date-time",
+                            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                          },
+                          "expiresAt": {
+                            "type": "string",
+                            "format": "date-time",
+                            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                          }
+                        },
+                        "required": [
+                          "templeSlug",
+                          "createdAt",
+                          "expiresAt"
+                        ],
+                        "additionalProperties": false
+                      }
                     }
                   },
                   "required": [
@@ -23660,7 +24008,8 @@
                     "waitlist",
                     "savedAttendees",
                     "notificationDevices",
-                    "whatsappNumbers"
+                    "whatsappNumbers",
+                    "crowdWatches"
                   ],
                   "additionalProperties": false
                 }
@@ -24153,7 +24502,9 @@
                         "ACCOUNT_HAS_STAFF_ACCESS",
                         "REPORT_RANGE_TOO_LONG",
                         "SLOT_HAS_PLACES",
-                        "WAITLIST_LIMIT_REACHED"
+                        "WAITLIST_LIMIT_REACHED",
+                        "PUSH_NOT_ENABLED",
+                        "CROWD_WATCH_LIMIT"
                       ]
                     },
                     "detail": {
@@ -24243,7 +24594,9 @@
                         "ACCOUNT_HAS_STAFF_ACCESS",
                         "REPORT_RANGE_TOO_LONG",
                         "SLOT_HAS_PLACES",
-                        "WAITLIST_LIMIT_REACHED"
+                        "WAITLIST_LIMIT_REACHED",
+                        "PUSH_NOT_ENABLED",
+                        "CROWD_WATCH_LIMIT"
                       ]
                     },
                     "detail": {
