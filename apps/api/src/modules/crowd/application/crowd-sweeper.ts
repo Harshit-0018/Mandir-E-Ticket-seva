@@ -6,6 +6,7 @@ import { Monitoring } from "../../../infra/monitoring/monitoring.module.js";
 import { Clock } from "../../../common/clock.js";
 import { DRIZZLE, type Database } from "../../../infra/database/database.module.js";
 import { crowdSnapshots } from "../infra/schema.js";
+import { CrowdWatchService } from "./crowd-watch.service.js";
 import { AlertService } from "./alert.service.js";
 import { InsightsService } from "./insights.service.js";
 import { SimulatorService } from "./simulator.service.js";
@@ -34,6 +35,7 @@ export class CrowdSweeper {
     @Inject(InsightsService) private readonly insights: InsightsService,
     @Inject(Monitoring) private readonly monitoring: Monitoring,
     @Inject(AlertService) private readonly alerts: AlertService,
+    @Inject(CrowdWatchService) private readonly watches: CrowdWatchService,
   ) {}
 
   start(intervalMs = 60_000): void {
@@ -55,6 +57,7 @@ export class CrowdSweeper {
   async runOnce(): Promise<void> {
     await this.simulator.tick();
     await this.alerts.sweepLive();
+    await this.watches.sweep();
     const now = this.clock.now();
     if (now.getTime() - this.lastPlanned >= PLANNED_EVERY) {
       this.lastPlanned = now.getTime();

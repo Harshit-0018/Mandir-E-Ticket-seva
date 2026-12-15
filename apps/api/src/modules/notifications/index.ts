@@ -17,7 +17,12 @@ import {
 export { EMAIL_SENDER, type EmailSender, type EmailMessage } from "./application/email-sender.js";
 export { PUSH_SENDER, type PushSender, type PushMessage } from "./application/push-sender.js";
 export { PushService } from "./application/push.service.js";
-export { crowdAlertCopy, type CrowdAlertFacts } from "./application/push-templates.js";
+export {
+  crowdAlertCopy,
+  type CrowdAlertFacts,
+  crowdLowCopy,
+  type CrowdLowFacts,
+} from "./application/push-templates.js";
 export { emergencyCopy, emergencyEmail, type EmergencyFacts } from "./application/emergency-copy.js";
 export { CapturePushSender } from "./infra/push-senders.js";
 export {

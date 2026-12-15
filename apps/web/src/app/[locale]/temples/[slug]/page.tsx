@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { INDIAN_STATES, type PublicTempleProfile, type TimingRow } from "@mds/contracts";
-import type { MessageKey, Translator } from "@mds/i18n";
+import { deityName, type MessageKey, type Translator } from "@mds/i18n";
 import { Alert, Badge } from "@mds/ui-web";
 import { AnnouncementsBanner } from "@/components/announcements-banner";
 import { CrowdAlerts } from "@/components/crowd-alerts";
@@ -164,6 +164,12 @@ export default async function TemplePage({ params, searchParams }: Props) {
   const [temple, { t, lp, locale }] = await Promise.all([getTemple(slug), getI18n()]);
   if (!temple) notFound();
   const { texts, textsLocale, machine } = templeTexts(temple, locale);
+  // Place names in the page language when translated (ADR-053); English otherwise.
+  const place = {
+    city: texts.place?.city ?? temple.content.location.city,
+    district: texts.place?.district ?? temple.content.location.district,
+    addressLine: texts.place?.addressLine,
+  };
   // Mark English text inside a Hindi/Tamil/Telugu page so screen readers switch voice.
   const contentLang = textsLocale === locale ? undefined : "en";
   const [nearby, festivals] = await Promise.all([
@@ -234,7 +240,7 @@ export default async function TemplePage({ params, searchParams }: Props) {
             {d.deities.length > 0 && (
               <p className="eyebrow" lang={contentLang}>
                 <span className="sr-only">{t("temple.deities")}: </span>
-                {d.deities.join(" · ")}
+                {d.deities.map((x) => deityName(x, locale)).join(" · ")}
               </p>
             )}
             <h1 className="display-title text-4xl leading-[1.1] sm:text-5xl" lang={contentLang}>
@@ -258,8 +264,8 @@ export default async function TemplePage({ params, searchParams }: Props) {
                 <circle cx="12" cy="10" r="2.3" />
               </svg>
               {[
-                d.location.city,
-                d.location.district === d.location.city ? null : d.location.district,
+                place.city,
+                place.district === place.city ? null : place.district,
                 stateName(d.location.stateCode, locale),
               ]
                 .filter(Boolean)
@@ -463,7 +469,7 @@ export default async function TemplePage({ params, searchParams }: Props) {
                         {d.timings.map((row: TimingRow, i) => (
                           <tr key={i} className="border-b border-border last:border-0">
                             <th scope="row" className="py-2 pr-4 font-medium">
-                              {row.label}
+                              {texts.timingLabels?.[i] ?? row.label}
                               <span className="block text-sm font-normal text-text-muted">
                                 {dayLabel(t, row.days)}
                               </span>
@@ -475,7 +481,9 @@ export default async function TemplePage({ params, searchParams }: Props) {
                         ))}
                       </tbody>
                     </table>
-                    <p className="mt-3 text-sm text-text-muted">{d.timingsNote ?? t("temple.timingsHint")}</p>
+                    <p className="mt-3 text-sm text-text-muted">
+                      {texts.timingsNote ?? d.timingsNote ?? t("temple.timingsHint")}
+                    </p>
                     <ProvenanceNote doc={d} section="timings" />
                   </Section>
                 )}
@@ -509,9 +517,9 @@ export default async function TemplePage({ params, searchParams }: Props) {
           <aside aria-label={t("temple.atAGlance")} className="flex flex-col gap-3">
             <SideSection open id="getting-there" title={t("temple.gettingThere")}>
               <address className="not-italic">
-                {d.location.addressLine}
+                {place.addressLine ?? d.location.addressLine}
                 <br />
-                {d.location.city} {d.location.pincode}
+                {place.city} {d.location.pincode}
               </address>
               <ul className="mt-4 flex flex-col gap-2">
                 <li>

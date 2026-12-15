@@ -54,6 +54,11 @@ export interface ContentForm {
   te: TextsForm;
   /** Translation status per language (ADR-053): "" = written by people, MACHINE = not yet checked. */
   translation: Record<"hi" | "ta" | "te", "" | "MACHINE" | "REVIEWED">;
+  /**
+   * Place names, timing labels and timing note of each translation (ADR-053). Not edited in the console yet;
+   * kept as they are so saving the form never drops them.
+   */
+  textExtras: Record<"hi" | "ta" | "te", Record<string, unknown>>;
   location: {
     lat: string;
     lng: string;
@@ -125,6 +130,7 @@ export function emptyForm(): ContentForm {
     ta: emptyTexts(),
     te: emptyTexts(),
     translation: { hi: "", ta: "", te: "" },
+    textExtras: { hi: {}, ta: {}, te: {} },
     location: { lat: "", lng: "", addressLine: "", city: "", district: "", stateCode: "", pincode: "" },
     deities: "",
     tags: "",
@@ -166,6 +172,14 @@ export function fromDocument(raw: unknown): ContentForm {
   form.hi = textsFrom(texts.hi);
   form.ta = textsFrom(texts.ta);
   form.te = textsFrom(texts.te);
+  for (const l of ["hi", "ta", "te"] as const) {
+    const o = obj(texts[l]);
+    form.textExtras[l] = Object.fromEntries(
+      (["place", "timingLabels", "timingsNote"] as const)
+        .filter((k) => o[k] !== undefined)
+        .map((k) => [k, o[k]]),
+    );
+  }
   const status = obj(d.translationStatus);
   for (const l of ["hi", "ta", "te"] as const) {
     const v = status[l];
@@ -272,9 +286,9 @@ export function toDocument(form: ContentForm): Record<string, unknown> {
   return {
     texts: {
       en: textsTo(form.en),
-      ...(hasHindi ? { hi: textsTo(form.hi) } : {}),
-      ...(hasTamil ? { ta: textsTo(form.ta) } : {}),
-      ...(hasTelugu ? { te: textsTo(form.te) } : {}),
+      ...(hasHindi ? { hi: { ...form.textExtras.hi, ...textsTo(form.hi) } } : {}),
+      ...(hasTamil ? { ta: { ...form.textExtras.ta, ...textsTo(form.ta) } } : {}),
+      ...(hasTelugu ? { te: { ...form.textExtras.te, ...textsTo(form.te) } } : {}),
     },
     translationStatus,
     location: compact({

@@ -439,3 +439,25 @@ _Numbering note (2026-12-15): first recorded as a second "ADR-050" by mistake; r
 
 **Update (2026-12-15).** The founder confirmed native-speaker review of the Tamil and Telugu translations; they are now `REVIEWED`. Hindi is still `MACHINE`.
 
+**Update (2026-12-15, labels).** `TempleTexts` gains optional `place` (address line, town, district), `timingLabels` (same order as `timings`) and `timingsNote`; the 33 real temples have them in Hindi, Tamil and Telugu. Temple summaries carry `textsLocale` and the translated town and district. Deity names are translated for display by a dictionary in `@mds/i18n` (`deityName`); filters keep the English name. Because the new labels have not been checked, a language that receives them goes back to `MACHINE` (Tamil and Telugu included) until a native speaker ticks it again in the console; the console keeps these fields when an editor saves the form (editing them there is not built yet). Real temples publish no gate names, so none are translated.
+
+## ADR-054 — "Notify me when crowd is low" (ACCEPTED, engineering-owned; founder asked for it 2026-12-15)
+
+**Context.** The crowd redesign (ADR-051) asked for a low-crowd notification and allowed it to be deferred until push notifications worked; they now do (Expo + Firebase connected).
+
+**Decision.**
+1. `crowd_watches` (crowd module): one open request per devotee and temple (partial unique index), at most 5 open per account, closing by itself at the end of the day in India (IST). Row-level security like every temple table.
+2. `GET/POST /v1/me/crowd-watches`, `DELETE /v1/me/crowd-watches/{slug}` (signed in). Turning one on requires a registered phone (`PUSH_NOT_ENABLED`, 409); the limit gives `CROWD_WATCH_LIMIT` (409).
+3. The crowd sweep (every minute) checks temples with open requests: only when the outlook's level now is LOW **from a fresh reading** (observed, staff report, estimate or simulated demo) — never a forecast, the usual pattern or an old report. Requests are claimed with one UPDATE (no double sends across workers) and an outbox event (`crowd.low_for_watchers`) sends one push per phone in its language, saying where the reading came from, marked "[Demo]" for demo temples, and that entry is not guaranteed. Tapping opens the app's crowd screen.
+4. The app shows the button on the crowd screen only where notifications work and the crowd is not already low; it turns on notifications for the phone if needed, and shows "we will notify you once today" with a Stop button. The website has no push, so no button.
+5. Data export lists open requests; account deletion removes them; sent ones are deleted after a week.
+
+## ADR-055 — Offline scanning in the console's gate mode (ACCEPTED, engineering-owned; founder asked for it 2026-12-15)
+
+**Context.** The app scanner works offline (ADR-037); the console's scanner and gate mode (a browser at the gate) needed the network for every pass.
+
+**Decision.**
+1. The offline rules and PASETO v4 verification move from the app into a shared package, `@mds/pass-check`, used by the app and the console; the official test vectors stay with it.
+2. The console downloads the day's offline pack (keys and bookings without names, ADR-037) when the scanner opens and whenever the browser comes back online, and keeps it in localStorage. When the browser is offline or a request fails for lack of network, the pass is checked against that list ("Checked offline"); admissions are queued with their idempotency keys and sent automatically when the network returns (and every 30 seconds), so a retry never admits twice. Refusals from the server after sync are listed until dismissed.
+3. The server stays authoritative. Two offline devices could each admit the same person before syncing; the server then reports the second as already used, as in the app.
+

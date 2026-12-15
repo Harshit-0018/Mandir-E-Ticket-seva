@@ -291,6 +291,9 @@ describe("tenancy", () => {
         "/payments/orders",
         "/payments/verify",
         "/bookings/:ref/payment",
+        // "Notify me when crowd is low": the signed-in person's own requests (crowd.int-test.ts, ADR-054).
+        "/me/crowd-watches",
+        "/me/crowd-watches/:slug",
       ]);
       const unguarded: string[] = [];
 

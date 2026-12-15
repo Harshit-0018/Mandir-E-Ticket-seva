@@ -1,6 +1,6 @@
 import type { OfflinePack } from "@mds/contracts";
 import { describe, expect, it } from "vitest";
-import { checkOffline, type QueuedAdmission } from "./offline-check";
+import { checkOffline, type QueuedAdmission } from "./offline-check.js";
 
 const booking = (over: Partial<OfflinePack["bookings"][number]> = {}) => ({
   ref: "ABCDEFGH12",

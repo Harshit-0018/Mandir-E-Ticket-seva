@@ -34,6 +34,8 @@ export const ErrorCode = z.enum([
   "REPORT_RANGE_TOO_LONG",
   "SLOT_HAS_PLACES",
   "WAITLIST_LIMIT_REACHED",
+  "PUSH_NOT_ENABLED",
+  "CROWD_WATCH_LIMIT",
 ]);
 export type ErrorCode = z.infer<typeof ErrorCode>;
 

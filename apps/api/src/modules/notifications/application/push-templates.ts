@@ -249,3 +249,71 @@ export function crowdAlertCopy(locale: SupportedLocale, f: CrowdAlertFacts): { t
     body: `${day}${hours ? `, ${hours}` : ""}: waiting up to about ${f.waitMax ?? "?"} min${sim}. Forecasts can be wrong.`,
   };
 }
+
+// ---------- "Notify me when crowd is low" (R4, ADR-054) ----------
+
+export interface CrowdLowFacts {
+  templeName: string;
+  source: "OBSERVED" | "STAFF_REPORTED" | "ESTIMATED" | "SIMULATED" | string;
+  waitMin: number | null;
+  waitMax: number | null;
+  demo: boolean;
+}
+
+const LOW_SOURCE: Record<SupportedLocale, Record<string, string>> = {
+  en: {
+    OBSERVED: "counted at the gates",
+    STAFF_REPORTED: "reported by temple staff",
+    ESTIMATED: "estimated from the reported queue",
+    SIMULATED: "simulated demo data, not real",
+  },
+  hi: {
+    OBSERVED: "द्वारों पर गिनती",
+    STAFF_REPORTED: "मंदिर कर्मचारियों द्वारा सूचित",
+    ESTIMATED: "बताई गई कतार से अनुमान",
+    SIMULATED: "सिम्युलेटेड डेमो डेटा, असली नहीं",
+  },
+  ta: {
+    OBSERVED: "வாயில்களில் எண்ணப்பட்டது",
+    STAFF_REPORTED: "கோயில் ஊழியர்கள் தெரிவித்தது",
+    ESTIMATED: "தெரிவிக்கப்பட்ட வரிசையிலிருந்து மதிப்பீடு",
+    SIMULATED: "மாதிரித் தரவு, உண்மையானது அல்ல",
+  },
+  te: {
+    OBSERVED: "ద్వారాల వద్ద లెక్కించినది",
+    STAFF_REPORTED: "ఆలయ సిబ్బంది తెలిపినది",
+    ESTIMATED: "తెలిపిన క్యూ నుండి అంచనా",
+    SIMULATED: "డెమో అనుకరణ డేటా, నిజం కాదు",
+  },
+};
+
+/** "Crowd is low now" for someone who asked to be told; says where the reading came from (ADR-017). */
+export function crowdLowCopy(locale: SupportedLocale, f: CrowdLowFacts): { title: string; body: string } {
+  const demo = f.demo ? DEMO[locale] : "";
+  const src = LOW_SOURCE[locale][f.source] ?? LOW_SOURCE.en[f.source] ?? "";
+  const wait =
+    f.waitMin === null || f.waitMax === null
+      ? null
+      : f.waitMin === f.waitMax
+        ? `${f.waitMin}`
+        : `${f.waitMin}–${f.waitMax}`;
+  if (locale === "hi")
+    return {
+      title: `${demo}अभी भीड़ कम है · ${f.templeName}`,
+      body: `${wait ? `प्रतीक्षा लगभग ${wait} मिनट; ` : ""}${src}। जाने का अच्छा समय है, पर प्रवेश की गारंटी नहीं।`,
+    };
+  if (locale === "ta")
+    return {
+      title: `${demo}இப்போது கூட்டம் குறைவு · ${f.templeName}`,
+      body: `${wait ? `காத்திருப்பு சுமார் ${wait} நிமிடம்; ` : ""}${src}. செல்ல நல்ல நேரம், ஆனால் நுழைவுக்கு உத்தரவாதம் இல்லை.`,
+    };
+  if (locale === "te")
+    return {
+      title: `${demo}ఇప్పుడు రద్దీ తక్కువ · ${f.templeName}`,
+      body: `${wait ? `వేచి ఉండే సమయం సుమారు ${wait} నిమిషాలు; ` : ""}${src}. వెళ్ళడానికి మంచి సమయం, కానీ ప్రవేశానికి హామీ లేదు.`,
+    };
+  return {
+    title: `${demo}Crowd is low now · ${f.templeName}`,
+    body: `${wait ? `About ${wait} min wait; ` : ""}${src}. A good time to go, though entry is not guaranteed.`,
+  };
+}

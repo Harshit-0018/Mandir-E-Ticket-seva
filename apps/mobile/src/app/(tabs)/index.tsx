@@ -1,4 +1,5 @@
 import type { TempleSummary } from "@mds/contracts";
+import { deityName } from "@mds/i18n";
 import { Link, router } from "expo-router";
 import { type ReactNode, useCallback, useEffect, useState } from "react";
 import { Image, Linking, Pressable, TextInput, View } from "react-native";
@@ -245,7 +246,10 @@ export default function TemplesScreen() {
       {deities.length > 0 && (
         <SegmentTabs
           label={t("search.byDeity")}
-          items={[{ key: "", label: t("search.allDeities") }, ...deities.map((d) => ({ key: d, label: d }))]}
+          items={[
+            { key: "", label: t("search.allDeities") },
+            ...deities.map((d) => ({ key: d, label: deityName(d, locale) })),
+          ]}
           value={deity}
           onChange={setDeity}
         />

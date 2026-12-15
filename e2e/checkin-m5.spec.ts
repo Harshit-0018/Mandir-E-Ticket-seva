@@ -18,7 +18,7 @@ import {
   WEB,
 } from "./helpers";
 
-test("M5 journey: devotee's QR pass is scanned by camera at the gate → partial admission → manual reference → already used", async ({
+test("M5 journey: devotee's QR pass is scanned by camera at the gate → partial admission → offline manual reference → synced → already used", async ({
   browser,
 }) => {
   const suffix = randomUUID().slice(0, 6);
@@ -181,14 +181,26 @@ test("M5 journey: devotee's QR pass is scanned by camera at the gate → partial
   await expect(result).toContainText("Admitted 1");
   await expect(result).toContainText("1 of 2 still to enter");
 
-  // 5. The second person arrives later without a phone: staff type the reference.
+  // 5. The second person arrives later without a phone, while the gate's network is down (ADR-055):
+  // staff type the reference, it is checked against the list saved in the browser and admitted offline.
+  const offlineList = gate.getByTestId("offline-list");
+  await expect(offlineList).toContainText(/Saved list for .+: \d+ bookings/);
+  await gateContext.setOffline(true);
   await gate.getByLabel("Booking reference or pass code").fill(ref.toLowerCase());
   await gate.getByRole("button", { name: "Check" }).click();
   await expect(result).toContainText("Valid pass");
-  await expect(result).toContainText("First entry at");
+  await expect(result).toContainText("Checked offline");
+  await expect(result).toContainText("1 of 2 still to enter");
   await gate.getByRole("button", { name: "Admit 1" }).click();
   await expect(result).toContainText("Admitted 1");
   await expect(result).toContainText("0 of 2 still to enter");
+  await expect(offlineList).toContainText("1 offline admissions waiting to be sent");
+  // Back online: the queued admission is sent by itself with its idempotency key.
+  await gateContext.setOffline(false);
+  await expect(offlineList).toContainText("1 offline admissions sent to the temple's server.", {
+    timeout: 15_000,
+  });
+  await expect(offlineList).not.toContainText("waiting to be sent");
 
   // 6. Scanning the same pass again is refused.
   await gate.getByRole("button", { name: "Scan next pass" }).click();

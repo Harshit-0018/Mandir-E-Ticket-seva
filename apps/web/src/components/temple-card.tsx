@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import type { TempleSummary } from "@mds/contracts";
 import { CrowdPill } from "@/components/crowd-pill";
 import { TempleMark } from "@/components/temple-mark";
+import { deityName } from "@mds/i18n";
 import { getI18n } from "@/lib/i18n";
 import { stateName } from "@/lib/locale";
 
@@ -24,7 +25,8 @@ export async function TempleCard({
   const Heading = headingLevel === 2 ? "h2" : "h3";
   const { t, lp, locale } = await getI18n();
   // Temple content is English-only for now; mark it so screen readers pronounce it correctly.
-  const contentLang = locale === "en" ? undefined : "en";
+  // Mark English text inside a Hindi/Tamil/Telugu page (temples whose texts are not translated).
+  const contentLang = temple.textsLocale === locale ? undefined : "en";
   const media = `relative shrink-0 overflow-hidden bg-surface-muted ${list ? "aspect-[4/3] sm:aspect-auto sm:w-64" : "aspect-[4/3]"}`;
   return (
     <article
@@ -69,8 +71,11 @@ export async function TempleCard({
           </Link>
         </Heading>
         {temple.deities.length > 0 && (
-          <p className="text-sm text-text-muted" lang={contentLang}>
-            {temple.deities.slice(0, 3).join(" · ")}
+          <p className="text-sm text-text-muted">
+            {temple.deities
+              .slice(0, 3)
+              .map((x) => deityName(x, locale))
+              .join(" · ")}
           </p>
         )}
         <p className="line-clamp-2 text-sm leading-relaxed" lang={contentLang}>

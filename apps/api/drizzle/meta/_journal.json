@@ -148,6 +148,13 @@
       "when": 1797225478141,
       "tag": "0020_staff_alerts",
       "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1797345932612,
+      "tag": "0021_crowd_watches",
+      "breakpoints": true
     }
   ]
 }

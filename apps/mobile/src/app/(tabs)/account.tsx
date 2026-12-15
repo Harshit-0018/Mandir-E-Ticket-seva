@@ -20,7 +20,7 @@ import {
 } from "@/components/ui";
 import { WEB_URL } from "@/lib/config";
 import { useI18n } from "@/lib/i18n";
-import { GATE_ROLES } from "@/lib/offline-check";
+import { GATE_ROLES } from "@mds/pass-check";
 import { firstName } from "@/lib/format";
 import { refreshPushLanguage } from "@/lib/push";
 import { space, useColors, withFont } from "@/lib/theme";

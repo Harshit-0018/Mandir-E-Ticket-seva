@@ -1,0 +1,33 @@
+{
+  "name": "@mds/pass-check",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Offline pass checking shared by the app scanner and the console gate mode (ADR-037, ADR-055): PASETO v4.public verification and the offline decision rules.",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "rm -rf dist && tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "eslint src",
+    "test": "vitest run --dir src"
+  },
+  "dependencies": {
+    "@mds/contracts": "workspace:*",
+    "@noble/curves": "^2.4.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.4",
+    "typescript": "~6.0.3",
+    "vitest": "^5.1.2"
+  }
+}

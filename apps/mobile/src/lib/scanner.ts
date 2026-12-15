@@ -1,5 +1,5 @@
 import type { OfflinePack } from "@mds/contracts";
-import type { QueuedAdmission, SyncProblem } from "./offline-check";
+import type { QueuedAdmission, SyncProblem } from "@mds/pass-check";
 import { api } from "./session";
 import { store } from "./storage";
 
@@ -71,4 +71,4 @@ export {
   type OfflineCheck,
   type QueuedAdmission,
   type SyncProblem,
-} from "./offline-check";
+} from "@mds/pass-check";

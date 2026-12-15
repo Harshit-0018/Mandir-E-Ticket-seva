@@ -21,6 +21,7 @@
     "@mds/contracts": "workspace:*",
     "@mds/design-tokens": "workspace:*",
     "@mds/i18n": "workspace:*",
+    "@mds/pass-check": "workspace:*",
     "@mds/ui-web": "workspace:*",
     "@sentry/nextjs": "^11.23.0",
     "jsqr": "^1.4.0",

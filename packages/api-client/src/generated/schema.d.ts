@@ -1694,6 +1694,41 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/me/crowd-watches": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Temples I asked to be told about when the crowd is low today */
+        get: operations["CrowdWatchController_list"];
+        put?: never;
+        /** Tell me once today when the crowd at this temple is low */
+        post: operations["CrowdWatchController_watch"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/me/crowd-watches/{slug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Stop waiting for a low crowd at this temple */
+        delete: operations["CrowdWatchController_unwatch"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/catalog/festivals": {
         parameters: {
             query?: never;
@@ -2156,7 +2191,7 @@ export interface operations {
                         title: string;
                         status: number;
                         /** @enum {string} */
-                        code: "VALIDATION_FAILED" | "UNAUTHENTICATED" | "FORBIDDEN" | "NOT_FOUND" | "CONFLICT" | "RATE_LIMITED" | "INTERNAL_ERROR" | "SERVICE_UNAVAILABLE" | "SLOT_FULL" | "SLOT_NOT_OPEN" | "BOOKING_WINDOW_CLOSED" | "GROUP_TOO_LARGE" | "HOLD_EXPIRED" | "HOLD_LIMIT_REACHED" | "BOOKING_LIMIT_REACHED" | "CANCELLATION_CUTOFF_PASSED" | "TEMPLE_PAUSED" | "BOOKING_MODE_NOT_SUPPORTED" | "TEMPLE_NOT_AUTHORISED" | "PAYMENT_REQUIRED" | "PAYMENTS_UNAVAILABLE" | "PAYMENT_INVALID" | "IDEMPOTENCY_KEY_REUSED" | "TICKET_INVALID_SIGNATURE" | "TICKET_ALREADY_USED" | "TICKET_WRONG_TEMPLE" | "TICKET_OUTSIDE_WINDOW" | "TICKET_CANCELLED" | "ACCOUNT_HAS_STAFF_ACCESS" | "REPORT_RANGE_TOO_LONG" | "SLOT_HAS_PLACES" | "WAITLIST_LIMIT_REACHED";
+                        code: "VALIDATION_FAILED" | "UNAUTHENTICATED" | "FORBIDDEN" | "NOT_FOUND" | "CONFLICT" | "RATE_LIMITED" | "INTERNAL_ERROR" | "SERVICE_UNAVAILABLE" | "SLOT_FULL" | "SLOT_NOT_OPEN" | "BOOKING_WINDOW_CLOSED" | "GROUP_TOO_LARGE" | "HOLD_EXPIRED" | "HOLD_LIMIT_REACHED" | "BOOKING_LIMIT_REACHED" | "CANCELLATION_CUTOFF_PASSED" | "TEMPLE_PAUSED" | "BOOKING_MODE_NOT_SUPPORTED" | "TEMPLE_NOT_AUTHORISED" | "PAYMENT_REQUIRED" | "PAYMENTS_UNAVAILABLE" | "PAYMENT_INVALID" | "IDEMPOTENCY_KEY_REUSED" | "TICKET_INVALID_SIGNATURE" | "TICKET_ALREADY_USED" | "TICKET_WRONG_TEMPLE" | "TICKET_OUTSIDE_WINDOW" | "TICKET_CANCELLED" | "ACCOUNT_HAS_STAFF_ACCESS" | "REPORT_RANGE_TOO_LONG" | "SLOT_HAS_PLACES" | "WAITLIST_LIMIT_REACHED" | "PUSH_NOT_ENABLED" | "CROWD_WATCH_LIMIT";
                         detail?: string;
                         instance?: string;
                         traceId?: string;
@@ -2998,6 +3033,8 @@ export interface operations {
                             slug: string;
                             name: string;
                             shortDescription: string;
+                            /** @enum {string} */
+                            textsLocale: "en" | "hi" | "ta" | "te";
                             city: string;
                             district: string;
                             /** @enum {string} */
@@ -3058,6 +3095,13 @@ export interface operations {
                                     dressCode?: string;
                                     accessibility?: string;
                                     visitingTips?: string;
+                                    place?: {
+                                        addressLine?: string;
+                                        city: string;
+                                        district: string;
+                                    };
+                                    timingLabels?: string[];
+                                    timingsNote?: string;
                                 };
                                 hi?: {
                                     name: string;
@@ -3067,6 +3111,13 @@ export interface operations {
                                     dressCode?: string;
                                     accessibility?: string;
                                     visitingTips?: string;
+                                    place?: {
+                                        addressLine?: string;
+                                        city: string;
+                                        district: string;
+                                    };
+                                    timingLabels?: string[];
+                                    timingsNote?: string;
                                 };
                                 ta?: {
                                     name: string;
@@ -3076,6 +3127,13 @@ export interface operations {
                                     dressCode?: string;
                                     accessibility?: string;
                                     visitingTips?: string;
+                                    place?: {
+                                        addressLine?: string;
+                                        city: string;
+                                        district: string;
+                                    };
+                                    timingLabels?: string[];
+                                    timingsNote?: string;
                                 };
                                 te?: {
                                     name: string;
@@ -3085,6 +3143,13 @@ export interface operations {
                                     dressCode?: string;
                                     accessibility?: string;
                                     visitingTips?: string;
+                                    place?: {
+                                        addressLine?: string;
+                                        city: string;
+                                        district: string;
+                                    };
+                                    timingLabels?: string[];
+                                    timingsNote?: string;
                                 };
                             };
                             location: {
@@ -3203,6 +3268,8 @@ export interface operations {
                             slug: string;
                             name: string;
                             shortDescription: string;
+                            /** @enum {string} */
+                            textsLocale: "en" | "hi" | "ta" | "te";
                             city: string;
                             district: string;
                             /** @enum {string} */
@@ -8934,6 +9001,85 @@ export interface operations {
             };
         };
     };
+    CrowdWatchController_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            templeSlug: string;
+                            templeName: string;
+                            /** Format: date-time */
+                            createdAt: string;
+                            /** Format: date-time */
+                            expiresAt: string;
+                        }[];
+                    };
+                };
+            };
+        };
+    };
+    CrowdWatchController_watch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    templeSlug: string;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        templeSlug: string;
+                        templeName: string;
+                        /** Format: date-time */
+                        createdAt: string;
+                        /** Format: date-time */
+                        expiresAt: string;
+                    };
+                };
+            };
+        };
+    };
+    CrowdWatchController_unwatch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     FestivalController_list: {
         parameters: {
             query?: {
@@ -9527,6 +9673,13 @@ export interface operations {
                             /** Format: date-time */
                             linkedAt: string;
                         }[];
+                        crowdWatches: {
+                            templeSlug: string;
+                            /** Format: date-time */
+                            createdAt: string;
+                            /** Format: date-time */
+                            expiresAt: string;
+                        }[];
                     };
                 };
             };
@@ -9648,7 +9801,7 @@ export interface operations {
                         title: string;
                         status: number;
                         /** @enum {string} */
-                        code: "VALIDATION_FAILED" | "UNAUTHENTICATED" | "FORBIDDEN" | "NOT_FOUND" | "CONFLICT" | "RATE_LIMITED" | "INTERNAL_ERROR" | "SERVICE_UNAVAILABLE" | "SLOT_FULL" | "SLOT_NOT_OPEN" | "BOOKING_WINDOW_CLOSED" | "GROUP_TOO_LARGE" | "HOLD_EXPIRED" | "HOLD_LIMIT_REACHED" | "BOOKING_LIMIT_REACHED" | "CANCELLATION_CUTOFF_PASSED" | "TEMPLE_PAUSED" | "BOOKING_MODE_NOT_SUPPORTED" | "TEMPLE_NOT_AUTHORISED" | "PAYMENT_REQUIRED" | "PAYMENTS_UNAVAILABLE" | "PAYMENT_INVALID" | "IDEMPOTENCY_KEY_REUSED" | "TICKET_INVALID_SIGNATURE" | "TICKET_ALREADY_USED" | "TICKET_WRONG_TEMPLE" | "TICKET_OUTSIDE_WINDOW" | "TICKET_CANCELLED" | "ACCOUNT_HAS_STAFF_ACCESS" | "REPORT_RANGE_TOO_LONG" | "SLOT_HAS_PLACES" | "WAITLIST_LIMIT_REACHED";
+                        code: "VALIDATION_FAILED" | "UNAUTHENTICATED" | "FORBIDDEN" | "NOT_FOUND" | "CONFLICT" | "RATE_LIMITED" | "INTERNAL_ERROR" | "SERVICE_UNAVAILABLE" | "SLOT_FULL" | "SLOT_NOT_OPEN" | "BOOKING_WINDOW_CLOSED" | "GROUP_TOO_LARGE" | "HOLD_EXPIRED" | "HOLD_LIMIT_REACHED" | "BOOKING_LIMIT_REACHED" | "CANCELLATION_CUTOFF_PASSED" | "TEMPLE_PAUSED" | "BOOKING_MODE_NOT_SUPPORTED" | "TEMPLE_NOT_AUTHORISED" | "PAYMENT_REQUIRED" | "PAYMENTS_UNAVAILABLE" | "PAYMENT_INVALID" | "IDEMPOTENCY_KEY_REUSED" | "TICKET_INVALID_SIGNATURE" | "TICKET_ALREADY_USED" | "TICKET_WRONG_TEMPLE" | "TICKET_OUTSIDE_WINDOW" | "TICKET_CANCELLED" | "ACCOUNT_HAS_STAFF_ACCESS" | "REPORT_RANGE_TOO_LONG" | "SLOT_HAS_PLACES" | "WAITLIST_LIMIT_REACHED" | "PUSH_NOT_ENABLED" | "CROWD_WATCH_LIMIT";
                         detail?: string;
                         instance?: string;
                         traceId?: string;
@@ -9662,7 +9815,7 @@ export interface operations {
                         title: string;
                         status: number;
                         /** @enum {string} */
-                        code: "VALIDATION_FAILED" | "UNAUTHENTICATED" | "FORBIDDEN" | "NOT_FOUND" | "CONFLICT" | "RATE_LIMITED" | "INTERNAL_ERROR" | "SERVICE_UNAVAILABLE" | "SLOT_FULL" | "SLOT_NOT_OPEN" | "BOOKING_WINDOW_CLOSED" | "GROUP_TOO_LARGE" | "HOLD_EXPIRED" | "HOLD_LIMIT_REACHED" | "BOOKING_LIMIT_REACHED" | "CANCELLATION_CUTOFF_PASSED" | "TEMPLE_PAUSED" | "BOOKING_MODE_NOT_SUPPORTED" | "TEMPLE_NOT_AUTHORISED" | "PAYMENT_REQUIRED" | "PAYMENTS_UNAVAILABLE" | "PAYMENT_INVALID" | "IDEMPOTENCY_KEY_REUSED" | "TICKET_INVALID_SIGNATURE" | "TICKET_ALREADY_USED" | "TICKET_WRONG_TEMPLE" | "TICKET_OUTSIDE_WINDOW" | "TICKET_CANCELLED" | "ACCOUNT_HAS_STAFF_ACCESS" | "REPORT_RANGE_TOO_LONG" | "SLOT_HAS_PLACES" | "WAITLIST_LIMIT_REACHED";
+                        code: "VALIDATION_FAILED" | "UNAUTHENTICATED" | "FORBIDDEN" | "NOT_FOUND" | "CONFLICT" | "RATE_LIMITED" | "INTERNAL_ERROR" | "SERVICE_UNAVAILABLE" | "SLOT_FULL" | "SLOT_NOT_OPEN" | "BOOKING_WINDOW_CLOSED" | "GROUP_TOO_LARGE" | "HOLD_EXPIRED" | "HOLD_LIMIT_REACHED" | "BOOKING_LIMIT_REACHED" | "CANCELLATION_CUTOFF_PASSED" | "TEMPLE_PAUSED" | "BOOKING_MODE_NOT_SUPPORTED" | "TEMPLE_NOT_AUTHORISED" | "PAYMENT_REQUIRED" | "PAYMENTS_UNAVAILABLE" | "PAYMENT_INVALID" | "IDEMPOTENCY_KEY_REUSED" | "TICKET_INVALID_SIGNATURE" | "TICKET_ALREADY_USED" | "TICKET_WRONG_TEMPLE" | "TICKET_OUTSIDE_WINDOW" | "TICKET_CANCELLED" | "ACCOUNT_HAS_STAFF_ACCESS" | "REPORT_RANGE_TOO_LONG" | "SLOT_HAS_PLACES" | "WAITLIST_LIMIT_REACHED" | "PUSH_NOT_ENABLED" | "CROWD_WATCH_LIMIT";
                         detail?: string;
                         instance?: string;
                         traceId?: string;

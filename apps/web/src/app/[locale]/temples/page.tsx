@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { INDIAN_STATES } from "@mds/contracts";
+import { deityName } from "@mds/i18n";
 import { Alert } from "@mds/ui-web";
 import { EmptyPanel } from "@/components/empty-panel";
 import { PageIntro } from "@/components/page-intro";
@@ -139,7 +140,7 @@ export default async function TemplesPage({
               <option value="">{t("search.allDeities")}</option>
               {facets?.deities.map((d) => (
                 <option key={d.name} value={d.name}>
-                  {d.name}
+                  {deityName(d.name, locale)}
                 </option>
               ))}
             </select>
@@ -155,7 +156,9 @@ export default async function TemplesPage({
             <ul className="flex w-max gap-2 sm:w-auto sm:flex-wrap">
               {[
                 { name: "", label: t("search.allDeities") },
-                ...facets.deities.slice(0, 12).map((d) => ({ name: d.name, label: d.name })),
+                ...facets.deities
+                  .slice(0, 12)
+                  .map((d) => ({ name: d.name, label: deityName(d.name, locale) })),
               ].map((d) => {
                 const on = (query.deity ?? "") === d.name;
                 return (

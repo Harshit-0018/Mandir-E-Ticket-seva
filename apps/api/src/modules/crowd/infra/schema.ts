@@ -308,3 +308,32 @@ export const counterKeys = pgTable(
     check("counter_keys_hash_ck", sql`${t.keyHash} ~ '^[0-9a-f]{64}$'`),
   ],
 );
+
+/**
+ * "Notify me when crowd is low" (R4, ADR-054): one devotee waiting for one temple to become calm today.
+ * Sent once, from a fresh reading only (never a forecast), then closed; expires at the end of the IST day.
+ */
+export const crowdWatches = pgTable(
+  "crowd_watches",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    templeId: uuid("temple_id")
+      .notNull()
+      .references(() => temples.id),
+    createdAt: ts("created_at").notNull().defaultNow(),
+    expiresAt: ts("expires_at").notNull(),
+    notifiedAt: ts("notified_at"),
+  },
+  (t) => [
+    uniqueIndex("crowd_watches_open_uq")
+      .on(t.userId, t.templeId)
+      .where(sql`${t.notifiedAt} is null`),
+    index("crowd_watches_temple_open_idx")
+      .on(t.templeId, t.expiresAt)
+      .where(sql`${t.notifiedAt} is null`),
+    check("crowd_watches_window_ck", sql`${t.expiresAt} > ${t.createdAt}`),
+  ],
+);

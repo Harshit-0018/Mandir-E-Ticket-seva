@@ -18,6 +18,7 @@ export {
   LOCALES,
   SPEECH_LANG,
 } from "./locales";
+export { deityName } from "./deities";
 export { formatClock, formatDate, formatDateTime, formatRupees, formatTime, minutesSince } from "./format";
 
 /**

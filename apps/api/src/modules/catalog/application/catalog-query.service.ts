@@ -32,15 +32,18 @@ interface SummaryRow extends Record<string, unknown> {
 const PUBLIC = sql`t.status = 'ACTIVE'`;
 
 function summarise(r: SummaryRow, locale: SupportedLocale): TempleSummary {
-  const texts = r.document.texts[locale] ?? r.document.texts.en;
+  const textsLocale = r.document.texts[locale] ? locale : "en";
+  const texts = r.document.texts[textsLocale] ?? r.document.texts.en;
   const img = r.document.media.find((m) => m.primary) ?? r.document.media[0];
   return {
     id: r.id,
     slug: r.slug,
     name: texts.name,
     shortDescription: texts.shortDescription,
-    city: r.city,
-    district: r.district,
+    textsLocale,
+    // Place names in the page language when the temple has them (ADR-053).
+    city: texts.place?.city ?? r.city,
+    district: texts.place?.district ?? r.district,
     stateCode: StateCode.parse(r.state_code),
     deities: r.deities,
     bookingMode: BookingMode.parse(r.booking_mode),

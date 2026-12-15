@@ -165,3 +165,34 @@ export const OUTLOOK_RANK: Record<OutlookLevel, number> = {
   HIGH: 2,
   VERY_HIGH: 3,
 };
+
+// ---------- "Notify me when crowd is low" (R4, ADR-054) ----------
+
+/** One open request to be told, once, when a temple's crowd turns low today. */
+export const CrowdWatch = z.object({
+  templeSlug: z.string(),
+  templeName: z.string(),
+  createdAt: z.iso.datetime({ offset: true }),
+  /** End of the day in India: the request closes by itself then. */
+  expiresAt: z.iso.datetime({ offset: true }),
+});
+export type CrowdWatch = z.infer<typeof CrowdWatch>;
+export const CrowdWatchList = z.object({ items: z.array(CrowdWatch) });
+export type CrowdWatchList = z.infer<typeof CrowdWatchList>;
+export const CreateCrowdWatch = z.object({ templeSlug: z.string().min(1).max(120) }).strict();
+export type CreateCrowdWatch = z.infer<typeof CreateCrowdWatch>;
+/** At most this many temples watched at once per account. */
+export const MAX_CROWD_WATCHES = 5;
+
+export const CROWD_LOW_EVENT = "crowd.low_for_watchers";
+export const CrowdLowPayload = z.object({
+  templeSlug: z.string(),
+  /** Temple name per language, so each phone gets its own (English when a language is missing). */
+  templeNames: z.partialRecord(z.enum(["en", "hi", "ta", "te"]), z.string()),
+  userIds: z.array(z.uuid()),
+  source: OutlookSource,
+  waitMin: z.number().int().nullable(),
+  waitMax: z.number().int().nullable(),
+  demo: z.boolean(),
+});
+export type CrowdLowPayload = z.infer<typeof CrowdLowPayload>;

@@ -1772,6 +1772,13 @@ export const en = {
   "sched.field.priceHelp":
     "Paid darshan is for demo temples only for now: payments run in Razorpay test mode and no real money moves.",
   "tbook.col.paid": "Paid (test)",
+  "outlook.notifyLow": "Notify me when crowd is low",
+  "outlook.notifyOn":
+    "We will notify you once today when the crowd here is reported low. This does not guarantee entry.",
+  "outlook.notifyStop": "Stop this notification",
+  "outlook.notifyDenied": "Notifications are turned off for this app. Turn them on in the phone's settings.",
+  "outlook.notifyFailed": "This could not be turned on. Check the network and try again.",
+  "outlook.notifyLimit": "You can be notified for up to 5 temples at a time. Stop one first.",
   "outlook.title": "Crowd forecast",
   "outlook.current": "Current crowd",
   "outlook.level.LOW": "Low crowd",

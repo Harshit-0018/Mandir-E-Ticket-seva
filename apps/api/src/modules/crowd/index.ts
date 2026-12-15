@@ -10,6 +10,8 @@ import { CounterService } from "./application/counter.service.js";
 import { CrowdSettingsService } from "./application/crowd-settings.service.js";
 import { ForecastService } from "./application/forecast.service.js";
 import { CrowdSweeper } from "./application/crowd-sweeper.js";
+import { CrowdWatchPushHandler } from "./application/crowd-watch-push.handler.js";
+import { CrowdWatchService } from "./application/crowd-watch.service.js";
 import { DashboardService } from "./application/dashboard.service.js";
 import { InsightsService } from "./application/insights.service.js";
 import { ObservationService } from "./application/observation.service.js";
@@ -17,6 +19,7 @@ import { OutlookService } from "./application/outlook.service.js";
 import { PublicTempleResolver } from "./application/public-temple.resolver.js";
 import { SimulatorService } from "./application/simulator.service.js";
 import { CrowdController } from "./http/crowd.controller.js";
+import { CrowdWatchController } from "./http/crowd-watch.controller.js";
 import { IngestController } from "./http/ingest.controller.js";
 import { PublicCrowdController } from "./http/public-crowd.controller.js";
 
@@ -29,6 +32,7 @@ export { OutlookService } from "./application/outlook.service.js";
 export { PublicTempleResolver } from "./application/public-temple.resolver.js";
 export { AlertService } from "./application/alert.service.js";
 export { ForecastService } from "./application/forecast.service.js";
+export { CrowdWatchService } from "./application/crowd-watch.service.js";
 
 /**
  * Crowd intelligence: v1 (M6) observations, snapshots, patterns, recommendations, live stream, dashboard;
@@ -43,7 +47,7 @@ export { ForecastService } from "./application/forecast.service.js";
     SchedulingModule,
     TicketingModule,
   ],
-  controllers: [CrowdController, PublicCrowdController, IngestController],
+  controllers: [CrowdController, PublicCrowdController, IngestController, CrowdWatchController],
   providers: [
     CrowdSettingsService,
     ObservationService,
@@ -56,6 +60,8 @@ export { ForecastService } from "./application/forecast.service.js";
     AlertService,
     CounterService,
     OutlookService,
+    CrowdWatchService,
+    CrowdWatchPushHandler,
   ],
   exports: [
     AlertService,
@@ -67,6 +73,7 @@ export { ForecastService } from "./application/forecast.service.js";
     InsightsService,
     PublicTempleResolver,
     OutlookService,
+    CrowdWatchService,
   ],
 })
 export class CrowdModule {}

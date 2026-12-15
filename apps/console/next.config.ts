@@ -24,7 +24,7 @@ const config: NextConfig = {
     return PROXY_TARGET ? [{ source: "/backend/:path*", destination: `${PROXY_TARGET}/:path*` }] : [];
   },
   reactStrictMode: true,
-  transpilePackages: ["@mds/design-tokens", "@mds/ui-web", "@mds/i18n"],
+  transpilePackages: ["@mds/design-tokens", "@mds/ui-web", "@mds/i18n", "@mds/pass-check"],
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },

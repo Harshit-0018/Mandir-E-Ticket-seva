@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import type { TempleSummary } from "@mds/contracts";
-import { INTL_LOCALE, type Locale } from "@mds/i18n";
+import { deityName, INTL_LOCALE, type Locale } from "@mds/i18n";
 import { Alert } from "@mds/ui-web";
 import { whenLabel } from "@/components/festival-card";
 import { HomeCrowd, type FreshCrowd } from "@/components/home-crowd";
@@ -126,7 +126,6 @@ const textLink =
 
 export default async function HomePage() {
   const { t, lp, locale } = await getI18n();
-  const contentLang = locale === "en" ? undefined : "en";
   const [{ facets, temples, demo, unavailable }, festivals] = await Promise.all([
     loadHome(locale),
     getUpcomingFestivals(locale, 4),
@@ -263,15 +262,18 @@ export default async function HomePage() {
                         <h3 className="text-xl leading-snug">
                           <Link
                             href={lp(`/temples/${tm.slug}`)}
-                            lang={contentLang}
+                            lang={tm.textsLocale === locale ? undefined : "en"}
                             className="after:absolute after:inset-0 group-hover:text-primary"
                           >
                             {tm.name}
                           </Link>
                         </h3>
                         {tm.deities.length > 0 && (
-                          <p className="text-sm text-text-muted" lang={contentLang}>
-                            {tm.deities.slice(0, 2).join(" · ")}
+                          <p className="text-sm text-text-muted">
+                            {tm.deities
+                              .slice(0, 2)
+                              .map((x) => deityName(x, locale))
+                              .join(" · ")}
                           </p>
                         )}
                         {tm.bookingMode === "DEMO" && (
@@ -306,10 +308,9 @@ export default async function HomePage() {
                           {i > 0 && <span aria-hidden="true"> · </span>}
                           <Link
                             href={lp(`/temples?deity=${encodeURIComponent(d.name)}`)}
-                            lang={contentLang}
                             className="inline-block py-1.5 text-text-muted underline-offset-4 hover:text-primary hover:underline"
                           >
-                            {d.name} ({d.count})
+                            {deityName(d.name, locale)} ({d.count})
                           </Link>
                         </span>
                       ))}

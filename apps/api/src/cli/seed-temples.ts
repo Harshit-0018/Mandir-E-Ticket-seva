@@ -8,7 +8,11 @@ import { temples } from "../modules/tenancy/infra/schema.js";
 import { mediaFor } from "./real-temple-photos.js";
 import { ALL_REAL_TEMPLES } from "./more-temples.js";
 import { isDeepStrictEqual } from "node:util";
-import { REVIEWED_LOCALES, TEMPLE_TRANSLATIONS, type TranslatedLocale } from "./temple-translations/index.js";
+import {
+  BODY_TRANSLATIONS,
+  TEMPLE_TRANSLATIONS,
+  type TranslatedLocale,
+} from "./temple-translations/index.js";
 
 /**
  * Publishes the real temples (the founder-verified 15, then the team-researched batch in more-temples.ts)
@@ -69,7 +73,11 @@ async function addMissingPhoto(content: ContentService, templeId: string, actor:
   return true;
 }
 
-/** Adds the machine translations a temple lacks; never replaces a language someone already wrote or checked. */
+/**
+ * Adds the machine translations a temple lacks (ADR-053). A language already there is never replaced, except
+ * that place names and timing labels are added to a text that is still exactly the first machine
+ * translation; that language goes back to MACHINE, because the new labels have not been checked yet.
+ */
 function withTranslations(
   slug: string,
   texts: Record<string, unknown>,
@@ -79,18 +87,15 @@ function withTranslations(
   const outStatus = { ...status };
   const added: TranslatedLocale[] = [];
   for (const locale of Object.keys(TEMPLE_TRANSLATIONS) as TranslatedLocale[]) {
-    const translated = TEMPLE_TRANSLATIONS[locale][slug];
-    if (!translated) continue;
-    const reviewed = REVIEWED_LOCALES.includes(locale);
-    if (!out[locale]) {
-      out[locale] = translated;
-      outStatus[locale] = reviewed ? "REVIEWED" : "MACHINE";
-      added.push(locale);
-    } else if (reviewed && outStatus[locale] === "MACHINE" && isDeepStrictEqual(out[locale], translated)) {
-      // Native speakers checked exactly this text: mark it reviewed. Edited text is left for the console.
-      outStatus[locale] = "REVIEWED";
-      added.push(locale);
-    }
+    const full = TEMPLE_TRANSLATIONS[locale][slug];
+    if (!full) continue;
+    const current = out[locale] as Record<string, unknown> | undefined;
+    const untouched =
+      current && !current.place && isDeepStrictEqual(current, BODY_TRANSLATIONS[locale][slug]);
+    if (current && !untouched) continue;
+    out[locale] = full;
+    outStatus[locale] = "MACHINE";
+    added.push(locale);
   }
   return { texts: out, translationStatus: outStatus, added };
 }
@@ -112,7 +117,7 @@ async function addMissingTranslations(
   const submitted = await content.submit(templeId, actor);
   await content.review(submitted.working!.id, actor, {
     decision: "approve",
-    comment: `Translations updated (${added.join(", ")}): machine translations added; Tamil and Telugu marked as checked by native speakers (founder, 15 Dec 2026)`,
+    comment: `Machine translations updated (${added.join(", ")}): texts, place names and timing labels, marked for native-speaker review (15 Dec 2026)`,
   });
   return added;
 }
