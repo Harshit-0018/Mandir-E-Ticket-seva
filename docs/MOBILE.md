@@ -33,8 +33,11 @@ tokens and English/Hindi text as the website (ADR-005, ADR-036).
 3. GitHub → repository → *Settings → Secrets and variables → Actions* → new secret `GOOGLE_SERVICES_JSON` with the
    file's whole text. The "Android test app (APK)" workflow writes it into the build (never committed). For EAS
    builds instead, add a **file** environment variable `GOOGLE_SERVICES_JSON` in expo.dev.
-4. Firebase → ⚙ *Project settings* → *Service accounts* → **Generate new private key** → in expo.dev → project →
-   **Credentials → Android → FCM V1 service account key** → upload it. Never paste these files into chat.
+4. **Connect Expo to Firebase (no tools to install):** Firebase → ⚙ *Project settings* → *Service accounts* →
+   **Generate new private key**. GitHub → *Settings → Secrets and variables → Actions*: secret
+   `FCM_SERVICE_ACCOUNT_JSON` = that file's whole text, and secret `EXPO_TOKEN` = a token from expo.dev → *Account
+   settings → Access tokens*. Then *Actions → "Set up push notifications (Expo + Firebase)" → Run workflow*
+   (`scripts/expo/setup-push.mjs`; no keystore needed for push). Never paste these files into chat.
 5. Run the "Android test app (APK)" workflow (or an EAS build). Install it, sign in, *Account → Turn on notifications*, book a demo darshan:
    the notification arrives in a few seconds.
 iPhone notifications need the paid Apple Developer account — waits for founder approval.
