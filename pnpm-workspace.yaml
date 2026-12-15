@@ -12,3 +12,7 @@ onlyBuiltDependencies:
 # Security: patched cross-spawn for Expo CLI (GHSA command/argument injection on Windows); same major.
 overrides:
   "cross-spawn@>=7.0.0 <7.1.2": "^7.1.2"
+  # Security (build/dev tools only): patched minimatch and esbuild under the packages that pinned old ones.
+  "minimatch@>=11.0.0 <11.0.10": "^11.0.10"
+  "@expo/fingerprint>minimatch": "^11.0.10"
+  "@esbuild-kit/core-utils>esbuild": "^0.25.0"

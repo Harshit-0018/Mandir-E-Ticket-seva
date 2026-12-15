@@ -197,7 +197,7 @@ test("M6 journey: staff crowd reports reach devotees live with provenance → st
   await expect(notice).toHaveCount(0);
   await expect(availability.getByRole("link", { name: /^Book / }).first()).toBeVisible();
 
-  // 5c. Gate to office (ADR-050): raised from the scanner, shown on Today, marked as dealt with.
+  // 5c. Gate to office (ADR-052): raised from the scanner, shown on Today, marked as dealt with.
   await admin.goto(`${CONSOLE}/temples/${templeId}/scan`);
   await admin.getByRole("button", { name: "Alert the office" }).click();
   const alertDialog = admin.getByRole("dialog", { name: "Alert the office" });

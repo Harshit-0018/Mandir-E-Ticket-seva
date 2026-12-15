@@ -115,12 +115,14 @@ export class CatalogQueryService {
        where t.slug = ${slug} and ${PUBLIC}`);
     if (!row) throw new AppException("NOT_FOUND", 404, "Temple not found");
     const content = TempleContentDocument.parse(row.document);
+    const textsLocale = content.texts[locale] ? locale : "en";
     return {
       id: row.id,
       slug: row.slug,
       bookingMode: BookingMode.parse(row.booking_mode),
       locale,
-      textsLocale: content.texts[locale] ? locale : "en",
+      textsLocale,
+      textsMachineTranslated: textsLocale !== "en" && content.translationStatus[textsLocale] === "MACHINE",
       content,
       publishedAt: new Date(row.published_at).toISOString(),
     };

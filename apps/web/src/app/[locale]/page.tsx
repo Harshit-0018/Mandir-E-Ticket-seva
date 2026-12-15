@@ -16,13 +16,13 @@ import { stateName } from "@/lib/locale";
 
 export const dynamic = "force-dynamic";
 
-async function loadHome() {
+async function loadHome(locale: Locale) {
   try {
     // Demo temples are fetched separately: they are the ones with (simulated) crowd data today.
     const [facets, list, demo] = await Promise.all([
       getFacets(),
-      searchTemples({}, 12),
-      searchTemples({ bookingMode: "DEMO" }, 6),
+      searchTemples({}, 12, locale),
+      searchTemples({ bookingMode: "DEMO" }, 6, locale),
     ]);
     return { facets, temples: list.items, demo: demo.items, unavailable: false };
   } catch (e) {
@@ -128,7 +128,7 @@ export default async function HomePage() {
   const { t, lp, locale } = await getI18n();
   const contentLang = locale === "en" ? undefined : "en";
   const [{ facets, temples, demo, unavailable }, festivals] = await Promise.all([
-    loadHome(),
+    loadHome(locale),
     getUpcomingFestivals(locale, 4),
   ]);
   const today = istToday();

@@ -98,7 +98,7 @@ export const templeEmergencies = pgTable(
   ],
 );
 
-/** Gate to office alerts (ADR-050): raised by staff at a gate, resolved by anyone on the team. */
+/** Gate to office alerts (ADR-052): raised by staff at a gate, resolved by anyone on the team. */
 export const staffAlerts = pgTable(
   "staff_alerts",
   {

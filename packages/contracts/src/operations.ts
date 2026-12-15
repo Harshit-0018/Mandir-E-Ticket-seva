@@ -125,7 +125,7 @@ export type TempleEmergencyList = z.infer<typeof TempleEmergencyList>;
 export const PublicEmergency = z.object({ message: z.string(), startedAt: z.iso.datetime() });
 export type PublicEmergency = z.infer<typeof PublicEmergency>;
 
-/** Gate to office (ADR-050): what staff at a gate can flag for the office team. */
+/** Gate to office (ADR-052): what staff at a gate can flag for the office team. */
 export const StaffAlertKind = z.enum([
   "CROWD_SURGE",
   "MEDICAL",

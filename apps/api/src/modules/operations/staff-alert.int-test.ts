@@ -17,7 +17,7 @@ import {
 
 const NOW = new Date("2026-12-07T04:00:00Z");
 
-describe("gate to office alerts (ADR-050)", () => {
+describe("gate to office alerts (ADR-052)", () => {
   let h: Harness;
   let sql: postgres.Sql;
   let platform: { agent: Agent };

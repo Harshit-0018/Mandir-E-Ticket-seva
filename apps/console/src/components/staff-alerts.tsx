@@ -21,7 +21,7 @@ const kindLabel = (k: StaffAlertKind) => t(`salert.kind.${k}` as MessageKey);
 
 /**
  * "Alert the office" for staff at a gate: pick what is happening, add a note if needed, send. The office
- * sees it on the Operations page until someone marks it as dealt with (ADR-050).
+ * sees it on the Operations page until someone marks it as dealt with (ADR-052).
  */
 export function AlertOfficeButton({
   templeId,

@@ -365,6 +365,7 @@ export const en = {
 
   "content.section.texts": "Name and descriptions",
   "content.section.hindi": "Hindi text",
+  "content.translationChecked": "Checked by a native speaker (this text started as a machine translation)",
   "content.section.hindiHelp": "Optional. Shown to visitors who choose Hindi. Leave the name empty to skip.",
   "content.section.tamil": "Tamil text",
   "content.section.tamilHelp": "Optional. Shown to visitors who choose Tamil. Leave the name empty to skip.",
@@ -1223,6 +1224,9 @@ export const en = {
   "web.mainNav": "Main",
   "web.pagination": "Pagination",
   "web.languageName": "English",
+  "web.machineTranslationNote":
+    "Machine translation from English, not yet checked by a native speaker; details may be wrong.",
+  "web.readInEnglish": "Read in English",
   "web.contentLanguageNote": "Temple details are written in English for now.",
   "web.offline":
     "You are offline. Pages you have open still work; booking and live crowd updates need a connection.",

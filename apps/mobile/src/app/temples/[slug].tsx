@@ -165,6 +165,11 @@ export default function TempleScreen() {
         {temple.textsLocale !== locale && (
           <Text style={{ color: c.textMuted, fontSize: 14 }}>{t("web.contentLanguageNote")}</Text>
         )}
+        {temple.textsMachineTranslated && (
+          <Text testID="machine-translation-note" style={{ color: c.textMuted, fontSize: 14 }}>
+            {t("web.machineTranslationNote")}
+          </Text>
+        )}
       </Hero>
 
       <Card testID="temple-today" style={{ gap: space.md }}>

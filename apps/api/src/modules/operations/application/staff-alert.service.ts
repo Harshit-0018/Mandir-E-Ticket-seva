@@ -17,7 +17,7 @@ type Actor = Pick<Principal, "userId" | "email">;
 const WINDOW_MS = 12 * 3600 * 1000;
 
 /**
- * Gate to office alerts (ADR-050). Staff at a gate flag a crowd surge, a medical need, a security issue,
+ * Gate to office alerts (ADR-052). Staff at a gate flag a crowd surge, a medical need, a security issue,
  * a lost person or a scanner problem; it shows on the office's operations page until someone resolves
  * it. Raising the same kind at the same gate while one is open returns the open one instead of a
  * duplicate. Nothing is sent outside the console.

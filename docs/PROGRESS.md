@@ -1,6 +1,6 @@
 # Progress Log
 
-**Last updated:** 2026-12-14
+**Last updated:** 2026-12-15
 
 ## Current state
 - **Implementation:** M0–M8 complete (foundation; identity, tenancy & audit; catalog & content; scheduling; booking; ticketing & check-in; crowd intelligence & operations; quality pass with Hindi website, account rights, reports and performance budgets; staging release with monitoring, security review and demo script). R2 complete: temple photos, waitlist, the Expo mobile app (devotee flows, offline passes, offline-tolerant staff scanning), Tamil as the third language, and push notifications. R3 so far: festival calendar 2026–2028, Narad ji, and crowd intelligence v2 (hourly forecasts, Green/Yellow/Orange/Red crowd alerts with push, festival-peak warnings, counter devices, model monitoring). Live on free hosting (Render + Vercel + Neon + Upstash, `docs/DEPLOY_FREE.md`).
@@ -9,6 +9,12 @@
 - **Next:** Release 1 is feature-complete. Founder: switch on the review site (`DEPLOY_REVIEW.md`), run the demo (`DEMO_SCRIPT.md`) and sign it off; native-speaker review of Hindi. R2 done. Founder: native-speaker review of Hindi and Tamil; free Expo + Firebase setup so push reaches phones (`MOBILE.md`). R3 crowd intelligence v2 done. Production hardening done (ADR-043): row-level security, nonce CSP, error reporting, nightly encrypted backups with a recovery drill, calibrated forecast ranges, saved family members. Founder: `BACKUP_PASSPHRASE` secret, optional free Sentry DSN (`BACKUP_RESTORE.md`, report). Pilot readiness done (ADR-046); Razorpay test-mode payments done (ADR-047); WhatsApp booking and Narad ji built (ADR-048) — founder: Meta WhatsApp setup (`DEPLOY_FREE.md`).
 
 ## Log
+
+### 2026-12-15 — Temple texts in Hindi, Tamil and Telugu (ADR-053); security fixes; docs housekeeping
+- All 33 real temples now have Hindi, Tamil and Telugu texts (name, description, about, rules, dress code, accessibility, tips), machine-translated by Claude from the English. They are marked `MACHINE` until a native speaker checks them: the website and app show a note with a link to the English, and the console has "Checked by a native speaker" to clear it. Added through the normal content workflow on the next deploy (`db:seed:temples`); text written or checked by people is never replaced. Search and lists use the page language, and names are searchable in all four scripts. Demo temples stay English.
+- Security: dependency overrides for minimatch (Expo fingerprint, Sentry bundler) and esbuild (drizzle-kit's loader); `pnpm audit --prod` down from 7 to 3 moderate, all css-what under react-native-svg (fix needs an ESM-only major that breaks css-select; it only parses the app's own SVGs). drizzle-kit, Expo export/prebuild and fingerprint checked with the new versions.
+- Docs: the second "ADR-050" (gate to office alerts) renumbered ADR-052; `OPEN_DECISIONS.md` statuses brought up to date.
+- Tests: seed integration (translations, status, per-language profile and search, reviewed text kept, idempotent), console content-model unit test, i18n coverage for the new strings.
 
 ### 2026-12-14 — Simple crowd forecast, phases 3–4: console compatibility and integration (ADR-051)
 - Console kept as it is (forecast grid, observations, quick update, alerts, model runs). Added only: "What devotees see now" now opens with the exact headline devotees get (`GET /temples/{id}/crowd/outlook`, `crowd.read`), refreshed after each staff update; alert-threshold help says the same figures set devotee levels.
@@ -34,7 +40,7 @@
 
 ### 2026-12-14 — Console: home-screen install, gate to office alerts, "How this works"
 - Installable console (PWA): manifest with PNG and maskable icons in the brand colours, opens full screen from the home screen and goes straight to the person's start page when they work at one temple; "Install on this phone" button where the browser offers it, a one-line hint on iPhones. Chrome reports no installability problems.
-- Alert the office (ADR-050): a red button in the scanner and in gate mode; pick what is happening (crowd surge, medical, security, lost person, scanner problem, other) and an optional note; the office sees it at the top of Today (refreshes every 15 seconds now, with a chime) until someone marks it as dealt with. New table `staff_alerts` (migration 0020, row-level security), audited, integration- and E2E-tested.
+- Alert the office (ADR-052): a red button in the scanner and in gate mode; pick what is happening (crowd surge, medical, security, lost person, scanner problem, other) and an optional note; the office sees it at the top of Today (refreshes every 15 seconds now, with a chime) until someone marks it as dealt with. New table `staff_alerts` (migration 0020, row-level security), audited, integration- and E2E-tested.
 - Fewer words on screen: page explanations and long help texts sit behind a small "How this works" toggle (crowd, schedule, bookings, reports, members, audit, scanner and admin pages; quick crowd, model runs, devices, simulation, alert thresholds, time windows, special dates). Warnings and safety text stay visible.
 
 ### 2026-12-14 — Console: control room, gate mode, one-tap crowd, role-based menu

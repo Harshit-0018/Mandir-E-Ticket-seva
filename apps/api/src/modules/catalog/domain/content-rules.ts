@@ -54,7 +54,9 @@ export interface ProfileProjection {
 }
 
 export function projectProfile(doc: TempleContentDocument): ProfileProjection {
-  const names = [doc.texts.en.name, doc.texts.hi?.name].filter(Boolean).join(" ");
+  const names = [doc.texts.en.name, doc.texts.hi?.name, doc.texts.ta?.name, doc.texts.te?.name]
+    .filter(Boolean)
+    .join(" ");
   const state = INDIAN_STATES[doc.location.stateCode];
   return {
     lat: doc.location.lat,

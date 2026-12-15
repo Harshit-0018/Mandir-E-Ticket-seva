@@ -47,10 +47,10 @@ export async function getBestTime(slug: string, locale: Locale): Promise<BestTim
 }
 
 /** Every published temple (for the trip planner's picker), real temples first as the API lists them. */
-export async function allTemples(): Promise<TempleSummary[]> {
+export async function allTemples(locale: Locale = "en"): Promise<TempleSummary[]> {
   const items: TempleSummary[] = [];
   for (let page = 1; page <= 10; page++) {
-    const r = await searchTemples({ page }, 50);
+    const r = await searchTemples({ page }, 50, locale);
     items.push(...r.items);
     if (items.length >= r.total || r.items.length === 0) break;
   }

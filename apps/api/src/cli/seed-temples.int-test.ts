@@ -91,6 +91,53 @@ describe("verified real temples seed", () => {
     expect(await seedRealTemples(h.app, actor)).toEqual([]);
   });
 
+  it("adds machine translations marked for review, shows them per language and never overwrites people's text", async () => {
+    const email = uniqueEmail("content4");
+    const { userId } = await bootstrapPlatformAdmin(DATABASE_URL, email);
+    const actor = { userId, email, name: "Content", platformRoles: ["platform_admin" as const] };
+    await seedRealTemples(h.app, actor);
+    const api = request(h.app.getHttpServer());
+    const slug = "tirumala-venkateswara-temple";
+    const get = async (locale: string) =>
+      PublicTempleProfile.parse(
+        (await api.get(`/v1/catalog/temples/${slug}?locale=${locale}`).expect(200)).body,
+      );
+
+    const hi = await get("hi");
+    expect(hi.textsLocale).toBe("hi");
+    expect(hi.textsMachineTranslated).toBe(true);
+    expect(hi.content.texts.hi?.name).toBe("श्री वेंकटेश्वर स्वामी मंदिर, तिरुमला");
+    expect(hi.content.translationStatus).toEqual({ hi: "MACHINE", ta: "MACHINE", te: "MACHINE" });
+    expect((await get("te")).content.texts.te?.name).toBe("శ్రీ వేంకటేశ్వర స్వామి ఆలయం, తిరుమల");
+    const en = await get("en");
+    expect(en.textsLocale).toBe("en");
+    expect(en.textsMachineTranslated).toBe(false);
+    // Searching in Tamil finds the temple by its Tamil name.
+    const ta = await api.get(`/v1/catalog/temples?q=${encodeURIComponent("திருமலை")}&locale=ta`).expect(200);
+    expect(ta.body.items[0]).toMatchObject({ slug, name: "ஸ்ரீ வேங்கடேஸ்வர சுவாமி கோயில், திருமலை" });
+
+    // A reviewed Hindi text and a temple published before translations existed.
+    const content = h.app.get(ContentService);
+    const doc = (await content.getState(hi.id)).published!.document as Record<string, unknown> & {
+      texts: Record<string, unknown>;
+    };
+    const reviewedHi = { ...(doc.texts.hi as object), name: "श्री वेंकटेश्वर स्वामी मंदिर (जाँचा गया)" };
+    await content.saveDraft(hi.id, actor, {
+      ...doc,
+      texts: { en: doc.texts.en, hi: reviewedHi },
+      translationStatus: { hi: "REVIEWED" },
+    });
+    const submitted = await content.submit(hi.id, actor);
+    await content.review(submitted.working!.id, actor, { decision: "approve" });
+
+    expect(await seedRealTemples(h.app, actor)).toEqual([`${slug} (ta, te)`]);
+    const after = await get("hi");
+    expect(after.content.texts.hi?.name).toBe("श्री वेंकटेश्वर स्वामी मंदिर (जाँचा गया)");
+    expect(after.textsMachineTranslated).toBe(false);
+    expect(after.content.translationStatus).toEqual({ hi: "REVIEWED", ta: "MACHINE", te: "MACHINE" });
+    expect(await seedRealTemples(h.app, actor)).toEqual([]);
+  });
+
   it("keeps fictional demo temples apart from real ones in nearby lists and browsing order", async () => {
     const email = uniqueEmail("content2");
     const { userId } = await bootstrapPlatformAdmin(DATABASE_URL, email);

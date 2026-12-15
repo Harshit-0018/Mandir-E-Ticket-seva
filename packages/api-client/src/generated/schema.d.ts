@@ -3047,6 +3047,7 @@ export interface operations {
                         locale: "en" | "hi" | "ta" | "te";
                         /** @enum {string} */
                         textsLocale: "en" | "hi" | "ta" | "te";
+                        textsMachineTranslated: boolean;
                         content: {
                             texts: {
                                 en: {
@@ -3164,6 +3165,10 @@ export interface operations {
                                     /** Format: date */
                                     verifiedAt: string;
                                 };
+                            };
+                            /** @default {} */
+                            translationStatus: {
+                                [key: string]: "MACHINE" | "REVIEWED";
                             };
                         };
                         /** Format: date-time */

@@ -134,6 +134,9 @@ export const hi: Partial<Record<MessageKey, string>> = {
   "web.mainNav": "मुख्य",
   "web.pagination": "पेज",
   "web.languageName": "हिन्दी",
+  "web.machineTranslationNote":
+    "यह अंग्रेज़ी से मशीन अनुवाद है, जिसे अभी किसी मूल भाषी ने नहीं जाँचा है; कुछ जानकारी ग़लत हो सकती है।",
+  "web.readInEnglish": "अंग्रेज़ी में पढ़ें",
   "web.contentLanguageNote": "मंदिर का विवरण अभी अंग्रेज़ी में है। समीक्षा के बाद हिन्दी अनुवाद जोड़ा जाएगा।",
   "web.offline": "आप ऑफ़लाइन हैं। खुले हुए पेज काम करते रहेंगे; बुकिंग और भीड़ की लाइव जानकारी के लिए इंटरनेट चाहिए।",
   "web.backOnline": "आप फिर से ऑनलाइन हैं।",
