@@ -9,6 +9,7 @@ import type { Env } from "../../../config/env.js";
 import { CACHE_CLIENT } from "../../../infra/cache/cache.module.js";
 import { DRIZZLE, type Database } from "../../../infra/database/database.module.js";
 import { JOBS, type JobName, Monitoring } from "../../../infra/monitoring/monitoring.module.js";
+import { OutboxAdmin } from "../../outbox/index.js";
 
 /** The forecaster is scheduled hourly; GitHub may delay scheduled runs, so LATE means three missed hours. */
 const FORECAST_EVERY_SECONDS = 3600;
@@ -43,6 +44,7 @@ export class SystemStatusService {
     @Inject(Clock) private readonly clock: Clock,
     @Inject(ENV) private readonly env: Env,
     @Inject(TenantScopeInterceptor) private readonly tenants: TenantScopeInterceptor,
+    @Inject(OutboxAdmin) private readonly outbox: OutboxAdmin,
   ) {}
 
   async status(): Promise<SystemStatus> {
@@ -146,6 +148,7 @@ export class SystemStatusService {
         pending: counts?.pending ?? 0,
         failed: counts?.failed ?? 0,
         oldestPendingSeconds: counts?.oldest ?? null,
+        failures: counts && counts.failed > 0 ? await this.outbox.failures() : [],
       },
       serverErrorsLast24h: errors,
       totals: {

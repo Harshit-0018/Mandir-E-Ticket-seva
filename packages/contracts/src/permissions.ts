@@ -33,6 +33,8 @@ export const PlatformPermission = z.enum([
   "platform.content.edit",
   "platform.content.review",
   "platform.system.read",
+  /** Send failed outgoing messages again (platform admins only). */
+  "platform.system.manage",
   "platform.temples.authorise",
   "platform.requests.manage",
 ]);

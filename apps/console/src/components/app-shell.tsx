@@ -376,7 +376,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                   if (m) router.push(roleHome(m.role, m.templeId));
                 }}
               >
-                <option value="">{t("nav.switchTemple")}</option>
+                <option value="">{t("nav.chooseTemple")}</option>
                 {me.memberships.map((m) => (
                   <option key={m.templeId} value={m.templeId}>
                     {m.templeName}

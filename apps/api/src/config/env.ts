@@ -166,6 +166,24 @@ export const EnvSchema = z
     /** Minimum gap between heartbeat writes per job (0 = every run). 60 s on hosted caches that count commands. */
     HEARTBEAT_MIN_MS: z.coerce.number().int().min(0).max(600_000).default(0),
     CROWD_SWEEP_MS: z.coerce.number().int().min(5_000).max(3_600_000).default(60_000),
+    /**
+     * Free hosting (ADR-058): the API pings its own public address every 10 minutes so the host does not
+     * put it to sleep. On Render the address comes from RENDER_EXTERNAL_URL; production only.
+     */
+    KEEP_AWAKE: bool("true"),
+    KEEP_AWAKE_URL: z.url().optional(),
+    /** Set by Render to the service's public address. */
+    RENDER_EXTERNAL_URL: z.url().optional(),
+    /**
+     * Optional GitHub token (fine-grained, this repository, Actions: read and write). When set, the API starts
+     * the hourly crowd forecast workflow itself whenever the last forecast is over an hour old, because
+     * GitHub's own schedule often skips runs (ADR-058).
+     */
+    FORECAST_DISPATCH_TOKEN: z.string().min(20).optional(),
+    FORECAST_DISPATCH_REPO: z
+      .string()
+      .regex(/^[\w.-]+\/[\w.-]+$/)
+      .default("Harshit-0018/Mandir-E-Ticket-seva"),
   })
   .superRefine((env, ctx) => {
     if (env.EMAIL_TRANSPORT === "smtp" && !env.SMTP_URL) {

@@ -9,6 +9,21 @@ const Check = z.object({
 export const JobStatus = z.enum(["OK", "LATE", "NEVER"]);
 export type JobStatus = z.infer<typeof JobStatus>;
 
+/** Messages that gave up after every retry, grouped by kind, with the latest error (personal data removed). */
+export const OutboxFailure = z.object({
+  eventType: z.string(),
+  count: z.number().int(),
+  lastFailedAt: z.iso.datetime(),
+  lastError: z.string().nullable(),
+});
+export type OutboxFailure = z.infer<typeof OutboxFailure>;
+
+/** Send failed messages again: all of them, or one kind. */
+export const RetryOutboxBody = z.object({ eventType: z.string().trim().min(1).max(80).optional() });
+export type RetryOutboxBody = z.infer<typeof RetryOutboxBody>;
+export const RetryOutboxResult = z.object({ requeued: z.number().int() });
+export type RetryOutboxResult = z.infer<typeof RetryOutboxResult>;
+
 /** Platform health for the operations status page (M8, ADR-034). No personal data. */
 export const SystemStatus = z.object({
   version: z.string(),
@@ -31,6 +46,7 @@ export const SystemStatus = z.object({
     pending: z.number().int(),
     failed: z.number().int(),
     oldestPendingSeconds: z.number().int().nullable(),
+    failures: z.array(OutboxFailure),
   }),
   serverErrorsLast24h: z.number().int().nullable(),
   totals: z.object({

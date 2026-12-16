@@ -87,6 +87,18 @@ From now on, every change I merge to `main` redeploys Render and Vercel automati
 
 **Never paste these values into chat** — they go only into the Render and Vercel dashboards.
 
+## Optional: hourly crowd forecast started by the API (ADR-058)
+
+GitHub's hourly schedule for the forecast often skips runs. To have the API start it instead:
+1. GitHub → Settings → Developer settings → Fine-grained tokens → Generate new token. Repository access: only
+   `Mandir-E-Ticket-seva`. Permissions: **Actions: Read and write** (nothing else). Pick the longest expiry
+   you are comfortable with and note the date.
+2. Render → the API service → Environment → add `FORECAST_DISPATCH_TOKEN` = the token → Save (it redeploys).
+3. Within about 10 minutes System status shows the forecast "On time". The repository secret
+   `FORECAST_DATABASE_URL` must already be set (it is what the workflow uses).
+
+The API also keeps itself awake (pings its own address every 10 minutes); nothing to set for that.
+
 ## Optional: "Continue with Google"
 Free. Without these two values the Google button stays hidden and email codes work as before.
 1. console.cloud.google.com → create a project → **Google Auth Platform → Get started**: app name *Mandir Darshan Seva*, your support email, audience **External**, your contact email → Create.

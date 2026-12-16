@@ -1,7 +1,15 @@
 import { Module } from "@nestjs/common";
+import { OpsTimers } from "./application/ops-timers.js";
+import { OutboxRetryService } from "./application/outbox-retry.service.js";
 import { SystemStatusService } from "./application/system-status.service.js";
 import { SystemController } from "./http/system.controller.js";
 
-/** Platform operations status (M8, ADR-034). */
-@Module({ controllers: [SystemController], providers: [SystemStatusService] })
+export { OpsTimers } from "./application/ops-timers.js";
+
+/** Platform operations status (M8, ADR-034) and free-hosting housekeeping (ADR-058). */
+@Module({
+  controllers: [SystemController],
+  providers: [SystemStatusService, OutboxRetryService, OpsTimers],
+  exports: [OpsTimers],
+})
 export class SystemModule {}

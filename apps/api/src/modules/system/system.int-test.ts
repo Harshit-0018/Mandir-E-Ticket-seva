@@ -67,6 +67,33 @@ describe("M8 operations: status page, retention, security headers, demo access",
     await request(h.app.getHttpServer()).get("/v1/admin/system").expect(401);
   });
 
+  it("lists failed messages by kind with personal data masked, and platform admins can send them again", async () => {
+    const platform = await signInPlatformAdmin(h);
+    const type = `test.failed_${randomUUID().slice(0, 8)}`;
+    for (const at of ["1 hour", "2 hours"])
+      await sql`insert into outbox (event_type, aggregate_type, aggregate_id, payload, attempts, failed_at, last_error)
+                values (${type}, 'test', ${randomUUID()}, '{}', 10, now() - ${at}::interval,
+                        'Brevo 400: invalid recipient asha.devi@example.com')`;
+    const status = SystemStatus.parse((await platform.agent.get("/v1/admin/system").expect(200)).body);
+    const failure = status.outbox.failures.find((f) => f.eventType === type);
+    expect(failure).toMatchObject({ count: 2, lastError: "Brevo 400: invalid recipient [email]" });
+    expect(status.outbox.failed).toBeGreaterThanOrEqual(2);
+
+    const { admin } = await createTempleWithAdmin(h, platform);
+    await admin.post("/v1/admin/system/outbox/retry").send({ eventType: type }).expect(403);
+    const res = await platform.agent
+      .post("/v1/admin/system/outbox/retry")
+      .send({ eventType: type })
+      .expect(200);
+    expect(res.body).toEqual({ requeued: 2 });
+    const rows = await sql`select attempts, failed_at from outbox where event_type = ${type}`;
+    expect(rows.every((r) => r.failed_at === null && r.attempts === 0)).toBe(true);
+    const audit =
+      await sql`select after from audit_log where action = 'platform.outbox_retried' order by at desc limit 1`;
+    expect(audit[0]?.after).toMatchObject({ eventType: type, requeued: 2 });
+    await sql`delete from outbox where event_type = ${type}`;
+  });
+
   it("removes expired sessions, sign-in codes and old attempt counters, and keeps live ones", async () => {
     const email = uniqueEmail("ret");
     const agent = await signIn(h, email);

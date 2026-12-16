@@ -1,13 +1,14 @@
 "use client";
 
-import type { SystemStatus } from "@mds/contracts";
+import { type OutboxFailure, platformRolesAllow, type SystemStatus } from "@mds/contracts";
 import type { MessageKey } from "@mds/i18n";
-import { Alert, Badge, Card, PageHeader, Spinner } from "@mds/ui-web";
+import { Alert, Badge, Button, Card, PageHeader, Spinner } from "@mds/ui-web";
 import { useCallback, useEffect, useState } from "react";
 import { AppShell } from "@/components/app-shell";
 import { api } from "@/lib/api";
 import { problemMessage } from "@/lib/errors";
 import { t } from "@/lib/i18n";
+import { useSession } from "@/lib/session";
 import { systemHealthy } from "@/lib/system-health";
 
 const clock = new Intl.DateTimeFormat("en-IN", {
@@ -110,6 +111,9 @@ function Status() {
                       {t(`system.jobStatus.${j.status}` as MessageKey)}
                     </Badge>
                   </span>
+                  {j.name === "forecast" && j.status !== "OK" && (
+                    <p className="w-full text-xs text-text-muted">{t("system.forecastLate")}</p>
+                  )}
                 </li>
               ))}
             </ul>
@@ -160,7 +164,114 @@ function Status() {
           </section>
         </Card>
       </div>
+
+      {data.outbox.failures.length > 0 && (
+        <FailedMessages failures={data.outbox.failures} onDone={() => void load()} />
+      )}
     </div>
+  );
+}
+
+const EVENT_LABEL: Record<string, MessageKey> = {
+  "catalog.temple_published": "system.event.catalog.temple_published",
+  "booking.confirmed": "system.event.booking.confirmed",
+  "booking.cancelled": "system.event.booking.cancelled",
+  "booking.reminder": "system.event.booking.reminder",
+  "booking.refund_due": "system.event.booking.refund_due",
+  "waitlist.offered": "system.event.waitlist.offered",
+  "tenancy.invitation_created": "system.event.tenancy.invitation_created",
+  "tenancy.join_request_received": "system.event.tenancy.join_request_received",
+  "crowd.low_for_watchers": "system.event.crowd.low_for_watchers",
+};
+
+/** Messages that gave up after every retry: what kind, why (latest error) and a way to send them again. */
+function FailedMessages({ failures, onDone }: { failures: OutboxFailure[]; onDone: () => void }) {
+  const { state } = useSession();
+  const canRetry =
+    state.status === "ready" && platformRolesAllow(state.me.platformRoles, "platform.system.manage");
+  const [busy, setBusy] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  async function retry(eventType?: string) {
+    setBusy(eventType ?? "all");
+    setError(null);
+    setNotice(null);
+    const { data, error: err } = await api.POST("/v1/admin/system/outbox/retry", {
+      body: eventType ? { eventType } : {},
+    });
+    setBusy(null);
+    if (!data) return setError(problemMessage(err));
+    setNotice(t("system.retried", { count: data.requeued }));
+    onDone();
+  }
+
+  return (
+    <Card>
+      <section aria-labelledby="failed-h" className="flex flex-col gap-3">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 id="failed-h" className="text-lg font-semibold">
+            {t("system.failedTitle")}
+          </h2>
+          {canRetry && (
+            <Button size="sm" variant="secondary" loading={busy === "all"} onClick={() => void retry()}>
+              {t("system.retryAll")}
+            </Button>
+          )}
+        </div>
+        <p className="text-sm text-text-muted">{t("system.failedHelp")}</p>
+        {notice && <Alert tone="success">{notice}</Alert>}
+        {error && <Alert tone="error">{error}</Alert>}
+        <div className="overflow-x-auto rounded-lg border border-border" tabIndex={0}>
+          <table className="w-full min-w-[40rem] text-left text-sm">
+            <thead className="bg-surface-muted/60">
+              <tr>
+                <th scope="col" className="px-3 py-2">
+                  {t("system.failed.kind")}
+                </th>
+                <th scope="col" className="px-3 py-2">
+                  {t("system.failed.count")}
+                </th>
+                <th scope="col" className="px-3 py-2">
+                  {t("system.failed.last")}
+                </th>
+                <th scope="col" className="px-3 py-2">
+                  {t("system.failed.error")}
+                </th>
+                {canRetry && <th scope="col" className="px-3 py-2" />}
+              </tr>
+            </thead>
+            <tbody>
+              {failures.map((f) => (
+                <tr key={f.eventType} className="align-top">
+                  <th scope="row" className="px-3 py-2.5 font-medium">
+                    {EVENT_LABEL[f.eventType] ? t(EVENT_LABEL[f.eventType]!) : f.eventType}
+                    <span className="block font-mono text-xs font-normal text-text-muted">{f.eventType}</span>
+                  </th>
+                  <td className="px-3 py-2.5 tabular-nums">{f.count}</td>
+                  <td className="px-3 py-2.5 whitespace-nowrap text-text-muted">
+                    {clock.format(new Date(f.lastFailedAt))}
+                  </td>
+                  <td className="px-3 py-2.5 font-mono text-xs break-words">{f.lastError ?? "—"}</td>
+                  {canRetry && (
+                    <td className="px-3 py-2.5">
+                      <Button
+                        size="sm"
+                        variant="secondary"
+                        loading={busy === f.eventType}
+                        onClick={() => void retry(f.eventType)}
+                      >
+                        {t("system.retry")}
+                      </Button>
+                    </td>
+                  )}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </Card>
   );
 }
 
