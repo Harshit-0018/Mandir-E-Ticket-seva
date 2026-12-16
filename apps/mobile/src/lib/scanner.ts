@@ -1,5 +1,5 @@
 import type { OfflinePack } from "@mds/contracts";
-import type { QueuedAdmission, SyncProblem } from "@mds/pass-check";
+import type { QueuedAdmission as Admission, SyncProblem } from "@mds/pass-check";
 import { api } from "./session";
 import { store } from "./storage";
 
@@ -12,11 +12,25 @@ import { store } from "./storage";
 const packKey = (templeId: string) => `mds.scan.pack.${templeId}`;
 const QUEUE = "mds.scan.queue";
 const PROBLEMS = "mds.scan.problems";
+// Keep the original request body when an online admission lost its response.
+export type QueuedAdmission = Admission & { deviceId?: "mobile" | "mobile-offline" };
 
 export const loadPack = (templeId: string) => store.getJson<OfflinePack>(packKey(templeId));
-export const queued = async () => (await store.getJson<QueuedAdmission[]>(QUEUE)) ?? [];
-export const problems = async () => (await store.getJson<SyncProblem[]>(PROBLEMS)) ?? [];
-export const clearProblems = () => store.remove(PROBLEMS);
+// A failed read must not turn into an empty queue on the next write.
+export const queued = async () => (await store.getJson<QueuedAdmission[]>(QUEUE, { strict: true })) ?? [];
+export const problems = async () => (await store.getJson<SyncProblem[]>(PROBLEMS, { strict: true })) ?? [];
+
+// AsyncStorage has no atomic read-modify-write. Serialize local changes, never network calls.
+let tail = Promise.resolve();
+function mutate<T>(work: () => Promise<T>): Promise<T> {
+  const result = tail.then(work);
+  tail = result.then(
+    () => undefined,
+    () => undefined,
+  );
+  return result;
+}
+export const clearProblems = () => mutate(() => store.remove(PROBLEMS));
 
 export async function downloadPack(templeId: string): Promise<OfflinePack | null> {
   const { data } = await api.GET("/v1/temples/{templeId}/check-ins/offline-pack", {
@@ -26,29 +40,35 @@ export async function downloadPack(templeId: string): Promise<OfflinePack | null
   return data ?? null;
 }
 
-export async function queueAdmission(a: QueuedAdmission): Promise<void> {
-  await store.setJson(QUEUE, [...(await queued()), a]);
+export function queueAdmission(a: QueuedAdmission): Promise<void> {
+  return mutate(async () => {
+    await store.setJson(QUEUE, [...(await queued()), a]);
+  });
 }
 
-/** Sends queued admissions (same idempotency keys, so a retry never admits twice). Returns how many remain. */
-export async function sync(): Promise<{ sent: number; left: number }> {
-  const queue = await queued();
-  const left: QueuedAdmission[] = [];
+let syncing: Promise<{ sent: number; left: number }> | null = null;
+export function sync() {
+  syncing ??= sendBatch().finally(() => {
+    syncing = null;
+  });
+  return syncing;
+}
+
+async function sendBatch() {
+  const queue = await mutate(queued);
+  const completed = new Set<string>();
   const found: SyncProblem[] = [];
-  let sent = 0;
   for (const q of queue) {
     try {
       const { data, error, response } = await api.POST("/v1/temples/{templeId}/check-ins", {
         params: { path: { templeId: q.templeId }, header: { "Idempotency-Key": q.key } },
-        body: { code: q.code, admit: q.admit, deviceId: "mobile-offline" },
+        body: { code: q.code, admit: q.admit, deviceId: q.deviceId ?? "mobile-offline" },
       });
       if (data) {
-        sent++;
         if (data.result !== "VALID")
           found.push({ ref: q.ref, admit: q.admit, result: data.result, message: data.message });
-      } else if (response.status >= 500) left.push(q);
-      else {
-        sent++;
+      } else {
+        if (response.status >= 500) continue;
         found.push({
           ref: q.ref,
           admit: q.admit,
@@ -56,19 +76,17 @@ export async function sync(): Promise<{ sent: number; left: number }> {
           message: (error as unknown as { detail?: string } | undefined)?.detail ?? "",
         });
       }
+      completed.add(q.key);
     } catch {
-      left.push(q); // still offline
+      // No response. Keep the original key for the next attempt.
     }
   }
-  await store.setJson(QUEUE, left);
-  if (found.length) await store.setJson(PROBLEMS, [...(await problems()), ...found]);
-  return { sent, left: left.length };
+  return mutate(async () => {
+    const left = (await queued()).filter((q) => !completed.has(q.key));
+    if (found.length) await store.setJson(PROBLEMS, [...(await problems()), ...found]);
+    if (completed.size) await store.setJson(QUEUE, left);
+    return { sent: completed.size, left: left.length };
+  });
 }
 
-export {
-  checkOffline,
-  GATE_ROLES,
-  type OfflineCheck,
-  type QueuedAdmission,
-  type SyncProblem,
-} from "@mds/pass-check";
+export { checkOffline, GATE_ROLES, type OfflineCheck, type SyncProblem } from "@mds/pass-check";

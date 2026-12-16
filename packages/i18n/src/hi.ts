@@ -464,6 +464,8 @@ export const hi: Partial<Record<MessageKey, string>> = {
   "scanner.listMissing": "अभी कोई सूची सहेजी नहीं गई। नेटवर्क रहते आज की सूची डाउनलोड करें।",
   "scanner.download": "आज की सूची डाउनलोड करें",
   "scanner.downloadFailed": "सूची डाउनलोड नहीं हो सकी। नेटवर्क जांचकर फिर कोशिश करें।",
+  "scanner.storageError":
+    "सहेजी गई प्रवेश जानकारी उपलब्ध नहीं है। डिवाइस का स्टोरेज जाँचें और दोबारा कोशिश करने से पहले प्रवेश की पुष्टि करें।",
   "scanner.pending": "{count} ऑफ़लाइन प्रवेश भेजे जाने बाकी हैं",
   "scanner.syncNow": "अभी भेजें",
   "scanner.synced": "{count} ऑफ़लाइन प्रवेश मंदिर के सर्वर को भेज दिए गए।",

@@ -1,14 +1,21 @@
 # Progress Log
 
-**Last updated:** 2026-12-15
+**Last updated:** 2026-12-16
 
 ## Current state
+- **Mobile gate scanner (ADR-037):** New admissions remain queued while earlier scans upload. Next, verify on Android with intermittent connectivity and a restart before the next pilot.
 - **Implementation:** M0–M8 complete (foundation; identity, tenancy & audit; catalog & content; scheduling; booking; ticketing & check-in; crowd intelligence & operations; quality pass with Hindi website, account rights, reports and performance budgets; staging release with monitoring, security review and demo script). R2 complete: temple photos, waitlist, the Expo mobile app (devotee flows, offline passes, offline-tolerant staff scanning), Tamil as the third language, and push notifications. R3 so far: festival calendar 2026–2028, Narad ji, and crowd intelligence v2 (hourly forecasts, Green/Yellow/Orange/Red crowd alerts with push, festival-peak warnings, counter devices, model monitoring). Live on free hosting (Render + Vercel + Neon + Upstash, `docs/DEPLOY_FREE.md`).
 - **Documentation:** foundation set approved 2026-11-28 (ADRs ACCEPTED, plus ADR-026 amendments); M6 decisions in ADR-032; M7 decisions in ADR-033; M8 decisions in ADR-034; R2 decisions in ADR-035–037 (`MOBILE.md`); R3 festival calendar ADR-039, Narad ji ADR-040; Tamil and push ADR-041; crowd intelligence v2 ADR-042; production hardening ADR-043 (`BACKUP_RESTORE.md`); `ACCESSIBILITY_AUDIT.md`, `SECURITY_REVIEW.md` (ASVS L2), `DEMO_SCRIPT.md`.
 - **Repository:** https://github.com/Harshit-0018/Mandir-E-Ticket-seva (public).
 - **Next:** Release 1 is feature-complete. Founder: switch on the review site (`DEPLOY_REVIEW.md`), run the demo (`DEMO_SCRIPT.md`) and sign it off; native-speaker review of Hindi. R2 done. Founder: native-speaker review of Hindi and Tamil; free Expo + Firebase setup so push reaches phones (`MOBILE.md`). R3 crowd intelligence v2 done. Production hardening done (ADR-043): row-level security, nonce CSP, error reporting, nightly encrypted backups with a recovery drill, calibrated forecast ranges, saved family members. Founder: `BACKUP_PASSPHRASE` secret, optional free Sentry DSN (`BACKUP_RESTORE.md`, report). Pilot readiness done (ADR-046); Razorpay test-mode payments done (ADR-047); WhatsApp booking and Narad ji built (ADR-048) — founder: Meta WhatsApp setup (`DEPLOY_FREE.md`).
 
 ## Log
+
+### 2026-12-16 — Mobile gate sync (ADR-037)
+- Reproduced two lost-update cases before the fix. Saving a second scan while the first upload was pending could lose the new scan. Concurrent local saves could also overwrite each other.
+- Serialized local changes and shared one upload between the timer and Send now. Remove only completed keys from the latest queue. Preserve the original device and key after a lost online response. Older offline records keep their existing device default.
+- Record refusals before removing them from the queue. A storage error is shown in all four languages and an unreadable queue is left intact.
+- Seven scanner regression tests passed locally with simulated storage and network responses. Device drill pending. Test with a demo pass, interrupt connectivity, scan another pass during sync, restart, reconnect and reconcile both entries against the server.
 
 ### 2026-12-16 — Failed messages explained; API stays awake; forecast trigger (ADR-058)
 - System status now lists failed outgoing messages by kind with the latest error (personal data masked) and a "Send again" button for platform admins (audited). New permission `platform.system.manage`.

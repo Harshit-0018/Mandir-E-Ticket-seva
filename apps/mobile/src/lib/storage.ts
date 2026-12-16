@@ -22,11 +22,12 @@ export const secrets = {
 };
 
 export const store = {
-  async getJson<T>(key: string): Promise<T | null> {
+  async getJson<T>(key: string, options?: { strict: boolean }): Promise<T | null> {
     try {
       const raw = await AsyncStorage.getItem(key);
       return raw ? (JSON.parse(raw) as T) : null;
-    } catch {
+    } catch (error) {
+      if (options?.strict) throw error;
       return null;
     }
   },

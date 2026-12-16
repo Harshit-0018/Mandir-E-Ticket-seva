@@ -747,6 +747,8 @@ export const en = {
   "scanner.listMissing": "No list saved yet. Download today's list while you have a network.",
   "scanner.download": "Download today's list",
   "scanner.downloadFailed": "The list could not be downloaded. Check the network and try again.",
+  "scanner.storageError":
+    "Cannot access saved admissions. Check device storage and verify the entry before retrying.",
   "scanner.pending": "{count} offline admissions waiting to be sent",
   "scanner.syncNow": "Send now",
   "scanner.synced": "{count} offline admissions sent to the temple's server.",

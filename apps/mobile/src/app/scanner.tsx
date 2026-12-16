@@ -60,17 +60,22 @@ export default function ScannerScreen() {
     if (!templeId && temples[0]) setTempleId(temples[0].templeId);
   }, [templeId, temples]);
 
+  const storageError = useCallback(() => setError(t("scanner.storageError")), [t]);
   const refreshQueue = useCallback(async () => {
     setPending((await queued()).length);
     setIssues(await loadProblems());
   }, []);
 
   const trySync = useCallback(async () => {
-    if ((await queued()).length === 0) return;
-    const r = await sync();
-    if (r.sent > 0) setNote(t("scanner.synced", { count: r.sent }));
-    await refreshQueue();
-  }, [refreshQueue, t]);
+    try {
+      if ((await queued()).length === 0) return;
+      const r = await sync();
+      if (r.sent > 0) setNote(t("scanner.synced", { count: r.sent }));
+      await refreshQueue();
+    } catch {
+      storageError();
+    }
+  }, [refreshQueue, storageError, t]);
 
   useEffect(() => {
     if (templeId) void loadPack(templeId).then(setPack);
@@ -78,10 +83,10 @@ export default function ScannerScreen() {
 
   useFocusEffect(
     useCallback(() => {
-      void refreshQueue().then(trySync);
+      void refreshQueue().then(trySync).catch(storageError);
       const timer = setInterval(() => void trySync(), 15_000);
       return () => clearInterval(timer);
-    }, [refreshQueue, trySync]),
+    }, [refreshQueue, trySync, storageError]),
   );
 
   async function download() {
@@ -104,22 +109,24 @@ export default function ScannerScreen() {
       setError(t("scanner.offlineNoList"));
       return;
     }
-    void queued().then((q) => {
-      const r = checkOffline(c, pack, q);
-      setShown({
-        code: c,
-        result: r.result,
-        offline: true,
-        ref: r.ref,
-        title: r.booking
-          ? `${r.booking.darshanTypeName} · ${formatTime(r.booking.localStart)}–${formatTime(r.booking.localEnd)}`
-          : null,
-        remaining: r.remaining,
-        pax: r.booking?.pax ?? 0,
-        demo: r.booking?.demo ?? false,
-      });
-      setCount(1);
-    });
+    void queued()
+      .then((q) => {
+        const r = checkOffline(c, pack, q);
+        setShown({
+          code: c,
+          result: r.result,
+          offline: true,
+          ref: r.ref,
+          title: r.booking
+            ? `${r.booking.darshanTypeName} · ${formatTime(r.booking.localStart)}–${formatTime(r.booking.localEnd)}`
+            : null,
+          remaining: r.remaining,
+          pax: r.booking?.pax ?? 0,
+          demo: r.booking?.demo ?? false,
+        });
+        setCount(1);
+      })
+      .catch(storageError);
   }
 
   function showOnline(c: string, o: ScanOutcome) {
@@ -170,6 +177,7 @@ export default function ScannerScreen() {
         ref: shown.ref!,
         admit: count,
         at: new Date().toISOString(),
+        deviceId: shown.offline ? "mobile-offline" : "mobile",
       });
       setNote(t("scanner.admittedOffline", { count }));
       setShown(null);
@@ -177,7 +185,7 @@ export default function ScannerScreen() {
       await refreshQueue();
     };
     try {
-      if (shown.offline) return await queueIt();
+      if (shown.offline) return await queueIt().catch(storageError);
       const { data, error: err } = await api.POST("/v1/temples/{templeId}/check-ins", {
         params: { path: { templeId }, header: { "Idempotency-Key": key } },
         body: { code: shown.code, admit: count, deviceId: "mobile" },
@@ -189,7 +197,7 @@ export default function ScannerScreen() {
       } else if (data) showOnline(shown.code, data);
       else setError(problemText(err, t("web.apiUnavailable")));
     } catch {
-      await queueIt(); // the network dropped between the check and the admission
+      await queueIt().catch(storageError); // the network dropped between the check and the admission
     } finally {
       setBusy(false);
     }
@@ -251,7 +259,7 @@ export default function ScannerScreen() {
           <Button
             kind="secondary"
             label={t("scanner.dismiss")}
-            onPress={() => void clearProblems().then(refreshQueue)}
+            onPress={() => void clearProblems().then(refreshQueue).catch(storageError)}
           />
         </Card>
       )}
