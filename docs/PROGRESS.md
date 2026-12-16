@@ -10,6 +10,12 @@
 
 ## Log
 
+### 2026-12-16 — Failed messages explained; API stays awake; forecast trigger (ADR-058)
+- System status now lists failed outgoing messages by kind with the latest error (personal data masked) and a "Send again" button for platform admins (audited). New permission `platform.system.manage`.
+- The API pings itself every 10 minutes in production, because GitHub ran the keep-awake schedule once in 16 hours. With a GitHub token (`FORECAST_DISPATCH_TOKEN`) the API also starts the hourly forecast when it is over an hour old; GitHub's own schedule ran it once or twice a day. Founder: add the token on Render (`DEPLOY_FREE.md`).
+- Console: temple switcher placeholder reads "Choose a temple…"; the late forecast row explains why.
+- Tests: unit (error masking, forecast trigger timing), system integration 6/6 (failures listed and masked, retry 403 for temple staff, requeue and audit).
+
 ### 2026-12-15 — Console redesign (ADR-057)
 - **Look and layout:** warm charcoal dark theme (default) and a new warm ivory light theme, switchable from the menu and remembered; distinct page, menu and card shades; wider pages with smaller side margins; consistent cards, figures and status labels. Contrast of both themes is checked by a unit test.
 - **Menu:** folds to icons on desktop (remembered), still resizable; slides over the page on phones and tablets; demo temples are marked "Demo" next to the role; icon-only sign-out; skip link.

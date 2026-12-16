@@ -7,12 +7,15 @@ import { ScheduleSweeper } from "./modules/scheduling/index.js";
 import { HoldSweeper } from "./modules/booking/index.js";
 import { CrowdSweeper } from "./modules/crowd/index.js";
 import { RetentionSweeper } from "./modules/identity/index.js";
+import { OpsTimers } from "./modules/system/index.js";
 
 async function bootstrap(): Promise<void> {
   initErrorReporting("api");
   const app = await createApp();
   const env = app.get<Env>(ENV);
   await app.listen(env.PORT);
+  // Keep-awake ping and forecast trigger on free hosting (ADR-058); does nothing unless configured.
+  app.get(OpsTimers).start();
   if (env.RUN_OUTBOX_WORKER) {
     // Background jobs in-process (single-server deployments, local dev, E2E).
     const worker = app.get(OutboxWorker);

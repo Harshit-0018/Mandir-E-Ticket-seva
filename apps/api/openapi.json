@@ -24845,12 +24845,45 @@
                           "type": "integer",
                           "minimum": -9007199254740991,
                           "maximum": 9007199254740991
+                        },
+                        "failures": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "eventType": {
+                                "type": "string"
+                              },
+                              "count": {
+                                "type": "integer",
+                                "minimum": -9007199254740991,
+                                "maximum": 9007199254740991
+                              },
+                              "lastFailedAt": {
+                                "type": "string",
+                                "format": "date-time",
+                                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                              },
+                              "lastError": {
+                                "nullable": true,
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "eventType",
+                              "count",
+                              "lastFailedAt",
+                              "lastError"
+                            ],
+                            "additionalProperties": false
+                          }
                         }
                       },
                       "required": [
                         "pending",
                         "failed",
-                        "oldestPendingSeconds"
+                        "oldestPendingSeconds",
+                        "failures"
                       ],
                       "additionalProperties": false
                     },
@@ -24915,6 +24948,59 @@
           }
         },
         "summary": "Platform health: dependencies, background jobs, outbox, recent server errors, totals",
+        "tags": [
+          "platform"
+        ]
+      }
+    },
+    "/v1/admin/system/outbox/retry": {
+      "post": {
+        "operationId": "SystemController_retry",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "eventType": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 80
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "requeued": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    }
+                  },
+                  "required": [
+                    "requeued"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Requires platform permission platform.system.manage"
+          }
+        },
+        "summary": "Send failed outgoing messages again (all, or one kind); audited",
         "tags": [
           "platform"
         ]
