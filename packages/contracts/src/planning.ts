@@ -10,6 +10,8 @@ import { BookingMode, SupportedLocale } from "./domain-enums.js";
  */
 const Slug = z.string().regex(/^[a-z0-9-]{1,120}$/);
 const IsoDate = z.iso.date();
+const ClockTime = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/);
+export const TripPace = z.enum(["calm", "early", "relaxed"]);
 
 export const TRIP_MAX_TEMPLES = 5;
 export const TRIP_MAX_DAYS = 14;
@@ -31,7 +33,15 @@ export const TripPlanQuery = z
     from: IsoDate,
     /** Last day available; leave out to let the planner use as many days as the trip needs. */
     to: IsoDate.optional(),
+    start: ClockTime.optional(),
+    end: ClockTime.optional(),
+    pace: TripPace.optional(),
+    party: z.coerce.number().int().min(1).max(20).optional(),
     locale: SupportedLocale.default("en"),
+  })
+  .refine((q) => (q.start ?? "06:00") < (q.end ?? "18:00"), {
+    path: ["end"],
+    message: "Finish after the start time",
   })
   .refine((q) => !q.to || q.to >= q.from, {
     message: "The end date must be on or after the start date",
@@ -69,6 +79,8 @@ export const CalmerHour = z.object({
 export const CalmerHours = z.object({
   /** FORECAST: the hourly forecast for that date; PATTERN: usual waits on that weekday; NONE: no crowd data. */
   basis: z.enum(["FORECAST", "PATTERN", "NONE"]),
+  sourceIds: z.array(z.string()).optional(),
+  confidence: z.number().min(0).max(1).optional(),
   dataClass: DataClass.nullable(),
   asOf: z.iso.datetime().nullable(),
   hours: z.array(CalmerHour).max(3),
@@ -92,6 +104,17 @@ export const TripBookingSlot = z.object({
 });
 
 export const TripStop = z.object({
+  visit: z
+    .object({
+      arrive: ClockTime.nullable(),
+      depart: ClockTime.nullable(),
+      leaveBy: ClockTime.nullable(),
+      restMinutes: z.number().int().nonnegative(),
+      basis: z.enum(["SLOT", "CROWD", "OPENING", "UNKNOWN", "NO_FIT"]),
+      accessibility: z.string().nullable(),
+      groupTooLarge: z.boolean(),
+    })
+    .optional(),
   temple: z.object({
     slug: z.string(),
     name: z.string(),

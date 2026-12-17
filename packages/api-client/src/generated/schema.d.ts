@@ -9392,6 +9392,10 @@ export interface operations {
                 temples: string;
                 from: string;
                 to?: string;
+                start?: string;
+                end?: string;
+                pace?: "calm" | "early" | "relaxed";
+                party?: number;
                 locale?: "en" | "hi" | "ta" | "te";
             };
             header?: never;
@@ -9425,6 +9429,16 @@ export interface operations {
                                 long: boolean;
                             } | null;
                             stops: {
+                                visit?: {
+                                    arrive: string | null;
+                                    depart: string | null;
+                                    leaveBy: string | null;
+                                    restMinutes: number;
+                                    /** @enum {string} */
+                                    basis: "SLOT" | "CROWD" | "OPENING" | "UNKNOWN" | "NO_FIT";
+                                    accessibility: string | null;
+                                    groupTooLarge: boolean;
+                                };
                                 temple: {
                                     slug: string;
                                     name: string;
@@ -9454,6 +9468,8 @@ export interface operations {
                                 calmer: {
                                     /** @enum {string} */
                                     basis: "FORECAST" | "PATTERN" | "NONE";
+                                    sourceIds?: string[];
+                                    confidence?: number;
                                     /** @enum {string|null} */
                                     dataClass: "OBSERVED" | "ESTIMATED" | "HISTORICAL" | "FORECAST" | "SIMULATED" | null;
                                     /** Format: date-time */

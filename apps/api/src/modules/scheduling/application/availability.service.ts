@@ -95,7 +95,7 @@ export class AvailabilityService {
     return { darshanTypeId: typeId, days };
   }
 
-  async day(slug: string, typeId: string, date: string): Promise<DayAvailability> {
+  async day(slug: string, typeId: string, date: string, minimumPlaces = 0): Promise<DayAvailability> {
     const type = await this.publicType(slug, typeId);
     const now = this.clock.now();
     const [rows, exceptions, pause] = await Promise.all([
@@ -120,17 +120,19 @@ export class AvailabilityService {
       date,
       note: exceptions.get(date)?.reason ?? null,
       pause,
-      slots: rows.map(({ s, i }) => {
-        const bucket = remainingBucket(i.capacity, i.held + i.booked);
-        return {
-          slotId: s.id,
-          startsAt: s.startsAt.toISOString(),
-          localStart: fromMinutes(utcToIstMinute(s.localDate, s.startsAt)),
-          localEnd: fromMinutes(utcToIstMinute(s.localDate, s.endsAt)),
-          state: bucket === "NONE" ? "FULL" : bucket === "FEW" ? "FILLING_FAST" : "AVAILABLE",
-          remainingBucket: bucket,
-        };
-      }),
+      slots: rows
+        .filter(({ i }) => i.capacity - i.held - i.booked >= minimumPlaces)
+        .map(({ s, i }) => {
+          const bucket = remainingBucket(i.capacity, i.held + i.booked);
+          return {
+            slotId: s.id,
+            startsAt: s.startsAt.toISOString(),
+            localStart: fromMinutes(utcToIstMinute(s.localDate, s.startsAt)),
+            localEnd: fromMinutes(utcToIstMinute(s.localDate, s.endsAt)),
+            state: bucket === "NONE" ? "FULL" : bucket === "FEW" ? "FILLING_FAST" : "AVAILABLE",
+            remainingBucket: bucket,
+          };
+        }),
     };
   }
 

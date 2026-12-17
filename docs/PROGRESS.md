@@ -1,8 +1,9 @@
 # Progress Log
 
-**Last updated:** 2026-12-16
+**Last updated:** 2026-12-17
 
 ## Current state
+- **Smart Darshan Planner (ADR-059)** adds personal visit windows to the web trip planner. Next, review a family itinerary with the founder and compare the time allowances with temple feedback before changing them.
 - **Mobile gate scanner (ADR-037):** New admissions remain queued while earlier scans upload. Next, verify on Android with intermittent connectivity and a restart before the next pilot.
 - **Implementation:** M0–M8 complete (foundation; identity, tenancy & audit; catalog & content; scheduling; booking; ticketing & check-in; crowd intelligence & operations; quality pass with Hindi website, account rights, reports and performance budgets; staging release with monitoring, security review and demo script). R2 complete: temple photos, waitlist, the Expo mobile app (devotee flows, offline passes, offline-tolerant staff scanning), Tamil as the third language, and push notifications. R3 so far: festival calendar 2026–2028, Narad ji, and crowd intelligence v2 (hourly forecasts, Green/Yellow/Orange/Red crowd alerts with push, festival-peak warnings, counter devices, model monitoring). Live on free hosting (Render + Vercel + Neon + Upstash, `docs/DEPLOY_FREE.md`).
 - **Documentation:** foundation set approved 2026-11-28 (ADRs ACCEPTED, plus ADR-026 amendments); M6 decisions in ADR-032; M7 decisions in ADR-033; M8 decisions in ADR-034; R2 decisions in ADR-035–037 (`MOBILE.md`); R3 festival calendar ADR-039, Narad ji ADR-040; Tamil and push ADR-041; crowd intelligence v2 ADR-042; production hardening ADR-043 (`BACKUP_RESTORE.md`); `ACCESSIBILITY_AUDIT.md`, `SECURITY_REVIEW.md` (ASVS L2), `DEMO_SCRIPT.md`.
@@ -10,6 +11,11 @@
 - **Next:** Release 1 is feature-complete. Founder: switch on the review site (`DEPLOY_REVIEW.md`), run the demo (`DEMO_SCRIPT.md`) and sign it off; native-speaker review of Hindi. R2 done. Founder: native-speaker review of Hindi and Tamil; free Expo + Firebase setup so push reaches phones (`MOBILE.md`). R3 crowd intelligence v2 done. Production hardening done (ADR-043): row-level security, nonce CSP, error reporting, nightly encrypted backups with a recovery drill, calibrated forecast ranges, saved family members. Founder: `BACKUP_PASSPHRASE` secret, optional free Sentry DSN (`BACKUP_RESTORE.md`, report). Pilot readiness done (ADR-046); Razorpay test-mode payments done (ADR-047); WhatsApp booking and Narad ji built (ADR-048) — founder: Meta WhatsApp setup (`DEPLOY_FREE.md`).
 
 ## Log
+
+### 2026-12-17 — Smart Darshan Planner
+- The website now accepts daily hours, party size and pace. The API accounts for travel, rest, published hours and group availability. A suggestion never reserves a slot. Existing app and Narad links still work.
+- Visitors can edit, refresh, print or share a plan. Links include trip preferences and recalculate on opening. Added domain, database and browser regression coverage.
+- Local format, lint, type checks, unit tests, builds and Python checks passed. Docker was unavailable locally. GitHub passed integration and accessibility journeys on the initial revision. Chrome review then caught a refresh that ignored form edits. Both buttons now submit the current preferences. Recheck the shorter-day regression on the latest PR run.
 
 ### 2026-12-16 — Mobile gate sync (ADR-037)
 - Reproduced two lost-update cases before the fix. Saving a second scan while the first upload was pending could lose the new scan. Concurrent local saves could also overwrite each other.

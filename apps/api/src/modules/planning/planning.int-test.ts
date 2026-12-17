@@ -82,6 +82,48 @@ describe("trip planner and best time to visit (ADR-044)", () => {
     expect(plan.requestedTo).toBeNull();
   });
 
+  it("personalises arrival times without implying a reservation or inventing data", async () => {
+    const query = {
+      temples: "demo-ganesh-mandir-pune",
+      from: plus(1),
+      pace: "early",
+      party: 2,
+      start: "07:30",
+      end: "11:00",
+    };
+    const get = async (fields: Record<string, string | number>) => {
+      const res = await api
+        .get("/v1/trips/plan")
+        .query({ ...query, ...fields })
+        .expect(200);
+      return TripPlan.parse(res.body).days[0]!.stops[0]!;
+    };
+    const demo = await get({});
+    expect(demo.visit).toMatchObject({
+      arrive: "07:30",
+      leaveBy: "10:30",
+      basis: "SLOT",
+      groupTooLarge: false,
+    });
+    expect(demo.booking.slots.every((s) => s.localStart >= "07:30" && s.localStart <= "08:00")).toBe(true);
+    expect(demo.calmer.hours.every((h) => h.hour === 8)).toBe(true);
+    expect(demo.calmer.sourceIds?.length).toBeGreaterThan(0);
+    expect(demo.calmer.dataClass).toBe("SIMULATED");
+    const large = await get({ party: 20 });
+    expect(large.visit?.groupTooLarge).toBe(true);
+    expect(large.booking.slots).toEqual([]);
+    const short = await get({ end: "08:00" });
+    expect(short.visit).toMatchObject({ arrive: null, basis: "NO_FIT" });
+    expect(short.booking.slots).toEqual([]);
+    const real = await get({ temples: "kashi-vishwanath-temple-varanasi" });
+    expect(real.calmer.hours).toEqual([]);
+    expect(real.booking.mode).toBe("EXTERNAL_OFFICIAL");
+    await api
+      .get("/v1/trips/plan")
+      .query({ ...query, end: "07:00" })
+      .expect(400);
+  });
+
   it("gives a long journey its own day and warns when the dates are too short", async () => {
     const res = await api
       .get("/v1/trips/plan")

@@ -489,3 +489,16 @@ _Numbering note (2026-12-15): first recorded as a second "ADR-050" by mistake; r
 1. **Failed messages.** `GET /v1/admin/system` adds `outbox.failures`: failed messages grouped by kind with count, last failure and the latest error, with email addresses, phone numbers and long tokens masked. `POST /v1/admin/system/outbox/retry` (new permission `platform.system.manage`, platform admins only) puts failed messages of one kind, or all, back in the queue with a fresh set of retries, recorded in the platform audit log (`platform.outbox_retried`). The console's System status lists them with "Send again".
 2. **Keep awake from inside.** In production the API requests its own public address every 10 minutes (`RENDER_EXTERNAL_URL`, set by Render, or `KEEP_AWAKE_URL`; `KEEP_AWAKE=false` turns it off). It cannot wake itself once asleep, but it stays up from its first request after a deploy. The GitHub ping stays as a backstop. One service uses about 744 of the 750 free hours a month (as ADR-056).
 3. **Forecast trigger.** If `FORECAST_DISPATCH_TOKEN` (fine-grained GitHub token, this repository only, Actions read and write) is set on the API, the API starts the forecast workflow whenever the last stored run is over an hour old, at most once every 50 minutes. Without it nothing changes. Setting it is a founder step (free).
+
+## ADR-059 — Smart Darshan Planner (2026-12-17, ACCEPTED)
+
+Extend ADR-044 in the existing planning API. Requests without preferences keep the original route interface.
+Default to 06:00–18:00 IST for personalised plans. Allow three hours per stop including approach and queues,
+plus estimated travel and an optional 30 minutes between stops. Check opening hours at arrival. These are
+planning allowances, never promises of time inside a temple or of admission.
+
+Use the first compatible booking type and check available places for the group. Exclude paused sessions.
+Booking rechecks availability. Prefer earlier times on request, otherwise rank by fresh forecast or usual
+pattern, retaining provenance and demo labels. Fall back to published hours and explicitly distinguish
+missing information from a window that cannot fit. Public links contain itinerary preferences without
+traveller identities. Refresh recalculates the plan. No background tracking or automatic messages.

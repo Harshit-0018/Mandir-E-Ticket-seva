@@ -93,6 +93,8 @@ export function schedule<T extends Point>(
   ordered: T[],
   from: string,
   isOpen: (p: T, date: string) => boolean,
+  dayHours = DAY_HOURS,
+  visitHours = VISIT_HOURS,
 ): Schedule<T> {
   const placed: Placed<T>[] = [];
   const travelDays = new Map<number, ReturnType<typeof leg> & { fromSlug: string }>();
@@ -109,7 +111,7 @@ export function schedule<T extends Point>(
         travelDays.set(day, l);
         day += 1;
         used = 0;
-      } else if (used + l.hoursApprox + VISIT_HOURS <= DAY_HOURS) {
+      } else if (used + l.hoursApprox + visitHours <= dayHours) {
         travel = l;
         used += l.hoursApprox;
       } else {
@@ -127,7 +129,7 @@ export function schedule<T extends Point>(
       moved = true;
     }
     placed.push({ point: p, dayIndex: day, travel, movedForClosure: moved });
-    used += VISIT_HOURS;
+    used += visitHours;
     prev = p;
   }
   return { placed, travelDays, daysNeeded: day + 1 };

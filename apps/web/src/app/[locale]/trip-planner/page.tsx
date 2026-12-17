@@ -2,11 +2,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import type { TripPlan, TripStop, TripWarning } from "@mds/contracts";
 import { INTL_LOCALE, type Locale, type Translator } from "@mds/i18n";
-import { Alert, EmptyState } from "@mds/ui-web";
+import { Alert } from "@mds/ui-web";
+import { PlannerGhats } from "@/components/planner-ghats";
+import { TripActions } from "@/components/trip-actions";
 import { type PickerTemple, TripPicker } from "@/components/trip-picker";
 import { CatalogUnavailableError } from "@/lib/catalog";
 import { istToday } from "@/lib/festivals";
-import { formatDate, formatTime } from "@/lib/format";
+import { formatDate, formatDateTime, formatTime } from "@/lib/format";
 import { getI18n } from "@/lib/i18n";
 import { languageAlternates, stateName } from "@/lib/locale";
 import { allTemples, getTripPlan, type PlanResult } from "@/lib/planning";
@@ -21,7 +23,7 @@ export async function generateMetadata({ searchParams }: { searchParams: SP }): 
   const { t, lp } = await getI18n();
   const sp = await searchParams;
   return {
-    title: t("trip.metaTitle"),
+    title: t("trip.smart.name"),
     description: t("trip.metaDescription"),
     alternates: { canonical: lp("/trip-planner"), languages: languageAlternates("/trip-planner") },
     // Individual plans are personal and endless; only the empty planner is for search engines.
@@ -63,35 +65,59 @@ export default async function TripPlannerPage({ searchParams }: { searchParams: 
   }
 
   const submitted = from !== null || "t" in sp;
+  const time = (v: unknown, fallback: string) =>
+    typeof v === "string" && /^([01]\d|2[0-3]):[0-5]\d$/.test(v) ? v : fallback;
+  const start = time(sp.start, "06:00");
+  const end = time(sp.end, "18:00");
+  const pace = sp.pace === "early" || sp.pace === "relaxed" ? sp.pace : "calm";
+  const party = typeof sp.party === "string" && /^([1-9]|1\d|20)$/.test(sp.party) ? Number(sp.party) : 1;
+  const query = new URLSearchParams({
+    temples: chosen.join(","),
+    from: from ?? "",
+    start,
+    end,
+    pace,
+    party: String(party),
+  });
+  if (to) query.set("to", to);
+  const path = lp("/trip-planner") + "?" + query.toString() + "#itinerary";
+  const sample = temples.find((x) => x.demo);
+  const field = "min-h-12 w-full min-w-0 rounded-md border border-border bg-surface px-2 font-normal";
   let result: PlanResult | null = null;
-  if (submitted && chosen.length && from)
-    result = await getTripPlan({ temples: chosen, from, to: to ?? undefined, locale });
+  if (submitted && chosen.length && start < end)
+    result = from
+      ? await getTripPlan({ temples: chosen, from, to: to ?? undefined, locale, start, end, pace, party })
+      : { ok: false, reason: "invalid" };
 
   return (
     <>
-      <section className="border-b border-border bg-surface-muted">
-        <div className="container-page flex flex-col gap-3 py-10 sm:py-14">
-          <p className="eyebrow">{t("web.tripEyebrow")}</p>
-          <h1 className="display-title text-4xl leading-tight sm:text-5xl">{t("trip.title")}</h1>
-          <p className="max-w-3xl text-lg text-text-muted">{t("trip.subtitle")}</p>
+      <section>
+        <div className="container-page flex flex-col items-center gap-2 pt-9 pb-6 text-center sm:pt-12 sm:pb-8">
+          <p className="eyebrow">{t("trip.title")}</p>
+          <h1 className="display-title text-4xl leading-tight text-primary sm:text-5xl">
+            {t("trip.smart.name")}
+          </h1>
+          <p className="max-w-2xl text-text-muted sm:text-lg">{t("trip.smart.lead")}</p>
         </div>
       </section>
 
-      <div className="container-page grid gap-10 py-10 lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)] xl:grid-cols-[minmax(0,30rem)_minmax(0,1fr)] xl:gap-14">
-        <aside className="flex flex-col gap-4">
+      <div className="container-page grid items-start gap-6 pb-14 lg:grid-cols-[minmax(0,40fr)_minmax(0,60fr)] xl:gap-9 print:block">
+        <aside className="min-w-0 print:hidden">
           <form
             method="get"
-            action={lp("/trip-planner")}
+            action={lp("/trip-planner") + "#itinerary"}
             id="trip-form"
-            className="flex flex-col gap-5 rounded-lg border border-border bg-surface p-5 lg:sticky lg:top-24"
+            key={path}
+            className="flex scroll-mt-24 flex-col gap-4 rounded-lg border border-border bg-surface p-4 shadow-sm sm:p-6"
           >
             {unavailable ? (
               <Alert tone="error">{t("trip.unavailable")}</Alert>
             ) : (
               <TripPicker temples={temples} chosen={chosen} />
             )}
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
-              <label className="flex flex-col gap-1.5 font-semibold">
+            <h2 className="border-t border-border pt-4 text-xl">{t("trip.smart.details")}</h2>
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
+              <label className="flex min-w-0 flex-col justify-between gap-1.5 font-semibold">
                 {t("trip.from")}
                 <input
                   type="date"
@@ -99,10 +125,10 @@ export default async function TripPlannerPage({ searchParams }: { searchParams: 
                   required
                   min={today}
                   defaultValue={from ?? addDays(today, 1)}
-                  className="min-h-12 rounded-md border border-border bg-surface px-3 font-normal"
+                  className={field}
                 />
               </label>
-              <label className="flex flex-col gap-1.5 font-semibold">
+              <label className="flex min-w-0 flex-col justify-between gap-1.5 font-semibold">
                 {t("trip.to")}
                 <input
                   type="date"
@@ -110,47 +136,137 @@ export default async function TripPlannerPage({ searchParams }: { searchParams: 
                   min={today}
                   defaultValue={to ?? ""}
                   aria-describedby="trip-to-hint"
-                  className="min-h-12 rounded-md border border-border bg-surface px-3 font-normal"
+                  className={field}
                 />
               </label>
             </div>
             <p id="trip-to-hint" className="-mt-3 text-sm text-text-muted">
               {t("trip.toHint")}
             </p>
+            <div className="grid grid-cols-2 gap-3">
+              {(["start", "end"] as const).map((key) => (
+                <label key={key} className="flex min-w-0 flex-col justify-between gap-1.5 font-semibold">
+                  {t(key === "start" ? "trip.smart.start" : "trip.smart.end")}
+                  <input
+                    type="time"
+                    name={key}
+                    required
+                    defaultValue={key === "start" ? start : end}
+                    className={field}
+                  />
+                </label>
+              ))}
+            </div>
+            <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1.65fr)] gap-3">
+              <label className="flex min-w-0 flex-col justify-between gap-1.5 font-semibold">
+                {t("trip.smart.party")}
+                <input
+                  name="party"
+                  type="number"
+                  required
+                  min={1}
+                  max={20}
+                  defaultValue={party}
+                  className={field}
+                />
+              </label>
+              <label className="flex min-w-0 flex-col justify-between gap-1.5 font-semibold">
+                {t("trip.smart.pace")}
+                <select name="pace" defaultValue={pace} className={field}>
+                  {(["calm", "early", "relaxed"] as const).map((x) => (
+                    <option key={x} value={x}>
+                      {t(`trip.smart.${x}`)}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </div>
+            <p className="text-sm text-text-muted">{t("trip.smart.hint")}</p>
             <button
+              disabled={unavailable}
               type="submit"
               className="min-h-13 rounded-md bg-primary px-6 text-lg font-bold text-on-primary hover:bg-primary-hover"
             >
               {t("trip.submit")}
             </button>
           </form>
-          <section
-            aria-labelledby="how-heading"
-            className="rounded-lg border border-border bg-surface p-5 text-sm"
-          >
-            <h2 id="how-heading" className="mb-2 text-lg">
-              {t("trip.howTitle")}
-            </h2>
-            <ul className="flex list-disc flex-col gap-1.5 pl-5 text-text-muted">
-              <li>{t("trip.how1")}</li>
-              <li>{t("trip.how2")}</li>
-              <li>{t("trip.how3")}</li>
-            </ul>
-          </section>
         </aside>
 
-        <section aria-labelledby="plan-heading" className="flex min-w-0 flex-col gap-5">
-          <h2 id="plan-heading" className="text-2xl">
+        <section
+          id="itinerary"
+          aria-labelledby="plan-heading"
+          className="flex min-w-0 scroll-mt-24 flex-col gap-5"
+        >
+          <h2 id="plan-heading" className={result?.ok ? "text-3xl" : "sr-only"}>
             {t("trip.resultTitle")}
           </h2>
-          {!submitted && <EmptyState>{t("trip.empty")}</EmptyState>}
+          {submitted && chosen.length > 0 && start >= end && (
+            <Alert tone="error">{t("trip.smart.invalid")}</Alert>
+          )}
           {submitted && !chosen.length && <Alert tone="error">{t("trip.needTemple")}</Alert>}
           {result && !result.ok && (
             <Alert tone="error">
               {t(result.reason === "invalid" ? "trip.badDates" : "trip.unavailable")}
             </Alert>
           )}
-          {result?.ok && <PlanView plan={result.plan} t={t} lp={lp} locale={locale} />}
+          {result?.ok ? (
+            <>
+              <div className="flex flex-wrap items-center gap-2 text-sm font-semibold text-primary">
+                {[
+                  t(`trip.smart.${pace}`),
+                  t("trip.smart.party") + " · " + party,
+                  formatTime(start) + " – " + formatTime(end) + " IST",
+                ].map((x) => (
+                  <span key={x} className="rounded-full border border-border bg-surface px-3 py-1.5">
+                    {x}
+                  </span>
+                ))}
+              </div>
+              <TripActions path={path} key={path} />
+              <PlanView plan={result.plan} t={t} lp={lp} locale={locale} />
+            </>
+          ) : (
+            <div className="overflow-hidden rounded-lg border border-border bg-surface shadow-sm">
+              <div className="bg-surface-muted pt-9 text-center">
+                <h3 className="px-5 text-3xl text-primary sm:text-4xl">{t("trip.smart.preview")}</h3>
+                <p className="mx-auto mt-2 max-w-md px-5 text-text-muted">{t("trip.empty")}</p>
+                <PlannerGhats />
+              </div>
+              <div className="px-5 py-7 sm:px-9">
+                <p className="eyebrow">{t("trip.howTitle")}</p>
+                <ol className="mt-4 divide-y divide-border">
+                  {(
+                    [
+                      ["when", "how2"],
+                      ["route", "how1"],
+                      ["check", "how3"],
+                    ] as const
+                  ).map(([k, detail], i) => (
+                    <li key={k} className="flex gap-4 py-4">
+                      <span
+                        aria-hidden="true"
+                        className="grid size-11 shrink-0 place-items-center rounded-full bg-primary/10 font-semibold text-primary"
+                      >
+                        0{i + 1}
+                      </span>
+                      <div>
+                        <h4 className="font-bold">{t(`trip.smart.${k}`)}</h4>
+                        <p className="mt-1 text-sm text-text-muted">{t(`trip.${detail}`)}</p>
+                      </div>
+                    </li>
+                  ))}
+                </ol>
+                {sample && (
+                  <Link
+                    className="mt-2 inline-flex min-h-12 items-center gap-3 font-semibold text-primary underline underline-offset-4"
+                    href={lp(`/trip-planner?temples=${sample.slug}&from=${addDays(today, 1)}#itinerary`)}
+                  >
+                    {t("trip.smart.demo")} <span aria-hidden="true">→</span>
+                  </Link>
+                )}
+              </div>
+            </div>
+          )}
         </section>
       </div>
     </>
@@ -268,7 +384,7 @@ function PlanView({
       </ol>
 
       <p className="text-sm text-text-muted">{t("trip.estimateNote")}</p>
-      <div className="flex flex-wrap gap-3">
+      <div className="flex flex-wrap gap-3 print:hidden">
         <Link
           href={lp(`/narad?q=${encodeURIComponent(narad)}`)}
           className="inline-flex min-h-12 items-center rounded-md border border-border px-5 font-semibold hover:border-primary"
@@ -299,6 +415,7 @@ function Stop({
 }) {
   const hour = (h: number) => formatTime(`${String(h).padStart(2, "0")}:00`);
   const sim = s.calmer.dataClass === "SIMULATED";
+  const visit = s.visit;
   const big = s.festivals.filter((f) => f.busy || f.atTemple);
   return (
     <section className="flex flex-col gap-3 border-l-2 border-accent pl-5">
@@ -324,7 +441,42 @@ function Stop({
           {s.temple.city}, {stateName(s.temple.stateCode, locale)}
         </p>
       </div>
-      <dl className="grid gap-x-4 gap-y-2 sm:grid-cols-[9rem_minmax(0,1fr)]">
+      {visit && (
+        <div className="rounded-lg border border-border bg-surface-muted p-4">
+          {visit.arrive && visit.leaveBy ? (
+            <>
+              {visit.depart && (
+                <p className="mb-3 text-sm">{t("trip.smart.depart", { time: formatTime(visit.depart) })}</p>
+              )}
+              <p className="eyebrow">{t("trip.smart.arrival")}</p>
+              <div className="mt-2 flex flex-wrap items-baseline gap-x-4 gap-y-1">
+                <strong className="text-3xl text-primary">{formatTime(visit.arrive)}</strong>
+                <span>{t("trip.smart.until", { time: formatTime(visit.leaveBy) })}</span>
+              </div>
+              <p className="mt-2 text-sm text-text-muted">
+                {t(
+                  visit.basis === "SLOT"
+                    ? "trip.smart.slot"
+                    : visit.basis === "OPENING"
+                      ? "trip.smart.opening"
+                      : s.calmer.basis === "FORECAST"
+                        ? "trip.calmerForecast"
+                        : "trip.calmerPattern",
+                )}
+              </p>
+              {sim && visit.basis !== "OPENING" && (
+                <p className="text-sm font-semibold text-danger">{t("trip.simulated")}</p>
+              )}
+              {visit.restMinutes > 0 && <p className="mt-2 font-semibold">{t("trip.smart.rest")}</p>}
+            </>
+          ) : (
+            <p className="font-semibold">
+              {t(visit.basis === "NO_FIT" ? "trip.smart.noFit" : "trip.timingsUnknown")}
+            </p>
+          )}
+        </div>
+      )}
+      <dl className="grid gap-x-4 gap-y-3 sm:grid-cols-[8rem_minmax(0,1fr)]">
         <dt className="font-semibold">{t("trip.open")}</dt>
         <dd>
           {s.opening.length ? (
@@ -343,20 +495,39 @@ function Stop({
           )}
           {s.timingsNote && <span className="block text-sm text-text-muted">{s.timingsNote}</span>}
         </dd>
-        <dt className="font-semibold">{t("trip.calmer")}</dt>
+        {visit?.accessibility && (
+          <>
+            <dt className="font-semibold">{t("trip.smart.access")}</dt>
+            <dd className="break-words">{visit.accessibility}</dd>
+          </>
+        )}
+        <dt className="font-semibold">
+          {t(s.calmer.hours.length > 1 ? "trip.smart.compare" : "trip.calmer")}
+        </dt>
         <dd>
           {s.calmer.hours.length ? (
             <>
-              <ul className="flex flex-wrap gap-2">
+              <ul className="grid gap-2">
                 {s.calmer.hours.map((h) => (
-                  <li key={h.hour} className="rounded-full bg-success/10 px-3 py-1 text-sm font-semibold">
-                    {hour(h.hour)} ·{" "}
-                    {h.lo === h.hi ? t("trip.waitOne", { n: h.lo }) : t("trip.wait", { lo: h.lo, hi: h.hi })}
+                  <li
+                    key={h.hour}
+                    className="flex flex-wrap items-center justify-between gap-1 rounded-md bg-background px-3 py-2 text-sm"
+                  >
+                    <strong>{hour(h.hour)}</strong>
+                    <span>
+                      {h.lo === h.hi
+                        ? t("trip.waitOne", { n: h.lo })
+                        : t("trip.wait", { lo: h.lo, hi: h.hi })}
+                    </span>
                   </li>
                 ))}
               </ul>
               <span className="mt-1 block text-sm text-text-muted">
                 {t(s.calmer.basis === "FORECAST" ? "trip.calmerForecast" : "trip.calmerPattern")}
+                {s.calmer.asOf && <> · {formatDateTime(s.calmer.asOf, locale)}</>}
+                {s.calmer.confidence !== undefined && (
+                  <> · {t("crowd.confidence", { percent: Math.round(100 * s.calmer.confidence) })}</>
+                )}
                 {sim && (
                   <span className="ml-2 rounded border border-danger/40 px-1.5 font-semibold text-danger">
                     {t("trip.simulated")}
@@ -365,7 +536,7 @@ function Stop({
               </span>
             </>
           ) : (
-            <span className="text-text-muted">{t("trip.noCrowd")}</span>
+            <span className="text-text-muted">{t(visit ? "trip.smart.noHours" : "trip.noCrowd")}</span>
           )}
         </dd>
       </dl>
@@ -385,13 +556,17 @@ function Stop({
               <Link
                 key={x.slotId}
                 href={lp(`/book?slot=${x.slotId}`)}
-                className="inline-flex min-h-11 items-center rounded-md bg-primary px-4 font-semibold text-on-primary hover:bg-primary-hover"
+                className="inline-flex min-h-12 items-center rounded-md bg-primary px-4 font-semibold text-on-primary hover:bg-primary-hover"
               >
                 {t("trip.bookHere", { time: formatTime(x.localStart) })}
               </Link>
             ))
           ) : (
-            <span className="text-sm text-text-muted">{t("trip.bookNoSlots")}</span>
+            <span className="text-sm text-text-muted">
+              {t(
+                visit?.groupTooLarge ? "trip.smart.group" : visit ? "trip.smart.noSlots" : "trip.bookNoSlots",
+              )}
+            </span>
           ))}
         {s.booking.mode === "EXTERNAL_OFFICIAL" && s.booking.officialUrl && (
           <a
