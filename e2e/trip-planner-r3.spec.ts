@@ -54,6 +54,13 @@ test("R3: trip planner — pick temples and dates, get a day-by-day plan with ho
   await expect(plan.getByText(/is a fictional demo temple/).first()).toBeVisible();
   await expectAccessible(page);
 
+  await page.getByLabel("Finish by (IST)").fill("07:00");
+  await page.getByRole("button", { name: "Update plan" }).click();
+  await expect(plan.getByText(/No visit fits/).first()).toBeVisible();
+  await page.getByLabel("Finish by (IST)").fill("18:00");
+  await page.getByRole("button", { name: "Update plan" }).click();
+  await expect(plan.getByText("Suggested arrival").first()).toBeVisible();
+
   // Booking a suggested slot opens the normal booking flow.
   await plan
     .getByRole("link", { name: /^Book \d/ })

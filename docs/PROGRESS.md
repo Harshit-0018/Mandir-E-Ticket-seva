@@ -15,6 +15,7 @@
 ### 2026-12-17 — Smart Darshan Planner
 - The website now accepts daily hours, party size and pace. The API accounts for travel, rest, published hours and group availability. A suggestion never reserves a slot. Existing app and Narad links still work.
 - Visitors can edit, refresh, print or share a plan. Links include trip preferences and recalculate on opening. Added domain, database and browser regression coverage.
+- Local format, lint, type checks, unit tests, builds and Python checks passed. Docker was unavailable locally. GitHub passed integration and accessibility journeys on the initial revision. Chrome review then caught a refresh that ignored form edits. Both buttons now submit the current preferences. Recheck the shorter-day regression on the latest PR run.
 
 ### 2026-12-16 — Mobile gate sync (ADR-037)
 - Reproduced two lost-update cases before the fix. Saving a second scan while the first upload was pending could lose the new scan. Concurrent local saves could also overwrite each other.

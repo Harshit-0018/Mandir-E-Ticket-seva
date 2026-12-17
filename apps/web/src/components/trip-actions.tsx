@@ -38,7 +38,7 @@ export function TripActions({ path }: { path: string }) {
       <button className={style} type="button" onClick={() => window.print()}>
         {t("trip.smart.save")}
       </button>
-      <button type="button" className={style} onClick={() => window.location.reload()}>
+      <button type="submit" form="trip-form" className={style}>
         {t("trip.smart.refresh")}
       </button>
       {link && (
