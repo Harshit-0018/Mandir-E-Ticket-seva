@@ -26,7 +26,7 @@ test("R3: trip planner — pick temples and dates, get a day-by-day plan with ho
   const page = await freshPage(browser);
   await page.goto(WEB);
   await (await mainNav(page)).getByRole("link", { name: "Trip planner" }).click();
-  await expect(page.getByRole("heading", { name: "Plan your pilgrimage", level: 1 })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Smart Darshan Planner", level: 1 })).toBeVisible();
   await expectAccessible(page);
 
   await page.getByLabel("Find a temple").fill("Varanasi");
@@ -35,9 +35,16 @@ test("R3: trip planner — pick temples and dates, get a day-by-day plan with ho
   await page.getByRole("checkbox", { name: /Demo Ganesh Mandir, Pune/ }).check();
   await expect(page.getByText("2 of 5 chosen")).toBeVisible();
   await page.getByLabel("Start date").fill(tomorrow());
+  await page.getByLabel("Travellers", { exact: true }).fill("2");
+  await page.getByLabel("What matters most?").selectOption("relaxed");
   await page.getByRole("button", { name: "Plan my trip" }).click();
 
   const plan = page.getByTestId("trip-plan");
+  await expect(page).toHaveURL(/pace=relaxed/);
+  await expect(plan.getByText("Suggested arrival").first()).toBeVisible();
+  await expect(page.getByRole("button", { name: "Print or save PDF" })).toBeVisible();
+  await expect(page).toHaveURL(/party=2/);
+  await expect(page.getByRole("button", { name: "Update plan" })).toBeVisible();
   await expect(plan.getByRole("heading", { name: "Day 1", level: 3 })).toBeVisible();
   // Pune and Varanasi are far apart: a travel day, with the estimate called rough.
   await expect(plan.getByText("Travel day")).toBeVisible();
@@ -58,7 +65,7 @@ test("R3: trip planner — pick temples and dates, get a day-by-day plan with ho
   await page.goto(
     `${WEB}/hi/trip-planner?temples=demo-shiva-temple-varanasi,demo-krishna-temple-kochi&from=${tomorrow()}`,
   );
-  await expect(page.getByRole("heading", { name: "अपनी तीर्थ यात्रा की योजना बनाएं", level: 1 })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "स्मार्ट दर्शन योजनाकार", level: 1 })).toBeVisible();
   await expect(page.getByTestId("trip-plan").getByRole("heading", { name: "दिन 1" })).toBeVisible();
   await expectAccessible(page);
   await page.close();

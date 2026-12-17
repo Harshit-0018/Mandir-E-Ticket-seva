@@ -22689,6 +22689,47 @@
             }
           },
           {
+            "name": "start",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+            }
+          },
+          {
+            "name": "end",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+            }
+          },
+          {
+            "name": "pace",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "calm",
+                "early",
+                "relaxed"
+              ]
+            }
+          },
+          {
+            "name": "party",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 20
+            }
+          },
+          {
             "name": "locale",
             "required": false,
             "in": "query",
@@ -22785,6 +22826,58 @@
                             "items": {
                               "type": "object",
                               "properties": {
+                                "visit": {
+                                  "type": "object",
+                                  "properties": {
+                                    "arrive": {
+                                      "nullable": true,
+                                      "type": "string",
+                                      "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+                                    },
+                                    "depart": {
+                                      "nullable": true,
+                                      "type": "string",
+                                      "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+                                    },
+                                    "leaveBy": {
+                                      "nullable": true,
+                                      "type": "string",
+                                      "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+                                    },
+                                    "restMinutes": {
+                                      "type": "integer",
+                                      "minimum": 0,
+                                      "maximum": 9007199254740991
+                                    },
+                                    "basis": {
+                                      "type": "string",
+                                      "enum": [
+                                        "SLOT",
+                                        "CROWD",
+                                        "OPENING",
+                                        "UNKNOWN",
+                                        "NO_FIT"
+                                      ]
+                                    },
+                                    "accessibility": {
+                                      "nullable": true,
+                                      "type": "string"
+                                    },
+                                    "groupTooLarge": {
+                                      "type": "boolean"
+                                    }
+                                  },
+                                  "required": [
+                                    "arrive",
+                                    "depart",
+                                    "leaveBy",
+                                    "restMinutes",
+                                    "basis",
+                                    "accessibility",
+                                    "groupTooLarge"
+                                  ],
+                                  "additionalProperties": false
+                                },
                                 "temple": {
                                   "type": "object",
                                   "properties": {
@@ -22942,6 +23035,17 @@
                                         "PATTERN",
                                         "NONE"
                                       ]
+                                    },
+                                    "sourceIds": {
+                                      "type": "array",
+                                      "items": {
+                                        "type": "string"
+                                      }
+                                    },
+                                    "confidence": {
+                                      "type": "number",
+                                      "minimum": 0,
+                                      "maximum": 1
                                     },
                                     "dataClass": {
                                       "nullable": true,

@@ -43,7 +43,7 @@ export function TripPicker({ temples, chosen }: { temples: PickerTemple[]; chose
                 <button
                   type="button"
                   onClick={() => toggle(slug)}
-                  className="inline-flex min-h-10 items-center gap-2 rounded-full border border-primary bg-primary/10 px-3.5 text-sm font-semibold text-primary hover:bg-primary/15"
+                  className="inline-flex min-h-12 items-center gap-2 rounded-lg border border-primary bg-primary/10 px-3.5 text-sm font-semibold text-primary hover:bg-primary/15"
                 >
                   <span
                     aria-hidden="true"
@@ -74,7 +74,7 @@ export function TripPicker({ temples, chosen }: { temples: PickerTemple[]; chose
         placeholder={t("trip.filterHint")}
         className="min-h-12 rounded-md border border-border bg-surface px-4 text-base"
       />
-      <ul className="grid max-h-96 grid-cols-1 gap-1 overflow-y-auto rounded-md border border-border bg-background p-2">
+      <ul className="grid max-h-48 grid-cols-1 divide-y divide-border overflow-y-auto rounded-md border border-border bg-background px-1">
         {temples.map((x) => {
           const on = selected.includes(x.slug);
           const hidden = !shown.includes(x);
@@ -93,7 +93,10 @@ export function TripPicker({ temples, chosen }: { temples: PickerTemple[]; chose
                   className="size-5 accent-primary"
                 />
                 <span className="flex flex-col">
-                  <span className="font-semibold leading-tight">{x.name}</span>
+                  <span className="font-semibold leading-tight">
+                    {x.name}
+                    {x.demo && <span className="block text-xs text-danger">{t("trip.simulated")}</span>}
+                  </span>
                   <span className="text-sm text-text-muted">{x.place}</span>
                 </span>
               </label>

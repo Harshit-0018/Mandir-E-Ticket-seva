@@ -1,22 +1,20 @@
-import type { BestTimeToVisit, TempleSummary, TripPlan } from "@mds/contracts";
+import type { BestTimeToVisit, TempleSummary, TripPlan, TripPlanQuery } from "@mds/contracts";
 import type { Locale } from "@mds/i18n";
 import { SERVER_API_URL } from "./api";
 import { CATALOG_TAG, CatalogUnavailableError, searchTemples, templeTag } from "./catalog";
 
 export type PlanResult = { ok: true; plan: TripPlan } | { ok: false; reason: "invalid" | "unavailable" };
 
-/** A trip plan from the API (ADR-044). Cached for a minute: crowd forecasts and slots change slowly. */
-export async function getTripPlan(q: {
-  temples: string[];
-  from: string;
-  to?: string;
-  locale: Locale;
-}): Promise<PlanResult> {
+/** Recalculate on each request, including manually refreshed itineraries. */
+export async function getTripPlan(q: TripPlanQuery): Promise<PlanResult> {
   const qs = new URLSearchParams({ temples: q.temples.join(","), from: q.from, locale: q.locale });
   if (q.to) qs.set("to", q.to);
+  for (const key of ["start", "end", "pace", "party"] as const) {
+    if (q[key] !== undefined) qs.set(key, String(q[key]));
+  }
   try {
     const res = await fetch(`${SERVER_API_URL}/v1/trips/plan?${qs}`, {
-      next: { revalidate: 60, tags: [CATALOG_TAG] },
+      cache: "no-store",
       headers: { accept: "application/json" },
     });
     if (res.status === 400 || res.status === 404) return { ok: false, reason: "invalid" };
