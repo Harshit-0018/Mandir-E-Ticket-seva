@@ -48,6 +48,11 @@ describe("Workers AI request boundary", () => {
         env.CLOUDFLARE_ACCOUNT_ID +
         "/ai/run/@cf/openai/gpt-oss-20b",
     );
+    const format = JSON.parse(String(init.body)).response_format;
+    expect(format.type).toBe("json_schema");
+    expect(format.json_schema.additionalProperties).toBe(false);
+    expect(format.json_schema.properties.party.maximum).toBe(20);
+    expect(format.json_schema.properties.intents.items.enum).not.toContain("MY_BOOKINGS");
     expect(init.redirect).toBe("error");
     expect(init.body).not.toContain("do-not-send");
     expect(init.body).not.toContain(env.CLOUDFLARE_AI_TOKEN);
@@ -55,6 +60,9 @@ describe("Workers AI request boundary", () => {
     expect(init.body).toContain(body.question);
   });
   it.each([
+    { intents: [] },
+    'Intro {"intents":["DRESS"]}',
+    '\x60\x60\x60json\n{"intents":["DRESS"],"answer":"fake"}\n\x60\x60\x60',
     "invented answer",
     { intents: ["TRIP"], party: 0 },
     { intents: ["BOOKING"], href: "https://example.org" },
@@ -66,6 +74,23 @@ describe("Workers AI request boundary", () => {
     vi.stubGlobal("fetch", async () => Response.json({ success: true, result: { response: output } }));
     expect((await infer(env, body)).value).toBeNull();
   });
+  it.each(["ACCESSIBILITY", "DRESS", "FACILITIES", "BEST_TIME", "TIMINGS", "TRIP"])(
+    "validates structured and fenced %s responses",
+    async (intent) => {
+      const value = { intents: [intent] };
+      for (const result of [
+        { response: value },
+        {
+          choices: [
+            { message: { content: "\x60\x60\x60json\n" + JSON.stringify(value) + "\n\x60\x60\x60" } },
+          ],
+        },
+      ]) {
+        vi.stubGlobal("fetch", async () => Response.json({ success: true, result }));
+        expect((await infer(env, body)).value).toEqual(value);
+      }
+    },
+  );
   it("never retries rate limits", async () => {
     const mock = vi.fn(async () => new Response(null, { status: 429 }));
     vi.stubGlobal("fetch", mock);

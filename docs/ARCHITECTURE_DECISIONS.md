@@ -543,3 +543,11 @@ Accept only recognised grammar. Insert the actual answer, temple and arrival fro
 Discard unsupported wording. Retain the existing budget, privacy screening, evidence labels and booking
 links. Keep family preferences in the current trip only. When a personalised visit needs a date, ask
 before displaying an itinerary. The pending state's internal anchor date is not a confirmed travel date.
+
+## ADR-063 — Workers AI response reliability (2026-12-18, ACCEPTED)
+
+Supersedes the 6.5-second timeout in ADR-061. Allow up to 12 seconds and 768 generated tokens
+for reasoning and the final JSON in the same single attempt. Request a closed JSON schema derived
+from the allowed topics and trip fields. Accept an object, a JSON string or a single fenced JSON
+object only after the same strict validation. Never extract fragments from surrounding prose.
+Keep Workers Free, daily and minute caps, cooldown, privacy screening and local fallback unchanged.
