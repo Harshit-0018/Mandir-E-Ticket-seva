@@ -3,6 +3,7 @@
 **Last updated:** 2026-12-18
 
 ## Current state
+- **Narad ji reliability (ADR-063)** requests structured Workers AI output and checks it again on the server. Next, run `node scripts/evaluate-narad.mjs --review` against the deployed version and compare assisted results with the previous 1/6. Keep fallback distinct from assisted results.
 - **Narad ji 3.0 (ADR-062)** uses automatic assistance for eligible questions, with a local privacy preference. Next, check spoken Hinglish on a physical device and review phrasing with native speakers.
 - **Narad ji Phase 2 (ADR-061)** provides quota monitoring and local fallback. ADR-062 replaces the original per-chat control.
 - **Narad ji 2.0 Phase 1 (ADR-060)** uses the current conversation to personalise and edit plans on web and mobile. Next, test family conversations with native speakers and verify the mobile handoff on a physical device.
