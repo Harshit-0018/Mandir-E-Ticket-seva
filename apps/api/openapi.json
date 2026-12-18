@@ -15878,6 +15878,21 @@
                   "trip": {
                     "type": "object",
                     "properties": {
+                      "pendingDate": {
+                        "type": "boolean"
+                      },
+                      "needsCount": {
+                        "type": "boolean"
+                      },
+                      "hinglish": {
+                        "type": "boolean"
+                      },
+                      "family": {
+                        "type": "boolean"
+                      },
+                      "quiet": {
+                        "type": "boolean"
+                      },
                       "temples": {
                         "maxItems": 5,
                         "type": "array",
@@ -15970,6 +15985,21 @@
                     "trip": {
                       "type": "object",
                       "properties": {
+                        "pendingDate": {
+                          "type": "boolean"
+                        },
+                        "needsCount": {
+                          "type": "boolean"
+                        },
+                        "hinglish": {
+                          "type": "boolean"
+                        },
+                        "family": {
+                          "type": "boolean"
+                        },
+                        "quiet": {
+                          "type": "boolean"
+                        },
                         "temples": {
                           "maxItems": 5,
                           "type": "array",

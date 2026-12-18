@@ -75,7 +75,7 @@ export function mentionsFestival(text: string): boolean {
 export interface Understood {
   intents: NaradIntent[];
   locale: SupportedLocale;
-  /** 0 = today, 1 = tomorrow, or null when no day was mentioned. */
+  /** Days from today, or null when no day was mentioned. */
   dayOffset: number | null;
   year: number | null;
   /** A month named in the question: a calendar month (0 = January) or this/next month. */
@@ -192,6 +192,7 @@ export function rangeOf(text: string): TripRange {
   if (days) r.days = Math.min(14, Math.max(1, Number(days[1])));
   if (!r.from) {
     if (/\bnext\s+week\b|agle\s+hafte|अगले हफ्ते|अगले सप्ताह|அடுத்த வாரம்/.test(text)) r.startOffset = 7;
+    else if (/\b(day after tomorrow|parso|parson)\b|परसों/.test(text)) r.startOffset = 2;
     else if (/\b(tomorrow|kal)\b|कल|நாளை|రేపు/.test(text)) r.startOffset = 1;
     else if (/\b(today|aaj)\b|आज|இன்று/.test(text)) r.startOffset = 0;
   }
@@ -258,13 +259,15 @@ export function understand(question: string, preferred: SupportedLocale): Unders
       set.delete("TIMINGS");
   }
   const ordered = [...set];
-  const dayOffset = /\b(tomorrow|kal)\b|कल|நாளை|రేపు/.test(normalized)
-    ? 1
-    : /\b(today|aaj|now|abhi|right\s+now)\b|आज|अभी|இன்று|இன்றைய|இப்போது|இப்பொழுது|ఈ రోజు|ఈరోజు|ఇప్పుడు/.test(
-          normalized,
-        )
-      ? 0
-      : null;
+  const dayOffset = /\b(day after tomorrow|parso|parson)\b|परसों/.test(normalized)
+    ? 2
+    : /\b(tomorrow|kal)\b|कल|நாளை|రేపు/.test(normalized)
+      ? 1
+      : /\b(today|aaj|now|abhi|right\s+now)\b|आज|अभी|இன்று|இன்றைய|இப்போது|இப்பொழுது|ఈ రోజు|ఈరోజు|ఇప్పుడు/.test(
+            normalized,
+          )
+        ? 0
+        : null;
   const y = /\b(2026|2027|2028)\b/.exec(normalized);
   return {
     intents: ordered,

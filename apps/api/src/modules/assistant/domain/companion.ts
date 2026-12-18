@@ -62,24 +62,76 @@ export const prompts = {
   },
 } satisfies Record<SupportedLocale, Record<string, string>>;
 
+// Match counts only alongside a group cue. "ek plan", dates and clock times are not party sizes.
+const countWords: Record<string, number> = Object.fromEntries(
+  [
+    "ek aik one एक",
+    "do doh two दो",
+    "teen tin three तीन",
+    "char chaar four चार நான்கு నాలుగు",
+    "paanch panch five पाँच पांच",
+    "chhe chhah che six छह",
+    "saat sat seven सात",
+    "aath ath eight आठ",
+    "nau nine नौ",
+    "das ten दस",
+    "gyarah eleven ग्यारह",
+    "barah twelve बारह",
+    "terah thirteen तेरह",
+    "chaudah fourteen चौदह",
+    "pandrah fifteen पंद्रह",
+    "solah sixteen सोलह",
+    "satrah seventeen सत्रह",
+    "atharah eighteen अठारह",
+    "unnis nineteen उन्नीस",
+    "bees bis twenty बीस",
+  ].flatMap((row, i) => row.split(" ").map((word) => [word, i + 1])),
+);
+function groupSize(q: string, active: boolean) {
+  const words = q
+    .replace(/[^\p{L}\p{M}\p{N}]+/gu, " ")
+    .trim()
+    .split(/\s+/);
+  for (const [i, word] of words.entries()) {
+    const n = /^\d+$/.test(word)
+      ? Number(word)
+      : Object.hasOwn(countWords, word)
+        ? countWords[word]
+        : undefined;
+    if (n === undefined) continue;
+    const before = words.slice(Math.max(0, i - 2), i).join(" ");
+    const after = words[i + 1] ?? "";
+    if (
+      /^(?:people|travell?ers?|adults?|persons?|members?|pilgrims?|log|logon|jane|janey|लोग|यात्री|பேர்|பயணிகள்|మంది)$/.test(
+        after,
+      )
+    )
+      return n;
+    if (
+      /(?:^| )(?:family of|party of|group of|we are|hum|ham|हम)$/.test(before) &&
+      /^(?:hain|hai|हैं|aur|and|of|going|visiting|)$/.test(after)
+    )
+      return n;
+    if (active && i === 0 && (!after || after === "aur" || /^\d+,/.test(q))) return n;
+  }
+  return undefined;
+}
 export function preferences(question: string, active: boolean) {
   const q = question
     .toLowerCase()
     .trim()
     .replace(/[०-९]/g, (d) => String(d.charCodeAt(0) - 2406));
-  const group =
-    /(?:^|\s)(\d+)\s*(?:people|travell?ers?|adults?|persons?|members?|pilgrims?|log|jane|लोग|यात्री|பேர்|பயணிகள்|మంది)|(?:family of|party of|group of|we are|hum|ham|हम)\s*(\d+)/.exec(
-      q,
-    );
-  const count = group?.[1] ?? group?.[2] ?? (active ? /^(\d+)(?:$|,|\s+aur\b)/.exec(q)?.[1] : undefined);
+  const count = groupSize(q, active);
   const pace: NaradTrip["pace"] | undefined =
-    /rest breaks?|extra rest|relax|parents?|mummy|papa|buzurg|aaram|aram se|आराम|माता.?पिता|बुजुर्ग|ஓய்வு|பெற்றோர்|విరామ|తల్లిదండ్ర/.test(
+    /rest breaks?|extra rest|relax|parents?|mummy|papa|mammi|mata pita|aaram se|buzurg|aaram|aram se|आराम|माता.?पिता|बुजुर्ग|ஓய்வு|பெற்றோர்|విరామ|తల్లిదండ్ర/.test(
       q,
     )
       ? "relaxed"
       : /earl(y|ier)|jaldi|सुबह जल्दी|जल्दी|முன்னதாக|ముందుగా/.test(q)
         ? "early"
-        : /quieter|less crowd|(?:bheed|bhid) kam|kam (?:bheed|bhid)|कम भीड़|கூட்டம் குறைந்த|రద్దీ తక్కువ/.test(q)
+        : /quieter|less crowd|(?:bheed|bhid) kam|kam (?:bheed|bhid)|bina zyada bheed|कम भीड़|கூட்டம் குறைந்த|రద్దీ తక్కువ/.test(
+              q,
+            )
           ? "calm"
           : undefined;
   function clock(re: RegExp) {
@@ -93,9 +145,13 @@ export function preferences(question: string, active: boolean) {
     return String(h).padStart(2, "0") + ":" + (m[2] ?? "00");
   }
   const start = clock(/(?:start(?: at)?|begin at|subah|शुरू)\s+(\d{1,2})(?::(\d\d))?\s*(am|pm)?\b/);
-  const end =
-    clock(/(?:finish by|end at|back by|free by|until|by|शाम)\s+(\d{1,2})(?::(\d\d))?\s*(am|pm)?\b/) ??
-    (/(evening|shaam|sham|शाम) तक|(?:evening|shaam|sham) tak|by evening/.test(q) ? "18:00" : undefined);
+  const evening = /(?:shaam|sham|शाम)\s+(\d{1,2})(?::(\d\d))?\s*(?:baje|बजे)?\s*(?:tak|तक)/.exec(q);
+  const end = evening
+    ? Number(evening[1]) < 1 || Number(evening[1]) > 12
+      ? "invalid"
+      : String((Number(evening[1]) % 12) + 12) + ":" + (evening[2] ?? "00")
+    : (clock(/(?:finish by|end at|back by|free by|until|by|शाम)\s+(\d{1,2})(?::(\d\d))?\s*(am|pm)?\b/) ??
+      (/(evening|shaam|sham|शाम) तक|(?:evening|shaam|sham) tak|by evening/.test(q) ? "18:00" : undefined));
   return {
     ...(pace ? { pace } : {}),
     ...(count !== undefined ? { party: Number(count) } : {}),

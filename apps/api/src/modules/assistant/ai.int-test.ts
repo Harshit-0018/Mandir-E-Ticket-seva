@@ -65,5 +65,35 @@ describe("optional Narad interpretation with real Valkey", () => {
     await ask("plan my trip");
     expect(mock).toHaveBeenCalledTimes(3);
     expect((await ai.status()).today).toMatchObject({ failures: 1, blocked: 1 });
+    date.setUTCDate(3);
+    mock.mockImplementation(async () =>
+      Response.json({
+        success: true,
+        result: {
+          response: {
+            intents: ["TRIP"],
+            party: 1,
+            pace: "early",
+            start: "10:00",
+            opening: "Bilkul! {answer}",
+          },
+        },
+      }),
+    );
+    const saved = {
+      temples: [],
+      from: date.toISOString().slice(0, 10),
+      party: 4,
+      pace: "relaxed",
+      start: "06:00",
+      end: "18:00",
+      hinglish: true,
+    };
+    const next = await api
+      .post("/v1/assistant/ask")
+      .send({ question: "Kal shaam 5 baje tak", allowAi: true, trip: saved })
+      .expect(200);
+    expect(next.body.trip).toMatchObject({ party: 4, start: "06:00", end: "17:00", pace: "relaxed" });
+    expect(next.body.answer).toMatch(/^Bilkul!/);
   });
 });

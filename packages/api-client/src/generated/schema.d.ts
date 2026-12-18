@@ -7318,6 +7318,11 @@ export interface operations {
             content: {
                 "application/json": {
                     trip?: {
+                        pendingDate?: boolean;
+                        needsCount?: boolean;
+                        hinglish?: boolean;
+                        family?: boolean;
+                        quiet?: boolean;
                         temples: string[];
                         /** Format: date */
                         from: string;
@@ -7348,6 +7353,11 @@ export interface operations {
                 content: {
                     "application/json": {
                         trip?: {
+                            pendingDate?: boolean;
+                            needsCount?: boolean;
+                            hinglish?: boolean;
+                            family?: boolean;
+                            quiet?: boolean;
                             temples: string[];
                             /** Format: date */
                             from: string;

@@ -18,6 +18,7 @@ import type {
 } from "@mds/contracts";
 import { daysBetween, friendlyHour, friendlyTime, joinList, longDate } from "./format.js";
 import { PHRASES, type Phrases } from "./phrases.js";
+import { preferencesForChat } from "./conversation.js";
 import { bestTimeExtras, tripReply } from "./trip.js";
 import type { Understood } from "./understand.js";
 
@@ -154,6 +155,7 @@ function templeAnswer(
   actions: NaradAction[],
 ): void {
   const c = t.content;
+  const hinglish = locale === "en" && preferencesForChat(input.u.normalized).hinglish;
   const texts = c.texts[locale] ?? c.texts.en;
   const src = (section: ContentSection) => sourceOf(c, section);
   const add = (
@@ -188,14 +190,26 @@ function templeAnswer(
         add(P.timingsTitle(label), [P.timingsClosed(t.name, label)], "timings", "notice");
         break;
       }
-      answers.push(P.timingsAnswer(t.name, dayName, rows.join("; ")));
+      answers.push(
+        hinglish
+          ? t.name +
+              " mein " +
+              (input.day.offset === 1 ? "kal" : input.day.offset === 2 ? "parso" : "aaj") +
+              " darshan ka samay hai — " +
+              rows.join("; ")
+          : P.timingsAnswer(t.name, dayName, rows.join("; ")),
+      );
       add(P.timingsTitle(label), [...rows, ...(c.timingsNote ? [c.timingsNote] : [])], "timings");
       break;
     }
     case "CROWD": {
       const zones = input.crowd?.zones.filter((z) => z.level || z.wait) ?? [];
       if (!zones.length) {
-        answers.push(P.crowdNone(t.name));
+        answers.push(
+          hinglish
+            ? t.name + " mein abhi kitni bheed hai, iski pakki jaankari mere paas nahi hai."
+            : P.crowdNone(t.name),
+        );
         add(P.crowdTitle, [P.crowdNone(t.name)], null, "notice");
         alertsSection(input, P, add);
         break;
@@ -252,7 +266,11 @@ function templeAnswer(
         add(P.bookingTitle, lines, null, t.bookingMode === "DEMO" ? "notice" : "normal");
         actions.push({ kind: "book", label: P.actBook, href: `/temples/${t.slug}?tab=book` });
       } else if (t.bookingMode === "EXTERNAL_OFFICIAL") {
-        answers.push(P.bookingOfficial(t.name));
+        answers.push(
+          hinglish
+            ? t.name + " ke darshan ki booking mandir ki official website par hi karein."
+            : P.bookingOfficial(t.name),
+        );
         add(P.bookingTitle, [P.bookingOfficial(t.name)], official ? "links" : null);
         if (official) actions.push({ kind: "official", label: P.actOfficial, href: official });
       } else {

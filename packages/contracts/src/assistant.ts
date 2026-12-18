@@ -28,6 +28,11 @@ export type NaradIntent = z.infer<typeof NaradIntent>;
 /** Only the current plan, never a transcript or a traveller identity. */
 export const NaradTrip = z
   .object({
+    pendingDate: z.boolean().optional(),
+    needsCount: z.boolean().optional(),
+    hinglish: z.boolean().optional(),
+    family: z.boolean().optional(),
+    quiet: z.boolean().optional(),
     temples: z.array(z.string().regex(/^[a-z0-9-]{1,120}$/)).max(TRIP_MAX_TEMPLES),
     from: z.iso.date(),
     to: z.iso.date().optional(),
@@ -99,7 +104,7 @@ export const NaradReply = z.object({
   temple: z.object({ slug: z.string(), name: z.string() }).nullable(),
   intents: z.array(NaradIntent),
   locale: SupportedLocale,
-  /** Only present on opt-in requests. All factual answers still come from the API. */
+  /** Only present on AI-eligible requests. All factual answers still come from the API. */
   aiStatus: z.enum(["assisted", "fallback"]).optional(),
   understoodBy: z.enum(["rules", "none"]),
 });

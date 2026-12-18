@@ -26,6 +26,19 @@ describe("Narad ji (POST /v1/assistant/ask)", () => {
     api = request(h.app.getHttpServer());
   });
   afterAll(() => h.close());
+  it("asks for a missing date once and plans for chaar log without inventing crowd data", async () => {
+    const r = await ask({
+      question:
+        "Kashi mein mummy papa ke saath darshan karne jana hai. Hum chaar log hain aur humein aaram se bina zyada bheed ke darshan karne hain. Ek comfortable plan bana do",
+    });
+    expect(r.trip).toMatchObject({ party: 4, pendingDate: true, pace: "relaxed" });
+    expect(r.answer).toContain("kis din");
+    expect(r.actions).toEqual([]);
+    const follow = await ask({ question: "Kal shaam 5 baje tak", trip: r.trip });
+    expect(follow.trip).toMatchObject({ party: 4, end: "17:00" });
+    expect(follow.answer).toContain("bharosemand andaaza nahi");
+    expect(follow.actions.some((a) => a.kind === "book")).toBe(false);
+  });
   it("keeps only the supplied plan and rejects unsafe edits", async () => {
     const first = await ask({ question: "Kaashi jana hai next Monday mummy papa ke saath" });
     expect(first.trip).toMatchObject({ pace: "relaxed", temples: ["kashi-vishwanath-temple-varanasi"] });
