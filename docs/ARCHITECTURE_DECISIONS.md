@@ -502,3 +502,16 @@ Booking rechecks availability. Prefer earlier times on request, otherwise rank b
 pattern, retaining provenance and demo labels. Fall back to published hours and explicitly distinguish
 missing information from a window that cannot fit. Public links contain itinerary preferences without
 traveller identities. Refresh recalculates the plan. No background tracking or automatic messages.
+
+## ADR-060 — Narad ji trip conversations (2026-12-18, ACCEPTED)
+
+Extend ADR-040 and ADR-059 using the existing rules and planner. Web and mobile retain the latest structured
+plan in component memory. Each request supplies only the new question, locale and optional temple or trip.
+Validate temple slugs against the published directory and validate edits before recalculating. No transcript
+storage, new provider, background messages or paid dependency. Explicit planner links include dates, selected
+temples, party size, pace and daily hours. Clear resets chat state. WhatsApp remains single-turn for planning.
+
+Use the next occurrence for a named weekday and preserve a requested duration when shifting dates. The
+planner defaults to one traveller until a count is given. Prefer rest breaks for family requests mentioning
+parents and show the assumption. Keep slot availability separate from booking, retain demo and source
+labels and leave official booking with the temple.

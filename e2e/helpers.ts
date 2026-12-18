@@ -113,7 +113,12 @@ export async function publishContent(reviewer: Page, templeId: string, name: str
 
 /** Opens the header's language menu (globe button), in any of the site's languages. */
 export async function openLanguageMenu(page: Page) {
-  await page.getByRole("button", { name: /^(Languages|भाषाएँ|மொழிகள்|భాషలు):/ }).click();
+  const trigger = page.getByRole("button", { name: /^(Languages|भाषाएँ|மொழிகள்|భాషలు):/ });
+  // A click on the server-rendered header can precede hydration. Require the menu to actually open.
+  await expect(async () => {
+    if ((await trigger.getAttribute("aria-expanded")) !== "true") await trigger.click();
+    await expect(trigger).toHaveAttribute("aria-expanded", "true", { timeout: 1000 });
+  }).toPass({ timeout: 10000 });
 }
 
 /**

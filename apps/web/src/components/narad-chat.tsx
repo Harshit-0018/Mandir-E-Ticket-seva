@@ -41,9 +41,11 @@ interface Turn {
 /** Narad ji conversation, laid out like a chat app: messages, then a composer pinned to the bottom. */
 export function NaradChat({
   temple: initialTemple,
+  initialTrip,
   initialQuestion,
 }: {
   temple: { slug: string; name: string } | null;
+  initialTrip?: NaradReply["trip"];
   initialQuestion?: string;
 }) {
   const t = useT();
@@ -51,6 +53,7 @@ export function NaradChat({
   const lp = useLocalePath();
   const [temple, setTemple] = useState(initialTemple);
   const [question, setQuestion] = useState("");
+  const [trip, setTrip] = useState<NaradReply["trip"]>(initialTrip);
   const [turns, setTurns] = useState<Turn[]>([]);
   const [busy, setBusy] = useState(false);
   const [canListen, setCanListen] = useState(false);
@@ -83,13 +86,24 @@ export function NaradChat({
       setBusy(true);
       try {
         const { data, error } = await api.POST("/v1/assistant/ask", {
-          body: { question: q, locale, ...(temple ? { temple: temple.slug } : {}) },
+          body: {
+            question: q,
+            locale,
+            ...(trip ? { trip } : {}),
+            ...(temple ? { temple: temple.slug } : {}),
+          },
         });
         if (error || !data) throw new Error("ask failed");
         const reply = data as NaradReply;
         setTurns((prev) => prev.map((x) => (x.id === id ? { ...x, reply } : x)));
         // A temple named in the question becomes the context for follow-ups ("and the crowd?").
-        if (reply.temple) setTemple(reply.temple);
+        if (reply.trip) {
+          setTrip(reply.trip);
+          setTemple(null);
+        } else if (reply.temple) {
+          if (trip && !trip.temples.includes(reply.temple.slug)) setTrip(undefined);
+          setTemple(reply.temple);
+        }
       } catch {
         setTurns((prev) => prev.map((x) => (x.id === id ? { ...x, error: true } : x)));
       } finally {
@@ -97,7 +111,7 @@ export function NaradChat({
         setBusy(false);
       }
     },
-    [busy, locale, temple],
+    [busy, locale, temple, trip],
   );
 
   // Ask the question from the link (?q=) once.
@@ -190,8 +204,15 @@ export function NaradChat({
           {turns.length > 0 && (
             <button
               type="button"
-              onClick={() => setTurns([])}
-              className="inline-flex min-h-10 items-center gap-2 rounded-md border border-border px-3 text-sm font-medium hover:bg-surface-muted"
+              disabled={busy}
+              onClick={() => {
+                setTurns([]);
+                window.history.replaceState(null, "", window.location.pathname);
+                setTrip(undefined);
+                setTemple(null);
+                setQuestion("");
+              }}
+              className="inline-flex min-h-12 items-center gap-2 rounded-md border border-border px-3 text-sm font-medium hover:bg-surface-muted"
             >
               <PlusIcon />
               {t("narad.clear")}
@@ -204,9 +225,9 @@ export function NaradChat({
         {turns.length === 0 ? (
           <section
             aria-labelledby="narad-quick"
-            className="flex flex-1 flex-col items-center justify-center gap-6 py-10 text-center"
+            className="flex flex-1 flex-col items-center justify-center gap-4 py-7 text-center"
           >
-            <span className="flex size-16 items-center justify-center rounded-full bg-primary text-on-primary">
+            <span className="flex size-16 items-center justify-center rounded-full bg-primary text-on-primary ring-1 ring-primary/40 ring-offset-4 ring-offset-background">
               <NaradIcon className="size-10" />
             </span>
             <div className="flex max-w-xl flex-col gap-2">
@@ -217,6 +238,19 @@ export function NaradChat({
               <p className="text-base leading-7 text-text-muted">{t("narad.intro")}</p>
               <p className="text-xs text-text-muted">{t("narad.honesty")}</p>
             </div>
+            {!temple && (
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => void ask(t("narad.example"))}
+                className="flex min-h-16 w-full items-center justify-between gap-4 rounded-lg bg-primary px-5 py-4 text-left font-medium text-on-primary shadow-sm hover:bg-primary-hover"
+              >
+                <span>{t("narad.example")}</span>
+                <span aria-hidden="true" className="text-xl">
+                  →
+                </span>
+              </button>
+            )}
             <h2 id="narad-quick" className="sr-only">
               {t("narad.quickTitle")}
             </h2>
@@ -291,8 +325,12 @@ export function NaradChat({
               <span className="font-medium">{t("narad.aboutTemple", { temple: temple.name })}</span>
               <button
                 type="button"
-                onClick={() => setTemple(null)}
-                className="min-h-8 text-primary underline underline-offset-4"
+                disabled={busy}
+                onClick={() => {
+                  setTemple(null);
+                  setTrip(undefined);
+                }}
+                className="min-h-12 text-primary underline underline-offset-4"
               >
                 {t("narad.anyTemple")}
               </button>
@@ -331,7 +369,7 @@ export function NaradChat({
                 aria-pressed={listening}
                 aria-label={listening ? t("narad.stopListening") : t("narad.speak")}
                 className={cx(
-                  "flex size-11 shrink-0 items-center justify-center rounded-full",
+                  "flex size-12 shrink-0 items-center justify-center rounded-full",
                   listening ? "bg-danger text-white" : "text-text-muted hover:bg-surface-muted",
                 )}
               >
@@ -342,7 +380,7 @@ export function NaradChat({
               type="submit"
               aria-label={t("narad.ask")}
               disabled={busy || !question.trim()}
-              className="flex size-11 shrink-0 items-center justify-center rounded-full bg-primary text-on-primary hover:bg-primary-hover disabled:opacity-40"
+              className="flex size-12 shrink-0 items-center justify-center rounded-full bg-primary text-on-primary hover:bg-primary-hover disabled:opacity-40"
             >
               {busy ? <Spinner /> : <SendIcon />}
             </button>
@@ -357,7 +395,12 @@ export function NaradChat({
               {t("narad.voiceError")}
             </p>
           )}
-          {turns.length > 0 && <p className="text-center text-xs text-text-muted">{t("narad.honesty")}</p>}
+          {turns.length > 0 && (
+            <p className="text-center text-xs text-text-muted">
+              {trip ? t("narad.memory") + " " : ""}
+              {t("narad.honesty")}
+            </p>
+          )}
         </div>
       </div>
     </div>
@@ -410,6 +453,26 @@ function Answer({
           {reply.answer}
         </p>
 
+        {reply.trip && (
+          <section className="rounded-lg border border-border bg-surface p-4 shadow-sm">
+            <h3 className="eyebrow mb-2">{t("narad.trip")}</h3>
+            <p className="font-serif text-xl">
+              {formatDate(reply.trip.from, locale)}
+              {reply.trip.to && " – " + formatDate(reply.trip.to, locale)}
+            </p>
+            <div className="mt-2 flex flex-wrap gap-2 text-sm font-medium">
+              {[
+                t("trip.smart.party") + " · " + reply.trip.party,
+                t(`trip.smart.${reply.trip.pace}`),
+                reply.trip.start + " – " + reply.trip.end + " IST",
+              ].map((label) => (
+                <span key={label} className="rounded-full bg-accent-soft px-3 py-1">
+                  {label}
+                </span>
+              ))}
+            </div>
+          </section>
+        )}
         {sections.map((s, i) => (
           <section
             key={i}
@@ -450,8 +513,8 @@ function Answer({
         <div className="flex flex-wrap items-center gap-2">
           {reply.actions.map((a) => {
             const cls =
-              "inline-flex min-h-10 items-center gap-1.5 rounded-full border px-4 text-sm font-semibold " +
-              (a.kind === "book" || a.kind === "official"
+              "inline-flex min-h-12 items-center gap-1.5 rounded-full border px-4 text-sm font-semibold " +
+              (a.kind === "trip" || a.kind === "book" || a.kind === "official"
                 ? "border-transparent bg-primary text-on-primary hover:bg-primary-hover"
                 : "border-border bg-surface hover:bg-surface-muted");
             return a.href.startsWith("/") ? (
@@ -477,7 +540,7 @@ function Answer({
               type="button"
               onClick={onRead}
               aria-pressed={speaking}
-              className="inline-flex min-h-10 items-center gap-1.5 rounded-full px-3 text-sm font-medium text-text-muted hover:bg-surface-muted"
+              className="inline-flex min-h-12 items-center gap-1.5 rounded-full px-3 text-sm font-medium text-text-muted hover:bg-surface-muted"
             >
               <SpeakerIcon />
               {speaking ? t("narad.stopReading") : t("narad.readAloud")}
@@ -494,7 +557,7 @@ function Answer({
                   <button
                     type="button"
                     onClick={() => onAsk(q)}
-                    className="flex min-h-10 w-full items-center justify-between gap-3 rounded-md border border-border bg-surface px-4 py-2 text-left text-sm hover:bg-surface-muted"
+                    className="flex min-h-12 w-full items-center justify-between gap-3 rounded-md border border-border bg-surface px-4 py-2 text-left text-sm hover:bg-surface-muted"
                   >
                     {q}
                     <span aria-hidden="true" className="text-text-muted">

@@ -192,7 +192,7 @@ export function rangeOf(text: string): TripRange {
   if (days) r.days = Math.min(14, Math.max(1, Number(days[1])));
   if (!r.from) {
     if (/\bnext\s+week\b|agle\s+hafte|अगले हफ्ते|अगले सप्ताह|அடுத்த வாரம்/.test(text)) r.startOffset = 7;
-    else if (/\b(tomorrow|kal)\b|कल|நாளை/.test(text)) r.startOffset = 1;
+    else if (/\b(tomorrow|kal)\b|कल|நாளை|రేపు/.test(text)) r.startOffset = 1;
     else if (/\b(today|aaj)\b|आज|இன்று/.test(text)) r.startOffset = 0;
   }
   return r;
@@ -228,12 +228,25 @@ const TELUGU = /[\u0C00-\u0C7F]/;
 export function understand(question: string, preferred: SupportedLocale): Understood {
   const normalized = question
     .toLowerCase()
+    .replace(/\b(kashee|kaashi|kasi|kashii)\b/g, "kashi")
+    .replace(/\b(tirupathi|thirupathi|thirupati)\b/g, "tirupati")
+    .replace(/\b(bheedh|bhidh|bheeed)\b/g, "bheed")
+    .replace(/\b(timngs|timimgs|tymings)\b/g, "timings")
     .replace(/[?!.,;:'"()[\]{}]/g, " ")
     .replace(/\s+/g, " ")
     .trim();
   const intents = RULES.filter(([, re]) => re.test(normalized)).map(([i]) => i);
   // "Best time" questions mention crowds too; answer them as one thing.
   const set = new Set(intents);
+  // A requested break changes the itinerary. A rest area is a facility.
+  if (
+    /\b(extra rest|rest breaks?)\b/.test(normalized) &&
+    !RULES.some(
+      ([intent, re]) =>
+        intent === "FACILITIES" && re.test(normalized.replace(/\b(extra rest|rest breaks?)\b/g, "")),
+    )
+  )
+    set.delete("FACILITIES");
   if (set.has("BEST_TIME")) {
     set.delete("CROWD");
     // "Best time to visit" is not a question about opening hours.
@@ -594,7 +607,12 @@ export function findTemple(normalized: string, names: Map<string, string>): stri
   return best?.slug ?? null;
 }
 
+// Topic words in a directory entry must not turn a follow-up into a multi-temple trip.
 const GENERIC = new Set([
+  "crowd",
+  "booking",
+  "timings",
+  "darshan",
   "temple",
   "mandir",
   "shrine",

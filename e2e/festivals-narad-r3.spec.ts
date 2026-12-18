@@ -2,6 +2,29 @@ import { execFileSync } from "node:child_process";
 import { expect, test } from "@playwright/test";
 import { DATABASE_URL, WEB, expectAccessible, freshPage, mainNav, openLanguageMenu } from "./helpers";
 
+test("Narad keeps family preferences, edits the plan and forgets it on reset", async ({ browser }) => {
+  const page = await freshPage(browser);
+  await page.goto(WEB + "/narad");
+  const input = page.locator("#narad-question");
+  const send = async (q: string) => {
+    await input.fill(q);
+    await input.press("Enter");
+  };
+  await send("Plan a trip to Demo Ganesh Mandir Pune tomorrow with my parents");
+  await expect(page.getByText("Extra rest", { exact: true })).toBeVisible();
+  await send("4 log, finish by 5 pm");
+  await expect(page.getByText("Travellers · 4", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Start earlier" }).last().click();
+  const link = page.getByRole("link", { name: "Open the full plan" }).last();
+  await expect(link).toHaveAttribute("href", /end=17%3A00&party=4&pace=early/);
+  await expectAccessible(page);
+  await page.getByRole("button", { name: "Start again" }).click();
+  const request = page.waitForRequest((r) => r.url().includes("/assistant/ask") && r.method() === "POST");
+  await send("Hello");
+  expect((await request).postDataJSON()).not.toHaveProperty("trip");
+  await page.close();
+});
+
 test.beforeAll(() => {
   // The festival calendar and the demo temples are loaded by the deploy scripts; load them here the same way.
   // (Real temples are not loaded in E2E: their Commons photos would make tests depend on the internet.)

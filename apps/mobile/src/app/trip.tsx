@@ -28,13 +28,21 @@ const MAX = 5;
 const istToday = () => new Date(Date.now() + 330 * 60_000).toISOString().slice(0, 10);
 const addDays = (d: string, n: number) =>
   new Date(Date.parse(`${d}T00:00:00Z`) + n * 86_400_000).toISOString().slice(0, 10);
-const LENGTHS = [0, 1, 2, 3, 4, 5, 6, 7, 10, 14] as const;
+const LENGTHS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14] as const;
 
 /** Trip planner (ADR-044): the same plan as the website — choose temples, a start day and a length. */
 export default function TripScreen() {
   const { t, locale } = useI18n();
   const c = useColors();
-  const params = useLocalSearchParams<{ temples?: string; from?: string; to?: string }>();
+  const params = useLocalSearchParams<{
+    temples?: string;
+    from?: string;
+    to?: string;
+    party?: string;
+    pace?: string;
+    start?: string;
+    end?: string;
+  }>();
   const today = istToday();
   const [temples, setTemples] = useState<TempleSummary[] | null>(null);
   const [chosen, setChosen] = useState<string[]>(
@@ -46,8 +54,9 @@ export default function TripScreen() {
   const [q, setQ] = useState("");
   const [showAll, setShowAll] = useState(false);
   const startOptions = Array.from({ length: 14 }, (_, i) => addDays(today, i + 1));
-  const [from, setFrom] = useState(params.from && params.from > today ? params.from : startOptions[0]!);
-  const [length, setLength] = useState<(typeof LENGTHS)[number]>(0);
+  const [from, setFrom] = useState(params.from && params.from >= today ? params.from : startOptions[0]!);
+  const requested = params.to ? Math.round((Date.parse(params.to) - Date.parse(from)) / 86400000) + 1 : 0;
+  const [length, setLength] = useState<(typeof LENGTHS)[number]>(LENGTHS.find((n) => n === requested) ?? 0);
   const [plan, setPlan] = useState<TripPlan | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -77,6 +86,12 @@ export default function TripScreen() {
           query: {
             temples: slugs.join(","),
             from: start,
+            ...(params.party ? { party: Number(params.party) } : {}),
+            ...(params.pace === "early" || params.pace === "calm" || params.pace === "relaxed"
+              ? { pace: params.pace }
+              : {}),
+            ...(params.start ? { start: params.start } : {}),
+            ...(params.end ? { end: params.end } : {}),
             ...(len ? { to: addDays(start, len - 1) } : {}),
             locale,
           },
@@ -438,6 +453,12 @@ function StopView({ s }: { s: TripStop }) {
       <Small>
         {s.temple.city}, {stateName(s.temple.stateCode, locale)}
       </Small>
+      {s.visit?.arrive && (
+        <Body>
+          {t("trip.smart.arrival")} · {formatTime(s.visit.arrive)} IST
+        </Body>
+      )}
+      {s.visit?.basis === "NO_FIT" && <Body>{t("trip.smart.noFit")}</Body>}
       <Body>
         <Text style={{ fontWeight: "600" }}>{t("trip.open")}: </Text>
         {s.opening.length

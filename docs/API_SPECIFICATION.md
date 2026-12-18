@@ -87,7 +87,7 @@
 | POST | `/bookings/{ref}/cancel` | Cancel | owner |
 | POST | `/me/delete-request` | Account deletion | user |
 | GET | `/catalog/festivals?from&to&temple&locale&limit` | Festival calendar 2026–2028 with date basis, source and linked temples (R3, ADR-039) | public, cached 1 h |
-| POST | `/assistant/ask` | Narad ji (en/hi/ta): `{question, temple?, locale}` → answer, sourced sections, actions, suggestions (R3, ADR-040) | public, rate-limited |
+| POST | `/assistant/ask` | Narad ji (en/hi/ta/te) accepts `{question, temple?, locale, trip?}` and returns an answer, sourced sections, actions, suggestions and optional updated `trip` (ADR-040, ADR-060). Send only the latest trip for follow-ups. It contains temple slugs, from, optional to, party, pace, start and end (IST). | public, rate-limited |
 | GET | `/trips/plan` | Trip plan with `temples` (1–5 slugs), `from`, `to?`, `locale`. Optional `start` and `end` (HH:mm IST), `party` (1–20) and `pace` (calm, early, relaxed) add a visit suggestion per stop. Includes approximate travel, calmer hours with provenance, festivals, booking links and warnings (ADR-044, ADR-059). | public |
 | GET | `/catalog/temples/{slug}/best-time` | Best time to visit: timings, usual waits (if any), next days, festival days in 12 months (ADR-044) | public |
 | POST | `/me/push-devices` | Register this phone for booking notifications `{token, platform, locale}` (R2, ADR-041) | user (self) |

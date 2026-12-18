@@ -1,3 +1,5 @@
+import { TripPlanQuery, NaradTrip } from "@mds/contracts";
+import { preferences, prompts, weekdayOffset } from "../domain/companion.js";
 import { Inject, Injectable } from "@nestjs/common";
 import type { AskNaradBody, NaradIntent, NaradReply } from "@mds/contracts";
 import { Clock } from "../../../common/clock.js";
@@ -65,13 +67,52 @@ export class NaradService {
     for (const t of dir)
       names.set(t.slug, `${t.nameEn} ${t.nameHi ?? ""} ${t.nameTa ?? ""} ${t.nameTe ?? ""}`);
     const namedSlug = findTemple(u.normalized, names);
-    const slug = namedSlug ?? (dir.some((t) => t.slug === body.temple) ? body.temple! : null);
+    const previous = body.trip?.temples.every((s) => names.has(s)) ? body.trip : undefined;
+    const slug =
+      namedSlug ??
+      (previous?.temples.length === 1 ? previous.temples[0] : null) ??
+      (dir.some((t) => t.slug === body.temple) ? body.temple! : null);
 
     // Trips: "plan a trip to Kashi and Ayodhya from 10 to 14 March", or simply two or more temples named.
     const many = findTemples(u.normalized, names);
-    if (u.intents.includes("TRIP") || many.length >= 2) {
-      const slugs = many.length ? many : slug ? [slug] : [];
-      return this.trip(u, slugs, now);
+    const edits = preferences(body.question, !!previous);
+    const weekday = weekdayOffset(u, istDay(now).date);
+    const dateEdit = u.range.from || u.range.days || u.range.startOffset !== null || weekday !== null;
+    const add = previous && many.length && /\b(add|include|also|bhi|jodo)\b|जोड़|சேர்க்க|చేర్చ/.test(u.normalized);
+    const planning =
+      u.intents.includes("TRIP") ||
+      many.length >= 2 ||
+      add ||
+      (previous && !previous.temples.length && namedSlug) ||
+      (previous && !u.intents.length && dateEdit) ||
+      ((previous || (slug && (edits.party || edits.start || edits.end || edits.pace === "relaxed"))) &&
+        Object.keys(edits).length &&
+        !u.intents.some((i) =>
+          [
+            "ACCESSIBILITY",
+            "FACILITIES",
+            "BOOKING",
+            "TIMINGS",
+            "RULES",
+            "DRESS",
+            "DIRECTIONS",
+            "MY_BOOKINGS",
+          ].includes(i),
+        )) ||
+      (slug && /jana hai|jaana hai|जाना है|take me to/.test(u.normalized));
+    if (planning) {
+      const slugs =
+        add && previous
+          ? [...new Set([...previous.temples, ...many])]
+          : many.length
+            ? many
+            : previous?.temples.length
+              ? previous.temples
+              : slug
+                ? [slug]
+                : [];
+      if (weekday !== null && !u.range.from && u.range.startOffset === null) u.range.startOffset = weekday;
+      return this.trip(u, slugs, now, edits, previous);
     }
 
     const named =
@@ -173,7 +214,13 @@ export class NaradService {
   }
 
   /** Plans a trip for the temples named (or asks for them), using the dates in the question. */
-  private async trip(u: Understood, slugs: string[], now: Date): Promise<NaradReply> {
+  private async trip(
+    u: Understood,
+    slugs: string[],
+    now: Date,
+    edits: Partial<NaradTrip>,
+    previous?: NaradTrip,
+  ): Promise<NaradReply> {
     const locale = u.locale;
     const today = istDay(now).date;
     const base = {
@@ -188,12 +235,54 @@ export class NaradService {
       festivals: null,
       exampleTemples: [],
     };
-    if (!slugs.length) return compose({ ...base, tripAsk: tripAsk(locale) });
-    const { from, to } = tripDates(u, today);
-    const plan = await this.planner
-      .plan({ temples: slugs.slice(0, 5), from, ...(to ? { to } : {}), locale })
-      .catch(() => null);
-    return compose(plan ? { ...base, trip: plan } : { ...base, tripAsk: tripAsk(locale) });
+    const dates = tripDates(u, today);
+    const moved = !!u.range.from || u.range.startOffset !== null || !!u.month;
+    const from = previous && !moved ? previous.from : dates.from;
+    const to = u.range.days
+      ? addDays(from, u.range.days - 1)
+      : (dates.to ?? (previous?.to ? addDays(from, daysBetween(previous.from, previous.to)) : undefined));
+    const state = {
+      party: 1,
+      pace: "calm",
+      start: "06:00",
+      end: "18:00",
+      ...previous,
+      ...edits,
+      temples: slugs,
+      from,
+      to,
+    };
+    const p = prompts[locale];
+    const ask = () => compose({ ...base, tripAsk: tripAsk(locale) });
+    const issue = (answer: string): NaradReply => ({
+      ...ask(),
+      answer,
+      sections: [],
+      actions: [],
+      suggestions: [],
+      trip: previous,
+    });
+    const parsed = NaradTrip.safeParse(state);
+    if (!parsed.success || from < today) return issue(p.invalid);
+    const trip = parsed.data;
+    if (trip.end <= trip.start || (to && (to < from || daysBetween(from, to) >= 14))) return issue(p.invalid);
+    if (!slugs.length) return { ...ask(), trip };
+    const query = TripPlanQuery.safeParse({ ...trip, temples: slugs.join(","), locale });
+    if (!query.success) return issue(p.invalid);
+    const plan = await this.planner.plan(query.data).catch(() => null);
+    if (!plan) return issue(p.failed);
+    const reply = compose({ ...base, trip: plan });
+    const params = new URLSearchParams({
+      start: trip.start,
+      end: trip.end,
+      party: String(trip.party),
+      pace: trip.pace,
+    });
+    for (const action of reply.actions) if (action.kind === "trip") action.href += "&" + params.toString();
+    const options = (["calm", "early", "relaxed"] as const).filter((k) => k !== trip.pace).map((k) => p[k]);
+    if (trip.party === 1 && edits.party === undefined && !previous && edits.pace === "relaxed")
+      reply.answer += " " + p.group;
+    return { ...reply, trip, suggestions: options };
   }
 
   /** Every festival in the month asked about (this year, or next year once that month has passed). */

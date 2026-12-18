@@ -7279,6 +7279,18 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": {
+                    trip?: {
+                        temples: string[];
+                        /** Format: date */
+                        from: string;
+                        /** Format: date */
+                        to?: string;
+                        party: number;
+                        /** @enum {string} */
+                        pace: "calm" | "early" | "relaxed";
+                        start: string;
+                        end: string;
+                    };
                     question: string;
                     temple?: string;
                     /**
@@ -7296,6 +7308,18 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
+                        trip?: {
+                            temples: string[];
+                            /** Format: date */
+                            from: string;
+                            /** Format: date */
+                            to?: string;
+                            party: number;
+                            /** @enum {string} */
+                            pace: "calm" | "early" | "relaxed";
+                            start: string;
+                            end: string;
+                        };
                         answer: string;
                         sections: {
                             title: string;

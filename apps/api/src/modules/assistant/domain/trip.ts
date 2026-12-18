@@ -6,6 +6,7 @@ import type {
   TripPlan,
   TripStop,
 } from "@mds/contracts";
+import { prompts } from "./companion.js";
 import { friendlyHour, friendlyTime, joinList, longDate } from "./format.js";
 
 /**
@@ -235,6 +236,25 @@ function stopLines(
   date: string,
 ): string[] {
   const out: string[] = [];
+  const v = s.visit;
+  if (v) {
+    const text = prompts[locale];
+    if (v.arrive && v.leaveBy)
+      out.push(
+        text.arrival +
+          " · " +
+          friendlyTime(v.arrive, locale) +
+          " · " +
+          text.until +
+          " " +
+          friendlyTime(v.leaveBy, locale) +
+          " IST",
+      );
+    if (v.basis === "NO_FIT") out.push(text.noFit);
+    if (v.restMinutes) out.push(text.rest);
+    if (v.groupTooLarge) out.push(text.large);
+    if (v.accessibility) out.push(text.access + " · " + v.accessibility);
+  }
   if (s.travel) out.push(P.travelLeg(s.travel.fromName, s.travel.roadKmApprox, s.travel.hoursApprox));
   if (plan.warnings.some((w) => w.code === "CLOSED_MOVED" && w.temple === s.temple.slug && w.date === date))
     out.push(P.closedMoved);

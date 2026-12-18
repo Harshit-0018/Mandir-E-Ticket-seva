@@ -223,7 +223,7 @@ export default async function TripPlannerPage({ searchParams }: { searchParams: 
                 ))}
               </div>
               <TripActions path={path} key={path} />
-              <PlanView plan={result.plan} t={t} lp={lp} locale={locale} />
+              <PlanView preferences={query.toString()} plan={result.plan} t={t} lp={lp} locale={locale} />
             </>
           ) : (
             <div className="overflow-hidden rounded-lg border border-border bg-surface shadow-sm">
@@ -274,11 +274,13 @@ export default async function TripPlannerPage({ searchParams }: { searchParams: 
 }
 
 function PlanView({
+  preferences,
   plan,
   t,
   lp,
   locale,
 }: {
+  preferences: string;
   plan: TripPlan;
   t: Translator;
   lp: (p: string) => string;
@@ -294,11 +296,7 @@ function PlanView({
       month: "long",
       timeZone: "UTC",
     }).format(new Date(`${iso}T00:00:00Z`));
-  // Narad ji reads English dates ("10 March") in any language.
-  const start = new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "long", timeZone: "UTC" }).format(
-    new Date(`${plan.from}T00:00:00Z`),
-  );
-  const narad = `Plan a trip to ${[...names.values()].join(", ")} from ${start} for ${plan.days.length} days`;
+
   // Each warning once (the same festival can be on two stops of one day).
   const warnings = plan.warnings.filter(
     (w, i, all) =>
@@ -386,7 +384,7 @@ function PlanView({
       <p className="text-sm text-text-muted">{t("trip.estimateNote")}</p>
       <div className="flex flex-wrap gap-3 print:hidden">
         <Link
-          href={lp(`/narad?q=${encodeURIComponent(narad)}`)}
+          href={lp(`/narad?${preferences}`)}
           className="inline-flex min-h-12 items-center rounded-md border border-border px-5 font-semibold hover:border-primary"
         >
           {t("trip.askNarad")}

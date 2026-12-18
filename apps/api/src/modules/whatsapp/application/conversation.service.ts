@@ -191,7 +191,7 @@ export class WhatsappConversationService {
         : "";
       parts.push(`${head}\n${s.lines.map((l) => `• ${l}`).join("\n")}${src}`);
     }
-    if (r.suggestions.length)
+    if (!r.trip && r.suggestions.length)
       parts.push(
         r.suggestions
           .slice(0, 3)
