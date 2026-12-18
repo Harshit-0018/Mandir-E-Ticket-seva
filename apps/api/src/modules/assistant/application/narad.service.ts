@@ -1,3 +1,6 @@
+import { PHRASES } from "../domain/phrases.js";
+import { AiService } from "./ai.service.js";
+import type { Interpretation } from "../domain/cloudflare.js";
 import { TripPlanQuery, NaradTrip } from "@mds/contracts";
 import { preferences, prompts, weekdayOffset } from "../domain/companion.js";
 import { Inject, Injectable } from "@nestjs/common";
@@ -54,11 +57,35 @@ export class NaradService {
     @Inject(TripPlannerService) private readonly planner: TripPlannerService,
     @Inject(BestTimeService) private readonly bestTime: BestTimeService,
     @Inject(OutlookService) private readonly outlooks: OutlookService,
+    @Inject(AiService) private readonly ai: AiService,
   ) {}
 
   async ask(body: AskNaradBody): Promise<NaradReply> {
-    const now = this.clock.now();
     const u = understand(body.question, body.locale);
+    const localOnly =
+      u.intents.includes("MY_BOOKINGS") ||
+      (!body.trip && u.intents.length === 1 && u.intents[0] !== "TRIP" && body.question.length <= 45);
+    if (!body.allowAi || localOnly) return this.answer(body, u, null);
+    const hint = await this.ai.interpret(body);
+    if (!hint) return { ...(await this.answer(body, u, null)), aiStatus: "fallback" };
+    const enriched = { ...u, intents: [...new Set([...u.intents, ...hint.intents])] };
+    const reply = await this.answer(body, enriched, hint);
+    if (hint.next && reply.temple && !reply.intents.includes(hint.next)) {
+      const p = PHRASES[reply.locale];
+      const question = {
+        TIMINGS: p.sTimings,
+        BEST_TIME: p.sBest,
+        ACCESSIBILITY: p.sAccess,
+        DRESS: p.sDress,
+        FESTIVALS: p.sFestivals,
+        CROWD: p.sCrowd,
+      }[hint.next](reply.temple.name);
+      reply.suggestions = [question, ...reply.suggestions.filter((q) => q !== question)].slice(0, 4);
+    }
+    return { ...reply, aiStatus: "assisted" };
+  }
+  private async answer(body: AskNaradBody, u: Understood, hint: Interpretation | null): Promise<NaradReply> {
+    const now = this.clock.now();
     const locale = u.locale;
     const dir = await this.templeDirectory(now.getTime());
 
@@ -76,6 +103,12 @@ export class NaradService {
     // Trips: "plan a trip to Kashi and Ayodhya from 10 to 14 March", or simply two or more temples named.
     const many = findTemples(u.normalized, names);
     const edits = preferences(body.question, !!previous);
+    if (hint?.intents.includes("TRIP")) {
+      if (hint.pace) edits.pace ??= hint.pace;
+      if (hint.party) edits.party ??= hint.party;
+      if (hint.start) edits.start ??= hint.start;
+      if (hint.end) edits.end ??= hint.end;
+    }
     const weekday = weekdayOffset(u, istDay(now).date);
     const dateEdit = u.range.from || u.range.days || u.range.startOffset !== null || weekday !== null;
     const add = previous && many.length && /\b(add|include|also|bhi|jodo)\b|जोड़|சேர்க்க|చేర్చ/.test(u.normalized);

@@ -515,3 +515,17 @@ Use the next occurrence for a named weekday and preserve a requested duration wh
 planner defaults to one traveller until a count is given. Prefer rest breaks for family requests mentioning
 parents and show the assumption. Keep slot availability separate from booking, retain demo and source
 labels and leave official booking with the temple.
+
+## ADR-061 — Opt-in Workers AI interpretation (2026-12-18, ACCEPTED)
+
+Supersedes the no-model part of ADR-040 only. The founder requested Cloudflare on Workers Free.
+GPT-OSS-20B proposes intents, trip preferences and a follow-up topic. The API validates against closed
+schemas. It builds multilingual answers, links and plans from existing sources and prioritises explicit
+preferences. Model prose, reasoning and URLs never reach the user. Phase 1 remains available independently.
+
+Web and mobile require per-chat consent. WhatsApp and ordinary short lookups stay local. Only a screened
+current question, locale and trip editing flag go to direct stateless inference. Pattern filtering cannot
+identify all personal details. No transcripts are stored. Provider errors, invalid output, privacy signals
+and exhausted limits fall back to local handling. A shared Valkey bucket expires after 48 hours and tracks
+operational counts only. Six starts per minute, at most 100 per UTC day, one attempt and a 6.5-second
+provider timeout limit exposure. Workers Free is the billing boundary. See DEPLOY_FREE.md.

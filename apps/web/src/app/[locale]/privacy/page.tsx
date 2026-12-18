@@ -15,5 +15,5 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default function PrivacyPage() {
-  return <InfoPage page="privacy" sections={5} legal />;
+  return <InfoPage page="privacy" sections={6} legal />;
 }

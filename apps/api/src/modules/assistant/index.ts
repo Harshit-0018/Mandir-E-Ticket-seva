@@ -3,6 +3,8 @@ import { CalendarModule } from "../calendar/index.js";
 import { CatalogModule } from "../catalog/index.js";
 import { CrowdModule } from "../crowd/index.js";
 import { PlanningModule } from "../planning/index.js";
+import { AiService } from "./application/ai.service.js";
+export { AiService };
 import { NaradService } from "./application/narad.service.js";
 export { NaradService };
 import { NaradController } from "./http/narad.controller.js";
@@ -11,7 +13,7 @@ import { NaradController } from "./http/narad.controller.js";
 @Module({
   imports: [CatalogModule, CrowdModule, CalendarModule, PlanningModule],
   controllers: [NaradController],
-  providers: [NaradService],
-  exports: [NaradService],
+  providers: [NaradService, AiService],
+  exports: [NaradService, AiService],
 })
 export class AssistantModule {}

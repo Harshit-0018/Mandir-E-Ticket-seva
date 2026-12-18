@@ -22,6 +22,7 @@ export function setTestEnv(overrides: Record<string, string> = {}): void {
     DATABASE_URL,
     REDIS_URL,
     NODE_ENV: "test",
+    NARAD_AI_FREE_ONLY: "false",
     LOG_LEVEL: "silent",
     AUTH_SECRET: "test-secret-test-secret-test-secret-0001",
     EMAIL_TRANSPORT: "capture",

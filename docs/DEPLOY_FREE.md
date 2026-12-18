@@ -1,5 +1,23 @@
 # Going live for free — no credit card (ADR-038)
 
+## Optional Narad ji interpretation (ADR-061)
+
+1. Verify a dedicated [Workers Free account](https://developers.cloudflare.com/workers-ai/platform/pricing/).
+   Stop if a card or upgrade is requested. Never use Workers Paid. Cloudflare enforces the free cutoff.
+   The app cannot check billing status. Its flag records the operator's confirmation.
+2. Follow the [Workers AI REST guide](https://developers.cloudflare.com/workers-ai/get-started/rest-api/)
+   for an account ID and token scoped to this one account with Workers AI Read and Edit.
+3. Set `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_AI_TOKEN`, `NARAD_AI_DAILY_LIMIT=50` and
+   `NARAD_AI_FREE_ONLY=true` in the Render API service environment. Save and deploy. Keep the token out
+   of chat, Git, logs and frontend settings. No gateway, separate Worker or migration is required.
+4. Check `GET /v1/assistant/capabilities` for cloudflare true. This proves configuration only.
+   Run `node scripts/evaluate-narad.mjs --review` during a quiet minute for up to six synthetic calls.
+   Omit --review for localhost. Check translations and links before broader rollout. This evaluates the
+   combined assistant, not standalone model accuracy. Standard tests need no real token.
+5. Check System status for daily UTC counts. Accepted means valid format. Tokens cover metered calls only.
+   Check account-wide neuron usage in Cloudflare. Valkey resets can lose app counters. To disable, set
+   `NARAD_AI_FREE_ONLY=false` and redeploy.
+
 Replaces the Oracle plan for now (`DEPLOY_REVIEW.md` stays for later). Every service below has a free plan
 that does not ask for a card, and you sign in to each with your GitHub account.
 
