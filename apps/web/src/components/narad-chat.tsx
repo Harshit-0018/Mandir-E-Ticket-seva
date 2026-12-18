@@ -60,7 +60,16 @@ export function NaradChat({
   useEffect(() => {
     void api
       .GET("/v1/assistant/capabilities")
-      .then(({ data }) => setAvailable(!!data?.cloudflare))
+      .then(({ data }) => {
+        if (data?.cloudflare) {
+          setAvailable(true);
+          try {
+            setAllowAi(localStorage.getItem("mds-narad-local") !== "true");
+          } catch {
+            /* Keep processing local when storage is inaccessible. */
+          }
+        }
+      })
       .catch(() => {});
   }, []);
   const [busy, setBusy] = useState(false);
@@ -85,7 +94,7 @@ export function NaradChat({
   }, []);
 
   const ask = useCallback(
-    async (text: string) => {
+    async (text: string, automatic = false) => {
       const q = text.trim().slice(0, 500);
       if (!q || busy) return;
       const id = nextId.current++;
@@ -96,7 +105,7 @@ export function NaradChat({
         const { data, error } = await api.POST("/v1/assistant/ask", {
           body: {
             question: q,
-            ...(allowAi ? { allowAi: true } : {}),
+            ...(allowAi && !automatic ? { allowAi: true } : {}),
             locale,
             ...(trip ? { trip } : {}),
             ...(temple ? { temple: temple.slug } : {}),
@@ -127,7 +136,7 @@ export function NaradChat({
   useEffect(() => {
     if (initialQuestion && !asked.current) {
       asked.current = true;
-      void ask(initialQuestion);
+      void ask(initialQuestion, true);
     }
   }, [ask, initialQuestion]);
 
@@ -216,7 +225,6 @@ export function NaradChat({
               disabled={busy}
               onClick={() => {
                 setTurns([]);
-                setAllowAi(false);
                 window.history.replaceState(null, "", window.location.pathname);
                 setTrip(undefined);
                 setTemple(null);
@@ -232,6 +240,36 @@ export function NaradChat({
       </div>
 
       <div className="mx-auto flex w-full max-w-4xl flex-1 flex-col px-4">
+        {available && (
+          <details className="border-b border-border text-sm text-text-muted">
+            <summary className="min-h-12 cursor-pointer py-3">
+              {t(allowAi ? "narad.ai" : "narad.local")}
+            </summary>
+            <div className="flex flex-wrap items-center justify-between gap-3 pb-3">
+              <p className="max-w-xl">
+                {t("narad.disclose")}{" "}
+                <Link className="underline" href={lp("/privacy") + "#privacy-s6"}>
+                  {t("privacy.title")}
+                </Link>
+              </p>
+              <button
+                type="button"
+                disabled={busy || listening}
+                className="min-h-12 rounded-md border border-border bg-surface px-4 font-semibold text-primary"
+                onClick={() => {
+                  setAllowAi(!allowAi);
+                  try {
+                    localStorage.setItem("mds-narad-local", String(allowAi));
+                  } catch {
+                    /* Keep the choice for this session. */
+                  }
+                }}
+              >
+                {t(allowAi ? "narad.disable" : "narad.enable")}
+              </button>
+            </div>
+          </details>
+        )}
         {turns.length === 0 ? (
           <section
             aria-labelledby="narad-quick"
@@ -345,21 +383,6 @@ export function NaradChat({
                 {t("narad.anyTemple")}
               </button>
             </p>
-          )}
-          {available && (
-            <label className="flex min-h-12 cursor-pointer items-center gap-3 rounded-lg border border-border bg-surface px-3 py-2 text-sm">
-              <input
-                type="checkbox"
-                checked={allowAi}
-                disabled={busy || listening}
-                onChange={(e) => setAllowAi(e.target.checked)}
-                className="size-5 shrink-0 accent-primary"
-              />
-              <span>
-                <strong>{t("narad.ai")}</strong>{" "}
-                <span className="text-text-muted">{t("narad.disclose")}</span>
-              </span>
-            </label>
           )}
           <form
             className="flex items-end gap-2 rounded-lg border border-border bg-surface p-2 focus-within:border-primary"
@@ -476,14 +499,9 @@ function Answer({
         </h2>
         <p className={cx(answerNotice && "rounded-lg border border-warning/40 bg-warning/5 px-4 py-3")}>
           {reply.answer}
-          {reply.aiStatus && (
-            <span className="mt-1 block text-sm text-text-muted">
-              {t(reply.aiStatus === "assisted" ? "narad.assisted" : "narad.fallback")}
-            </span>
-          )}
         </p>
 
-        {reply.trip && (
+        {reply.trip && !reply.trip.pendingDate && (
           <section className="rounded-lg border border-border bg-surface p-4 shadow-sm">
             <h3 className="eyebrow mb-2">{t("narad.trip")}</h3>
             <p className="font-serif text-xl">

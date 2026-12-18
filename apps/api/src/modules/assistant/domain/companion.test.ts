@@ -3,7 +3,46 @@ import { AskNaradBody } from "@mds/contracts";
 import { preferences, prompts, weekdayOffset } from "./companion.js";
 import { findTemples, findTemple, understand } from "./understand.js";
 
+import { renderOpening, visitLine } from "./conversation.js";
 describe("Narad trip conversation", () => {
+  it("permits only verified place and time slots in generated advice", () => {
+    const line = "For {temple}, aim to arrive at {time}.";
+    expect(visitLine(line, "Kashi", "6 am", false)).toBe(" For Kashi, aim to arrive at 6 am IST.");
+    expect(visitLine(line, "Kashi", null, false)).toBe("");
+    expect(visitLine("For Kashi, aim to arrive at 3 am.", "Kashi", "6 am", false)).toBe("");
+  });
+  it.each([
+    "hum chaar log hain",
+    "हम चार लोग",
+    "char log",
+    "four people",
+    "family of four",
+    "we are four",
+    "4 log",
+    "நான்கு பேர்",
+    "నాలుగు మంది",
+  ])("reads group counts in %s", (q) => expect(preferences(q, false).party).toBe(4));
+  it("keeps a family count separate from the date, time and ek plan", () => {
+    expect(
+      preferences(
+        "Kashi mein mummy papa ke saath darshan karne jana hai. Hum chaar log hain aur humein aaram se bina zyada bheed ke darshan karne hain. Ek comfortable plan bana do",
+        false,
+      ),
+    ).toEqual({ party: 4, pace: "relaxed" });
+    expect(preferences("hum 10 March ko aayenge, ek plan bana do", false).party).toBeUndefined();
+    expect(preferences("kal shaam 5 baje tak", true)).toEqual({ end: "17:00" });
+    expect(understand("parso", "en").range.startOffset).toBe(2);
+  });
+  it("keeps verified facts intact and drops untrusted claims", () => {
+    expect(renderOpening("Bilkul! {answer}", "test", "hinglish")).toBe("Bilkul! test");
+    for (const text of [
+      "Confirmed! {answer}",
+      "Welcome! {answer} free entry",
+      "Namaste! {answer} {answer}",
+      "https://example.org",
+    ])
+      expect(renderOpening(text, "checked", "en")).toBe("checked");
+  });
   it("does not treat crowd and booking questions as additional temples", () => {
     const names = new Map([
       ["pune", "Demo Ganesh Mandir Pune"],

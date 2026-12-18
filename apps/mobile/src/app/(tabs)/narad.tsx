@@ -11,6 +11,7 @@ import { VoiceButton } from "@/components/voice-button";
 import { formatDate } from "@/lib/format";
 import { useI18n } from "@/lib/i18n";
 import { useKeyboardOverlap } from "@/lib/keyboard";
+import { store } from "@/lib/storage";
 import { api } from "@/lib/session";
 import { radius, space, useColors, withFont } from "@/lib/theme";
 
@@ -30,12 +31,19 @@ export default function NaradScreen() {
   const [question, setQuestion] = useState("");
   const [trip, setTrip] = useState<NaradReply["trip"]>();
   const [turns, setTurns] = useState<Turn[]>([]);
+  const [privacy, setPrivacy] = useState(false);
   const [available, setAvailable] = useState(false);
   const [allowAi, setAllowAi] = useState(false);
   useEffect(() => {
     void api
       .GET("/v1/assistant/capabilities")
-      .then(({ data }) => setAvailable(!!data?.cloudflare))
+      .then(async ({ data }) => {
+        if (data?.cloudflare) {
+          const local = await store.getJson<boolean>("mds-narad-local", { strict: true });
+          setAvailable(true);
+          setAllowAi(!local);
+        }
+      })
       .catch(() => {});
   }, []);
   const [busy, setBusy] = useState(false);
@@ -252,12 +260,8 @@ export default function NaradScreen() {
                       {t("narad.reply")}
                     </Text>
                     <Text style={text(15)}>{turn.reply.answer}</Text>
-                    {turn.reply.aiStatus && (
-                      <Small>
-                        {t(turn.reply.aiStatus === "assisted" ? "narad.assisted" : "narad.fallback")}
-                      </Small>
-                    )}
-                    {turn.reply.trip && (
+
+                    {turn.reply.trip && !turn.reply.trip.pendingDate && (
                       <View
                         style={{
                           gap: space.sm,
@@ -408,19 +412,36 @@ export default function NaradScreen() {
         }}
       >
         {available && (
-          <Pressable
-            disabled={busy}
-            accessibilityRole="checkbox"
-            accessibilityState={{ checked: allowAi }}
-            onPress={() => setAllowAi((x) => !x)}
-            style={{ minHeight: 48, justifyContent: "center" }}
-          >
-            <Text style={text(15, { color: c.primary, fontWeight: "600" })}>
-              {allowAi ? "☑ " : "☐ "}
-              {t("narad.ai")}
-            </Text>
-            <Small>{t("narad.disclose")}</Small>
-          </Pressable>
+          <View>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityState={{ expanded: privacy }}
+              onPress={() => setPrivacy(!privacy)}
+              style={{ minHeight: 48, justifyContent: "center" }}
+            >
+              <Text style={text(14, { color: c.primary })}>
+                {t(allowAi ? "narad.ai" : "narad.local")} {privacy ? "−" : "+"}
+              </Text>
+            </Pressable>
+            {privacy && (
+              <>
+                <Small>{t("narad.disclose")}</Small>
+                <Pressable
+                  accessibilityRole="button"
+                  disabled={busy}
+                  onPress={() => {
+                    setAllowAi(!allowAi);
+                    void store.setJson("mds-narad-local", allowAi).catch(() => {});
+                  }}
+                  style={{ minHeight: 48, justifyContent: "center" }}
+                >
+                  <Text style={text(15, { color: c.primary })}>
+                    {t(allowAi ? "narad.disable" : "narad.enable")}
+                  </Text>
+                </Pressable>
+              </>
+            )}
+          </View>
         )}
         {temple && (
           <View style={{ flexDirection: "row", alignItems: "center", flexWrap: "wrap", gap: space.sm }}>
@@ -442,7 +463,6 @@ export default function NaradScreen() {
                 disabled={busy}
                 onPress={() => {
                   setTurns([]);
-                  setAllowAi(false);
                   setTrip(undefined);
                   setTemple(null);
                   setQuestion("");
@@ -460,7 +480,6 @@ export default function NaradScreen() {
             disabled={busy}
             onPress={() => {
               setTurns([]);
-              setAllowAi(false);
               setTrip(undefined);
               setTemple(null);
               setQuestion("");

@@ -25,23 +25,39 @@ test("Narad keeps family preferences, edits the plan and forgets it on reset", a
   await page.close();
 });
 
-test("Narad AI is optional and reset revokes sharing", async ({ browser }) => {
+test("Narad automatically helps, remembers a Hinglish group and honours local privacy", async ({
+  browser,
+}) => {
   const page = await freshPage(browser);
   await page.route("**/v1/assistant/capabilities", (r) => r.fulfill({ json: { cloudflare: true } }));
   await page.goto(WEB + "/narad");
-  const toggle = page.getByRole("checkbox", { name: /Use AI in this chat/ });
-  await expect(toggle).not.toBeChecked();
-  await toggle.check();
-  const next = page.waitForRequest((r) => r.url().includes("/assistant/ask") && r.method() === "POST");
-  await page
-    .locator("#narad-question")
-    .fill("Plan a trip to Demo Ganesh Mandir Pune tomorrow with four people");
-  await page.locator("#narad-question").press("Enter");
-  expect((await next).postDataJSON().allowAi).toBe(true);
-  await expect(page.getByText("Answered with the standard assistant.")).toBeVisible();
+  const privacy = page.getByText("AI is automatic · Privacy settings", { exact: true });
+  await expect(privacy).toBeVisible();
+  await expect(page.getByRole("checkbox")).toHaveCount(0);
+  const ask = async (question: string) => {
+    const next = page.waitForRequest((r) => r.url().includes("/assistant/ask") && r.method() === "POST");
+    await page.locator("#narad-question").fill(question);
+    await page.locator("#narad-question").press("Enter");
+    return (await next).postDataJSON();
+  };
+  expect(
+    (await ask("Demo Ganesh Mandir Pune jana hai mummy papa ke saath, hum chaar log hain. Plan bana do"))
+      .allowAi,
+  ).toBe(true);
+  await expect(page.getByText(/Aap 4 logon ke liye.*kis din/)).toBeVisible();
+  await expect(page.getByRole("link", { name: "Open the full plan" })).toHaveCount(0);
+  await privacy.click();
+  await page.getByRole("button", { name: "Use local answers only" }).click();
+  const body = await ask("Kal shaam 5 baje tak");
+  expect(body.allowAi).toBeFalsy();
+  expect(body.trip.party).toBe(4);
+  await expect(page.getByRole("link", { name: "Open the full plan" })).toHaveAttribute(
+    "href",
+    /end=17%3A00&party=4&pace=relaxed/,
+  );
   await expectAccessible(page);
-  await page.getByRole("button", { name: "Start again" }).click();
-  await expect(toggle).not.toBeChecked();
+  await page.reload();
+  await expect(page.getByText("Local answers only · Privacy settings", { exact: true })).toBeVisible();
   await page.close();
 });
 

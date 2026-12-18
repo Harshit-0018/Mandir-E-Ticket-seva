@@ -1,4 +1,5 @@
 import { PHRASES } from "../domain/phrases.js";
+import { askDate, personalise, preferencesForChat, renderOpening } from "../domain/conversation.js";
 import { AiService } from "./ai.service.js";
 import type { Interpretation } from "../domain/cloudflare.js";
 import { TripPlanQuery, NaradTrip } from "@mds/contracts";
@@ -82,6 +83,11 @@ export class NaradService {
       }[hint.next](reply.temple.name);
       reply.suggestions = [question, ...reply.suggestions.filter((q) => q !== question)].slice(0, 4);
     }
+    const language =
+      reply.locale === "en" && preferencesForChat(u.normalized, body.trip).hinglish
+        ? "hinglish"
+        : reply.locale;
+    reply.answer = renderOpening(hint.opening, reply.answer, language);
     return { ...reply, aiStatus: "assisted" };
   }
   private async answer(body: AskNaradBody, u: Understood, hint: Interpretation | null): Promise<NaradReply> {
@@ -104,15 +110,26 @@ export class NaradService {
     const many = findTemples(u.normalized, names);
     const edits = preferences(body.question, !!previous);
     if (hint?.intents.includes("TRIP")) {
-      if (hint.pace) edits.pace ??= hint.pace;
-      if (hint.party) edits.party ??= hint.party;
-      if (hint.start) edits.start ??= hint.start;
-      if (hint.end) edits.end ??= hint.end;
+      // A model only sees this question. It must never reset known preferences on a date-only follow-up.
+      if (
+        hint.pace &&
+        (!previous || /pace|slow|fast|late|relax|rest|quiet|crowd|aaram|jaldi|bheed/.test(u.normalized))
+      )
+        edits.pace ??= hint.pace;
+      if (
+        hint.party &&
+        (!previous || /people|group|family|travell?ers?|log\b|hum\b|लोग|பேர்|మంది/.test(u.normalized))
+      )
+        edits.party ??= hint.party;
+      if (hint.start && (!previous || /start|begin|from|subah|सुबह/.test(u.normalized)))
+        edits.start ??= hint.start;
+      if (hint.end && (!previous || /end|by|until|finish|tak|तक/.test(u.normalized))) edits.end ??= hint.end;
     }
     const weekday = weekdayOffset(u, istDay(now).date);
     const dateEdit = u.range.from || u.range.days || u.range.startOffset !== null || weekday !== null;
     const add = previous && many.length && /\b(add|include|also|bhi|jodo)\b|जोड़|சேர்க்க|చేర్చ/.test(u.normalized);
     const planning =
+      (previous?.pendingDate && dateEdit) ||
       u.intents.includes("TRIP") ||
       many.length >= 2 ||
       add ||
@@ -145,7 +162,15 @@ export class NaradService {
                 ? [slug]
                 : [];
       if (weekday !== null && !u.range.from && u.range.startOffset === null) u.range.startOffset = weekday;
-      return this.trip(u, slugs, now, edits, previous);
+      const selected = dir
+        .filter((t) => slugs.includes(t.slug))
+        .map(
+          (t) =>
+            (locale === "hi" ? t.nameHi : locale === "ta" ? t.nameTa : locale === "te" ? t.nameTe : null) ??
+            t.nameEn,
+        )
+        .join(", ");
+      return this.trip(u, slugs, now, edits, selected, previous, hint?.visit);
     }
 
     const named =
@@ -252,7 +277,9 @@ export class NaradService {
     slugs: string[],
     now: Date,
     edits: Partial<NaradTrip>,
+    selected: string,
     previous?: NaradTrip,
+    visit?: string,
   ): Promise<NaradReply> {
     const locale = u.locale;
     const today = istDay(now).date;
@@ -270,10 +297,16 @@ export class NaradService {
     };
     const dates = tripDates(u, today);
     const moved = !!u.range.from || u.range.startOffset !== null || !!u.month;
-    const from = previous && !moved ? previous.from : dates.from;
+    const from = previous && !previous.pendingDate && !moved ? previous.from : dates.from;
     const to = u.range.days
       ? addDays(from, u.range.days - 1)
       : (dates.to ?? (previous?.to ? addDays(from, daysBetween(previous.from, previous.to)) : undefined));
+    const profile = preferencesForChat(u.normalized, previous);
+    const pendingDate =
+      !moved &&
+      (previous?.pendingDate ||
+        (!previous && !u.range.days && (profile.family || profile.hinglish || edits.party !== undefined)));
+    const needsCount = edits.party === undefined && (!previous || previous.needsCount);
     const state = {
       party: 1,
       pace: "calm",
@@ -281,6 +314,9 @@ export class NaradService {
       end: "18:00",
       ...previous,
       ...edits,
+      ...profile,
+      pendingDate: pendingDate || undefined,
+      needsCount: needsCount || undefined,
       temples: slugs,
       from,
       to,
@@ -300,6 +336,22 @@ export class NaradService {
     const trip = parsed.data;
     if (trip.end <= trip.start || (to && (to < from || daysBetween(from, to) >= 14))) return issue(p.invalid);
     if (!slugs.length) return { ...ask(), trip };
+    if (trip.pendingDate) {
+      const suggestions = {
+        en: trip.hinglish ? ["Kal", "Parso"] : ["Tomorrow", "Day after tomorrow"],
+        hi: ["कल", "परसों"],
+        ta: ["நாளை"],
+        te: ["రేపు"],
+      };
+      return {
+        ...ask(),
+        trip,
+        answer: askDate(trip, locale, selected, !needsCount),
+        actions: [],
+        sections: [],
+        suggestions: suggestions[locale],
+      };
+    }
     const query = TripPlanQuery.safeParse({ ...trip, temples: slugs.join(","), locale });
     if (!query.success) return issue(p.invalid);
     const plan = await this.planner.plan(query.data).catch(() => null);
@@ -313,8 +365,8 @@ export class NaradService {
     });
     for (const action of reply.actions) if (action.kind === "trip") action.href += "&" + params.toString();
     const options = (["calm", "early", "relaxed"] as const).filter((k) => k !== trip.pace).map((k) => p[k]);
-    if (trip.party === 1 && edits.party === undefined && !previous && edits.pace === "relaxed")
-      reply.answer += " " + p.group;
+    reply.answer = personalise(reply.answer, trip, plan, locale, visit);
+    if (trip.needsCount && trip.pace === "relaxed") reply.answer += " " + p.group;
     return { ...reply, trip, suggestions: options };
   }
 

@@ -529,3 +529,17 @@ identify all personal details. No transcripts are stored. Provider errors, inval
 and exhausted limits fall back to local handling. A shared Valkey bucket expires after 48 hours and tracks
 operational counts only. Six starts per minute, at most 100 per UTC day, one attempt and a 6.5-second
 provider timeout limit exposure. Workers Free is the billing boundary. See DEPLOY_FREE.md.
+
+## ADR-062 — Automatic assistance and verified conversational replies (2026-12-18, ACCEPTED)
+
+The founder requested automatic AI for Narad ji 3.0. Supersede ADR-061's per-chat checkbox and
+interpretation-only restriction. When the API advertises Workers AI, the website and mobile app
+request it for eligible questions. A visible privacy setting switches to local answers on the device,
+including after a conversation reset. Automatic URL prompts, WhatsApp, personal booking questions
+and filtered requests remain local. The server continues to require an explicit client flag.
+
+The model can draft an introduction and an arrival sentence using restricted wording and placeholders.
+Accept only recognised grammar. Insert the actual answer, temple and arrival from the existing services.
+Discard unsupported wording. Retain the existing budget, privacy screening, evidence labels and booking
+links. Keep family preferences in the current trip only. When a personalised visit needs a date, ask
+before displaying an itinerary. The pending state's internal anchor date is not a confirmed travel date.

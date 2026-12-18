@@ -3,7 +3,8 @@
 **Last updated:** 2026-12-18
 
 ## Current state
-- **Narad ji Phase 2 (ADR-061)** adds optional Workers AI interpretation behind server configuration and per-chat consent. Next, verify Workers Free, add server credentials, run the six-question evaluation and review translations. Keep Phase 1 as the default until reviewed.
+- **Narad ji 3.0 (ADR-062)** uses automatic assistance for eligible questions, with a local privacy preference. Next, check spoken Hinglish on a physical device and review phrasing with native speakers.
+- **Narad ji Phase 2 (ADR-061)** provides quota monitoring and local fallback. ADR-062 replaces the original per-chat control.
 - **Narad ji 2.0 Phase 1 (ADR-060)** uses the current conversation to personalise and edit plans on web and mobile. Next, test family conversations with native speakers and verify the mobile handoff on a physical device.
 - **Smart Darshan Planner (ADR-059)** adds personal visit windows to the web trip planner. Next, review a family itinerary with the founder and compare the time allowances with temple feedback before changing them.
 - **Mobile gate scanner (ADR-037):** New admissions remain queued while earlier scans upload. Next, verify on Android with intermittent connectivity and a restart before the next pilot.
@@ -13,6 +14,10 @@
 - **Next:** Release 1 is feature-complete. Founder: switch on the review site (`DEPLOY_REVIEW.md`), run the demo (`DEMO_SCRIPT.md`) and sign it off; native-speaker review of Hindi. R2 done. Founder: native-speaker review of Hindi and Tamil; free Expo + Firebase setup so push reaches phones (`MOBILE.md`). R3 crowd intelligence v2 done. Production hardening done (ADR-043): row-level security, nonce CSP, error reporting, nightly encrypted backups with a recovery drill, calibrated forecast ranges, saved family members. Founder: `BACKUP_PASSPHRASE` secret, optional free Sentry DSN (`BACKUP_RESTORE.md`, report). Pilot readiness done (ADR-046); Razorpay test-mode payments done (ADR-047); WhatsApp booking and Narad ji built (ADR-048) — founder: Meta WhatsApp setup (`DEPLOY_FREE.md`).
 
 ## Log
+
+### 2026-12-18 — Narad ji 3.0
+- Word-based group counts, family and quieter-hour preferences, date clarification and validated reply wording. Explicit counts survive AI guesses on later edits. No cost or provider configuration change.
+- Regression coverage includes the founder’s Hinglish Kashi request, a date-only edit with a conflicting provider response, privacy preference persistence and rejection of invented facts. Docker is unavailable locally. Integration and browser suites run in GitHub Actions.
 
 ### 2026-12-18 — Narad ji Phase 2A–2D
 - First-run integration testing exposed the lazy cache connection. The assistant now explicitly connects before checking the shared cap. Local Chrome checked 54 layouts with synthetic data, including both console themes and all four web languages.
