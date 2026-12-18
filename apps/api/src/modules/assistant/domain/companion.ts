@@ -88,6 +88,9 @@ const countWords: Record<string, number> = Object.fromEntries(
   ].flatMap((row, i) => row.split(" ").map((word) => [word, i + 1])),
 );
 function groupSize(q: string, active: boolean) {
+  const group = /\b(?:we are|we're|travell?ing as) a (couple|duo|trio|quartet|quintet|sextet)\b/.exec(q)?.[1];
+  const sizes: Record<string, number> = { couple: 2, duo: 2, trio: 3, quartet: 4, quintet: 5, sextet: 6 };
+  if (group) return sizes[group];
   const words = q
     .replace(/[^\p{L}\p{M}\p{N}]+/gu, " ")
     .trim()
@@ -123,7 +126,7 @@ export function preferences(question: string, active: boolean) {
     .replace(/[०-९]/g, (d) => String(d.charCodeAt(0) - 2406));
   const count = groupSize(q, active);
   const pace: NaradTrip["pace"] | undefined =
-    /rest breaks?|extra rest|relax|parents?|mummy|papa|mammi|mata pita|aaram se|buzurg|aaram|aram se|आराम|माता.?पिता|बुजुर्ग|ஓய்வு|பெற்றோர்|విరామ|తల్లిదండ్ర/.test(
+    /\b(?:slow(?:er)? (?:pace|itinerary|trip)|(?:plenty of|frequent|regular|extra|more|lots of) breaks)\b|rest breaks?|extra rest|relax|parents?|mummy|papa|mammi|mata pita|aaram se|buzurg|aaram|aram se|आराम|माता.?पिता|बुजुर्ग|ஓய்வு|பெற்றோர்|విరామ|తల్లిదండ్ర/.test(
       q,
     )
       ? "relaxed"

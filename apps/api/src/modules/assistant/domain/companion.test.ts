@@ -5,6 +5,18 @@ import { findTemples, findTemple, understand } from "./understand.js";
 
 import { renderOpening, visitLine } from "./conversation.js";
 describe("Narad trip conversation", () => {
+  it.each([
+    ["we are a quartet", 4],
+    ["we're a trio", 3],
+    ["travelling as a couple", 2],
+    ["traveling as a quintet", 5],
+  ] as const)("keeps an explicit group size for %s", (phrase, party) => {
+    expect(preferences(phrase + " with plenty of breaks", false)).toMatchObject({ party, pace: "relaxed" });
+    expect(preferences("A slower itinerary", true).pace).toBe("relaxed");
+  });
+  it("does not count performers as travellers", () => {
+    expect(preferences("We saw a string quartet at the festival", false).party).toBeUndefined();
+  });
   it("permits only verified place and time slots in generated advice", () => {
     const line = "For {temple}, aim to arrive at {time}.";
     expect(visitLine(line, "Kashi", "6 am", false)).toBe(" For Kashi, aim to arrive at 6 am IST.");
