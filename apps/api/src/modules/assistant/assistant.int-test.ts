@@ -26,6 +26,19 @@ describe("Narad ji (POST /v1/assistant/ask)", () => {
     api = request(h.app.getHttpServer());
   });
   afterAll(() => h.close());
+  it("keeps only the supplied plan and rejects unsafe edits", async () => {
+    const first = await ask({ question: "Kaashi jana hai next Monday mummy papa ke saath" });
+    expect(first.trip).toMatchObject({ pace: "relaxed", temples: ["kashi-vishwanath-temple-varanasi"] });
+    const second = await ask({ question: "4 log, finish by 5 pm", trip: first.trip });
+    expect(second.trip).toMatchObject({ from: first.trip!.from, party: 4, end: "17:00", pace: "relaxed" });
+    const edited = await ask({ question: "Start earlier", trip: second.trip });
+    expect(edited.actions.find((a) => a.kind === "trip")?.href).toContain("end=17%3A00&party=4&pace=early");
+    expect(edited.actions.some((a) => a.kind === "book")).toBe(false);
+    const bad = await ask({ question: "25 people", trip: edited.trip });
+    expect(bad.trip).toEqual(edited.trip);
+    expect(bad.actions).toEqual([]);
+    expect((await ask({ question: "4 log" })).trip).toBeUndefined();
+  });
 
   it("answers timings for a temple named in Hinglish, citing the verified source", async () => {
     const r = await ask({ question: "Kashi Vishwanath ka timing kya hai aaj?" });

@@ -1,3 +1,4 @@
+import { TripPace, TRIP_MAX_TEMPLES } from "./planning.js";
 import { z } from "zod";
 import { SupportedLocale } from "./domain-enums.js";
 
@@ -24,8 +25,23 @@ export const NaradIntent = z.enum([
 ]);
 export type NaradIntent = z.infer<typeof NaradIntent>;
 
+/** Only the current plan, never a transcript or a traveller identity. */
+export const NaradTrip = z
+  .object({
+    temples: z.array(z.string().regex(/^[a-z0-9-]{1,120}$/)).max(TRIP_MAX_TEMPLES),
+    from: z.iso.date(),
+    to: z.iso.date().optional(),
+    party: z.number().int().min(1).max(20),
+    pace: TripPace,
+    start: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/),
+    end: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/),
+  })
+  .strict();
+export type NaradTrip = z.infer<typeof NaradTrip>;
+
 export const AskNaradBody = z
   .object({
+    trip: NaradTrip.optional(),
     question: z.string().trim().min(1).max(500),
     /** The temple the person is looking at, if any. */
     temple: z
@@ -71,6 +87,7 @@ export const NaradAction = z.object({
 export type NaradAction = z.infer<typeof NaradAction>;
 
 export const NaradReply = z.object({
+  trip: NaradTrip.optional(),
   /** One or two short sentences, suitable for reading aloud. */
   answer: z.string(),
   sections: z.array(NaradSection),

@@ -28,6 +28,7 @@ export default function NaradScreen() {
   const params = useLocalSearchParams<{ temple?: string; templeName?: string }>();
   const [temple, setTemple] = useState<{ slug: string; name: string } | null>(null);
   const [question, setQuestion] = useState("");
+  const [trip, setTrip] = useState<NaradReply["trip"]>();
   const [turns, setTurns] = useState<Turn[]>([]);
   const [busy, setBusy] = useState(false);
   const [voiceProblem, setVoiceProblem] = useState<string | null>(null);
@@ -56,18 +57,29 @@ export default function NaradScreen() {
       setBusy(true);
       try {
         const { data } = await api.POST("/v1/assistant/ask", {
-          body: { question: q, locale, ...(temple ? { temple: temple.slug } : {}) },
+          body: {
+            question: q,
+            locale,
+            ...(trip ? { trip } : {}),
+            ...(temple ? { temple: temple.slug } : {}),
+          },
         });
         if (!data) throw new Error("no answer");
         setTurns((prev) => prev.map((x) => (x.id === id ? { ...x, reply: data } : x)));
-        if (data.temple) setTemple(data.temple);
+        if (data.trip) {
+          setTrip(data.trip);
+          setTemple(null);
+        } else if (data.temple) {
+          if (trip && !trip.temples.includes(data.temple.slug)) setTrip(undefined);
+          setTemple(data.temple);
+        }
       } catch {
         setTurns((prev) => prev.map((x) => (x.id === id ? { ...x, error: true } : x)));
       } finally {
         setBusy(false);
       }
     },
-    [busy, locale, temple],
+    [busy, locale, temple, trip],
   );
 
   const read = (turn: Turn) => {
@@ -100,7 +112,9 @@ export default function NaradScreen() {
       return router.push({
         pathname: "/trip",
         params: Object.fromEntries(
-          ["temples", "from", "to"].flatMap((k) => (qs.get(k) ? [[k, qs.get(k)!]] : [])),
+          ["temples", "from", "to", "party", "pace", "start", "end"].flatMap((k) =>
+            qs.get(k) ? [[k, qs.get(k)!]] : [],
+          ),
         ),
       });
     }
@@ -168,7 +182,7 @@ export default function NaradScreen() {
             </Text>
             <Text style={text(15, { color: c.textMuted, textAlign: "center" })}>{t("narad.intro")}</Text>
             <View style={{ alignSelf: "stretch", gap: space.sm, marginTop: space.sm }}>
-              {quick.map((q) => (
+              {(temple ? quick : [t("narad.example"), ...quick]).map((q) => (
                 <Pressable
                   key={q}
                   accessibilityRole="button"
@@ -229,6 +243,28 @@ export default function NaradScreen() {
                       {t("narad.reply")}
                     </Text>
                     <Text style={text(15)}>{turn.reply.answer}</Text>
+                    {turn.reply.trip && (
+                      <View
+                        style={{
+                          gap: space.sm,
+                          padding: space.md,
+                          borderWidth: 1,
+                          borderColor: c.primary,
+                          borderRadius: 12,
+                        }}
+                      >
+                        <Text style={text(16, { fontWeight: "700", color: c.primary })}>
+                          {t("narad.trip")} · {formatDate(turn.reply.trip.from, locale)}
+                          {turn.reply.trip.to && " – " + formatDate(turn.reply.trip.to, locale)}
+                        </Text>
+                        <Text style={text(15)}>
+                          {t("trip.smart.party")} · {turn.reply.trip.party} ·{" "}
+                          {t(`trip.smart.${turn.reply.trip.pace}`)} · {turn.reply.trip.start} –{" "}
+                          {turn.reply.trip.end} IST
+                        </Text>
+                        <Small>{t("narad.memory")}</Small>
+                      </View>
+                    )}
                     {turn.reply.sections
                       .filter(
                         (x) =>
@@ -280,7 +316,7 @@ export default function NaradScreen() {
                             accessibilityRole="link"
                             onPress={() => open(a)}
                             style={{
-                              minHeight: 40,
+                              minHeight: 48,
                               paddingHorizontal: space.md,
                               borderRadius: 999,
                               justifyContent: "center",
@@ -304,7 +340,7 @@ export default function NaradScreen() {
                         accessibilityRole="button"
                         onPress={() => read(turn)}
                         style={{
-                          minHeight: 40,
+                          minHeight: 48,
                           paddingHorizontal: space.md,
                           borderRadius: 999,
                           justifyContent: "center",
@@ -362,16 +398,26 @@ export default function NaradScreen() {
             <Small>{t("narad.aboutTemple", { temple: temple.name })}</Small>
             <Pressable
               accessibilityRole="button"
-              onPress={() => setTemple(null)}
-              style={{ minHeight: 32, justifyContent: "center" }}
+              disabled={busy}
+              onPress={() => {
+                setTemple(null);
+                setTrip(undefined);
+              }}
+              style={{ minHeight: 48, justifyContent: "center" }}
             >
               <Text style={text(13, { color: c.primary, fontWeight: "600" })}>{t("narad.anyTemple")}</Text>
             </Pressable>
             {turns.length > 0 && (
               <Pressable
                 accessibilityRole="button"
-                onPress={() => setTurns([])}
-                style={{ minHeight: 32, justifyContent: "center", marginLeft: "auto" }}
+                disabled={busy}
+                onPress={() => {
+                  setTurns([]);
+                  setTrip(undefined);
+                  setTemple(null);
+                  setQuestion("");
+                }}
+                style={{ minHeight: 48, justifyContent: "center", marginLeft: "auto" }}
               >
                 <Text style={text(13, { color: c.primary, fontWeight: "600" })}>{t("narad.clear")}</Text>
               </Pressable>
@@ -381,8 +427,14 @@ export default function NaradScreen() {
         {!temple && turns.length > 0 && (
           <Pressable
             accessibilityRole="button"
-            onPress={() => setTurns([])}
-            style={{ minHeight: 32, justifyContent: "center", alignSelf: "flex-end" }}
+            disabled={busy}
+            onPress={() => {
+              setTurns([]);
+              setTrip(undefined);
+              setTemple(null);
+              setQuestion("");
+            }}
+            style={{ minHeight: 48, justifyContent: "center", alignSelf: "flex-end" }}
           >
             <Text style={text(13, { color: c.primary, fontWeight: "600" })}>{t("narad.clear")}</Text>
           </Pressable>
@@ -423,7 +475,7 @@ export default function NaradScreen() {
               ...text(15),
               flex: 1,
               maxHeight: 120,
-              minHeight: 40,
+              minHeight: 48,
               paddingHorizontal: space.md,
               paddingVertical: 8,
             }}

@@ -1,3 +1,4 @@
+import { NaradTrip } from "@mds/contracts";
 import type { Metadata } from "next";
 import { NaradChat } from "@/components/narad-chat";
 import { getTemple } from "@/lib/catalog";
@@ -18,7 +19,7 @@ export async function generateMetadata({ searchParams }: { searchParams: SP }): 
       canonical: lp("/narad"),
       languages: languageAlternates("/narad"),
     },
-    robots: sp.temple || sp.q ? { index: false, follow: true } : undefined,
+    robots: sp.temple || sp.temples || sp.q ? { index: false, follow: true } : undefined,
   };
 }
 
@@ -28,7 +29,7 @@ function one(v: string | string[] | undefined): string | undefined {
 }
 
 export default async function NaradPage({ searchParams }: { searchParams: SP }) {
-  const { locale } = await getI18n();
+  const { locale, t } = await getI18n();
   const sp = await searchParams;
   const slug = one(sp.temple);
   const valid = slug && /^[a-z0-9-]{1,120}$/.test(slug) ? slug : undefined;
@@ -36,7 +37,17 @@ export default async function NaradPage({ searchParams }: { searchParams: SP }) 
   const temple = profile
     ? { slug: profile.slug, name: (profile.content.texts[locale] ?? profile.content.texts.en).name }
     : null;
-  const question = one(sp.q)?.slice(0, 500);
+  const parsed = NaradTrip.safeParse({
+    temples: one(sp.temples)?.split(","),
+    from: one(sp.from),
+    to: one(sp.to),
+    party: Number(one(sp.party)),
+    pace: one(sp.pace),
+    start: one(sp.start),
+    end: one(sp.end),
+  });
+  const trip = parsed.success && parsed.data.temples.length ? parsed.data : undefined;
+  const question = trip ? t("trip.submit") : one(sp.q)?.slice(0, 500);
 
-  return <NaradChat temple={temple} initialQuestion={question} />;
+  return <NaradChat initialTrip={trip} temple={temple} initialQuestion={question} />;
 }

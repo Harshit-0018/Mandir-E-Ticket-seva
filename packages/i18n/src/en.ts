@@ -1480,6 +1480,9 @@ export const en = {
   "narad.metaTitle": "Narad ji — your pilgrimage helper",
   "narad.metaDescription":
     "Ask Narad ji about temple timings, crowds, booking, dress code, help for elderly visitors and festival dates — in English, Hindi, Tamil or Telugu, by typing or speaking.",
+  "narad.example": "Plan Kashi tomorrow for 4 people with extra rest",
+  "narad.memory": "I remember trip details in this chat. Start again to clear them.",
+  "narad.trip": "Your trip",
   "narad.title": "Narad ji",
   "narad.tagline": "Your pilgrimage helper",
   "narad.intro":
