@@ -607,7 +607,12 @@ export function findTemple(normalized: string, names: Map<string, string>): stri
   return best?.slug ?? null;
 }
 
+// Topic words in a directory entry must not turn a follow-up into a multi-temple trip.
 const GENERIC = new Set([
+  "crowd",
+  "booking",
+  "timings",
+  "darshan",
   "temple",
   "mandir",
   "shrine",

@@ -14,6 +14,7 @@
 ## Log
 
 ### 2026-12-18 — Narad ji family trip conversations
+- Browser regression review found a directory entry containing “Crowd” matched a question about a crowded temple. Exclude generic topics from name matching and verify single-temple follow-ups. Language switch tests wait for the menu to report that it opened before selecting a language.
 - Added short follow-ups, common spelling variants, weekday planning, date and group adjustments, pace choices and a round trip between the website planner and chat. Clear the conversation to reset its preferences.
 - Local checks covered the workspace and Python suites. Chrome checked 48 responsive combinations with fixture data. Added API and browser regression tests for context, validation, planner links and reset. Database and full browser suites run on GitHub because local Docker is unavailable.
 

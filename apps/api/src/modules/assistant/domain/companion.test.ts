@@ -1,9 +1,21 @@
 import { describe, it, expect } from "vitest";
 import { AskNaradBody } from "@mds/contracts";
 import { preferences, prompts, weekdayOffset } from "./companion.js";
-import { understand } from "./understand.js";
+import { findTemples, findTemple, understand } from "./understand.js";
 
 describe("Narad trip conversation", () => {
+  it("does not treat crowd and booking questions as additional temples", () => {
+    const names = new Map([
+      ["pune", "Demo Ganesh Mandir Pune"],
+      ["c", "East Crowd Mandir"],
+      ["b", "West Booking Mandir"],
+    ]);
+    for (const q of ["is ganesh crowded now", "ganesh crowd", "ganesh booking"]) {
+      expect(findTemples(q, names)).toEqual(["pune"]);
+      expect(findTemple(q, names)).toBe("pune");
+    }
+    expect(findTemple("how do I book darshan", names)).toBeNull();
+  });
   it("recognises family plans and constrained edits without counting a date as a group", () => {
     expect(preferences("Mummy papa ke sath Kaashi jana hai next Monday", false)).toEqual({ pace: "relaxed" });
     expect(preferences("4, aur evening tak free hona hai", true)).toEqual({ party: 4, end: "18:00" });
