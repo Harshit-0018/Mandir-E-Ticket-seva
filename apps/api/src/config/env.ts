@@ -171,6 +171,13 @@ export const EnvSchema = z
      * put it to sleep. On Render the address comes from RENDER_EXTERNAL_URL; production only.
      */
     KEEP_AWAKE: bool("true"),
+    NARAD_AI_FREE_ONLY: bool("false"),
+    CLOUDFLARE_ACCOUNT_ID: z
+      .string()
+      .regex(/^[a-f0-9]{32}$/i)
+      .optional(),
+    CLOUDFLARE_AI_TOKEN: z.string().trim().min(20).optional(),
+    NARAD_AI_DAILY_LIMIT: z.coerce.number().int().min(1).max(100).default(50),
     KEEP_AWAKE_URL: z.url().optional(),
     /** Set by Render to the service's public address. */
     RENDER_EXTERNAL_URL: z.url().optional(),

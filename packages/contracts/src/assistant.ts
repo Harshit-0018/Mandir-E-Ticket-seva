@@ -39,9 +39,11 @@ export const NaradTrip = z
   .strict();
 export type NaradTrip = z.infer<typeof NaradTrip>;
 
+export const NaradCapabilities = z.object({ cloudflare: z.boolean() });
 export const AskNaradBody = z
   .object({
     trip: NaradTrip.optional(),
+    allowAi: z.boolean().optional(),
     question: z.string().trim().min(1).max(500),
     /** The temple the person is looking at, if any. */
     temple: z
@@ -97,7 +99,8 @@ export const NaradReply = z.object({
   temple: z.object({ slug: z.string(), name: z.string() }).nullable(),
   intents: z.array(NaradIntent),
   locale: SupportedLocale,
-  /** "rules" when the question was understood; "none" when Narad ji could not tell what was asked. */
+  /** Only present on opt-in requests. All factual answers still come from the API. */
+  aiStatus: z.enum(["assisted", "fallback"]).optional(),
   understoodBy: z.enum(["rules", "none"]),
 });
 export type NaradReply = z.infer<typeof NaradReply>;

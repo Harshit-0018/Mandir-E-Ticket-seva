@@ -3,6 +3,7 @@
 **Last updated:** 2026-12-18
 
 ## Current state
+- **Narad ji Phase 2 (ADR-061)** adds optional Workers AI interpretation behind server configuration and per-chat consent. Next, verify Workers Free, add server credentials, run the six-question evaluation and review translations. Keep Phase 1 as the default until reviewed.
 - **Narad ji 2.0 Phase 1 (ADR-060)** uses the current conversation to personalise and edit plans on web and mobile. Next, test family conversations with native speakers and verify the mobile handoff on a physical device.
 - **Smart Darshan Planner (ADR-059)** adds personal visit windows to the web trip planner. Next, review a family itinerary with the founder and compare the time allowances with temple feedback before changing them.
 - **Mobile gate scanner (ADR-037):** New admissions remain queued while earlier scans upload. Next, verify on Android with intermittent connectivity and a restart before the next pilot.
@@ -12,6 +13,10 @@
 - **Next:** Release 1 is feature-complete. Founder: switch on the review site (`DEPLOY_REVIEW.md`), run the demo (`DEMO_SCRIPT.md`) and sign it off; native-speaker review of Hindi. R2 done. Founder: native-speaker review of Hindi and Tamil; free Expo + Firebase setup so push reaches phones (`MOBILE.md`). R3 crowd intelligence v2 done. Production hardening done (ADR-043): row-level security, nonce CSP, error reporting, nightly encrypted backups with a recovery drill, calibrated forecast ranges, saved family members. Founder: `BACKUP_PASSPHRASE` secret, optional free Sentry DSN (`BACKUP_RESTORE.md`, report). Pilot readiness done (ADR-046); Razorpay test-mode payments done (ADR-047); WhatsApp booking and Narad ji built (ADR-048) — founder: Meta WhatsApp setup (`DEPLOY_FREE.md`).
 
 ## Log
+
+### 2026-12-18 — Narad ji Phase 2A–2D
+- Added bounded model interpretation, validated planner edits, multilingual next questions, usage and fallback counters on System status and an opt-in evaluation script. Setup and rollback are in DEPLOY_FREE.md.
+- Local unit tests passed with simulated provider responses. Integration and browser tests run on GitHub because local Docker is unavailable. Real Cloudflare model quality requires founder credentials. No card, new paid service or database migration.
 
 ### 2026-12-18 — Narad ji family trip conversations
 - Browser regression review found a directory entry containing “Crowd” matched a question about a crowded temple. Exclude generic topics from name matching and verify single-temple follow-ups. Language switch tests wait for the menu to report that it opened before selecting a language.

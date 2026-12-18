@@ -9,6 +9,7 @@ import type { Env } from "../../../config/env.js";
 import { CACHE_CLIENT } from "../../../infra/cache/cache.module.js";
 import { DRIZZLE, type Database } from "../../../infra/database/database.module.js";
 import { JOBS, type JobName, Monitoring } from "../../../infra/monitoring/monitoring.module.js";
+import { AiService } from "../../assistant/index.js";
 import { OutboxAdmin } from "../../outbox/index.js";
 
 /** The forecaster is scheduled hourly; GitHub may delay scheduled runs, so LATE means three missed hours. */
@@ -45,6 +46,7 @@ export class SystemStatusService {
     @Inject(ENV) private readonly env: Env,
     @Inject(TenantScopeInterceptor) private readonly tenants: TenantScopeInterceptor,
     @Inject(OutboxAdmin) private readonly outbox: OutboxAdmin,
+    @Inject(AiService) private readonly ai: AiService,
   ) {}
 
   async status(): Promise<SystemStatus> {
@@ -123,6 +125,7 @@ export class SystemStatusService {
       value?: unknown;
     }) => c;
     return {
+      naradAi: await this.ai.status(),
       version: this.env.APP_VERSION,
       environment: this.env.NODE_ENV,
       startedAt: this.monitoring.startedAt.toISOString(),

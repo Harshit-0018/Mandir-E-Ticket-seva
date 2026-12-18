@@ -30,6 +30,14 @@ export default function NaradScreen() {
   const [question, setQuestion] = useState("");
   const [trip, setTrip] = useState<NaradReply["trip"]>();
   const [turns, setTurns] = useState<Turn[]>([]);
+  const [available, setAvailable] = useState(false);
+  const [allowAi, setAllowAi] = useState(false);
+  useEffect(() => {
+    void api
+      .GET("/v1/assistant/capabilities")
+      .then(({ data }) => setAvailable(!!data?.cloudflare))
+      .catch(() => {});
+  }, []);
   const [busy, setBusy] = useState(false);
   const [voiceProblem, setVoiceProblem] = useState<string | null>(null);
   const [speaking, setSpeaking] = useState<number | null>(null);
@@ -59,6 +67,7 @@ export default function NaradScreen() {
         const { data } = await api.POST("/v1/assistant/ask", {
           body: {
             question: q,
+            ...(allowAi ? { allowAi: true } : {}),
             locale,
             ...(trip ? { trip } : {}),
             ...(temple ? { temple: temple.slug } : {}),
@@ -79,7 +88,7 @@ export default function NaradScreen() {
         setBusy(false);
       }
     },
-    [busy, locale, temple, trip],
+    [busy, locale, temple, trip, allowAi],
   );
 
   const read = (turn: Turn) => {
@@ -243,6 +252,11 @@ export default function NaradScreen() {
                       {t("narad.reply")}
                     </Text>
                     <Text style={text(15)}>{turn.reply.answer}</Text>
+                    {turn.reply.aiStatus && (
+                      <Small>
+                        {t(turn.reply.aiStatus === "assisted" ? "narad.assisted" : "narad.fallback")}
+                      </Small>
+                    )}
                     {turn.reply.trip && (
                       <View
                         style={{
@@ -393,6 +407,21 @@ export default function NaradScreen() {
           borderColor: c.border,
         }}
       >
+        {available && (
+          <Pressable
+            disabled={busy}
+            accessibilityRole="checkbox"
+            accessibilityState={{ checked: allowAi }}
+            onPress={() => setAllowAi((x) => !x)}
+            style={{ minHeight: 48, justifyContent: "center" }}
+          >
+            <Text style={text(15, { color: c.primary, fontWeight: "600" })}>
+              {allowAi ? "☑ " : "☐ "}
+              {t("narad.ai")}
+            </Text>
+            <Small>{t("narad.disclose")}</Small>
+          </Pressable>
+        )}
         {temple && (
           <View style={{ flexDirection: "row", alignItems: "center", flexWrap: "wrap", gap: space.sm }}>
             <Small>{t("narad.aboutTemple", { temple: temple.name })}</Small>
@@ -413,6 +442,7 @@ export default function NaradScreen() {
                 disabled={busy}
                 onPress={() => {
                   setTurns([]);
+                  setAllowAi(false);
                   setTrip(undefined);
                   setTemple(null);
                   setQuestion("");
@@ -430,6 +460,7 @@ export default function NaradScreen() {
             disabled={busy}
             onPress={() => {
               setTurns([]);
+              setAllowAi(false);
               setTrip(undefined);
               setTemple(null);
               setQuestion("");

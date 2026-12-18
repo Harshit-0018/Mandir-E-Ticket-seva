@@ -1300,6 +1300,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/assistant/capabilities": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Optional assistant features available to this client */
+        get: operations["NaradController_capabilities"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/assistant/ask": {
         parameters: {
             query?: never;
@@ -7269,6 +7286,27 @@ export interface operations {
             };
         };
     };
+    NaradController_capabilities: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        cloudflare: boolean;
+                    };
+                };
+            };
+        };
+    };
     NaradController_ask: {
         parameters: {
             query?: never;
@@ -7291,6 +7329,7 @@ export interface operations {
                         start: string;
                         end: string;
                     };
+                    allowAi?: boolean;
                     question: string;
                     temple?: string;
                     /**
@@ -7348,6 +7387,8 @@ export interface operations {
                         intents: ("GREETING" | "HELP" | "TIMINGS" | "CROWD" | "BEST_TIME" | "BOOKING" | "DRESS" | "RULES" | "ACCESSIBILITY" | "FACILITIES" | "DIRECTIONS" | "ABOUT" | "FESTIVALS" | "MY_BOOKINGS" | "TRIP")[];
                         /** @enum {string} */
                         locale: "en" | "hi" | "ta" | "te";
+                        /** @enum {string} */
+                        aiStatus?: "assisted" | "fallback";
                         /** @enum {string} */
                         understoodBy: "rules" | "none";
                     };
@@ -9907,6 +9948,20 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
+                        naradAi?: {
+                            enabled: boolean;
+                            limit: number;
+                            today: {
+                                requests: number;
+                                accepted: number;
+                                failures: number;
+                                blocked: number;
+                                private: number;
+                                rejected: number;
+                                tokens: number;
+                                metered: number;
+                            } | null;
+                        };
                         version: string;
                         environment: string;
                         /** Format: date-time */

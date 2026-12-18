@@ -15833,6 +15833,37 @@
         ]
       }
     },
+    "/v1/assistant/capabilities": {
+      "get": {
+        "operationId": "NaradController_capabilities",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "cloudflare": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "cloudflare"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "summary": "Optional assistant features available to this client",
+        "tags": [
+          "assistant"
+        ]
+      }
+    },
     "/v1/assistant/ask": {
       "post": {
         "operationId": "NaradController_ask",
@@ -15896,6 +15927,9 @@
                       "end"
                     ],
                     "additionalProperties": false
+                  },
+                  "allowAi": {
+                    "type": "boolean"
                   },
                   "question": {
                     "type": "string",
@@ -16133,6 +16167,13 @@
                         "hi",
                         "ta",
                         "te"
+                      ]
+                    },
+                    "aiStatus": {
+                      "type": "string",
+                      "enum": [
+                        "assisted",
+                        "fallback"
                       ]
                     },
                     "understoodBy": {
@@ -24871,6 +24912,64 @@
                 "schema": {
                   "type": "object",
                   "properties": {
+                    "naradAi": {
+                      "type": "object",
+                      "properties": {
+                        "enabled": {
+                          "type": "boolean"
+                        },
+                        "limit": {
+                          "type": "number"
+                        },
+                        "today": {
+                          "nullable": true,
+                          "type": "object",
+                          "properties": {
+                            "requests": {
+                              "type": "number"
+                            },
+                            "accepted": {
+                              "type": "number"
+                            },
+                            "failures": {
+                              "type": "number"
+                            },
+                            "blocked": {
+                              "type": "number"
+                            },
+                            "private": {
+                              "type": "number"
+                            },
+                            "rejected": {
+                              "type": "number"
+                            },
+                            "tokens": {
+                              "type": "number"
+                            },
+                            "metered": {
+                              "type": "number"
+                            }
+                          },
+                          "required": [
+                            "requests",
+                            "accepted",
+                            "failures",
+                            "blocked",
+                            "private",
+                            "rejected",
+                            "tokens",
+                            "metered"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "required": [
+                        "enabled",
+                        "limit",
+                        "today"
+                      ],
+                      "additionalProperties": false
+                    },
                     "version": {
                       "type": "string"
                     },

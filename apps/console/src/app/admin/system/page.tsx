@@ -51,6 +51,8 @@ function Status() {
     SystemStatus["checks"]["database"],
   ][];
   const healthy = systemHealthy(data);
+  const ai = data.naradAi;
+  const day = ai?.today;
 
   return (
     <div className="flex flex-col gap-6">
@@ -68,6 +70,37 @@ function Status() {
         {t("system.checkedAt", { time: clock.format(new Date(data.checkedAt)) })}
       </p>
 
+      {ai && (
+        <Card>
+          <section className="flex flex-col gap-3" aria-labelledby="ai-status">
+            <h2 id="ai-status" className="text-lg font-semibold">
+              {t("system.ai")}
+            </h2>
+            {!ai.enabled ? (
+              <p>{t("system.aiOff")}</p>
+            ) : !day ? (
+              <p>{t("system.aiUnknown")}</p>
+            ) : (
+              <dl className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+                {[
+                  [t("system.aiCalls"), day.requests + " / " + ai.limit],
+                  [t("system.aiAccepted"), day.accepted],
+                  [t("system.aiFail"), day.failures],
+                  [t("system.aiRejected"), day.rejected],
+                  [t("system.aiPrivate"), day.private],
+                  [t("system.aiBlocked"), day.blocked],
+                  [t("system.aiTokens"), day.tokens + " / " + day.metered],
+                ].map(([key, value]) => (
+                  <div key={key}>
+                    <dt className="text-sm text-text-muted">{key}</dt>
+                    <dd className="text-lg font-semibold">{value}</dd>
+                  </div>
+                ))}
+              </dl>
+            )}
+          </section>
+        </Card>
+      )}
       <div className="grid gap-6 lg:grid-cols-2">
         <Card>
           <section aria-labelledby="checks-h" className="flex flex-col gap-3">

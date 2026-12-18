@@ -26,6 +26,24 @@ export type RetryOutboxResult = z.infer<typeof RetryOutboxResult>;
 
 /** Platform health for the operations status page (M8, ADR-034). No personal data. */
 export const SystemStatus = z.object({
+  naradAi: z
+    .object({
+      enabled: z.boolean(),
+      limit: z.number(),
+      today: z
+        .object({
+          requests: z.number(),
+          accepted: z.number(),
+          failures: z.number(),
+          blocked: z.number(),
+          private: z.number(),
+          rejected: z.number(),
+          tokens: z.number(),
+          metered: z.number(),
+        })
+        .nullable(),
+    })
+    .optional(),
   version: z.string(),
   environment: z.string(),
   startedAt: z.iso.datetime(),

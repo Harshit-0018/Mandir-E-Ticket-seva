@@ -25,6 +25,26 @@ test("Narad keeps family preferences, edits the plan and forgets it on reset", a
   await page.close();
 });
 
+test("Narad AI is optional and reset revokes sharing", async ({ browser }) => {
+  const page = await freshPage(browser);
+  await page.route("**/v1/assistant/capabilities", (r) => r.fulfill({ json: { cloudflare: true } }));
+  await page.goto(WEB + "/narad");
+  const toggle = page.getByRole("checkbox", { name: /Use AI in this chat/ });
+  await expect(toggle).not.toBeChecked();
+  await toggle.check();
+  const next = page.waitForRequest((r) => r.url().includes("/assistant/ask") && r.method() === "POST");
+  await page
+    .locator("#narad-question")
+    .fill("Plan a trip to Demo Ganesh Mandir Pune tomorrow with four people");
+  await page.locator("#narad-question").press("Enter");
+  expect((await next).postDataJSON().allowAi).toBe(true);
+  await expect(page.getByText("Answered with the standard assistant.")).toBeVisible();
+  await expectAccessible(page);
+  await page.getByRole("button", { name: "Start again" }).click();
+  await expect(toggle).not.toBeChecked();
+  await page.close();
+});
+
 test.beforeAll(() => {
   // The festival calendar and the demo temples are loaded by the deploy scripts; load them here the same way.
   // (Real temples are not loaded in E2E: their Commons photos would make tests depend on the internet.)
