@@ -36,9 +36,14 @@ export class AiService {
   private key(now: Date) {
     return "mds:narad:ai:v1:" + now.toISOString().slice(0, 10);
   }
+  // The shared cache is lazy with offline queueing disabled. Never depend on a previous HTTP request.
+  private async connect() {
+    if (this.cache.status === "wait" || this.cache.status === "end") await this.cache.connect();
+  }
   async status(): Promise<Stats> {
     const base = { enabled: this.enabled, limit: this.env.NARAD_AI_DAILY_LIMIT };
     try {
+      await this.connect();
       const fields = await this.cache.hgetall(this.key(this.clock.now()));
       const count = (name: Counter) => Number(fields[name] ?? 0);
       return {
@@ -63,6 +68,7 @@ export class AiService {
     const now = this.clock.now(),
       key = this.key(now);
     try {
+      await this.connect();
       if (keepLocal(body.question)) {
         await this.cache.multi().hincrby(key, "private", 1).expire(key, 172800).exec();
         return null;

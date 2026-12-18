@@ -41,7 +41,9 @@ describe("optional Narad interpretation with real Valkey", () => {
     await ask("help me with a family itinerary", false);
     await ask("Plan my trip, phone 123456789");
     expect(mock).not.toHaveBeenCalled();
+    expect((await ai.status()).today).toMatchObject({ private: 1, requests: 0 });
     const first = await ask("We are a family of four organising a gentle day out");
+    expect((await ai.status()).today).toMatchObject({ requests: 1, accepted: 1, failures: 0 });
     expect(first.body).toMatchObject({ aiStatus: "assisted", trip: { party: 4, pace: "relaxed" } });
     mock.mockImplementation(async () =>
       Response.json({ success: true, result: { response: "untrusted prose" } }),

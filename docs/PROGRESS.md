@@ -15,6 +15,7 @@
 ## Log
 
 ### 2026-12-18 — Narad ji Phase 2A–2D
+- First-run integration testing exposed the lazy cache connection. The assistant now explicitly connects before checking the shared cap. Local Chrome checked 54 layouts with synthetic data, including both console themes and all four web languages.
 - Added bounded model interpretation, validated planner edits, multilingual next questions, usage and fallback counters on System status and an opt-in evaluation script. Setup and rollback are in DEPLOY_FREE.md.
 - Local unit tests passed with simulated provider responses. Integration and browser tests run on GitHub because local Docker is unavailable. Real Cloudflare model quality requires founder credentials. No card, new paid service or database migration.
 
