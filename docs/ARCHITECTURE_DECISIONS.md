@@ -582,3 +582,9 @@ Reassess compute cost before moving to a private repository or larger runners.
 Start the Expo server and export its app only where needed. Keep the unconditional full build
 in the Node job. The flag changes server startup only, never test discovery or selection.
 When adding new Expo specs, include them in the CI detection alongside mobile-app-r2.spec.ts.
+
+**Group count, 2026-12-19.** Supersede the initial five-way split with seven groups.
+The first group previously combined all six desktop festival and assistant tests with
+the booking, gate and crowd journeys. Seven groups split these six cases evenly between
+the first two runners and cap each group at 11 cases for the current 74-test suite.
+The required status and the fail-closed matrix check are unchanged.
