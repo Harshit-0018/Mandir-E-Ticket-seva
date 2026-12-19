@@ -70,11 +70,15 @@ export default defineConfig({
       url: "http://localhost:3001",
       reuseExistingServer: !process.env.CI,
     },
-    {
-      // Mobile app (Expo) web export, built by `pnpm build`: the same screens and code as on phones.
-      command: "node e2e/serve-static.mjs apps/mobile/dist-web 8082",
-      url: "http://localhost:8082",
-      reuseExistingServer: !process.env.CI,
-    },
+    ...(process.env.PW_NO_EXPO_SERVER === "1"
+      ? []
+      : [
+          {
+            // Mobile app (Expo) web export, built by `pnpm build`: the same screens and code as on phones.
+            command: "node e2e/serve-static.mjs apps/mobile/dist-web 8082",
+            url: "http://localhost:8082",
+            reuseExistingServer: !process.env.CI,
+          },
+        ]),
   ],
 });
