@@ -17,6 +17,15 @@ test("Narad keeps family preferences, edits the plan and forgets it on reset", a
   await page.getByRole("button", { name: "Start earlier" }).last().click();
   const link = page.getByRole("link", { name: "Open the full plan" }).last();
   await expect(link).toHaveAttribute("href", /end=17%3A00&party=4&pace=early/);
+  await page
+    .getByText(/Before you leave/)
+    .last()
+    .click();
+  await page.getByRole("checkbox", { name: "Save directions and any required passes" }).check();
+  await page.getByRole("button", { name: "What should I bring?" }).last().click();
+  await page.getByRole("button", { name: "Show my plan" }).last().click();
+  await expect(page.getByText(/Before you leave.*1\//).last()).toBeVisible();
+  await expect(link).toHaveAttribute("href", /end=17%3A00&party=4&pace=early/);
   await expectAccessible(page);
   await page.getByRole("button", { name: "Start again" }).click();
   const request = page.waitForRequest((r) => r.url().includes("/assistant/ask") && r.method() === "POST");

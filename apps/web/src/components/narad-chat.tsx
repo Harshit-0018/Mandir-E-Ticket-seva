@@ -93,6 +93,38 @@ export function NaradChat({
     };
   }, []);
 
+  const [done, setDone] = useState<MessageKey[]>([]);
+  const toggleItem = (key: MessageKey) =>
+    setDone((prev) => (prev.includes(key) ? prev.filter((x) => x !== key) : [...prev, key]));
+  const [autoSpeak, setAutoSpeak] = useState(false);
+  const readAloud = useCallback(
+    (turn: Turn) => {
+      if (!turn.reply || !("speechSynthesis" in window)) return;
+      const synth = window.speechSynthesis;
+      synth.cancel();
+      if (speaking === turn.id) {
+        setSpeaking(null);
+        return;
+      }
+      const r = turn.reply;
+      const spoken = r.sections.filter(
+        (s) => !(s.lines.length === 1 && !s.source && r.answer.includes(s.lines[0]!)),
+      );
+      const text = [r.answer, ...spoken.flatMap((s) => [s.title, ...s.lines])].join(". \n");
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = SPEECH_LANG[r.locale];
+      const voice =
+        synth.getVoices().find((v) => v.lang === u.lang) ??
+        synth.getVoices().find((v) => v.lang.startsWith(r.locale));
+      if (voice) u.voice = voice;
+      u.rate = 0.9; // a little slower, easier to follow
+      u.onend = () => setSpeaking(null);
+      u.onerror = () => setSpeaking(null);
+      setSpeaking(turn.id);
+      synth.speak(u);
+    },
+    [speaking],
+  );
   const ask = useCallback(
     async (text: string, automatic = false) => {
       const q = text.trim().slice(0, 500);
@@ -115,7 +147,10 @@ export function NaradChat({
         const reply = data as NaradReply;
         setTurns((prev) => prev.map((x) => (x.id === id ? { ...x, reply } : x)));
         // A temple named in the question becomes the context for follow-ups ("and the crowd?").
+        if (autoSpeak && !automatic) readAloud({ id, question: q, reply });
         if (reply.trip) {
+          if (trip?.from !== reply.trip.from || trip.temples.join() !== reply.trip.temples.join())
+            setDone([]);
           setTrip(reply.trip);
           setTemple(null);
         } else if (reply.temple) {
@@ -129,7 +164,7 @@ export function NaradChat({
         setBusy(false);
       }
     },
-    [busy, locale, temple, trip, allowAi],
+    [busy, locale, temple, trip, allowAi, autoSpeak, readAloud],
   );
 
   // Ask the question from the link (?q=) once.
@@ -154,6 +189,7 @@ export function NaradChat({
       recognition.current?.stop();
       return;
     }
+    if (canSpeak) window.speechSynthesis.cancel();
     setVoiceError(false);
     const r = new Ctor();
     r.lang = SPEECH_LANG[locale];
@@ -178,32 +214,6 @@ export function NaradChat({
     }
   };
 
-  const readAloud = (turn: Turn) => {
-    if (!turn.reply || !("speechSynthesis" in window)) return;
-    const synth = window.speechSynthesis;
-    synth.cancel();
-    if (speaking === turn.id) {
-      setSpeaking(null);
-      return;
-    }
-    const r = turn.reply;
-    const spoken = r.sections.filter(
-      (s) => !(s.lines.length === 1 && !s.source && r.answer.includes(s.lines[0]!)),
-    );
-    const text = [r.answer, ...spoken.flatMap((s) => [s.title, ...s.lines])].join(". \n");
-    const u = new SpeechSynthesisUtterance(text);
-    u.lang = SPEECH_LANG[r.locale];
-    const voice =
-      synth.getVoices().find((v) => v.lang === u.lang) ??
-      synth.getVoices().find((v) => v.lang.startsWith(r.locale));
-    if (voice) u.voice = voice;
-    u.rate = 0.9; // a little slower, easier to follow
-    u.onend = () => setSpeaking(null);
-    u.onerror = () => setSpeaking(null);
-    setSpeaking(turn.id);
-    synth.speak(u);
-  };
-
   const quick = temple
     ? ([1, 2, 3, 4, 5, 6] as const).map((n) => t(`narad.t${n}` as MessageKey, { temple: temple.name }))
     : ([1, 2, 3, 4, 5, 6] as const).map((n) => t(`narad.q${n}` as MessageKey));
@@ -224,6 +234,8 @@ export function NaradChat({
               type="button"
               disabled={busy}
               onClick={() => {
+                if (canSpeak) window.speechSynthesis.cancel();
+                setDone([]);
                 setTurns([]);
                 window.history.replaceState(null, "", window.location.pathname);
                 setTrip(undefined);
@@ -356,6 +368,8 @@ export function NaradChat({
                     speaking={speaking === turn.id}
                     onRead={() => readAloud(turn)}
                     onAsk={(q) => void ask(q)}
+                    done={done}
+                    toggleItem={toggleItem}
                     showFollowUps={turn === last}
                     lp={lp}
                   />
@@ -383,6 +397,24 @@ export function NaradChat({
                 {t("narad.anyTemple")}
               </button>
             </p>
+          )}
+          {canSpeak && (
+            <button
+              type="button"
+              aria-pressed={autoSpeak}
+              onClick={() => {
+                if (autoSpeak) window.speechSynthesis.cancel();
+                setAutoSpeak(!autoSpeak);
+              }}
+              className={cx(
+                "inline-flex min-h-12 items-center gap-2 self-start rounded-full border border-border px-4 text-sm font-medium",
+                autoSpeak ? "bg-primary text-on-primary" : "bg-surface text-primary",
+              )}
+            >
+              <SpeakerIcon />
+              {t("narad.autoSpeak")}
+              {autoSpeak ? " ✓" : ""}
+            </button>
           )}
           <form
             className="flex items-end gap-2 rounded-lg border border-border bg-surface p-2 focus-within:border-primary"
@@ -462,6 +494,8 @@ function Answer({
   speaking,
   onRead,
   onAsk,
+  done,
+  toggleItem,
   showFollowUps,
   lp,
 }: {
@@ -471,6 +505,8 @@ function Answer({
   speaking: boolean;
   onRead: () => void;
   onAsk: (q: string) => void;
+  done: MessageKey[];
+  toggleItem: (key: MessageKey) => void;
   showFollowUps: boolean;
   lp: (p: string) => string;
 }) {
@@ -480,6 +516,9 @@ function Answer({
   const repeats = (s: NaradReply["sections"][number]) =>
     s.lines.length === 1 && !s.source && reply.answer.includes(s.lines[0]!);
   const sections = reply.sections.filter((s) => !repeats(s));
+
+  const tasks: MessageKey[] = ["narad.calendar", "narad.clothing", "narad.save"];
+  if (reply.trip?.pace === "relaxed" || reply.trip?.family) tasks.push("narad.rest");
   const answerNotice = reply.sections.some((s) => repeats(s) && s.tone === "notice");
   return (
     <div lang={reply.locale} className="flex gap-3">
@@ -502,7 +541,7 @@ function Answer({
         </p>
 
         {reply.trip && !reply.trip.pendingDate && (
-          <section className="rounded-lg border border-border bg-surface p-4 shadow-sm">
+          <section className="rounded-xl border border-border border-l-4 border-l-primary bg-surface p-4 shadow-sm sm:p-5">
             <h3 className="eyebrow mb-2">{t("narad.trip")}</h3>
             <p className="font-serif text-xl">
               {formatDate(reply.trip.from, locale)}
@@ -519,6 +558,35 @@ function Answer({
                 </span>
               ))}
             </div>
+            {showFollowUps && reply.actions.some((a) => a.kind === "trip") && (
+              <details className="mt-3 border-t border-border">
+                <summary className="cursor-pointer py-3 text-base font-semibold text-primary min-h-12">
+                  {t("narad.pack")} · {tasks.filter((k) => done.includes(k)).length}/{tasks.length}
+                </summary>
+                <div className="flex gap-1" aria-hidden="true">
+                  {tasks.map((k, i) => (
+                    <span
+                      key={k}
+                      className={cx(
+                        "h-1 flex-1 rounded-full",
+                        i < tasks.filter((k) => done.includes(k)).length ? "bg-primary" : "bg-border",
+                      )}
+                    />
+                  ))}
+                </div>
+                {tasks.map((key) => (
+                  <label key={key} className="flex min-h-12 items-center gap-3 py-2 text-base cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={done.includes(key)}
+                      onChange={() => toggleItem(key)}
+                      className="size-5 shrink-0 accent-primary"
+                    />
+                    {t(key)}
+                  </label>
+                ))}
+              </details>
+            )}
           </section>
         )}
         {sections.map((s, i) => (
@@ -599,13 +667,13 @@ function Answer({
         {showFollowUps && reply.suggestions.length > 0 && (
           <div className="flex flex-col gap-2 pt-1">
             <p className="text-sm font-medium text-text-muted">{t("narad.followUp")}</p>
-            <ul className="flex flex-col gap-1.5">
+            <ul className="grid gap-2 sm:grid-cols-2">
               {reply.suggestions.map((q) => (
                 <li key={q}>
                   <button
                     type="button"
                     onClick={() => onAsk(q)}
-                    className="flex min-h-12 w-full items-center justify-between gap-3 rounded-md border border-border bg-surface px-4 py-2 text-left text-sm hover:bg-surface-muted"
+                    className="flex h-full min-h-12 w-full items-center justify-between gap-3 rounded-lg border border-border bg-surface px-4 py-2 text-left text-sm font-medium text-primary hover:bg-surface-muted"
                   >
                     {q}
                     <span aria-hidden="true" className="text-text-muted">

@@ -102,8 +102,9 @@ export function personalise(
       (n > 1 ? " ke liye " : "ke liye ") +
       longDate(plan.from, locale) +
       " se " +
-      plan.days.length +
-      " din ka plan hai.";
+      (plan.days.length + plan.spareDays) +
+      " din ka plan hai." +
+      (plan.spareDays ? " Ismein " + plan.spareDays + " din aaram ya safar ke liye khaali hain." : "");
     const arrival =
       visitLine(visit, name, time, true) ||
       (time ? " " + name + " ke liye " + time + " IST ka sujhaav hai." : "");
@@ -114,7 +115,7 @@ export function personalise(
       summary +
       arrival +
       caution +
-      (plan.spareDays || plan.warnings.some((w) => w.code === "NOT_ENOUGH_DAYS") ? " " + answer : "")
+      (plan.warnings.some((w) => w.code === "NOT_ENOUGH_DAYS") ? " " + answer : "")
     );
   }
   if (n === 1 && !trip.family && !trip.quiet) return answer;

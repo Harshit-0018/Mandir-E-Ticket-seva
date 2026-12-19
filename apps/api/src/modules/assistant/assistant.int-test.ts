@@ -39,6 +39,33 @@ describe("Narad ji (POST /v1/assistant/ask)", () => {
     expect(follow.answer).toContain("bharosemand andaaza nahi");
     expect(follow.actions.some((a) => a.kind === "book")).toBe(false);
   });
+  it("preserves two days, group and access needs through preparation and nearby questions", async () => {
+    const first = await ask({ question: "Mummy papa ko Kashi le jaana hai, 2 din ka plan bana do" });
+    expect(first.trip?.pendingDate).toBe(true);
+    const plan = await ask({ question: "Agle Saturday, 4 log", trip: first.trip });
+    expect(plan.trip).toMatchObject({ party: 4, pace: "relaxed" });
+    expect(Date.parse(plan.trip!.to!) - Date.parse(plan.trip!.from)).toBe(86400000);
+    expect(plan.answer).toContain("2 din");
+    const moved = await ask({ question: "Move it a day later", trip: plan.trip });
+    expect(Date.parse(moved.trip!.from) - Date.parse(plan.trip!.from)).toBe(86400000);
+    expect(Date.parse(moved.trip!.to!) - Date.parse(plan.trip!.to!)).toBe(86400000);
+    const prep = await ask({ question: "What should I bring?", trip: plan.trip });
+    expect(prep.intents).toContain("DRESS");
+    expect(prep.intents).toContain("ACCESSIBILITY");
+    const near = await ask({ question: "Nearby temples", trip: plan.trip });
+    expect(near.answer).toContain("50 km");
+    expect(near.actions.every((a) => a.kind === "temple" && !a.href.includes(plan.trip!.temples[0]!))).toBe(
+      true,
+    );
+    const back = await ask({ question: "Show my plan", trip: plan.trip });
+    expect(back.trip).toEqual(plan.trip);
+    const access = await ask({
+      question: "Papa zyada chal nahi sakte",
+      trip: { ...plan.trip, pace: "early" },
+    });
+    expect(access.trip?.pace).toBe("relaxed");
+    expect(access.sections.length).toBeGreaterThan(back.sections.length);
+  });
   it("keeps only the supplied plan and rejects unsafe edits", async () => {
     const first = await ask({ question: "Kaashi jana hai next Monday mummy papa ke saath" });
     expect(first.trip).toMatchObject({ pace: "relaxed", temples: ["kashi-vishwanath-temple-varanasi"] });

@@ -119,6 +119,73 @@ function groupSize(q: string, active: boolean) {
   }
   return undefined;
 }
+export const guide = {
+  en: {
+    prepare: "What should I bring?",
+    near: "Nearby temples",
+    empty: "No additional listed temples within 50 km",
+    resume: "Show my plan",
+    radius: "Within 50 km in a straight line",
+  },
+  hi: {
+    prepare: "क्या साथ लाऊँ?",
+    near: "आस-पास के मंदिर",
+    empty: "50 किमी के भीतर कोई अन्य सूचीबद्ध मंदिर नहीं मिला",
+    resume: "मेरी योजना दिखाएँ",
+    radius: "सीधी दूरी 50 किमी तक",
+  },
+  ta: {
+    prepare: "என்ன கொண்டு வர வேண்டும்?",
+    near: "அருகிலுள்ள கோயில்கள்",
+    empty: "50 கி.மீ.க்குள் பட்டியலில் வேறு கோயில் இல்லை",
+    resume: "என் திட்டத்தைக் காட்டு",
+    radius: "நேர்கோட்டில் 50 கி.மீ.க்குள்",
+  },
+  te: {
+    prepare: "ఏం తీసుకురావాలి?",
+    near: "సమీప ఆలయాలు",
+    empty: "50 కి.మీ. పరిధిలో జాబితాలో వేరే ఆలయం లేదు",
+    resume: "నా ప్రణాళిక చూపించు",
+    radius: "నేరుగా 50 కి.మీ. పరిధిలో",
+  },
+};
+export function shiftDays(text: string) {
+  const q = text
+    .trim()
+    .toLowerCase()
+    .replace(/[.!?।]+$/u, "");
+  if (
+    /^(?:(?:move|shift)(?: it| my trip)? )?(?:one day later|a day later|ek din baad|एक दिन बाद|ஒரு நாள் கழித்து|ఒక రోజు తర్వాత)$/.test(
+      q,
+    )
+  )
+    return 1;
+  if (
+    /^(?:(?:move|shift)(?: it| my trip)? )?(?:one day earlier|a day earlier|ek din pehle|एक दिन पहले|ஒரு நாள் முன்பு|ఒక రోజు ముందు)$/.test(
+      q,
+    )
+  )
+    return -1;
+  return 0;
+}
+export function followUp(text: string) {
+  const q = text.trim().toLowerCase();
+  for (const item of Object.values(guide)) {
+    if (q === item.prepare.toLowerCase()) return "prepare";
+    if (q === item.near.toLowerCase()) return "near";
+    if (q === item.resume.toLowerCase()) return "resume";
+  }
+  if (
+    /what (?:should|can) (?:we|i) (?:bring|pack|carry)|packing list|kya (?:le|la) (?:jau|jaun|jaye)|kya lekar/.test(
+      q,
+    )
+  )
+    return "prepare";
+  if (/nearby temples?|aas paas ke mandir|पास के मंदिर/.test(q)) return "near";
+  if (/(?:can't|cannot|can’t|difficulty|unable to) walk|chal[a-z]* nahi|कम चल|चल नहीं|நடக்க முடிய|నడవలే/.test(q))
+    return "mobility";
+  return undefined;
+}
 export function preferences(question: string, active: boolean) {
   const q = question
     .toLowerCase()

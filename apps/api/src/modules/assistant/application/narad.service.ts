@@ -3,7 +3,7 @@ import { askDate, personalise, preferencesForChat, renderOpening } from "../doma
 import { AiService } from "./ai.service.js";
 import type { Interpretation } from "../domain/cloudflare.js";
 import { TripPlanQuery, NaradTrip } from "@mds/contracts";
-import { preferences, prompts, weekdayOffset } from "../domain/companion.js";
+import { guide, shiftDays, followUp, preferences, prompts, weekdayOffset } from "../domain/companion.js";
 import { Inject, Injectable } from "@nestjs/common";
 import type { AskNaradBody, NaradIntent, NaradReply } from "@mds/contracts";
 import { Clock } from "../../../common/clock.js";
@@ -64,6 +64,7 @@ export class NaradService {
   async ask(body: AskNaradBody): Promise<NaradReply> {
     const u = understand(body.question, body.locale);
     const localOnly =
+      (!!body.trip && (!!followUp(body.question) || !!shiftDays(body.question))) ||
       u.intents.includes("MY_BOOKINGS") ||
       (!body.trip && u.intents.length === 1 && u.intents[0] !== "TRIP" && body.question.length <= 45);
     if (!body.allowAi || localOnly) return this.answer(body, u, null);
@@ -126,9 +127,40 @@ export class NaradService {
       if (hint.end && (!previous || /end|by|until|finish|tak|तक/.test(u.normalized))) edits.end ??= hint.end;
     }
     const weekday = weekdayOffset(u, istDay(now).date);
+    const shift = previous && !previous.pendingDate ? shiftDays(body.question) : 0;
+    if (shift && previous) {
+      u.range.startOffset = daysBetween(istDay(now).date, previous.from) + shift;
+      u.range.days = null;
+    }
     const dateEdit = u.range.from || u.range.days || u.range.startOffset !== null || weekday !== null;
     const add = previous && many.length && /\b(add|include|also|bhi|jodo)\b|जोड़|சேர்க்க|చేర్చ/.test(u.normalized);
+    const task = previous?.temples.length ? followUp(body.question) : undefined;
+    const g = guide[locale];
+    const origin = slug ?? previous?.temples[0];
+    if (previous && origin && (task === "prepare" || task === "near")) {
+      const context = understand("", locale);
+      context.intents = task === "prepare" ? ["DRESS", "RULES", "ACCESSIBILITY", "FACILITIES"] : ["ABOUT"];
+      const reply = await this.answer({ question: "", locale, temple: origin }, context, null);
+      reply.suggestions = [g.resume, task === "near" ? g.prepare : g.near];
+      if (task === "near" && reply.temple) {
+        const neighbours = (await this.catalog.nearby(origin, locale, 50, 10))
+          .filter((t) => !previous.temples.includes(t.slug))
+          .slice(0, 3);
+        reply.answer = (neighbours.length ? g.radius : g.empty) + " · " + reply.temple.name;
+        reply.sections = [];
+        reply.actions = neighbours.map((t) => ({
+          kind: "temple",
+          href: "/temples/" + t.slug,
+          label: t.name + " · " + t.city + (t.distanceKm === null ? "" : " · " + t.distanceKm + " km"),
+        }));
+      }
+      return reply;
+    }
+    if (task === "mobility") edits.pace = "relaxed";
     const planning =
+      !!shift ||
+      task === "resume" ||
+      task === "mobility" ||
       (previous?.pendingDate && dateEdit) ||
       u.intents.includes("TRIP") ||
       many.length >= 2 ||
@@ -170,7 +202,17 @@ export class NaradService {
             t.nameEn,
         )
         .join(", ");
-      return this.trip(u, slugs, now, edits, selected, previous, hint?.visit);
+      const result = await this.trip(u, slugs, now, edits, selected, previous, hint?.visit);
+      if (task === "mobility" && result.trip && result.actions.some((a) => a.kind === "trip")) {
+        const context = understand("", locale);
+        context.intents = ["ACCESSIBILITY"];
+        for (const temple of slugs) {
+          const access = await this.answer({ question: "", locale, temple }, context, null);
+          for (const section of access.sections)
+            result.sections.push({ ...section, title: access.temple?.name + " · " + section.title });
+        }
+      }
+      return result;
     }
 
     const named =
@@ -305,7 +347,9 @@ export class NaradService {
     const pendingDate =
       !moved &&
       (previous?.pendingDate ||
-        (!previous && !u.range.days && (profile.family || profile.hinglish || edits.party !== undefined)));
+        (!previous &&
+          (!u.range.days || profile.family) &&
+          (profile.family || profile.hinglish || edits.party !== undefined)));
     const needsCount = edits.party === undefined && (!previous || previous.needsCount);
     const state = {
       party: 1,
@@ -331,6 +375,7 @@ export class NaradService {
       suggestions: [],
       trip: previous,
     });
+    if (u.range.startOffset !== null && u.range.startOffset < 0) return issue(p.invalid);
     const parsed = NaradTrip.safeParse(state);
     if (!parsed.success || from < today) return issue(p.invalid);
     const trip = parsed.data;
@@ -367,7 +412,7 @@ export class NaradService {
     const options = (["calm", "early", "relaxed"] as const).filter((k) => k !== trip.pace).map((k) => p[k]);
     reply.answer = personalise(reply.answer, trip, plan, locale, visit);
     if (trip.needsCount && trip.pace === "relaxed") reply.answer += " " + p.group;
-    return { ...reply, trip, suggestions: options };
+    return { ...reply, trip, suggestions: [...options, guide[locale].prepare, guide[locale].near] };
   }
 
   /** Every festival in the month asked about (this year, or next year once that month has passed). */
