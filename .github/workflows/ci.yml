@@ -93,8 +93,12 @@ jobs:
           cd apps/api && DATABASE_URL=postgres://managed_owner:managed@localhost:5432/mds_managed node dist/db/migrate.main.js
           test "$(psql -h localhost -U mds -d mds_managed -XAtc "select count(*) from pg_policies where policyname = 'tenant_scope'")" -ge 26
 
-  e2e:
-    name: End-to-end + accessibility (Playwright)
+  browser-tests:
+    name: Browser shard ${{ matrix.shard }} of ${{ strategy.job-total }}
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4, 5]
     runs-on: ubuntu-latest
     timeout-minutes: 25
     services:
@@ -126,15 +130,33 @@ jobs:
       - run: uv sync --locked
         working-directory: services/intelligence
       - run: pnpm install --frozen-lockfile
-      - run: pnpm build
-      - run: pnpm exec playwright install --with-deps chromium
-      - run: pnpm e2e
+      - name: Build apps and provision Chromium in parallel
+        run: |
+          pnpm exec playwright install --with-deps chromium &
+          browser_pid=$!
+          pnpm build
+          wait "$browser_pid"
+      - run: pnpm e2e --shard=${{ matrix.shard }}/${{ strategy.job-total }}
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
-          name: playwright-report
+          name: playwright-report-${{ matrix.shard }}
           path: playwright-report/
           retention-days: 7
+
+  # Keep the existing required status. A skipped, cancelled or failed matrix must never pass.
+  e2e:
+    name: End-to-end + accessibility (Playwright)
+    needs: browser-tests
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - name: Require every browser shard to succeed
+        env:
+          RESULT: ${{ needs.browser-tests.result }}
+        run: test "$RESULT" = success
 
   python:
     name: Intelligence service (Python)

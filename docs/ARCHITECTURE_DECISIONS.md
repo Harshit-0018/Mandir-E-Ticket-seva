@@ -564,3 +564,16 @@ Keep checklist selections in memory. Spoken replies are opt-in using browser or 
 support, with no background microphone loop. No new provider or paid service. Show the percentage
 of completed calls with accepted output, excluding blocked and local requests. This metric measures
 validation, not factual correctness. Continue live multilingual evaluation separately.
+
+## ADR-065 — Parallel browser checks (2026-12-19, ACCEPTED)
+
+Keep the five existing required checks on pull requests and main. Run Playwright across five
+standard Ubuntu runners with independent PostGIS and Valkey services. Derive the denominator
+from the matrix size. Keep all projects, accessibility checks, retries and failure reports.
+The required Playwright job runs even on a failed dependency and accepts only a successful
+matrix. A failed group does not cancel the other groups.
+
+Each runner builds from the checkout while installing Chromium. This trades additional free
+public runner time for shorter elapsed time without sharing executable build outputs across jobs.
+Keep full-history scanning, restricted permissions, migration tests and contract checks intact.
+Reassess compute cost before moving to a private repository or larger runners.
