@@ -53,6 +53,7 @@ function Status() {
   const healthy = systemHealthy(data);
   const ai = data.naradAi;
   const day = ai?.today;
+  const completed = day ? day.accepted + day.rejected + day.failures : 0;
 
   return (
     <div className="flex flex-col gap-6">
@@ -85,6 +86,7 @@ function Status() {
                 {[
                   [t("system.aiCalls"), day.requests + " / " + ai.limit],
                   [t("system.aiAccepted"), day.accepted],
+                  [t("system.aiRate"), completed ? Math.round((day.accepted * 100) / completed) + "%" : "—"],
                   [t("system.aiFail"), day.failures],
                   [t("system.aiRejected"), day.rejected],
                   [t("system.aiPrivate"), day.private],

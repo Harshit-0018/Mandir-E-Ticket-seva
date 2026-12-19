@@ -63,6 +63,30 @@ export default function NaradScreen() {
     if (params.temple && params.templeName) setTemple({ slug: params.temple, name: params.templeName });
   }, [params.temple, params.templeName]);
 
+  const [done, setDone] = useState<MessageKey[]>([]);
+  const toggleItem = (key: MessageKey) =>
+    setDone((prev) => (prev.includes(key) ? prev.filter((x) => x !== key) : [...prev, key]));
+  const [autoSpeak, setAutoSpeak] = useState(false);
+  const read = useCallback(
+    (turn: Turn) => {
+      void Speech.stop();
+      if (speaking === turn.id || !turn.reply) {
+        setSpeaking(null);
+        return;
+      }
+      const r = turn.reply;
+      const text = [r.answer, ...r.sections.flatMap((x) => [x.title, ...x.lines])].join(". ");
+      setSpeaking(turn.id);
+      Speech.speak(text, {
+        language: SPEECH_LANG[r.locale],
+        rate: 0.9,
+        onDone: () => setSpeaking(null),
+        onStopped: () => setSpeaking(null),
+        onError: () => setSpeaking(null),
+      });
+    },
+    [speaking],
+  );
   const ask = useCallback(
     async (text: string) => {
       const q = text.trim().slice(0, 500);
@@ -83,7 +107,9 @@ export default function NaradScreen() {
         });
         if (!data) throw new Error("no answer");
         setTurns((prev) => prev.map((x) => (x.id === id ? { ...x, reply: data } : x)));
+        if (autoSpeak) read({ id, question: q, reply: data });
         if (data.trip) {
+          if (trip?.from !== data.trip.from || trip.temples.join() !== data.trip.temples.join()) setDone([]);
           setTrip(data.trip);
           setTemple(null);
         } else if (data.temple) {
@@ -96,26 +122,8 @@ export default function NaradScreen() {
         setBusy(false);
       }
     },
-    [busy, locale, temple, trip, allowAi],
+    [busy, locale, temple, trip, allowAi, autoSpeak, read],
   );
-
-  const read = (turn: Turn) => {
-    void Speech.stop();
-    if (speaking === turn.id || !turn.reply) {
-      setSpeaking(null);
-      return;
-    }
-    const r = turn.reply;
-    const text = [r.answer, ...r.sections.flatMap((x) => [x.title, ...x.lines])].join(". ");
-    setSpeaking(turn.id);
-    Speech.speak(text, {
-      language: SPEECH_LANG[r.locale],
-      rate: 0.9,
-      onDone: () => setSpeaking(null),
-      onStopped: () => setSpeaking(null),
-      onError: () => setSpeaking(null),
-    });
-  };
 
   const open = (a: NaradAction) => {
     const path = a.href.split(/[?#]/)[0]!;
@@ -166,6 +174,27 @@ export default function NaradScreen() {
         keyboardShouldPersistTaps="handled"
         onContentSizeChange={() => turns.length && scroller.current?.scrollToEnd({ animated: true })}
       >
+        <Pressable
+          accessibilityRole="switch"
+          accessibilityState={{ checked: autoSpeak }}
+          onPress={() => {
+            if (autoSpeak) void Speech.stop();
+            setAutoSpeak(!autoSpeak);
+          }}
+          style={{
+            alignSelf: "flex-start",
+            minHeight: 48,
+            justifyContent: "center",
+            paddingHorizontal: 12,
+            borderRadius: 10,
+            backgroundColor: autoSpeak ? c.primary : c.surface,
+          }}
+        >
+          <Text style={text(14, { color: autoSpeak ? c.onPrimary : c.primary })}>
+            {autoSpeak ? "✓ " : ""}
+            {t("narad.autoSpeak")}
+          </Text>
+        </Pressable>
         {turns.length === 0 ? (
           <View
             style={{
@@ -281,6 +310,34 @@ export default function NaradScreen() {
                           {turn.reply.trip.end} IST
                         </Text>
                         <Small>{t("narad.memory")}</Small>
+                        {turn === turns.at(-1) && turn.reply.actions.some((a) => a.kind === "trip") && (
+                          <View>
+                            <Text style={text(15, { fontWeight: "600" })}>{t("narad.pack")}</Text>
+                            {(
+                              [
+                                "narad.calendar",
+                                "narad.clothing",
+                                "narad.save",
+                                ...(turn.reply.trip.family || turn.reply.trip.pace === "relaxed"
+                                  ? ["narad.rest"]
+                                  : []),
+                              ] as MessageKey[]
+                            ).map((k) => (
+                              <Pressable
+                                key={k}
+                                accessibilityRole="checkbox"
+                                accessibilityState={{ checked: done.includes(k) }}
+                                onPress={() => toggleItem(k)}
+                                style={{ minHeight: 48, justifyContent: "center" }}
+                              >
+                                <Text style={text(14)}>
+                                  {done.includes(k) ? "☑ " : "☐ "}
+                                  {t(k)}
+                                </Text>
+                              </Pressable>
+                            ))}
+                          </View>
+                        )}
                       </View>
                     )}
                     {turn.reply.sections
@@ -462,6 +519,8 @@ export default function NaradScreen() {
                 accessibilityRole="button"
                 disabled={busy}
                 onPress={() => {
+                  void Speech.stop();
+                  setDone([]);
                   setTurns([]);
                   setTrip(undefined);
                   setTemple(null);
@@ -479,6 +538,8 @@ export default function NaradScreen() {
             accessibilityRole="button"
             disabled={busy}
             onPress={() => {
+              void Speech.stop();
+              setDone([]);
               setTurns([]);
               setTrip(undefined);
               setTemple(null);

@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { AskNaradBody } from "@mds/contracts";
-import { preferences, prompts, weekdayOffset } from "./companion.js";
+import { followUp, guide, shiftDays, preferences, prompts, weekdayOffset } from "./companion.js";
 import { findTemples, findTemple, understand } from "./understand.js";
 
 import { renderOpening, visitLine } from "./conversation.js";
@@ -16,6 +16,18 @@ describe("Narad trip conversation", () => {
   });
   it("does not count performers as travellers", () => {
     expect(preferences("We saw a string quartet at the festival", false).party).toBeUndefined();
+  });
+  it.each(Object.values(guide))("routes the trip menu locally in each language", (item) => {
+    expect(followUp(item.near)).toBe("near");
+    expect(followUp(item.prepare)).toBe("prepare");
+    expect(followUp(item.resume)).toBe("resume");
+  });
+  it("distinguishes relative edits from a duration or a question about a festival", () => {
+    expect(shiftDays("Move it a day later")).toBe(1);
+    expect(shiftDays("ek din pehle")).toBe(-1);
+    expect(shiftDays("One day later than the festival?")).toBe(0);
+    expect(shiftDays("1 day")).toBe(0);
+    expect(followUp("Papa zyada chal nahi sakte")).toBe("mobility");
   });
   it("permits only verified place and time slots in generated advice", () => {
     const line = "For {temple}, aim to arrive at {time}.";

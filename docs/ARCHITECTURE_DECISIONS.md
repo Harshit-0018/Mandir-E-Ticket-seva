@@ -551,3 +551,16 @@ for reasoning and the final JSON in the same single attempt. Request a closed JS
 from the allowed topics and trip fields. Accept an object, a JSON string or a single fenced JSON
 object only after the same strict validation. Never extract fragments from surrounding prose.
 Keep Workers Free, daily and minute caps, cooldown, privacy screening and local fallback unchanged.
+
+## ADR-064 — Narad ji 4.0 visit companion (2026-12-19, ACCEPTED)
+
+Keep the plan in the client conversation. Resolve relative date shifts against the confirmed start
+in India. Use the existing planner for schedule and festival warnings. For preparation and mobility
+questions reuse the catalogue and its source labels. Nearby suggestions use catalogue coordinates
+within 50 km of the selected temple or the first planned stop, never the device position. Exclude
+planned stops. Distances are straight-line estimates. Do not modify the plan when browsing suggestions.
+
+Keep checklist selections in memory. Spoken replies are opt-in using browser or platform speech
+support, with no background microphone loop. No new provider or paid service. Show the percentage
+of completed calls with accepted output, excluding blocked and local requests. This metric measures
+validation, not factual correctness. Continue live multilingual evaluation separately.
