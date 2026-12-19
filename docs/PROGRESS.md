@@ -3,6 +3,7 @@
 **Last updated:** 2026-12-19
 
 ## Current state
+- **Narad ji follow-up** PR #93 passed CI before and after merge. Render reported c58b8ba1096c. Family planning passed the live seven-turn check. Cloudflare assisted results varied (3/6, 4/6, then all fallback). Extend local recognition for luggage storage and Tamil visit timing. Next, compare fallback and provider results separately and inspect aggregate quota, failure and rejection counts.
 - **Narad ji 4.0 (ADR-064)** keeps family trip dates across relative edits, prepares visits with sourced guidance and nearby temple links, and adds interactive checklists, optional spoken replies and an aggregate interpretation rate. Next, test microphone permissions and native pronunciation with families on a phone. Monitor valid responses alongside blocked requests and the live evaluation.
 - **Reliability checkpoint** PR #92 passed the unchanged six-case live evaluation on the second run, with 11 of 12 assisted checks across both runs.
 - **Narad ji reliability (ADR-063)** PR #91 passed all five checks on both branches. The live evaluation improved from 1/6 to 5/6 twice. Trip planning missed the group size or pace check, with one fallback. The follow-up recognises group nouns and requests for breaks independently of the provider. Next, repeat `node scripts/evaluate-narad.mjs --review` after deployment. Count only assisted results.

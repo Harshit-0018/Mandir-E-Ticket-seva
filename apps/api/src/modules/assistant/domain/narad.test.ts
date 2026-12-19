@@ -12,6 +12,13 @@ import { friendlyTime, istDay, longDate } from "./format.js";
 import { findTemple, understand } from "./understand.js";
 
 describe("understand", () => {
+  it("recognises belongings storage and short-queue visit questions without a model", () => {
+    expect(understand("Mandir ke paas samaan kahan rakh sakte hain?", "en").intents).toContain("FACILITIES");
+    expect(understand("Is there a cloakroom?", "en").intents).toContain("FACILITIES");
+    expect(understand("सामान कहाँ रखें?", "hi").intents).toContain("FACILITIES");
+    expect(understand("கோயிலுக்கு எப்போது செல்வது நல்லது?", "ta").intents).toEqual(["BEST_TIME"]);
+    expect(understand("வரிசையில் நிற்காமல் தரிசிக்க என்ன நேரம்?", "ta").intents).toContain("BEST_TIME");
+  });
   it("reads English, Hinglish and Hindi questions", () => {
     expect(understand("Kashi Vishwanath timings today?", "en").intents).toEqual(["TIMINGS"]);
     expect(understand("Kashi Vishwanath timings today?", "en").dayOffset).toBe(0);
