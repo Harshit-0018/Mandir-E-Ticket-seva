@@ -3,6 +3,7 @@
 **Last updated:** 2026-12-19
 
 ## Current state
+- **CI balancing** PR #96 checks completed at 3m56s and merged at 4m04s. The first browser group spent 113s in Playwright. Seven groups now share the same 74 cases (four groups of 11, three of 10). Keep monitoring elapsed time including runner startup.
 - **CI benchmark** PR #95 merged after 5m41s including 123s in GitHub runner setup on shard 1. Follow-up uses test discovery to avoid four redundant Expo exports. All 74 test IDs still match. Next, track the slowest runner and the open-to-merge time for subsequent PRs.
 - **CI timing (ADR-065)** Playwright runs in five isolated groups behind the same required check. Local test discovery matched all 74 cases exactly once (15, 15, 15, 15, 14). Compare PR open-to-merge times against the 6m24s mean for PRs #90–94. Next, monitor runner queue times and slowest groups over five PRs.
 - **Narad ji follow-up** PR #93 passed CI before and after merge. Render reported c58b8ba1096c. Family planning passed the live seven-turn check. Cloudflare assisted results varied (3/6, 4/6, then all fallback). Extend local recognition for luggage storage and Tamil visit timing. Next, compare fallback and provider results separately and inspect aggregate quota, failure and rejection counts.
