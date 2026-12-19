@@ -15,7 +15,7 @@ const RULES: [NaradIntent, RegExp][] = [
   ],
   [
     "BEST_TIME",
-    /\b(best|good|right|ideal)\s+(time|day|slot)|less\s+crowd|least\s+crowd|kam\s+bheed|kab\s+jaa?(e|y|u)n?\b|kab\s+jana|when\s+(should|to)\s+(i\s+)?(go|visit)|सबसे अच्छा समय|कम भीड़|कब जा|சிறந்த நேர|கூட்டம் குறை|கூட்டமில்லா|கூட்டம் இல்லா|எப்போது போக|எப்போது செல்ல|ఉత్తమ సమయం|మంచి సమయం|రద్దీ తక్కువ|తక్కువ రద్దీ|ఎప్పుడు వెళ్ల/,
+    /\b(best|good|right|ideal)\s+(time|day|slot)|less\s+crowd|least\s+crowd|kam\s+bheed|kab\s+jaa?(e|y|u)n?\b|kab\s+jana|when\s+(should|to)\s+(i\s+)?(go|visit)|सबसे अच्छा समय|कम भीड़|कब जा|சிறந்த நேர|கூட்டம் குறை|கூட்டமில்லா|கூட்டம் இல்லா|எப்போது போக|எப்போது செல்|எந்த நேரத்தில் (?:போக|செல்)|வரிசையில் நிற்காமல்|ఉత్తమ సమయం|మంచి సమయం|రద్దీ తక్కువ|తక్కువ రద్దీ|ఎప్పుడు వెళ్ల/,
   ],
   [
     "CROWD",
@@ -43,7 +43,7 @@ const RULES: [NaradIntent, RegExp][] = [
   ],
   [
     "FACILITIES",
-    /\b(toilet|toilets|washroom|bathroom|water|food|prasad|prasadam|locker|cloak|footwear|shoes|parking|facility|facilities|rest)\b|शौचालय|पानी|भोजन|प्रसाद|लॉकर|जूते|चप्पल|पार्किंग|सुविधा|கழிப்பறை|குடிநீர்|தண்ணீர்|உணவு|அன்னதானம்|பிரசாத|லாக்கர்|காலணி|வாகன நிறுத்த|பார்க்கிங்|வசதி|మరుగుదొడ్|టాయిలెట్|తాగునీ|నీళ్ల|భోజన|అన్నదాన|ప్రసాద|లాకర్|చెప్పుల|పార్కింగ్|సౌకర్య|వసతి/,
+    /\b(toilet|toilets|washroom|bathroom|water|food|prasad|prasadam|lockers?|cloakroom|cloak|luggage|baggage|footwear|shoes|parking|facility|facilities|rest)\b|\b(?:samaa?n|saamaa?n|bags?)\b.{0,42}\b(?:kahan|kahaan|rakh\w*|chhod\w*|chod\w*|stor\w*|leav\w*)\b|\b(?:leave|store|keep)\b.{0,26}\bbags?\b|सामान.{0,36}(?:रख|छोड़|कहाँ)|பொருட்களை வைக்க|లగేజీ|शौचालय|पानी|भोजन|प्रसाद|लॉकर|जूते|चप्पल|पार्किंग|सुविधा|கழிப்பறை|குடிநீர்|தண்ணீர்|உணவு|அன்னதானம்|பிரசாத|லாக்கர்|காலணி|வாகன நிறுத்த|பார்க்கிங்|வசதி|మరుగుదొడ్|టాయిలెట్|తాగునీ|నీళ్ల|భోజన|అన్నదాన|ప్రసాద|లాకర్|చెప్పుల|పార్కింగ్|సౌకర్య|వసతి/,
   ],
   [
     "DIRECTIONS",
