@@ -117,6 +117,7 @@ jobs:
         options: >-
           --health-cmd "valkey-cli ping" --health-interval 5s --health-timeout 3s --health-retries 20
     env:
+      SHARD: ${{ matrix.shard }}/${{ strategy.job-total }}
       DATABASE_URL: postgres://mds:mds@localhost:5432/mds_dev
       REDIS_URL: redis://localhost:6379
     steps:
@@ -134,9 +135,16 @@ jobs:
         run: |
           pnpm exec playwright install --with-deps chromium &
           browser_pid=$!
-          pnpm build
+          # Discover the assigned specs instead of assuming a particular shard owns Expo.
+          pnpm e2e --list --reporter=list --shard="$SHARD" > "$RUNNER_TEMP/cases.txt"
+          if grep -Fq 'mobile-app-r2.spec.ts' "$RUNNER_TEMP/cases.txt"; then
+            pnpm build
+          else
+            pnpm exec turbo run build --filter='!@mds/mobile'
+            echo "PW_NO_EXPO_SERVER=1" >> "$GITHUB_ENV"
+          fi
           wait "$browser_pid"
-      - run: pnpm e2e --shard=${{ matrix.shard }}/${{ strategy.job-total }}
+      - run: pnpm e2e --shard="$SHARD"
       - uses: actions/upload-artifact@v4
         if: failure()
         with:

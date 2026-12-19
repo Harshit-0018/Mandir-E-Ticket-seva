@@ -577,3 +577,8 @@ Each runner builds from the checkout while installing Chromium. This trades addi
 public runner time for shorter elapsed time without sharing executable build outputs across jobs.
 Keep full-history scanning, restricted permissions, migration tests and contract checks intact.
 Reassess compute cost before moving to a private repository or larger runners.
+
+**Build selection, 2026-12-19.** Use Playwright discovery to locate the Expo tests on each run.
+Start the Expo server and export its app only where needed. Keep the unconditional full build
+in the Node job. The flag changes server startup only, never test discovery or selection.
+When adding new Expo specs, include them in the CI detection alongside mobile-app-r2.spec.ts.
