@@ -3,7 +3,8 @@
 **Last updated:** 2026-12-19
 
 ## Current state
-- **Virtual queue demo (ADR-066)** Open an active demo temple on web or mobile. Join as a family, then open the temple console scanner to call and scan the group. Web includes the public join QR and Narad ji handoff. Local layout checks covered 84 combinations. Next, validate the ten-minute call window and device alerts in a supervised two-phone demo. No real temple activation.
+- **Booking-only queue (ADR-067)** My Bookings opens the queue for confirmed same-day demo tickets until slot end. Staff use Virtual darshan queue to review, refresh, call and scan. Next, validate a two-device booking and cancellation with demo staff.
+- **Previous virtual queue demo (ADR-066)** Superseded by ADR-067. No real temple activation.
 - **CI checkpoint** PR #97 merged in 3m16s, with all seven groups and required checks passing on main.
 - **CI balancing** PR #96 checks completed at 3m56s and merged at 4m04s. The first browser group spent 113s in Playwright. Seven groups now share the same 74 cases (four groups of 11, three of 10). Keep monitoring elapsed time including runner startup.
 - **CI benchmark** PR #95 merged after 5m41s including 123s in GitHub runner setup on shard 1. Follow-up uses test discovery to avoid four redundant Expo exports. All 74 test IDs still match. Next, track the slowest runner and the open-to-merge time for subsequent PRs.

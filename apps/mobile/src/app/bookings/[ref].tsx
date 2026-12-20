@@ -1,3 +1,5 @@
+import { showDemoQueue } from "@mds/contracts";
+import { DemoLine } from "@/components/demo-line";
 import type { Booking, BookingPass } from "@mds/contracts";
 import { formatRupees, type MessageKey } from "@mds/i18n";
 import { useLocalSearchParams } from "expo-router";
@@ -153,6 +155,7 @@ export default function BookingScreen() {
         {s.temple.bookingMode === "DEMO" && <Badge label={t("search.demoBadge")} tone="warning" />}
       </View>
 
+      {showDemoQueue(booking) && <DemoLine key={booking.ref} id={booking.ref} pax={booking.pax} />}
       {confirmed && pass && (
         <Card style={{ alignItems: "center" }}>
           <Heading level={2}>{t("pass.title")}</Heading>

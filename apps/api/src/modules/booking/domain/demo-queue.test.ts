@@ -16,6 +16,11 @@ const ticket = (number: number, pax: number) => ({
   calledAt: null,
 });
 describe("virtual darshan queue", () => {
+  it("ends a call at the booking cutoff even if ten minutes have not elapsed", () => {
+    const row = { ...ticket(1, 2), calledAt: ago(1), slotEnd: now };
+    expect(deadline(row)).toEqual(now);
+    expect(status(row, now)).toBe("EXPIRED");
+  });
   it("counts people, including the called family, and estimates only from recent demo completions", () => {
     const rows = [
       { ...ticket(1, 4), calledAt: ago(10), servedAt: ago(5) },

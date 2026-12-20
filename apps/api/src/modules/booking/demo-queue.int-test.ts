@@ -34,29 +34,80 @@ describe("demo virtual queue", () => {
     const other = await createTempleWithAdmin(h, platform, "INFO_ONLY");
     await sql`update temples set status='ACTIVE' where id in (${id},${other.templeId})`;
     const clock = h.app.get(Clock);
-    const now = vi.spyOn(clock, "now").mockReturnValue(new Date("2026-12-19T06:00:00Z"));
+    const now = vi.spyOn(clock, "now").mockReturnValue(new Date("2026-12-19T00:00:00Z"));
     const a = await signIn(h, uniqueEmail("queue")),
       b = await signIn(h, uniqueEmail("next"));
-    const path = "/v1/me/demo-queue/" + id,
+    const base = `/v1/temples/${id}/darshan-types`;
+    const type = await admin
+      .post(base)
+      .set("origin", ORIGIN)
+      .send({
+        code: "general",
+        nameEn: "General Darshan",
+        durationMinutes: 30,
+        maxGroupSize: 4,
+        bookingWindowDays: 7,
+        cancellationCutoffMinutes: 10,
+      })
+      .expect(201);
+    await admin
+      .post(`${base}/${type.body.id}/templates`)
+      .set("origin", ORIGIN)
+      .send({
+        weekdays: [0, 1, 2, 3, 4, 5, 6],
+        startTime: "06:00",
+        endTime: "08:00",
+        slotMinutes: 30,
+        capacity: 16,
+        validFrom: "2026-01-01",
+      })
+      .expect(201);
+    await admin
+      .post(`${base}/${type.body.id}/status`)
+      .set("origin", ORIGIN)
+      .send({ status: "ACTIVE" })
+      .expect(200);
+    const slotRows =
+      await sql`select id, starts_at from slots where darshan_type_id = ${type.body.id} order by starts_at`;
+
+    const reserve = async (agent: Agent) => {
+      const held = await post(agent, "/v1/holds", { slotId: slotRows[0]!.id, pax: 4 }).expect(201);
+      const booked = await post(agent, "/v1/bookings", {
+        holdId: held.body.id,
+        attendees: Array.from({ length: 4 }, (_, i) => ({ displayName: "Family " + i, ageBand: "ADULT" })),
+      }).expect(201);
+      return "/v1/me/demo-queue/" + booked.body.ref;
+    };
+    const path = await reserve(a),
+      secondPath = await reserve(b),
       gate = "/v1/temples/" + id + "/demo-queue";
-    const read = async (agent: Agent) => DemoBoard.parse((await agent.get(path).expect(200)).body);
-    const join = { action: "join", pax: 4 },
+    const read = async (agent: Agent) =>
+      DemoBoard.parse((await agent.get(agent === b ? secondPath : path).expect(200)).body);
+    const join = { action: "join" },
       key = randomUUID();
-    await post(a, "/v1/me/demo-queue/" + other.templeId, join).expect(404);
+    await post(a, "/v1/me/demo-queue/" + id, join).expect(400);
+    await post(a, "/v1/me/demo-queue/AAAAAAAAAA", join).expect(404);
+    await post(b, path, join).expect(404);
+    await b.get(path).expect(404);
     await expect(
       sql`insert into demo_queue(temple_id,day,number,pax,joined_at) values(${other.templeId},'2026-12-19',1,1,now())`,
     ).rejects.toThrow(/demo/i);
     await post(a, path, { ...join, pax: 11 }).expect(400);
     await Promise.all([post(a, path, join, key).expect(200), post(a, path, join, key).expect(200)]);
     await post(a, path, join).expect(409);
-    await post(b, path, join).expect(200);
+    await post(b, secondPath, join).expect(200);
     const first = await read(a),
       second = await read(b);
+    expect(second.line).toBeUndefined();
+    expect((await admin.get(gate).expect(200)).body.line).toMatchObject([
+      { number: 1, pax: 4 },
+      { number: 2, pax: 4 },
+    ]);
     expect(second.mine?.ahead).toBe(4);
     expect(second.mine?.minutes).toBeNull();
     const scan = { action: "scan", ticket: first.mine!.ticket };
     const call = { action: "call", day: first.day, number: 1 };
-    await post(b, path, { ...scan, action: "leave" }).expect(409);
+    await post(b, secondPath, { ...scan, action: "leave" }).expect(409);
     await post(a, gate, call).expect(403);
     await post(other.admin, gate, call).expect(403);
     expect((await admin.get(gate).expect(200)).body.mine).toBeNull();
@@ -66,12 +117,21 @@ describe("demo virtual queue", () => {
     await post(admin, gate, { ...call, number: 2 }).expect(409);
     const scans = await Promise.all([post(admin, gate, scan), post(admin, gate, scan)]);
     expect(scans.map((r) => r.status).sort()).toEqual([200, 409]);
+    await post(a, path, join).expect(409);
     expect((await read(a)).served).toBe(4);
     await post(admin, gate, { ...call, number: 2 }).expect(200);
-    now.mockReturnValue(new Date("2026-12-19T06:10:00Z"));
+    now.mockReturnValue(new Date("2026-12-19T00:10:00Z"));
     await post(admin, gate, { action: "scan", ticket: second.mine!.ticket }).expect(409);
     expect((await read(b)).mine?.state).toBe("EXPIRED");
-    await post(b, path, join).expect(200);
+    await post(b, secondPath, join).expect(200);
+    const c = await signIn(h, uniqueEmail("cancelqueue"));
+    const thirdPath = await reserve(c);
+    await post(c, thirdPath, join).expect(200);
+    await post(c, "/v1/bookings/" + thirdPath.split("/").at(-1) + "/cancel", {
+      reason: "Plans changed",
+    }).expect(200);
+    await post(c, thirdPath, join).expect(404);
+    expect((await admin.get(gate).expect(200)).body.waiting).toBe(1);
     const exported = AccountExport.parse((await b.get("/v1/me/export").expect(200)).body);
     expect(exported.demoQueue).toHaveLength(2);
     await b.delete("/v1/me").set("origin", ORIGIN).send({ confirm: "DELETE" }).expect(204);
