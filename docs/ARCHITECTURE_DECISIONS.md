@@ -625,3 +625,16 @@ Home links to the earliest confirmed, unexpired booking with remaining admission
 focus, pull-to-refresh and slot expiry. Do not copy the pass or expose queue controls here.
 The existing booking detail remains responsible for eligibility and offline ticket handling.
 Render six results at a time to limit initial crowd requests. Ignore out-of-order search responses.
+
+## ADR-069 — Darshan Day on the existing mobile booking route
+
+Present the day dashboard for confirmed visits with remaining admissions from midnight IST on the
+slot date until the slot ends. The booking detail remains available outside that period. The device
+clock changes the presentation only. Existing pass validity, admission and demo queue checks remain
+authoritative. Show the entry pass and simulated queue token in separate panels.
+
+Reuse saved passes for offline access. Explicit booking denial removes the saved entry. A transient
+refresh failure may leave a previously saved pass available with an offline notice. Queue operations
+require an online booking refresh. Only the temple slug and name go to Narad ji. Directions open the
+existing map service on request using published coordinates when available. No background location,
+new personal fields, paid providers or additional infrastructure.

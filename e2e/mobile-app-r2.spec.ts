@@ -240,6 +240,25 @@ test("R2 mobile app: gate staff admit online, keep admitting offline, and sync w
     await devotee.request.get(`${API}/v1/bookings/${booking.ref}/pass`, { headers: auth })
   ).json();
 
+  // Today's ticket is also the visit dashboard. Never display two QR codes at once.
+  await devotee.goto(APP);
+  const visit = devotee.getByTestId("next-visit");
+  await expect(visit).toContainText("Darshan Day");
+  await visit.click();
+  await expect(devotee.getByTestId("darshan-day")).toContainText(templeName);
+  const entry = devotee.getByRole("img", { name: "Entry pass QR code for booking " + booking.ref });
+  await expect(entry).toBeVisible();
+  await devotee.getByRole("tab", { name: "Queue", exact: true }).click();
+  await expect(entry).toHaveCount(0);
+  await devotee.getByRole("button", { name: "Join demo queue" }).click();
+  await devotee.getByRole("button", { name: "Leave queue" }).click();
+  await expect(devotee.getByRole("button", { name: "Join demo queue" })).toBeEnabled();
+  await devotee.getByRole("tab", { name: "Visit guide" }).click();
+  await expect(devotee.getByTestId("crowd-status")).toBeVisible();
+  await devotee.getByRole("tab", { name: "Pass", exact: true }).click();
+  await expect(entry).toBeVisible();
+  await devotee.goto(APP + "/account");
+
   // The temple administrator opens the scanner in the app and saves today's list.
   const staff = await freshPage(browser);
   await staff.goto(`${APP}/sign-in`);
@@ -345,4 +364,82 @@ test("Home limits initial crowd requests and ignores a late search response", as
   await expect(first).toBeVisible();
   await expect(search).toHaveValue("");
   await page.close();
+});
+
+test("Darshan Day keeps the two QR codes separate, recovers offline and clears revoked access", async ({
+  browser,
+}) => {
+  const p = await freshPage(browser);
+  const ref = "DEMO123456",
+    id = randomUUID(),
+    slug = "visit-demo";
+  const slot = {
+    slotId: id,
+    temple: { id, slug, name: "Visit Demo", bookingMode: "DEMO" },
+    darshanType: { name: "Darshan" },
+    localDate: istDate(0),
+    startsAt: new Date(Date.now() - 60000).toISOString(),
+    endsAt: new Date(Date.now() + 3600000).toISOString(),
+    localStart: "10:00",
+    localEnd: "11:00",
+  };
+  const booking = { ref, slot, pax: 2, admitted: 0, status: "CONFIRMED", attendees: [], amountPaise: 0 };
+  let state: "online" | "offline" | "revoked" = "online";
+  await p.addInitScript(() => localStorage.setItem("mds.session", "local-test-session"));
+  await p.route("**/v1/**", async (route) => {
+    const path = new URL(route.request().url()).pathname;
+    const headers = {
+      "access-control-allow-origin": "*",
+      "access-control-allow-methods": "GET,OPTIONS",
+      "access-control-allow-headers": "authorization,content-type",
+    };
+    if (route.request().method() === "OPTIONS") return route.fulfill({ status: 204, headers });
+    if (state === "offline") return route.abort();
+    const data = path.endsWith("/me")
+      ? { name: "Test", memberships: [], platformRoles: [] }
+      : state === "revoked"
+        ? null
+        : path.endsWith("/pass")
+          ? { token: "TEST-ONLY", demo: true, validFrom: slot.startsAt, validUntil: slot.endsAt }
+          : path.endsWith("/me/bookings")
+            ? { items: [booking] }
+            : path.includes("demo-queue")
+              ? {
+                  paused: false,
+                  asOf: new Date().toISOString(),
+                  mine: {
+                    ticket: randomUUID(),
+                    pax: 2,
+                    number: 1,
+                    state: "CALLED",
+                    deadline: new Date(Date.now() + 600000).toISOString(),
+                  },
+                }
+              : path.endsWith("/bookings/" + ref)
+                ? booking
+                : null;
+    return route.fulfill({ status: data ? 200 : 404, headers, json: data ?? {} });
+  });
+  await p.goto(APP + "/bookings/" + ref);
+  const entry = p.getByRole("img", { name: "Entry pass QR code for booking " + ref });
+  const queue = p.getByRole("tab", { name: "Queue", exact: true });
+  const token = p.getByRole("img", { name: "Scan demo token" });
+  await expect(entry).toBeVisible();
+  await queue.click();
+  await expect(token).toBeVisible();
+  await expect(entry).toHaveCount(0);
+  await p.getByRole("tab", { name: "Pass", exact: true }).click();
+  await expect(token).toHaveCount(0);
+  state = "offline";
+  await p.goto(APP);
+  await p.getByTestId("next-visit").click();
+  await expect(p.getByText(/You are offline. This pass was saved/)).toBeVisible();
+  await expect(entry).toBeVisible();
+  await expect(queue).toHaveCount(0);
+  state = "revoked";
+  await p.getByRole("button", { name: "Try again" }).click();
+  await expect(p.getByTestId("darshan-day")).toHaveCount(0);
+  await expect(entry).toHaveCount(0);
+  expect(await p.evaluate(() => localStorage.getItem("mds.passes"))).not.toContain(ref);
+  await p.close();
 });

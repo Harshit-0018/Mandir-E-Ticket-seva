@@ -3,6 +3,7 @@
 **Last updated:** 2026-12-20
 
 ## Current state
+- **Mobile Phase 2 (ADR-069)** Darshan Day opens from Home and My Bookings on the IST visit date until slot end for confirmed groups with remaining admissions. Local checks passed including 29 mobile tests, seven Python tests, two isolated browser regressions and 72 Expo web layouts using demo fixtures. Next, verify the Android test APK on two phones, including offline pass recovery and queue calls, before Phase 3 booking and pass refinements.
 - **Mobile Phase 1 (ADR-068)** [Screen audit](MOBILE_SCREEN_AUDIT.md) covers 13 Expo screens and two callback routes. Home adds a local riverfront illustration, language switcher, upcoming booking shortcut and six-result batches. Local Playwright verified late search responses and bounded crowd requests. Next, validate keyboard, large text and offline pass access on Android and iOS before Darshan Day Mode.
 - **Booking-only queue (ADR-067)** My Bookings opens the queue for confirmed same-day demo tickets until slot end. Staff use Virtual darshan queue to review, refresh, call and scan. Next, validate a two-device booking and cancellation with demo staff.
 - **Previous virtual queue demo (ADR-066)** Superseded by ADR-067. No real temple activation.

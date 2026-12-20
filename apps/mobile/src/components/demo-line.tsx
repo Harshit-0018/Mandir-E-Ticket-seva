@@ -1,3 +1,4 @@
+import { useFocusEffect } from "expo-router";
 import { allowQueueAlert, queueAlert, remindersSupported } from "@/lib/reminders";
 import { useState, useEffect, useCallback, useRef } from "react";
 import { View } from "react-native";
@@ -8,7 +9,17 @@ import { api, useSession } from "@/lib/session";
 import { useI18n } from "@/lib/i18n";
 import { useColors } from "@/lib/theme";
 import type { DemoBoard, QueueChange } from "@mds/contracts";
-export function DemoLine({ id, pax }: { id: string; pax: number }) {
+export function DemoLine({
+  id,
+  pax,
+  collapsed = false,
+  onOpen,
+}: {
+  id: string;
+  pax: number;
+  collapsed?: boolean;
+  onOpen?: () => void;
+}) {
   const { t } = useI18n(),
     { session } = useSession(),
     c = useColors();
@@ -32,15 +43,17 @@ export function DemoLine({ id, pax }: { id: string; pax: number }) {
       }
     }
   }, [id]);
-  useEffect(() => {
-    if (!enabled) return;
-    void load();
-    const timer = setInterval(() => void load(), 12000);
-    return () => {
-      generation.current++;
-      clearInterval(timer);
-    };
-  }, [load, enabled]);
+  useFocusEffect(
+    useCallback(() => {
+      if (!enabled) return;
+      void load();
+      const timer = setInterval(() => void load(), 12000);
+      return () => {
+        generation.current++;
+        clearInterval(timer);
+      };
+    }, [load, enabled]),
+  );
   async function change(body: QueueChange) {
     if (busy) return;
     setBusy(true);
@@ -92,6 +105,12 @@ export function DemoLine({ id, pax }: { id: string; pax: number }) {
     void queueAlert(t("trip.queue.title"), alert).catch(() => setNotify(false));
   }, [alert, enabled, live, mine, notify, t]);
   const wait = mine?.minutes ? mine.minutes + " " + t("trip.queue.min") : t("trip.queue.unknown");
+  if (collapsed)
+    return live && alert && onOpen ? (
+      <View accessibilityLiveRegion="polite">
+        <Button label={t("dayMode.queue") + " · " + alert} onPress={onOpen} />
+      </View>
+    ) : null;
   return (
     <Card style={{ gap: 12 }}>
       <Small>{t("trip.queue.demo")}</Small>

@@ -1,3 +1,5 @@
+import { dayPhase } from "@/lib/darshan-day";
+import { useVisitTime } from "@/lib/use-visit-time";
 import type { Booking, WaitlistEntry } from "@mds/contracts";
 import type { MessageKey } from "@mds/i18n";
 import { router, useFocusEffect } from "expo-router";
@@ -30,6 +32,7 @@ type When = "upcoming" | "past";
 
 export default function BookingsScreen() {
   const c = useColors();
+  const now = useVisitTime();
   const { t, locale } = useI18n();
   const { session } = useSession();
   const [when, setWhen] = useState<When>("upcoming");
@@ -171,7 +174,7 @@ export default function BookingsScreen() {
       )}
       {items?.map((b) => {
         const starts =
-          b.status === "CONFIRMED" && when === "upcoming" ? untilText(t, b.slot.startsAt, Date.now()) : null;
+          b.status === "CONFIRMED" && when === "upcoming" ? untilText(t, b.slot.startsAt, now) : null;
         return (
           <Pressable
             key={b.ref}
@@ -209,6 +212,11 @@ export default function BookingsScreen() {
                   <Badge label={t("search.demoBadge")} tone="warning" />
                 )}
               </View>
+              {dayPhase(b, now) && (
+                <Text style={{ color: c.primary, fontWeight: "700", fontSize: 16 }}>
+                  {t("dayMode.title")} →
+                </Text>
+              )}
               {starts && (
                 <Text style={{ color: c.primary, fontWeight: "700", fontSize: 14 }}>
                   {t("bookings.startsIn", { time: starts })}

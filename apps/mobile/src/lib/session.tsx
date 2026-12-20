@@ -68,6 +68,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       else if (response.status === 401) {
         token = null;
         await secrets.remove(TOKEN_KEY);
+        await store.remove(PASSES_KEY).catch(() => undefined);
         setSession({ status: "signed-out" });
       }
     } catch {

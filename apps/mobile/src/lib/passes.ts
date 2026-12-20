@@ -34,13 +34,30 @@ async function all(): Promise<Saved> {
  * network connection. The pass is the same signed token the website shows (ADR-031); it holds no names.
  */
 export async function cachePass(ref: string): Promise<SavedPass | null> {
-  const [{ data: booking }, { data: pass }] = await Promise.all([
+  const [{ data: booking, response }, result] = await Promise.all([
     api.GET("/v1/bookings/{ref}", { params: { path: { ref } } }),
-    api.GET("/v1/bookings/{ref}/pass", { params: { path: { ref } } }),
+    api.GET("/v1/bookings/{ref}/pass", { params: { path: { ref } } }).catch(() => null),
   ]);
-  if (!booking) return null;
+  if (!booking) {
+    if ([401, 403, 404, 410].includes(response.status)) {
+      await forgetPass(ref);
+      return null;
+    }
+    throw new Error("Booking refresh unavailable");
+  }
+  const pass = result?.data;
+  if (
+    booking.status === "CONFIRMED" &&
+    (!result || result.response.status >= 500 || result.response.status === 429) &&
+    (await savedPass(ref))?.pass
+  )
+    throw new Error("Pass refresh unavailable");
   const saved = await all();
-  const entry: SavedPass = { booking, pass: pass ?? null, savedAt: new Date().toISOString() };
+  const entry: SavedPass = {
+    booking,
+    pass: booking.status === "CONFIRMED" ? (pass ?? null) : null,
+    savedAt: new Date().toISOString(),
+  };
   if (booking.status === "CONFIRMED") saved[ref] = entry;
   else delete saved[ref];
   await store.setJson(KEY, saved);

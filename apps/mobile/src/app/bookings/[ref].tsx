@@ -1,10 +1,11 @@
-import { showDemoQueue } from "@mds/contracts";
-import { DemoLine } from "@/components/demo-line";
+import { dayPhase } from "@/lib/darshan-day";
+import { useVisitTime } from "@/lib/use-visit-time";
+import { DarshanDay } from "@/components/darshan-day";
 import type { Booking, BookingPass } from "@mds/contracts";
 import { formatRupees, type MessageKey } from "@mds/i18n";
-import { useLocalSearchParams } from "expo-router";
-import { useCallback, useEffect, useState } from "react";
-import { Linking, Share, View } from "react-native";
+import { useLocalSearchParams, useFocusEffect } from "expo-router";
+import { useCallback, useRef, useState } from "react";
+import { AppState, Linking, Share, View, useWindowDimensions } from "react-native";
 import { QrCode } from "@/components/qr";
 import {
   Badge,
@@ -25,7 +26,7 @@ import { formatDate, formatDateTime, formatTime } from "@/lib/format";
 import { useI18n } from "@/lib/i18n";
 import { cachePass, forgetPass, savedPass } from "@/lib/passes";
 import { clearReminders, syncReminders } from "@/lib/reminders";
-import { api, problemText } from "@/lib/session";
+import { api, problemText, useSession } from "@/lib/session";
 import { space, useColors } from "@/lib/theme";
 
 const newKey = () =>
@@ -34,6 +35,12 @@ const newKey = () =>
 
 export default function BookingScreen() {
   const c = useColors();
+  const now = useVisitTime();
+  const { session } = useSession();
+  const { width } = useWindowDimensions();
+  const generation = useRef(0);
+  const [fresh, setFresh] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
   const { ref, new: isNew } = useLocalSearchParams<{ ref: string; new?: string }>();
   const { t, locale } = useI18n();
   const [booking, setBooking] = useState<Booking | null>(null);
@@ -46,30 +53,58 @@ export default function BookingScreen() {
   const [error, setError] = useState<string | null>(null);
 
   const load = useCallback(async () => {
-    // Show what is saved on the phone at once, then refresh from the server.
-    const saved = await savedPass(ref);
+    if (session.status !== "signed-in") return;
+    const n = ++generation.current;
+    setRefreshing(true);
+    const saved = await savedPass(ref).catch(() => null);
+    if (n !== generation.current) return;
     if (saved) {
       setBooking(saved.booking);
       setPass(saved.pass);
+      setMissing(false);
     }
     try {
-      const fresh = await cachePass(ref);
-      if (!fresh) return setMissing(!saved);
-      setBooking(fresh.booking);
-      setPass(fresh.pass);
+      const latest = await cachePass(ref);
+      if (n !== generation.current) return;
+      if (!latest) {
+        setBooking(null);
+        setPass(null);
+        setMissing(true);
+        setFresh(false);
+        setOffline(false);
+        return;
+      }
+      setMissing(false);
+      setBooking(latest.booking);
+      setPass(latest.pass);
+      setFresh(true);
       setOffline(false);
-      void syncReminders([fresh.booking], t).catch(() => undefined);
+      void syncReminders([latest.booking], t).catch(() => undefined);
     } catch {
+      if (n !== generation.current) return;
       setOffline(true);
-      if (!saved) setMissing(true);
+      setFresh(false);
+      setMissing(!saved);
+    } finally {
+      if (n === generation.current) setRefreshing(false);
     }
-  }, [ref, t]);
-
-  useEffect(() => {
-    void load();
-  }, [load]);
+  }, [ref, t, session.status]);
+  useFocusEffect(
+    useCallback(() => {
+      void load();
+      const sub = AppState.addEventListener("change", (state) => {
+        if (state === "active") void load();
+      });
+      return () => {
+        generation.current++;
+        sub.remove();
+      };
+    }, [load]),
+  );
 
   async function cancel() {
+    generation.current++;
+    setRefreshing(false);
     setBusy(true);
     setError(null);
     try {
@@ -113,54 +148,37 @@ export default function BookingScreen() {
     }
   }
 
+  if (session.status === "loading") return <Loading label={t("pass.loading")} />;
+  if (session.status === "signed-out")
+    return (
+      <Screen>
+        <Notice>{t("bookings.signInToSee")}</Notice>
+      </Screen>
+    );
   if (missing)
     return (
       <Screen>
-        <Notice tone="error">{t("bookings.notFound")}</Notice>
+        <Notice tone="error">{t(offline ? "common.networkError" : "bookings.notFound")}</Notice>
+        {offline && <Button label={t("common.retry")} onPress={() => void load()} />}
       </Screen>
     );
-  if (!booking) return <Loading label={t("pass.loading")} />;
+  if (!booking || booking.ref !== ref) return <Loading label={t("pass.loading")} />;
   const s = booking.slot;
   const confirmed = booking.status === "CONFIRMED";
 
-  return (
-    <Screen testID="booking-screen">
-      {isNew === "1" && confirmed && (
-        <StepBar current={3} labels={[t("book.step.people"), t("book.step.names"), t("book.step.pass")]} />
-      )}
-      {isNew === "1" && !notice && <Notice>{t("bookings.confirmedNotice")}</Notice>}
-      {notice && <Notice>{notice}</Notice>}
-      {offline && <Notice>{t("app.offlinePass")}</Notice>}
-      {error && <Notice tone="error">{error}</Notice>}
-      <Heading>{t("bookings.detailTitle", { ref: booking.ref })}</Heading>
-      <Hero
-        title={s.darshanType.name}
-        subtitle={`${s.temple.name} · ${t("book.when", {
-          date: formatDate(s.localDate, locale),
-          start: formatTime(s.localStart),
-          end: formatTime(s.localEnd === "24:00" ? "00:00" : s.localEnd),
-        })}`}
-      >
-        {confirmed && untilText(t, s.startsAt, Date.now()) && (
-          <Text style={{ color: c.text, fontWeight: "700", fontSize: 15 }}>
-            {t("bookings.startsIn", { time: untilText(t, s.startsAt, Date.now()) ?? "" })}
-          </Text>
-        )}
-      </Hero>
-      <View style={{ flexDirection: "row", gap: space.sm, flexWrap: "wrap" }}>
-        <Badge
-          label={t(`bookings.status.${booking.status}` as MessageKey)}
-          tone={confirmed ? "success" : "neutral"}
-        />
-        {s.temple.bookingMode === "DEMO" && <Badge label={t("search.demoBadge")} tone="warning" />}
-      </View>
-
-      {showDemoQueue(booking) && <DemoLine key={booking.ref} id={booking.ref} pax={booking.pax} />}
+  const day = dayPhase(booking, now);
+  const ticket = (
+    <>
       {confirmed && pass && (
-        <Card style={{ alignItems: "center" }}>
+        <Card style={{ alignItems: "center", gap: space.sm }}>
           <Heading level={2}>{t("pass.title")}</Heading>
+          {day && !offline && <Small>{t("dayMode.saved")}</Small>}
           {pass.demo && <Notice>{t("pass.demo")}</Notice>}
-          <QrCode value={pass.token} label={t("pass.qrLabel", { ref: booking.ref })} />
+          <QrCode
+            size={Math.max(120, Math.min(240, width - 80))}
+            value={pass.token}
+            label={t("pass.qrLabel", { ref: booking.ref })}
+          />
           <Body style={{ fontSize: 22, fontWeight: "700", letterSpacing: 2 }}>{booking.ref}</Body>
           <Small>
             {t("pass.validity", {
@@ -176,80 +194,130 @@ export default function BookingScreen() {
         </Card>
       )}
       {confirmed && !pass && <Notice>{t("pass.unavailable")}</Notice>}
-      {confirmed && (
-        <Button
-          kind="secondary"
-          label={t("bookings.directions")}
-          onPress={() =>
-            void Linking.openURL(
-              `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(s.temple.name)}`,
-            )
-          }
-        />
-      )}
-      {confirmed && (
-        <Button kind="secondary" label={t("bookings.share")} onPress={() => void share(booking)} />
-      )}
-
-      <Card>
-        <Small>{t("bookings.temple")}</Small>
-        <Body>{s.temple.name}</Body>
-        <Small>{t("bookings.when")}</Small>
-        <Body>
-          {s.darshanType.name} ·{" "}
-          {t("book.when", {
-            date: formatDate(s.localDate, locale),
-            start: formatTime(s.localStart),
-            end: formatTime(s.localEnd === "24:00" ? "00:00" : s.localEnd),
-          })}
-        </Body>
-        {booking.amountPaise > 0 && (
+    </>
+  );
+  return (
+    <Screen testID="booking-screen" refreshing={refreshing} onRefresh={() => void load()}>
+      <View style={{ gap: space.lg, width: "100%", maxWidth: 680, alignSelf: "center" }}>
+        {isNew === "1" && confirmed && (
+          <StepBar current={3} labels={[t("book.step.people"), t("book.step.names"), t("book.step.pass")]} />
+        )}
+        {isNew === "1" && confirmed && !notice && <Notice>{t("bookings.confirmedNotice")}</Notice>}
+        {notice && <Notice>{notice}</Notice>}
+        {offline && (
           <>
-            <Small>{t("bookings.amount")}</Small>
-            <Body>
-              {booking.status === "CONFIRMED"
-                ? t("bookings.paidTest", { amount: formatRupees(booking.amountPaise, locale) })
-                : t("bookings.refundPending", { amount: formatRupees(booking.amountPaise, locale) })}
-            </Body>
+            <Notice>{t(pass ? "app.offlinePass" : "dayMode.reconnect")}</Notice>
+            <Button kind="secondary" label={t("common.retry")} onPress={() => void load()} />
           </>
         )}
-        <Small>{t("bookings.attendees")}</Small>
-        {booking.attendees.map((a, i) => (
-          <Body key={i}>
-            {a.displayName} ({t(`book.age.${a.ageBand}` as MessageKey)})
-          </Body>
-        ))}
-      </Card>
-
-      {confirmed &&
-        (booking.cancellable ? (
-          <View style={{ gap: space.sm }}>
-            <Small>
-              {t("bookings.cancelBefore", { time: formatDateTime(booking.cancelBefore, locale) })}
-            </Small>
-            {!asking ? (
-              <Button
-                kind="danger"
-                label={t("bookings.cancel")}
-                disabled={offline}
-                onPress={() => setAsking(true)}
+        {error && <Notice tone="error">{error}</Notice>}
+        {day ? (
+          <DarshanDay key={booking.ref} booking={booking} now={now} online={fresh && !offline}>
+            {ticket}
+          </DarshanDay>
+        ) : (
+          <>
+            <Heading>{t("bookings.detailTitle", { ref: booking.ref })}</Heading>
+            <Hero
+              title={s.darshanType.name}
+              subtitle={`${s.temple.name} · ${t("book.when", {
+                date: formatDate(s.localDate, locale),
+                start: formatTime(s.localStart),
+                end: formatTime(s.localEnd === "24:00" ? "00:00" : s.localEnd),
+              })}`}
+            >
+              {confirmed && untilText(t, s.startsAt, now) && (
+                <Text style={{ color: c.text, fontWeight: "700", fontSize: 15 }}>
+                  {t("bookings.startsIn", { time: untilText(t, s.startsAt, now) ?? "" })}
+                </Text>
+              )}
+            </Hero>
+            <View style={{ flexDirection: "row", gap: space.sm, flexWrap: "wrap" }}>
+              <Badge
+                label={t(`bookings.status.${booking.status}` as MessageKey)}
+                tone={confirmed ? "success" : "neutral"}
               />
-            ) : (
-              <Card>
-                <Body>{t("bookings.cancelConfirm")}</Body>
+              {s.temple.bookingMode === "DEMO" && <Badge label={t("search.demoBadge")} tone="warning" />}
+            </View>
+
+            {ticket}
+            {confirmed && (
+              <Button
+                kind="secondary"
+                label={t("bookings.directions")}
+                onPress={() =>
+                  void Linking.openURL(
+                    `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(s.temple.name)}`,
+                  )
+                }
+              />
+            )}
+          </>
+        )}
+        {confirmed && (
+          <Button kind="secondary" label={t("bookings.share")} onPress={() => void share(booking)} />
+        )}
+
+        <Card>
+          <Small>{t("bookings.temple")}</Small>
+          <Body>{s.temple.name}</Body>
+          <Small>{t("bookings.when")}</Small>
+          <Body>
+            {s.darshanType.name} ·{" "}
+            {t("book.when", {
+              date: formatDate(s.localDate, locale),
+              start: formatTime(s.localStart),
+              end: formatTime(s.localEnd === "24:00" ? "00:00" : s.localEnd),
+            })}
+          </Body>
+          {booking.amountPaise > 0 && (
+            <>
+              <Small>{t("bookings.amount")}</Small>
+              <Body>
+                {booking.status === "CONFIRMED"
+                  ? t("bookings.paidTest", { amount: formatRupees(booking.amountPaise, locale) })
+                  : t("bookings.refundPending", { amount: formatRupees(booking.amountPaise, locale) })}
+              </Body>
+            </>
+          )}
+          <Small>{t("bookings.attendees")}</Small>
+          {booking.attendees.map((a, i) => (
+            <Body key={i}>
+              {a.displayName} ({t(`book.age.${a.ageBand}` as MessageKey)})
+            </Body>
+          ))}
+        </Card>
+
+        {confirmed &&
+          (booking.cancellable ? (
+            <View style={{ gap: space.sm }}>
+              <Small>
+                {t("bookings.cancelBefore", { time: formatDateTime(booking.cancelBefore, locale) })}
+              </Small>
+              {!asking ? (
                 <Button
                   kind="danger"
-                  label={t("bookings.cancelYes")}
-                  busy={busy}
-                  onPress={() => void cancel()}
+                  label={t("bookings.cancel")}
+                  disabled={offline || !fresh || refreshing || busy}
+                  onPress={() => setAsking(true)}
                 />
-                <Button kind="secondary" label={t("bookings.cancelNo")} onPress={() => setAsking(false)} />
-              </Card>
-            )}
-          </View>
-        ) : (
-          <Small>{t("bookings.cannotCancel")}</Small>
-        ))}
+              ) : (
+                <Card>
+                  <Body>{t("bookings.cancelConfirm")}</Body>
+                  <Button
+                    kind="danger"
+                    label={t("bookings.cancelYes")}
+                    busy={busy}
+                    onPress={() => void cancel()}
+                  />
+                  <Button kind="secondary" label={t("bookings.cancelNo")} onPress={() => setAsking(false)} />
+                </Card>
+              )}
+            </View>
+          ) : (
+            <Small>{t("bookings.cannotCancel")}</Small>
+          ))}
+      </View>
     </Screen>
   );
 }

@@ -123,12 +123,12 @@ export function CrowdStatusCard({ outlook: o, savedAt }: { outlook: CrowdOutlook
             borderColor: c.textMuted,
           }}
         />
-        <Text style={{ fontSize: 20, fontWeight: "700" }}>
+        <Text style={{ color: c.text, flexShrink: 1, fontSize: 20, fontWeight: "700" }}>
           {LEVEL_SHAPE[lvl]} {t(`outlook.level.${lvl}` as MessageKey)}
         </Text>
       </View>
       <Text
-        style={{ fontSize: 34, fontWeight: "800", marginTop: space.xs }}
+        style={{ color: c.text, fontSize: 34, fontWeight: "800", marginTop: space.xs }}
         accessibilityLabel={`${t("outlook.wait")}: ${o.now.wait ? waitText(t, o.now.wait) : t("outlook.waitUnknown")}`}
       >
         {o.now.wait ? waitText(t, o.now.wait) : t("outlook.waitUnknown")}
