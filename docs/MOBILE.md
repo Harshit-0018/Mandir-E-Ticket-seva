@@ -42,6 +42,15 @@ tokens and English/Hindi text as the website (ADR-005, ADR-036).
    the notification arrives in a few seconds.
 iPhone notifications need the paid Apple Developer account — waits for founder approval.
 
+## Darshan Day (ADR-069)
+
+For a confirmed visit today in India, open Home or My Bookings and choose the visit. Pass opens
+first. Open the ticket online before travelling and look for the saved confirmation. In airplane
+mode, reopen it from Bookings. Reconnect and retry to refresh the visit. Only eligible demo
+bookings offer the online Queue tab. The simulated token is separate from the entry pass.
+Visit guide shows sourced crowd information, published tips, rules and facilities when available.
+Check directions, Narad ji, the optional queue notification and large text on a physical phone.
+
 ## Run it on your phone (free, no store account)
 1. Install **Expo Go** from the Play Store / App Store.
 2. On a computer with this repository: `pnpm install`, then

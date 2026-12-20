@@ -1,3 +1,6 @@
+import { dayPhase } from "@/lib/darshan-day";
+import { useVisitTime } from "@/lib/use-visit-time";
+import { savedPasses } from "@/lib/passes";
 import type { Booking } from "@mds/contracts";
 import { LOCALE_NAMES, type Locale } from "@mds/i18n";
 import { Link, useFocusEffect } from "expo-router";
@@ -98,17 +101,21 @@ export function NextVisit({ revision }: { revision: number }) {
   const { session } = useSession();
   const { locale, t } = useI18n();
   const c = useColors();
+  const now = useVisitTime();
+  const [cached, setCached] = useState(false);
   const [visit, setVisit] = useState<Booking | null>(null);
   useFocusEffect(
     useCallback(() => {
       let active = true;
       let expiry: ReturnType<typeof setTimeout> | undefined;
       setVisit(null);
+      setCached(false);
       if (session.status !== "signed-in") return;
       async function load() {
         try {
           const { data } = await api.GET("/v1/me/bookings", { params: { query: { when: "upcoming" } } });
           if (!active) return;
+          setCached(false);
           const next = nextVisit(data?.items ?? [], Date.now());
           setVisit(next);
           if (next)
@@ -122,7 +129,18 @@ export function NextVisit({ revision }: { revision: number }) {
               Math.min(86400000, Math.max(1000, Date.parse(next.slot.endsAt) - Date.now())),
             );
         } catch {
-          if (active) setVisit(null);
+          const saved = await savedPasses().catch(() => []);
+          if (active) {
+            setCached(true);
+            setVisit(
+              nextVisit(
+                saved
+                  .filter((entry) => entry.pass && dayPhase(entry.booking, Date.now()))
+                  .map((entry) => entry.booking),
+                Date.now(),
+              ),
+            );
+          }
         }
       }
       void load();
@@ -132,7 +150,7 @@ export function NextVisit({ revision }: { revision: number }) {
       };
     }, [session, revision]),
   );
-  if (!visit || session.status !== "signed-in") return null;
+  if (!visit || Date.parse(visit.slot.endsAt) <= now || session.status !== "signed-in") return null;
   const s = visit.slot;
   const date = t("book.when", {
     date: formatDate(s.localDate, locale),
@@ -160,11 +178,12 @@ export function NextVisit({ revision }: { revision: number }) {
         <TicketIcon color={c.primary} size={27} />
         <View style={{ flex: 1, gap: 4 }}>
           <Text style={{ fontWeight: "600", fontSize: 13, color: c.primary }}>
-            {t("app.nextVisit")}
+            {dayPhase(visit, now) ? t("dayMode.title") : t("app.nextVisit")}
             {s.temple.bookingMode === "DEMO" ? " · " + t("search.demoBadge") : ""}
           </Text>
           <Heading level={3}>{s.temple.name}</Heading>
           <Small>{date}</Small>
+          {cached && <Small>{t("dayMode.saved")}</Small>}
         </View>
         <Text style={{ fontSize: 22, color: c.primary }}>›</Text>
       </Pressable>
