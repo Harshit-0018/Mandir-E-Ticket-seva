@@ -1005,7 +1005,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/v1/me/demo-queue/{id}": {
+    "/v1/me/demo-queue/{ref}": {
         parameters: {
             query?: never;
             header?: never;
@@ -6337,7 +6337,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                id: string;
+                ref: string;
             };
             cookie?: never;
         };
@@ -6354,6 +6354,12 @@ export interface operations {
                         /** Format: date-time */
                         asOf: string;
                         paused: boolean;
+                        line?: {
+                            number: number;
+                            pax: number;
+                            /** Format: date-time */
+                            joinedAt: string;
+                        }[];
                         waiting: number;
                         people: number;
                         served: number;
@@ -6389,7 +6395,7 @@ export interface operations {
                 "Idempotency-Key": string;
             };
             path: {
-                id: string;
+                ref: string;
             };
             cookie?: never;
         };
@@ -6398,7 +6404,6 @@ export interface operations {
                 "application/json": {
                     /** @enum {string} */
                     action: "join";
-                    pax: number;
                 } | {
                     /** @enum {string} */
                     action: "leave";
@@ -6443,6 +6448,12 @@ export interface operations {
                         /** Format: date-time */
                         asOf: string;
                         paused: boolean;
+                        line?: {
+                            number: number;
+                            pax: number;
+                            /** Format: date-time */
+                            joinedAt: string;
+                        }[];
                         waiting: number;
                         people: number;
                         served: number;

@@ -605,3 +605,12 @@ facilities and a separate status link on the web. No QR credential enters the ch
 
 Keep this simulation isolated from physical access. Any real rollout needs a new decision covering
 temple permission, safety, capacity, operations, consent and retention.
+
+## ADR-067 — Booking-only demo queue (supersedes visitor and staff access in ADR-066)
+
+The founder requires entry through My Bookings. Remove temple invitations and public queue panels.
+Use the authenticated owner's confirmed, unadmitted DEMO booking on the IST visit date until the
+open slot ends. The API derives the temple and party size. Lock and recheck eligibility before
+calls and scans. A completed booking cannot join twice. Legacy unlinked tokens stay out of the line.
+A separate permission-gated console page shows ordered token numbers, sizes and join times.
+Keep FIFO, alerts, the Narad ji help link, simulated check-in and real admission separate.

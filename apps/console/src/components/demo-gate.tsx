@@ -110,7 +110,7 @@ function Gate({ templeId }: { templeId: string }) {
   return (
     <section className="rounded-xl border border-border bg-surface p-5 shadow-sm">
       <p className="text-sm text-text-muted">{t("trip.queue.demo")}</p>
-      <h2 className="mb-4 text-xl font-semibold">{t("trip.queue.title")}</h2>
+      <h1 className="mb-4 text-xl font-semibold">{t("trip.queue.title")}</h1>
       {error && <p role="alert">{t("trip.queue.error")}</p>}
       {served && (
         <p role="status">
@@ -167,6 +167,33 @@ function Gate({ templeId }: { templeId: string }) {
               {board.next ? " · D-" + board.next : ""}
             </Button>
           )}
+          <div className="mt-6 mb-3 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
+            <h2 className="font-semibold">
+              {t("trip.queue.waiting")} · {board.people}
+            </h2>
+            <Button
+              disabled={busy}
+              onClick={() => {
+                setError(false);
+                void load();
+              }}
+            >
+              {t("ops.refresh")}
+            </Button>
+          </div>
+          <ol className="divide-y divide-border">
+            {board.line?.map((group) => (
+              <li key={group.number} className="flex flex-wrap items-center gap-4 py-4">
+                <strong className="text-lg">D-{group.number}</strong>
+                <span>
+                  {t("trip.queue.pax")} · {group.pax}
+                </span>
+                <time dateTime={group.joinedAt} className="ml-auto text-sm text-text-muted">
+                  {new Date(group.joinedAt).toLocaleTimeString("en-IN", { timeZone: "Asia/Kolkata" })} IST
+                </time>
+              </li>
+            ))}
+          </ol>
           <p className="mt-3 text-sm text-text-muted">
             {t("trip.queue.updated")} ·{" "}
             {new Date(board.asOf).toLocaleTimeString("en-IN", { timeZone: "Asia/Kolkata" })} IST

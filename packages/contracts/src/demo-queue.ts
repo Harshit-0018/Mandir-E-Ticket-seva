@@ -10,7 +10,7 @@ export const DemoQueueRecord = z.object({
   servedAt: stamp,
   leftAt: stamp,
 });
-export const QueueJoin = z.object({ action: z.literal("join"), pax: z.int().min(1).max(10) }).strict();
+export const QueueJoin = z.object({ action: z.literal("join") }).strict();
 export const QueueChange = z.discriminatedUnion("action", [
   QueueJoin,
   z.object({ action: z.literal("leave"), ticket: z.uuid() }).strict(),
@@ -26,6 +26,7 @@ export const DemoBoard = z.object({
   day: z.iso.date(),
   asOf: z.iso.datetime(),
   paused: z.boolean(),
+  line: z.array(z.object({ number: z.int(), pax: z.int(), joinedAt: z.iso.datetime() })).optional(),
   waiting: z.int(),
   people: z.int(),
   served: z.int(),

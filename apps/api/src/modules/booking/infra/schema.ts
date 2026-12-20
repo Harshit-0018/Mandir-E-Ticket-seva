@@ -232,6 +232,7 @@ export const savedAttendees = pgTable(
 export const demoQueue = pgTable(
   "demo_queue",
   {
+    bookingId: uuid("booking_id").references(() => bookings.id),
     id: uuid("id").defaultRandom().primaryKey(),
     templeId: uuid("temple_id")
       .notNull()
@@ -248,9 +249,9 @@ export const demoQueue = pgTable(
   (t) => [
     uniqueIndex("demo_queue_order").on(t.templeId, t.day, t.number),
     uniqueIndex("demo_queue_active")
-      .on(t.templeId, t.day, t.userId)
-      .where(sql`${t.servedAt} is null and ${t.leftAt} is null`),
-    check("demo_queue_group", sql`${t.pax} between 1 and 10 and ${t.number}>0`),
+      .on(t.bookingId)
+      .where(sql`${t.leftAt} is null`),
+    check("demo_queue_group", sql`${t.pax} between 1 and 20 and ${t.number}>0`),
     check(
       "demo_queue_transition",
       sql`(${t.calledAt} is null or ${t.calledAt}>=${t.joinedAt}) and (${t.servedAt} is null or (${t.leftAt} is null and ${t.calledAt} is not null and ${t.servedAt}>=${t.calledAt} and ${t.servedAt}<${t.calledAt}+interval '10 minutes'))`,

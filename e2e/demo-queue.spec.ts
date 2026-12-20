@@ -7,6 +7,7 @@ import {
   DATABASE_URL,
   expectAccessible,
   freshPage,
+  istDate,
   latestEmail,
   publishContent,
   signInViaUi,
@@ -32,7 +33,7 @@ test("Virtual queue: a family joins and a demo gate reads their QR once", async 
     env: { ...process.env, DATABASE_URL },
   });
 
-  // Published DEMO temple without booking inventory.
+  // Published DEMO temple with same-day booking inventory.
   const platform = await freshPage(browser);
   await platform.goto(`${CONSOLE}/admin/temples`);
   await signInViaUi(platform, platformEmail);
@@ -51,17 +52,73 @@ test("Virtual queue: a family joins and a demo gate reads their QR once", async 
   await signInViaUi(admin, adminEmail);
   await admin.getByRole("button", { name: "Go to workspace" }).click();
 
+  const h = { origin: CONSOLE };
+  const base = `${API}/v1/temples/${templeId}/darshan-types`;
+  const type = await (
+    await admin.request.post(base, {
+      headers: h,
+      data: {
+        code: "general",
+        nameEn: "General Darshan",
+        durationMinutes: 30,
+        maxGroupSize: 4,
+        bookingWindowDays: 7,
+        cancellationCutoffMinutes: 60,
+      },
+    })
+  ).json();
+  await admin.request.post(`${base}/${type.id}/templates`, {
+    headers: h,
+    data: {
+      weekdays: [0, 1, 2, 3, 4, 5, 6],
+      startTime: "00:00",
+      endTime: "23:30",
+      slotMinutes: 30,
+      capacity: 8,
+      validFrom: "2026-01-01",
+    },
+  });
+  await admin.request.post(`${base}/${type.id}/status`, { headers: h, data: { status: "ACTIVE" } });
+
   const page = await freshPage(browser);
   await page.goto(WEB + "/sign-in");
   await signInOnWebsite(page, uniq("familyqueue"));
   await expect(page).not.toHaveURL(/\/sign-in/);
   await page.goto(WEB + "/temples/" + slug + "#demo-queue");
+  await expect(page.locator("#demo-queue")).toHaveCount(0);
+  const today = istDate(0);
+  const avail = await (
+    await admin.request.get(
+      `${API}/v1/catalog/temples/${slug}/darshan-types/${type.id}/availability?date=${today}`,
+    )
+  ).json();
+  const slotId = avail.slots.at(-1)?.slotId;
+  test.skip(!slotId && new Date(Date.now() + 330 * 60000).getUTCHours() === 23, "No remaining same-day slot");
+  expect(slotId).toBeTruthy();
+  const w = { origin: WEB };
+  const hold = await (
+    await page.request.post(`${API}/v1/holds`, {
+      headers: { ...w, "Idempotency-Key": randomUUID() },
+      data: { slotId, pax: 1 },
+    })
+  ).json();
+  const booked = await (
+    await page.request.post(`${API}/v1/bookings`, {
+      headers: { ...w, "Idempotency-Key": randomUUID() },
+      data: { holdId: hold.id, attendees: [{ displayName: "Owner", ageBand: "ADULT" }] },
+    })
+  ).json();
+  expect(booked.ref).toMatch(/^[0-9A-Z]{10}$/);
+
+  await page.goto(WEB + "/bookings");
+  await page.getByRole("link", { name: "Virtual darshan queue" }).click();
+  await expect(page).toHaveURL(new RegExp(booked.ref + "#demo-queue"));
   const queue = page.locator("#demo-queue");
-  await queue.getByRole("combobox").selectOption("4");
+  await expect(queue.getByRole("combobox")).toHaveCount(0);
   await queue.getByRole("button", { name: "Join demo queue" }).click();
   await expect(queue.getByText("D-1", { exact: true })).toBeVisible();
   await expectAccessible(page);
-  await admin.goto(CONSOLE + "/temples/" + templeId + "/scan");
+  await admin.goto(CONSOLE + "/temples/" + templeId + "/queue");
   await admin.getByRole("button", { name: /Call next group/ }).click();
   const token = queue.getByRole("img", { name: "Scan demo token" });
   await expect(token).toBeVisible({ timeout: 25000 });

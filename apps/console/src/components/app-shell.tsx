@@ -159,6 +159,11 @@ export function AppShell({ children }: { children: ReactNode }) {
           {t("nav.operations")}
         </NavLink>
       )}
+      {current.bookingMode === "DEMO" && can("checkin.perform") && (
+        <NavLink href={`${base}/queue`} icon="today">
+          {t("trip.queue.title")}
+        </NavLink>
+      )}
       {can("checkin.perform") && (
         <NavLink href={`${base}/scan`} icon="scan">
           {t("nav.scan")}

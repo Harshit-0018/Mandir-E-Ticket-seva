@@ -295,7 +295,7 @@ describe("tenancy", () => {
         "/me/crowd-watches",
         "/me/crowd-watches/:slug",
         // Only the signed-in visitor's token (demo-queue.int-test.ts, ADR-066).
-        "/me/demo-queue/:id",
+        "/me/demo-queue/:ref",
       ]);
       const unguarded: string[] = [];
 

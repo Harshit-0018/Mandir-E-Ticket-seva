@@ -1,5 +1,4 @@
 "use client";
-import { DemoGate } from "@/components/demo-gate";
 
 import type { GateOptions, OfflinePack, ScanOutcome, ScanResult } from "@mds/contracts";
 import type { MessageKey } from "@mds/i18n";
@@ -588,7 +587,6 @@ function Scanner() {
         }
       />
 
-      <DemoGate templeId={templeId} />
       {gates.length > 0 && (
         <div className="max-w-xs">
           <SelectField

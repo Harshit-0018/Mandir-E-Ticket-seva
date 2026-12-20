@@ -1,4 +1,5 @@
 "use client";
+import { showDemoQueue } from "@mds/contracts";
 
 import type { Booking } from "@mds/contracts";
 import { Alert, Badge } from "@mds/ui-web";
@@ -119,6 +120,14 @@ function MyBookings() {
                   {peopleLabel(t, b.pax)} · {t("bookings.ref")}: <span className="font-mono">{b.ref}</span>
                 </p>
               </div>
+              {showDemoQueue(b, now) && (
+                <Link
+                  className="relative z-10 inline-flex min-h-12 items-center self-start rounded-lg bg-primary px-4 font-semibold text-on-primary sm:self-center"
+                  href={lp(`/bookings/${b.ref}#demo-queue`)}
+                >
+                  {t("trip.queue.title")}
+                </Link>
+              )}
               <span
                 aria-hidden="true"
                 className="hidden items-center self-center rounded-md border border-border px-4 py-2 font-semibold text-primary transition-colors group-hover:border-primary sm:flex"

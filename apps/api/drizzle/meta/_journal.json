@@ -162,6 +162,20 @@
       "when": 1797745196635,
       "tag": "0022_demo_queue",
       "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1797747619500,
+      "tag": "0023_queue_booking",
+      "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1797747653953,
+      "tag": "0024_booking_index",
+      "breakpoints": true
     }
   ]
 }

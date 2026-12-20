@@ -1,4 +1,6 @@
 "use client";
+import { showDemoQueue } from "@mds/contracts";
+import { DemoLine } from "@/components/demo-line";
 
 import type { Booking, BookingPayment } from "@mds/contracts";
 import { formatRupees, type MessageKey } from "@mds/i18n";
@@ -97,6 +99,7 @@ function BookingDetail() {
       {notice && <Alert tone="success">{notice}</Alert>}
       {b.slot.temple.bookingMode === "DEMO" && <Alert tone="info">{t("book.demoNotice")}</Alert>}
 
+      {showDemoQueue(b) && <DemoLine key={b.ref} id={b.ref} pax={b.pax} slug={b.slot.temple.slug} />}
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-start">
         <section
           aria-labelledby="booking-heading"

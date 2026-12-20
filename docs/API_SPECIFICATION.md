@@ -177,9 +177,9 @@
 - **R4:** payments (`/payments`, webhook `/webhooks/razorpay`), refunds.
 - **R5:** partner API (read-only catalogue/crowd under licence), assistant endpoints.
 
-## Demo virtual queue (ADR-066)
+## Demo virtual queue (ADR-067)
 
-- GET and POST `/v1/me/demo-queue/{id}` read the signed-in visitor's queue or join and leave it.
-- GET and POST `/v1/temples/{templeId}/demo-queue` require `checkin.perform`. Staff call the expected day and number or present a scanned ticket. The board omits private tickets.
+- GET and POST `/v1/me/demo-queue/{ref}` require the caller's confirmed, unused demo booking for today in IST with an open, unexpired slot. Join accepts only the action. Leave requires the private ticket. The server derives temple and group size.
+- GET and POST `/v1/temples/{templeId}/demo-queue` require `checkin.perform`. Staff call the expected day and number or present a scanned ticket. The staff board includes the waiting order, group sizes and join times without private tickets.
 - POST requires `Idempotency-Key`. Refresh after a conflict. GET is private and uncached.
 - Estimates and counts describe the simulated queue only. No booking or check-in records are created.

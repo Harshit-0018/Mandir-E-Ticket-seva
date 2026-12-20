@@ -8,7 +8,7 @@ import { api, useSession } from "@/lib/session";
 import { useI18n } from "@/lib/i18n";
 import { useColors } from "@/lib/theme";
 import type { DemoBoard, QueueChange } from "@mds/contracts";
-export function DemoLine({ id }: { id: string }) {
+export function DemoLine({ id, pax }: { id: string; pax: number }) {
   const { t } = useI18n(),
     { session } = useSession(),
     c = useColors();
@@ -16,12 +16,11 @@ export function DemoLine({ id }: { id: string }) {
   const [board, setBoard] = useState<DemoBoard | null>(null);
   const [error, setError] = useState(false),
     [busy, setBusy] = useState(false);
-  const [pax, setPax] = useState(1);
   const generation = useRef(0);
   const load = useCallback(async () => {
     const seq = ++generation.current;
     try {
-      const { data } = await api.GET("/v1/me/demo-queue/{id}", { params: { path: { id } } });
+      const { data } = await api.GET("/v1/me/demo-queue/{ref}", { params: { path: { ref: id } } });
       if (seq !== generation.current) return;
       if (!data) throw Error();
       setBoard(data);
@@ -47,9 +46,9 @@ export function DemoLine({ id }: { id: string }) {
     setBusy(true);
     setError(false);
     try {
-      const { data } = await api.POST("/v1/me/demo-queue/{id}", {
+      const { data } = await api.POST("/v1/me/demo-queue/{ref}", {
         params: {
-          path: { id },
+          path: { ref: id },
           header: {
             "Idempotency-Key":
               globalThis.crypto?.randomUUID?.() ??
@@ -169,24 +168,13 @@ export function DemoLine({ id }: { id: string }) {
                     ? t("trip.queue.expired")
                     : t("trip.queue.waiting") + " · " + board.people}
               </Small>
-              <View
-                style={{
-                  flexDirection: "row",
-                  alignItems: "center",
-                  justifyContent: "space-between",
-                  gap: 10,
-                }}
-              >
-                <Button label="−" disabled={pax === 1} onPress={() => setPax(pax - 1)} />
-                <Small>
-                  {t("trip.queue.pax")} · {pax}
-                </Small>
-                <Button label="+" disabled={pax === 10} onPress={() => setPax(pax + 1)} />
-              </View>
+              <Small>
+                {t("trip.queue.pax")} · {pax}
+              </Small>
               <Button
-                disabled={busy || board.paused}
+                disabled={busy || board.paused || mine?.state === "SERVED"}
                 label={t("trip.queue.join")}
-                onPress={() => void change({ action: "join", pax })}
+                onPress={() => void change({ action: "join" })}
               />
             </>
           )}

@@ -21,28 +21,24 @@ function Code({ value, label }: { value: string; label: string }) {
     />
   );
 }
-export function DemoLine({ id, slug, compact = false }: { id: string; slug: string; compact?: boolean }) {
+export function DemoLine({ id, slug, pax }: { id: string; slug: string; pax: number }) {
   const account = useAccount(),
     lp = useLocalePath(),
     t = useT();
   const enabled = account.status === "signed-in";
-  const href = lp("/temples/" + slug) + "#demo-queue";
-  const [invite, setInvite] = useState("");
   const [notify, setNotify] = useState(false);
   const [supported, setSupported] = useState(false);
   useEffect(() => {
-    setInvite(location.origin + href);
     setSupported("Notification" in window && Notification.permission !== "denied");
-  }, [href]);
+  }, []);
   const [board, setBoard] = useState<DemoBoard | null>(null);
   const [error, setError] = useState(false),
     [busy, setBusy] = useState(false);
-  const [pax, setPax] = useState(1);
   const generation = useRef(0);
   const load = useCallback(async () => {
     const seq = ++generation.current;
     try {
-      const { data } = await api.GET("/v1/me/demo-queue/{id}", { params: { path: { id } } });
+      const { data } = await api.GET("/v1/me/demo-queue/{ref}", { params: { path: { ref: id } } });
       if (seq !== generation.current) return;
       if (!data) throw Error();
       setBoard(data);
@@ -68,8 +64,8 @@ export function DemoLine({ id, slug, compact = false }: { id: string; slug: stri
     setBusy(true);
     setError(false);
     try {
-      const { data } = await api.POST("/v1/me/demo-queue/{id}", {
-        params: { path: { id }, header: { "Idempotency-Key": crypto.randomUUID() } },
+      const { data } = await api.POST("/v1/me/demo-queue/{ref}", {
+        params: { path: { ref: id }, header: { "Idempotency-Key": crypto.randomUUID() } },
         body,
       });
       await load();
@@ -111,12 +107,6 @@ export function DemoLine({ id, slug, compact = false }: { id: string; slug: stri
       setNotify(false);
     }
   }, [notify, alert, mine, live, t]);
-  if (compact)
-    return enabled && live ? (
-      <Link className="block bg-accent-soft px-4 py-3 text-center font-semibold text-primary" href={href}>
-        {t("trip.queue.title")} · D-{mine.number} · {alert ?? t("trip.queue.ahead") + " " + mine.ahead}
-      </Link>
-    ) : null;
   return (
     <section
       id="demo-queue"
@@ -130,25 +120,10 @@ export function DemoLine({ id, slug, compact = false }: { id: string; slug: stri
             {t("trip.queue.title")}
           </h2>
         </div>
-        <details>
-          <summary className="min-h-12 cursor-pointer py-3 text-sm font-semibold text-primary">
-            {t("trip.queue.invite")}
-          </summary>
-          {invite && <Code value={invite} label={t("trip.queue.invite")} />}
-        </details>
       </div>
       <p className="my-3 text-sm text-text-muted">{t("trip.queue.intro")}</p>
       {error && <p role="alert">{t("trip.queue.error")}</p>}
-      {!enabled ? (
-        account.status === "signed-out" ? (
-          <Link
-            className="inline-flex min-h-12 items-center rounded-lg bg-primary px-5 font-semibold text-on-primary"
-            href={lp("/sign-in") + "?returnTo=" + encodeURIComponent(href)}
-          >
-            {t("trip.queue.login")}
-          </Link>
-        ) : null
-      ) : !board ? (
+      {!board ? (
         error ? (
           <Button onClick={() => void load()}>{t("common.retry")}</Button>
         ) : (
@@ -210,19 +185,13 @@ export function DemoLine({ id, slug, compact = false }: { id: string; slug: stri
                     : t("trip.queue.waiting") + " · " + board.people}
               </p>
               <div className="flex flex-wrap items-center gap-3">
-                <label className="flex items-center gap-2">
-                  {t("trip.queue.pax")}
-                  <select
-                    className="min-h-12 rounded-md border border-border bg-surface px-4"
-                    value={pax}
-                    onChange={(e) => setPax(Number(e.target.value))}
-                  >
-                    {Array.from({ length: 10 }, (_, i) => (
-                      <option key={i}>{i + 1}</option>
-                    ))}
-                  </select>
-                </label>
-                <Button disabled={busy || board.paused} onClick={() => void change({ action: "join", pax })}>
+                <span>
+                  {t("trip.queue.pax")} · {pax}
+                </span>
+                <Button
+                  disabled={busy || board.paused || mine?.state === "SERVED"}
+                  onClick={() => void change({ action: "join" })}
+                >
                   {t("trip.queue.join")}
                 </Button>
               </div>

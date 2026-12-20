@@ -101,6 +101,17 @@ export const Booking = z.object({
 });
 export type Booking = z.infer<typeof Booking>;
 
+// Display hint only. The API rechecks the booking and slot at every operation.
+export function showDemoQueue(b: Booking, now = Date.now()) {
+  return (
+    b.status === "CONFIRMED" &&
+    b.admitted === 0 &&
+    b.slot.temple.bookingMode === "DEMO" &&
+    Date.parse(b.slot.endsAt) > now &&
+    b.slot.localDate === new Date(now + 330 * 60000).toISOString().slice(0, 10)
+  );
+}
+
 export const BookingList = z.object({ items: z.array(Booking) });
 export type BookingList = z.infer<typeof BookingList>;
 
