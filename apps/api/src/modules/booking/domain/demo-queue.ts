@@ -1,6 +1,7 @@
 import type { DemoBoard } from "@mds/contracts";
 interface Row {
   id: string;
+  slotEnd?: Date;
   bookingId?: string | null;
   userId: string | null;
   day: string;
@@ -13,7 +14,13 @@ interface Row {
 }
 export const deadline = (r: Row) =>
   r.calledAt
-    ? new Date(Math.min(r.calledAt.getTime() + 600000, Date.parse(r.day + "T23:59:59.999+05:30")))
+    ? new Date(
+        Math.min(
+          r.slotEnd?.getTime() ?? Infinity,
+          r.calledAt.getTime() + 600000,
+          Date.parse(r.day + "T23:59:59.999+05:30"),
+        ),
+      )
     : null;
 export function status(r: Row, now: Date) {
   if (r.servedAt) return "SERVED";

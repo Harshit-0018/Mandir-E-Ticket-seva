@@ -61,7 +61,7 @@ export class DemoQueueService {
   }
   private rows(db: Database | Tx, id: string, day: string, now: Date, lock = false) {
     const query = db
-      .select(getTableColumns(q))
+      .select({ ...getTableColumns(q), slotEnd: slots.endsAt })
       .from(q)
       .innerJoin(b, eq(b.id, q.bookingId))
       .innerJoin(slots, eq(slots.id, b.slotId))
@@ -125,17 +125,15 @@ export class DemoQueueService {
             .where(and(eq(q.templeId, id), eq(q.day, day)));
           number = Number(last?.n ?? 0) + 1;
           if (number > 1000) conflict();
-          await tx
-            .insert(q)
-            .values({
-              day,
-              templeId: id,
-              userId: p.userId,
-              number,
-              joinedAt: now,
-              pax: ticket.pax,
-              bookingId: ticket.id,
-            });
+          await tx.insert(q).values({
+            day,
+            templeId: id,
+            userId: p.userId,
+            number,
+            joinedAt: now,
+            pax: ticket.pax,
+            bookingId: ticket.id,
+          });
         } else {
           const row =
             body.action === "call"

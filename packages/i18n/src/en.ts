@@ -1492,7 +1492,7 @@ export const en = {
   "trip.queue.title": "Virtual darshan queue",
   "trip.queue.demo": "Demo only · No temple entry",
   "trip.queue.intro":
-    "One free token for your group. Keep this screen open for your turn. Resets at midnight IST.",
+    "One token covers everyone on this booking. Keep this screen open for your turn. Access ends when your slot ends.",
   "trip.queue.join": "Join demo queue",
   "trip.queue.login": "Sign in to join",
   "trip.queue.leave": "Leave queue",
