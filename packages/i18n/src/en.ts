@@ -696,6 +696,7 @@ export const en = {
   "app.welcomeSlogan": "Har Har Mahadev",
   "app.welcomeThanks": "Thank you for choosing Mandir Darshan Seva. May your darshan be peaceful.",
   "app.welcomeContinue": "Continue",
+  "app.nextVisit": "Your next visit",
   "app.homeTitle": "Find your temple",
   "app.homeSubtitle": "Darshan timings, crowd guidance and booking in one place.",
   "app.photoShort": "Photo: {author}, {licence}",

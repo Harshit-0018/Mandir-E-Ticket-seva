@@ -614,3 +614,14 @@ open slot ends. The API derives the temple and party size. Lock and recheck elig
 calls and scans. A completed booking cannot join twice. Legacy unlinked tokens stay out of the line.
 A separate permission-gated console page shows ordered token numbers, sizes and join times.
 Keep FIFO, alerts, the Narad ji help link, simulated check-in and real admission separate.
+
+## ADR-068 — Mobile Home and visit discovery
+
+Use original bundled SVG artwork for the mobile header so discovery remains usable without a hero
+download. Keep catalogue photos and their provenance rules intact. Use existing Heritage tokens,
+Expo routing, language preferences and push language sync. No new provider or paid dependency.
+
+Home links to the earliest confirmed, unexpired booking with remaining admissions. Refresh on
+focus, pull-to-refresh and slot expiry. Do not copy the pass or expose queue controls here.
+The existing booking detail remains responsible for eligibility and offline ticket handling.
+Render six results at a time to limit initial crowd requests. Ignore out-of-order search responses.

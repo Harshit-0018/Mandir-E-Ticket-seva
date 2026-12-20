@@ -345,6 +345,7 @@ export const te: Partial<Record<MessageKey, string>> = {
   "app.welcomeSlogan": "హర హర మహాదేవ",
   "app.welcomeThanks": "Mandir Darshan Sevaను ఎంచుకున్నందుకు ధన్యవాదాలు. మీ దర్శనం ప్రశాంతంగా సాగాలి.",
   "app.welcomeContinue": "కొనసాగించండి",
+  "app.nextVisit": "మీ తదుపరి దర్శనం",
   "app.homeTitle": "మీ ఆలయాన్ని కనుగొనండి",
   "app.homeSubtitle": "దర్శన సమయాలు, రద్దీ సూచనలు, బుకింగ్ — అన్నీ ఒకే చోట.",
   "app.photoShort": "ఫోటో: {author}, {licence}",

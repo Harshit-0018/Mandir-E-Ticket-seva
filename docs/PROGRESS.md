@@ -1,8 +1,9 @@
 # Progress Log
 
-**Last updated:** 2026-12-19
+**Last updated:** 2026-12-20
 
 ## Current state
+- **Mobile Phase 1 (ADR-068)** [Screen audit](MOBILE_SCREEN_AUDIT.md) covers 13 Expo screens and two callback routes. Home adds a local riverfront illustration, language switcher, upcoming booking shortcut and six-result batches. Local Playwright verified late search responses and bounded crowd requests. Next, validate keyboard, large text and offline pass access on Android and iOS before Darshan Day Mode.
 - **Booking-only queue (ADR-067)** My Bookings opens the queue for confirmed same-day demo tickets until slot end. Staff use Virtual darshan queue to review, refresh, call and scan. Next, validate a two-device booking and cancellation with demo staff.
 - **Previous virtual queue demo (ADR-066)** Superseded by ADR-067. No real temple activation.
 - **CI checkpoint** PR #97 merged in 3m16s, with all seven groups and required checks passing on main.

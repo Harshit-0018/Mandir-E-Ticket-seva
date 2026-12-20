@@ -415,6 +415,7 @@ export const hi: Partial<Record<MessageKey, string>> = {
   "app.welcomeSlogan": "हर हर महादेव",
   "app.welcomeThanks": "मंदिर दर्शन सेवा चुनने के लिए धन्यवाद। आपके दर्शन शांतिपूर्ण हों।",
   "app.welcomeContinue": "आगे बढ़ें",
+  "app.nextVisit": "आपके अगले दर्शन",
   "app.homeTitle": "अपना मंदिर खोजें",
   "app.homeSubtitle": "दर्शन का समय, भीड़ की जानकारी और बुकिंग, सब एक जगह।",
   "app.photoShort": "फ़ोटो: {author}, {licence}",

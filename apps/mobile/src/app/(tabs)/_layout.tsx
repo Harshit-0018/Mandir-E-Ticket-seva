@@ -6,7 +6,7 @@ import { useColors, withFont } from "@/lib/theme";
 
 export default function TabsLayout() {
   const c = useColors();
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   return (
     <Tabs
       screenOptions={{
@@ -28,6 +28,7 @@ export default function TabsLayout() {
         name="index"
         options={{
           title: t("web.navTemples"),
+          tabBarLabel: t(locale === "ta" ? "app.temple" : "web.navTemples"),
           headerShown: false,
           tabBarIcon: ({ color }) => <TempleIcon color={color} />,
         }}
