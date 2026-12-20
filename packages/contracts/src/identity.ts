@@ -1,3 +1,4 @@
+import { DemoQueueRecord } from "./demo-queue.js";
 import { z } from "zod";
 import { BookingMode, PlatformRole, SupportedLocale, TempleRole } from "./domain-enums.js";
 
@@ -83,6 +84,7 @@ export const AccountExport = z.object({
   memberships: z.array(MembershipSummary),
   platformRoles: z.array(PlatformRole),
   bookings: z.array(ExportedBooking),
+  demoQueue: z.array(DemoQueueRecord),
   waitlist: z.array(ExportedWaitlistEntry),
   /** Family members saved for quick booking. */
   savedAttendees: z.array(

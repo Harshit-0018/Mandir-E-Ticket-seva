@@ -1,3 +1,4 @@
+import { DemoLine } from "@/components/demo-line";
 import type { Metadata } from "next";
 import { headers } from "next/headers";
 import Image from "next/image";
@@ -205,6 +206,7 @@ export default async function TemplePage({ params, searchParams }: Props) {
         )}
 
         {isDemo && <Alert tone="info">{t("temple.demoBanner")}</Alert>}
+        {isDemo && <DemoLine key={temple.id} id={temple.id} slug={temple.slug} />}
         {contentLang && <p className="text-sm text-text-muted">{t("web.contentLanguageNote")}</p>}
         {machine && (
           <p className="text-sm text-text-muted" data-testid="machine-translation-note">

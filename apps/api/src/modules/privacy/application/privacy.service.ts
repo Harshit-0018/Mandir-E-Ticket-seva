@@ -12,7 +12,12 @@ import type { Principal } from "../../../common/auth/principal.js";
 import { Clock } from "../../../common/clock.js";
 import { DRIZZLE, type Database } from "../../../infra/database/database.module.js";
 import { AuditService } from "../../audit/index.js";
-import { BookingService, SavedAttendeesService, WaitlistService } from "../../booking/index.js";
+import {
+  DemoQueueService,
+  BookingService,
+  SavedAttendeesService,
+  WaitlistService,
+} from "../../booking/index.js";
 import { CrowdWatchService } from "../../crowd/index.js";
 import { UserLifecycleService } from "../../identity/index.js";
 import { PushService } from "../../notifications/index.js";
@@ -32,6 +37,7 @@ export class PrivacyService {
     @Inject(Clock) private readonly clock: Clock,
     @Inject(AuditService) private readonly audit: AuditService,
     @Inject(BookingService) private readonly bookings: BookingService,
+    @Inject(DemoQueueService) private readonly demo: DemoQueueService,
     @Inject(WaitlistService) private readonly waitlist: WaitlistService,
     @Inject(UserLifecycleService) private readonly users: UserLifecycleService,
     @Inject(PushService) private readonly push: PushService,
@@ -44,6 +50,7 @@ export class PrivacyService {
     const [
       profile,
       bookings,
+      demoQueue,
       waitlist,
       rows,
       notificationDevices,
@@ -53,6 +60,7 @@ export class PrivacyService {
     ] = await Promise.all([
       this.users.profile(p.userId),
       this.bookings.exportForUser(p.userId),
+      this.demo.exportForUser(p.userId),
       this.waitlist.exportForUser(p.userId),
       this.db
         .select({
@@ -88,6 +96,7 @@ export class PrivacyService {
       ),
       platformRoles: p.platformRoles.map((r) => PlatformRole.parse(r)),
       bookings,
+      demoQueue,
       waitlist,
       savedAttendees,
       notificationDevices,
@@ -102,6 +111,7 @@ export class PrivacyService {
       const { email } = await this.users.lockForDeletion(tx, p.userId);
       // Cancellation audit rows name the account by id only (empty email is stored as null); the email is about to disappear.
       const actor = { userId: p.userId, email: "", name: "" };
+      await this.demo.remove(tx, p.userId);
       const leftWaitlist = await this.waitlist.closeForDeletedUser(tx, p.userId);
       const closed = await this.bookings.closeForDeletedUser(tx, actor);
       await this.push.removeAllForUser(tx, p.userId);

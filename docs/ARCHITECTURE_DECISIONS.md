@@ -588,3 +588,20 @@ The first group previously combined all six desktop festival and assistant tests
 the booking, gate and crowd journeys. Seven groups split these six cases evenly between
 the first two runners and cap each group at 11 cases for the current 74-test suite.
 The required status and the fail-closed matrix check are unchanged.
+
+## ADR-066 — Smart Virtual Darshan Queue for demonstrations (2026-12-19, ACCEPTED)
+
+Operate only at active DEMO temples. A public QR opens the temple panel. A signed-in visitor joins
+for one group of 1–10. A random private token is valid only online for the called group for ten
+minutes or until the end of the IST day. Calling follows join order. Never issue a booking, use a
+real gate pass, change inventory, or offer paid priority. A temple-wide pause or emergency blocks
+joining, calling and scanning. Visitors can still leave. The demo caps new groups at 1,000 per day.
+
+The console refreshes every eight seconds. Visitor screens refresh every twelve seconds. Estimate
+minutes from people ahead and demo throughput over the previous fifteen minutes. Show no estimate
+without evidence. Suggest returning five minutes early. Device notifications require opt-in and
+an open screen. No external push, SMS, email or AI inference is required. Narad ji opens with temple
+facilities and a separate status link on the web. No QR credential enters the chat.
+
+Keep this simulation isolated from physical access. Any real rollout needs a new decision covering
+temple permission, safety, capacity, operations, consent and retention.

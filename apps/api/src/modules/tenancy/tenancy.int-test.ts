@@ -294,6 +294,8 @@ describe("tenancy", () => {
         // "Notify me when crowd is low": the signed-in person's own requests (crowd.int-test.ts, ADR-054).
         "/me/crowd-watches",
         "/me/crowd-watches/:slug",
+        // Only the signed-in visitor's token (demo-queue.int-test.ts, ADR-066).
+        "/me/demo-queue/:id",
       ]);
       const unguarded: string[] = [];
 

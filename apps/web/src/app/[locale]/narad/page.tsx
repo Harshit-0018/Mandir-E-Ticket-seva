@@ -1,3 +1,4 @@
+import { DemoLine } from "@/components/demo-line";
 import { NaradTrip } from "@mds/contracts";
 import type { Metadata } from "next";
 import { NaradChat } from "@/components/narad-chat";
@@ -49,5 +50,12 @@ export default async function NaradPage({ searchParams }: { searchParams: SP }) 
   const trip = parsed.success && parsed.data.temples.length ? parsed.data : undefined;
   const question = trip ? t("trip.submit") : one(sp.q)?.slice(0, 500);
 
-  return <NaradChat initialTrip={trip} temple={temple} initialQuestion={question} />;
+  return (
+    <>
+      {profile?.bookingMode === "DEMO" && (
+        <DemoLine key={profile.id} id={profile.id} slug={profile.slug} compact />
+      )}
+      <NaradChat initialTrip={trip} temple={temple} initialQuestion={question} />
+    </>
+  );
 }

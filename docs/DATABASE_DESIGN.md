@@ -198,3 +198,12 @@ M7: migration `0008_account_deletion` adds `users.deleted_at` and its CHECK. Rep
 
 ## 6. To finalise in Stage 6
 Exact columns/types, index list with query justifications, partition maintenance job, RLS policies draft, Drizzle schema files, migration naming, seed scripts, ER diagram export (dbdiagram/DBML).
+
+## Demo queue (0022, ADR-066)
+
+`demo_queue` stores a private UUID, temple, visitor, IST day, sequence, group size and transition
+timestamps. Unique daily positions and a partial index prevent duplicate active families. Advisory
+transaction locks serialise temple operations. Row locks protect against concurrent account removal.
+A trigger rejects joining or serving outside active demo temples. Forced RLS uses tenant_scope.
+Account export includes queue activity without the bearer token. Account deletion detaches the user
+and closes pending entries while preserving anonymous daily counts.

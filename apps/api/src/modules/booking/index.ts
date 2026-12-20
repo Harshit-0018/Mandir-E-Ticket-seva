@@ -1,3 +1,6 @@
+import { DemoQueueService } from "./application/demo-queue.service.js";
+import { DemoQueueController } from "./http/demo-queue.controller.js";
+export { DemoQueueService };
 import { Module } from "@nestjs/common";
 import { OperationsModule } from "../operations/index.js";
 import { PassesModule } from "../passes/index.js";
@@ -27,8 +30,15 @@ export { SavedAttendeesService } from "./application/saved-attendees.service.js"
 
 @Module({
   imports: [PassesModule, OperationsModule],
-  controllers: [BookingController, TempleBookingsController, WaitlistController, SavedAttendeesController],
+  controllers: [
+    DemoQueueController,
+    BookingController,
+    TempleBookingsController,
+    WaitlistController,
+    SavedAttendeesController,
+  ],
   providers: [
+    DemoQueueService,
     BookingService,
     IdempotencyService,
     HoldSweeper,
@@ -39,6 +49,13 @@ export { SavedAttendeesService } from "./application/saved-attendees.service.js"
     SavedAttendeesService,
     WaitlistEmailHandler,
   ],
-  exports: [BookingService, HoldSweeper, IdempotencyService, WaitlistService, SavedAttendeesService],
+  exports: [
+    DemoQueueService,
+    BookingService,
+    HoldSweeper,
+    IdempotencyService,
+    WaitlistService,
+    SavedAttendeesService,
+  ],
 })
 export class BookingModule {}
