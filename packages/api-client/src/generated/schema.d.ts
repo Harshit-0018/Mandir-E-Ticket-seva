@@ -1005,6 +1005,42 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/me/demo-queue/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Today's demo queue and your own token */
+        get: operations["DemoQueueController_mine"];
+        put?: never;
+        /** Join or leave the simulated family queue */
+        post: operations["DemoQueueController_change"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/temples/{templeId}/demo-queue": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Demo gate board without private tokens */
+        get: operations["DemoQueueController_gate"];
+        put?: never;
+        /** Call the next group or simulate a single QR redemption */
+        post: operations["DemoQueueController_run"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/holds": {
         parameters: {
             query?: never;
@@ -6296,6 +6332,200 @@ export interface operations {
             };
         };
     };
+    DemoQueueController_mine: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: date */
+                        day: string;
+                        /** Format: date-time */
+                        asOf: string;
+                        paused: boolean;
+                        waiting: number;
+                        people: number;
+                        served: number;
+                        groupsServed: number;
+                        missed: number;
+                        meanWait: number | null;
+                        next: number | null;
+                        called: number | null;
+                        calledPax: number | null;
+                        /** Format: date-time */
+                        deadline: string | null;
+                        mine: {
+                            /** Format: uuid */
+                            ticket: string;
+                            number: number;
+                            pax: number;
+                            /** @enum {string} */
+                            state: "WAITING" | "CALLED" | "SERVED" | "EXPIRED";
+                            ahead: number;
+                            minutes: number | null;
+                            /** Format: date-time */
+                            deadline: string | null;
+                        } | null;
+                    };
+                };
+            };
+        };
+    };
+    DemoQueueController_change: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    action: "join";
+                    pax: number;
+                } | {
+                    /** @enum {string} */
+                    action: "leave";
+                    /** Format: uuid */
+                    ticket: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {boolean} */
+                        ok: true;
+                    };
+                };
+            };
+        };
+    };
+    DemoQueueController_gate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                templeId: unknown;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: date */
+                        day: string;
+                        /** Format: date-time */
+                        asOf: string;
+                        paused: boolean;
+                        waiting: number;
+                        people: number;
+                        served: number;
+                        groupsServed: number;
+                        missed: number;
+                        meanWait: number | null;
+                        next: number | null;
+                        called: number | null;
+                        calledPax: number | null;
+                        /** Format: date-time */
+                        deadline: string | null;
+                        mine: {
+                            /** Format: uuid */
+                            ticket: string;
+                            number: number;
+                            pax: number;
+                            /** @enum {string} */
+                            state: "WAITING" | "CALLED" | "SERVED" | "EXPIRED";
+                            ahead: number;
+                            minutes: number | null;
+                            /** Format: date-time */
+                            deadline: string | null;
+                        } | null;
+                    };
+                };
+            };
+            /** @description Requires temple permission checkin.perform */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    DemoQueueController_run: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path: {
+                templeId: unknown;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    action: "call";
+                    /** Format: date */
+                    day: string;
+                    number: number;
+                } | {
+                    /** @enum {string} */
+                    action: "scan";
+                    /** Format: uuid */
+                    ticket: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {boolean} */
+                        ok: true;
+                    };
+                };
+            };
+            /** @description Requires temple permission checkin.perform */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     BookingController_createHold: {
         parameters: {
             query?: never;
@@ -9747,6 +9977,22 @@ export interface operations {
                             createdAt: string;
                             /** Format: date-time */
                             cancelledAt: string | null;
+                        }[];
+                        demoQueue: {
+                            /** Format: uuid */
+                            templeId: string;
+                            /** Format: date */
+                            day: string;
+                            number: number;
+                            pax: number;
+                            /** Format: date-time */
+                            joinedAt: string;
+                            /** Format: date-time */
+                            calledAt: string | null;
+                            /** Format: date-time */
+                            servedAt: string | null;
+                            /** Format: date-time */
+                            leftAt: string | null;
                         }[];
                         waitlist: {
                             status: string;

@@ -1,3 +1,4 @@
+import { DemoLine } from "@/components/demo-line";
 import type { PublicTempleProfile, TimingRow } from "@mds/contracts";
 import { deityName, type MessageKey } from "@mds/i18n";
 import { router, useLocalSearchParams, useNavigation } from "expo-router";
@@ -159,6 +160,7 @@ export default function TempleScreen() {
         </View>
       )}
       {mode === "DEMO" && <Notice>{t("temple.demoBanner")}</Notice>}
+      {mode === "DEMO" && <DemoLine key={temple.id} id={temple.id} />}
       <Hero title={texts.name} subtitle={`${city}, ${stateName(d.location.stateCode, locale)}`}>
         <Text style={{ color: c.text, fontSize: 16, lineHeight: 23 }}>{texts.shortDescription}</Text>
         {d.deities.length > 0 && (

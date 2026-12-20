@@ -176,3 +176,10 @@
 - **R3:** `POST /ingest/observations` for authorised counters (API keys per data source, HMAC-signed, batch), forecasts endpoints.
 - **R4:** payments (`/payments`, webhook `/webhooks/razorpay`), refunds.
 - **R5:** partner API (read-only catalogue/crowd under licence), assistant endpoints.
+
+## Demo virtual queue (ADR-066)
+
+- GET and POST `/v1/me/demo-queue/{id}` read the signed-in visitor's queue or join and leave it.
+- GET and POST `/v1/temples/{templeId}/demo-queue` require `checkin.perform`. Staff call the expected day and number or present a scanned ticket. The board omits private tickets.
+- POST requires `Idempotency-Key`. Refresh after a conflict. GET is private and uncached.
+- Estimates and counts describe the simulated queue only. No booking or check-in records are created.

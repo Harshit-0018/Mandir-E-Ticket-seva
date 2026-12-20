@@ -228,3 +228,32 @@ export const savedAttendees = pgTable(
     check("saved_attendees_name_ck", sql`char_length(${t.displayName}) between 1 and 80`),
   ],
 );
+
+export const demoQueue = pgTable(
+  "demo_queue",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    templeId: uuid("temple_id")
+      .notNull()
+      .references(() => temples.id),
+    userId: uuid("user_id").references(() => users.id, { onDelete: "set null" }),
+    day: text("day").notNull(),
+    number: integer("number").notNull(),
+    pax: smallint("pax").notNull(),
+    joinedAt: ts("joined_at").notNull(),
+    calledAt: ts("called_at"),
+    servedAt: ts("served_at"),
+    leftAt: ts("left_at"),
+  },
+  (t) => [
+    uniqueIndex("demo_queue_order").on(t.templeId, t.day, t.number),
+    uniqueIndex("demo_queue_active")
+      .on(t.templeId, t.day, t.userId)
+      .where(sql`${t.servedAt} is null and ${t.leftAt} is null`),
+    check("demo_queue_group", sql`${t.pax} between 1 and 10 and ${t.number}>0`),
+    check(
+      "demo_queue_transition",
+      sql`(${t.calledAt} is null or ${t.calledAt}>=${t.joinedAt}) and (${t.servedAt} is null or (${t.leftAt} is null and ${t.calledAt} is not null and ${t.servedAt}>=${t.calledAt} and ${t.servedAt}<${t.calledAt}+interval '10 minutes'))`,
+    ),
+  ],
+);

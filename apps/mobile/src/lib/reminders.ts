@@ -114,3 +114,11 @@ export async function syncReminders(
   }
   return true;
 }
+/** Device-only demo alert while the queue is open. Never register or contact a push provider. */
+export async function allowQueueAlert(t: Translate) {
+  return remindersSupported() && (await remindersOn()) && (await allowed(t, true));
+}
+export async function queueAlert(title: string, body: string) {
+  if (!remindersSupported() || !(await remindersOn())) return;
+  await Notifications.scheduleNotificationAsync({ content: { title, body }, trigger: null });
+}
