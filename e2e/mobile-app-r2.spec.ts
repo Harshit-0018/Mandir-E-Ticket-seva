@@ -291,3 +291,58 @@ test("R2 mobile app: gate staff admit online, keep admitting offline, and sync w
   ).json();
   expect(after.admitted).toBe(3);
 });
+
+test("Home limits initial crowd requests and ignores a late search response", async ({ browser }) => {
+  const page = await freshPage(browser);
+  const results = Array.from({ length: 8 }, (_, i) => ({
+    id: randomUUID(),
+    slug: "demo-" + i,
+    name: "Demo Mandir " + i,
+    bookingMode: "DEMO",
+    city: "Pune",
+    stateCode: "MH",
+    shortDescription: "",
+    image: null,
+  }));
+  const seen = new Set<string>();
+  const headers = { "access-control-allow-origin": "*" };
+  await page.route("**/v1/catalog/temples/*/crowd/outlook", (route) => {
+    seen.add(route.request().url());
+    return route.fulfill({ status: 404, headers, json: {} });
+  });
+  let release!: () => void;
+  const wait = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await page.route("**/v1/catalog/temples?*", async (route) => {
+    const query = new URL(route.request().url()).searchParams.get("q");
+    if (query === "first") await wait;
+    await route.fulfill({ headers, json: { items: query ? [results[query === "first" ? 0 : 1]] : results } });
+  });
+  await page.goto(APP);
+  const first = page.getByRole("link", { name: "Demo Mandir 0" });
+  await expect(first).toBeVisible();
+  await expect.poll(() => seen.size).toBe(6);
+  await expect(page.getByRole("link", { name: "Demo Mandir 7" })).toHaveCount(0);
+  await page.getByRole("button", { name: "Load more" }).click();
+  await expect.poll(() => seen.size).toBe(8);
+  const search = page.getByLabel("Search temples");
+  const pending = page.waitForRequest((r) => new URL(r.url()).searchParams.get("q") === "first");
+  await search.fill("first");
+  await pending;
+  await search.fill("second");
+  const latest = page.getByRole("link", { name: "Demo Mandir 1" });
+  await expect(latest).toBeVisible();
+  const late = page.waitForResponse((r) => new URL(r.url()).searchParams.get("q") === "first");
+  release();
+  await (await late).finished();
+  await page.evaluate(
+    () => new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))),
+  );
+  await expect(first).toHaveCount(0);
+  await expect(latest).toBeVisible();
+  await page.getByRole("button", { name: "Clear filters" }).click();
+  await expect(first).toBeVisible();
+  await expect(search).toHaveValue("");
+  await page.close();
+});
