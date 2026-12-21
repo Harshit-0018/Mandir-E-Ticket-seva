@@ -24,7 +24,7 @@ import {
 import { formatClock, formatDate, formatTime } from "@/lib/format";
 import { useI18n } from "@/lib/i18n";
 import { savedPasses } from "@/lib/passes";
-import { syncReminders } from "@/lib/reminders";
+import { reminderRevision, syncReminders } from "@/lib/reminders";
 import { api, problemText, useSession } from "@/lib/session";
 import { cardShadow, radius, space, useColors } from "@/lib/theme";
 
@@ -46,6 +46,7 @@ export default function BookingsScreen() {
     if (session.status !== "signed-in") return;
     setError(null);
     try {
+      const version = reminderRevision();
       const [b, w] = await Promise.all([
         api.GET("/v1/me/bookings", { params: { query: { when } } }),
         when === "upcoming" ? api.GET("/v1/me/waitlist") : Promise.resolve({ data: { items: [] } }),
@@ -54,7 +55,8 @@ export default function BookingsScreen() {
       setItems(b.data.items);
       setWaitlist(w.data?.items ?? []);
       setOffline(false);
-      if (when === "upcoming") void syncReminders(b.data.items, t, { complete: true }).catch(() => undefined);
+      if (when === "upcoming")
+        void syncReminders(b.data.items, t, { complete: true, version }).catch(() => undefined);
     } catch {
       // No connection: show the bookings saved on this phone.
       setOffline(true);

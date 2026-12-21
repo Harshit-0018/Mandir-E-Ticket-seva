@@ -1,3 +1,4 @@
+import { reminderSession } from "./reminders";
 import { createApiClient } from "@mds/api-client";
 import type { MembershipSummary } from "@mds/contracts";
 import { createContext, type ReactNode, useCallback, useContext, useEffect, useMemo, useState } from "react";
@@ -55,23 +56,32 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session>({ status: "loading" });
 
   const refresh = useCallback(async () => {
-    if (!token) return setSession({ status: "signed-out" });
+    if (!token) {
+      reminderSession(false);
+      return setSession({ status: "signed-out" });
+    }
+    const current = token;
     try {
       const { data, response } = await api.GET("/v1/me");
-      if (data)
+      if (current !== token) return;
+      if (data) {
+        reminderSession(true);
         setSession({
           status: "signed-in",
           email: data.email,
           name: data.name,
           memberships: data.memberships,
         });
-      else if (response.status === 401) {
+      } else if (response.status === 401) {
+        reminderSession(false);
         token = null;
         await secrets.remove(TOKEN_KEY);
         await store.remove(PASSES_KEY).catch(() => undefined);
         setSession({ status: "signed-out" });
       }
     } catch {
+      if (current !== token) return;
+      reminderSession(true);
       // Offline: keep the stored token; screens that need the network say so.
       setSession((s) =>
         s.status === "loading" ? { status: "signed-in", email: "", name: "", memberships: [] } : s,
@@ -115,9 +125,11 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         return "ok";
       },
       signOut: async () => {
+        reminderSession(false);
         // Stop notifications to this phone before the session goes away.
         await disablePush().catch(() => undefined);
         await authPost("/sign-out", {}).catch(() => undefined);
+        reminderSession(false);
         token = null;
         await secrets.remove(TOKEN_KEY);
         await store.remove(PASSES_KEY); // passes are personal: remove them from this phone

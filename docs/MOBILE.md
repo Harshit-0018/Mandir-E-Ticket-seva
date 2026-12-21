@@ -108,3 +108,17 @@ App name *Mandir Darshan Seva*, scheme `mandirdarshan://`, bundle/package id `co
    Choose local answers, reopen and verify the preference. Local answers still require internet.
 4. Check Android Back in the picker and settings, keyboard clearance with large text and the
    opening lines of a long answer. Check both themes and all four languages.
+
+## Phase 6 device checks
+
+1. Sign in and open the bell on Home or Alerts from Account. Check that browsing does not prompt
+   for notification permission. Confirm a demo visit more than 31 minutes away.
+2. Enable local reminders, select only 30 minutes before and save. Test denial and the link to
+   phone settings. Allow notifications, then save again. Reopening should not duplicate alerts.
+3. Test generic reminder text with the phone locked and tap the reminder to open the booking.
+   Cancel a later booking, check the schedule count, then sign out and verify cleanup.
+4. Save a temple with a linked upcoming festival. Enable festival reminders and save. Expect one
+   combined reminder per date at 18:00 IST the previous day. Refresh online after changes.
+5. Check that expired offers disappear and that an offline refresh offers retry. Phone scheduling
+   needs a native build. Browser previews cover the agenda only. Android can delay delivery.
+   Remote push, when configured, has separate controls and can also send a day-before reminder.

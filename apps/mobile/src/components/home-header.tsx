@@ -32,6 +32,34 @@ export function HomeHeader() {
         <Heading level={2} style={{ fontSize: 19, lineHeight: 26, flex: 1 }}>
           {t("app.name")}
         </Heading>
+        {session.status === "signed-in" && (
+          <Link href="/alerts" asChild>
+            <Pressable
+              accessibilityRole="link"
+              accessibilityLabel={t("alerts.title")}
+              style={{
+                width: 48,
+                height: 48,
+                justifyContent: "center",
+                alignItems: "center",
+                borderRadius: 24,
+                backgroundColor: c.surface,
+                borderWidth: 1,
+                borderColor: c.border,
+              }}
+            >
+              <Svg width={23} height={23} viewBox="0 0 24 24" fill="none">
+                <Path
+                  d="M5.5 10a6.5 6.5 0 0 1 13 0c0 4.5 2.2 5.6 2.2 7H3.3c0-1.4 2.2-2.5 2.2-7ZM10 20a2.5 2.5 0 0 0 4 0M12 2v1.5"
+                  stroke={c.primary}
+                  strokeWidth={1.7}
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </Svg>
+            </Pressable>
+          </Link>
+        )}
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={t("web.language") + ", " + LOCALE_NAMES[locale]}

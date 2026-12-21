@@ -1,3 +1,4 @@
+import { AlertRefresh } from "@/components/alert-refresh";
 import { DiscoveryProvider } from "@/components/discovery";
 // Only the weights the app uses (the packages' index would bundle every weight).
 import DMSans_400Regular from "@expo-google-fonts/dm-sans/400Regular/DMSans_400Regular.ttf";
@@ -44,6 +45,7 @@ function Navigator() {
       <Stack.Screen name="(tabs)" options={{ headerShown: false, title: t("app.name") }} />
       <Stack.Screen name="temples/[slug]" options={{ title: t("app.temple") }} />
       <Stack.Screen name="book" options={{ title: t("book.title") }} />
+      <Stack.Screen name="alerts" options={{ title: t("alerts.title") }} />
       <Stack.Screen name="trip" options={{ title: t("trip.nav") }} />
       <Stack.Screen name="auth" options={{ headerShown: false, animation: "none" }} />
       <Stack.Screen name="payment" options={{ headerShown: false, animation: "none" }} />
@@ -87,6 +89,7 @@ export default function RootLayout() {
             <StatusBar style="auto" />
             <Navigator />
             <PushHandler />
+            <AlertRefresh />
             <Welcome />
           </DiscoveryProvider>
         </SessionProvider>
