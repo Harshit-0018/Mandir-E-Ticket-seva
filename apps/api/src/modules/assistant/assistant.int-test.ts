@@ -3,7 +3,13 @@ import request from "supertest";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { bootstrapPlatformAdmin } from "../../cli/bootstrap-admin.js";
 import { seedRealTemples } from "../../cli/seed-temples.js";
-import { DATABASE_URL, type Harness, startHarness, uniqueEmail } from "../../test-support/harness.js";
+import {
+  flushDirectoryEvents,
+  DATABASE_URL,
+  type Harness,
+  startHarness,
+  uniqueEmail,
+} from "../../test-support/harness.js";
 import { FestivalService } from "../calendar/index.js";
 
 describe("Narad ji (POST /v1/assistant/ask)", () => {
@@ -22,6 +28,7 @@ describe("Narad ji (POST /v1/assistant/ask)", () => {
       name: "Narad",
       platformRoles: ["platform_admin" as const],
     });
+    await flushDirectoryEvents(h);
     await h.app.get(FestivalService).load();
     api = request(h.app.getHttpServer());
   });

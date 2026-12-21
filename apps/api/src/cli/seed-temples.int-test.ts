@@ -1,7 +1,13 @@
 import { PublicTempleProfile } from "@mds/contracts";
 import request from "supertest";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { DATABASE_URL, type Harness, startHarness, uniqueEmail } from "../test-support/harness.js";
+import {
+  flushDirectoryEvents,
+  DATABASE_URL,
+  type Harness,
+  startHarness,
+  uniqueEmail,
+} from "../test-support/harness.js";
 import { bootstrapPlatformAdmin } from "./bootstrap-admin.js";
 import { ALL_REAL_TEMPLES, MORE_TEMPLES } from "./more-temples.js";
 import { DIRECTORY_TEMPLES } from "./directory.js";
@@ -29,6 +35,7 @@ describe("verified real temples seed", () => {
     const actor = { userId, email, name: "Content", platformRoles: ["platform_admin" as const] };
     // Other suites may have run first; only check that every verified temple ends up published once.
     await seedRealTemples(h.app, actor);
+    await flushDirectoryEvents(h);
     expect(await seedRealTemples(h.app, actor)).toEqual([]);
 
     const api = request(h.app.getHttpServer());
