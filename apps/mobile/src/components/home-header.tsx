@@ -8,6 +8,7 @@ import { useState, useCallback } from "react";
 import { Pressable, View, useWindowDimensions } from "react-native";
 import Svg, { Circle, Path } from "react-native-svg";
 import { firstName, formatDate, formatTime } from "@/lib/format";
+import { greeting } from "@/lib/journey";
 import { nextVisit } from "@/lib/home";
 import { useI18n } from "@/lib/i18n";
 import { refreshPushLanguage } from "@/lib/push";
@@ -15,18 +16,20 @@ import { api, useSession } from "@/lib/session";
 import { useColors, radius, space } from "@/lib/theme";
 import { Ghats } from "./ghats";
 import { TempleIcon, TicketIcon } from "./icons";
-import { Choices, Heading, Small, Text } from "./ui";
+import { Choices, Heading, Small, Text, untilText } from "./ui";
 
 export function HomeHeader() {
   const { locale, t, setLocale } = useI18n();
   const { session } = useSession();
+  const time = useVisitTime();
+  const hello = t(greeting(new Date(time).getHours()));
   const name = session.status === "signed-in" ? firstName(session.name) : "";
   const [open, setOpen] = useState(false);
   const c = useColors();
   const { width, fontScale } = useWindowDimensions();
   const narrow = width < 360 || fontScale > 1.25;
   return (
-    <View style={{ gap: space.sm }}>
+    <View style={{ gap: space.sm, paddingTop: space.sm }}>
       <View style={{ flexDirection: "row", alignItems: "center", gap: space.sm }}>
         <TempleIcon color={c.primary} size={28} />
         <Heading level={2} style={{ fontSize: 19, lineHeight: 26, flex: 1 }}>
@@ -100,7 +103,7 @@ export function HomeHeader() {
       <View style={{ flexDirection: "row", gap: 4, alignItems: "center" }}>
         <View style={{ flex: 1, gap: 6 }}>
           <Text style={{ color: c.primary, fontWeight: "600", fontSize: 16 }}>
-            {name ? t("account.greeting", { name }) : t("account.greetingPlain")}
+            {name ? hello + ", " + name : hello}
           </Text>
           <Heading
             style={{
@@ -141,8 +144,12 @@ export function NextVisit({ revision }: { revision: number }) {
       if (session.status !== "signed-in") return;
       async function load() {
         try {
-          const { data } = await api.GET("/v1/me/bookings", { params: { query: { when: "upcoming" } } });
+          const { data, response } = await api.GET("/v1/me/bookings", {
+            params: { query: { when: "upcoming" } },
+          });
           if (!active) return;
+          if (!data && response.status >= 400 && response.status < 500) return;
+          if (!data) throw Error("Upcoming visits unavailable");
           setCached(false);
           const next = nextVisit(data?.items ?? [], Date.now());
           setVisit(next);
@@ -180,6 +187,7 @@ export function NextVisit({ revision }: { revision: number }) {
   );
   if (!visit || Date.parse(visit.slot.endsAt) <= now || session.status !== "signed-in") return null;
   const s = visit.slot;
+  const countdown = untilText(t, s.startsAt, now);
   const date = t("book.when", {
     date: formatDate(s.localDate, locale),
     start: formatTime(s.localStart),
@@ -211,6 +219,11 @@ export function NextVisit({ revision }: { revision: number }) {
           </Text>
           <Heading level={3}>{s.temple.name}</Heading>
           <Small>{date}</Small>
+          <Text style={{ color: c.primary, fontWeight: "600", fontSize: 14 }}>
+            {countdown ? t("bookings.startsIn", { time: countdown }) : t("dayMode.during")}
+            {" · "}
+            {t("journey.open")}
+          </Text>
           {cached && <Small>{t("dayMode.saved")}</Small>}
         </View>
         <Text style={{ fontSize: 22, color: c.primary }}>›</Text>

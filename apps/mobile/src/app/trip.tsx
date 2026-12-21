@@ -1,3 +1,4 @@
+import { SavedRoute } from "@/components/offline";
 import { cataloguePages } from "@/lib/catalogue";
 import { useDiscovery } from "@/components/discovery";
 import { TRIP_MAX_TEMPLES as MAX, type NaradTrip } from "@mds/contracts";
@@ -16,7 +17,7 @@ import {
   Field,
   Heading,
   Hero,
-  Loading,
+  Skeleton,
   Notice,
   Screen,
   Small,
@@ -56,6 +57,8 @@ export default function TripScreen() {
     params.pace === "early" || params.pace === "relaxed" ? params.pace : "calm",
   );
   const today = istToday();
+  const [unavailable, setUnavailable] = useState(false);
+  const [retry, setRetry] = useState(0);
   const [temples, setTemples] = useState<TempleSummary[] | null>(null);
   const [chosen, setChosen] = useState<string[]>(
     (params.temples ?? "")
@@ -77,18 +80,21 @@ export default function TripScreen() {
     let current = true;
     void cataloguePages(locale, () => current)
       .then((rows) => {
-        if (current) setTemples(rows);
+        if (current) {
+          setTemples(rows);
+          setUnavailable(false);
+        }
       })
       .catch(() => {
         if (current) {
           setTemples([]);
-          setError(t("web.apiUnavailable"));
+          setUnavailable(true);
         }
       });
     return () => {
       current = false;
     };
-  }, [locale, t]);
+  }, [locale, t, retry]);
 
   const shown = useMemo(() => {
     const s = q.trim().toLowerCase();
@@ -198,7 +204,7 @@ export default function TripScreen() {
         )}
         <Field label={t("trip.filter")} placeholder={t("trip.filterHint")} value={q} onChangeText={setQ} />
         {!temples ? (
-          <Loading label={t("common.loading")} />
+          <Skeleton kind="rows" label={t("common.loading")} />
         ) : (
           <View style={{ gap: 2 }}>
             <View style={{ gap: 2 }}>
@@ -285,6 +291,7 @@ export default function TripScreen() {
   return (
     <Screen>
       <Hero title={t("trip.smart.name")} subtitle={t("trip.smart.lead")} />
+      <SavedRoute plan={plan} />
       {plan && context && (
         <Card>
           <Heading level={2}>{t("narad.trip")}</Heading>
@@ -309,7 +316,20 @@ export default function TripScreen() {
       )}
       {plan && <PlanView plan={plan} />}
       {error && <Notice tone="error">{error}</Notice>}
-      {plan ? <Collapsible title={t("trip.change")}>{form}</Collapsible> : form}
+      {unavailable && (
+        <>
+          <Notice tone="error">{t("web.apiUnavailable")}</Notice>
+          <Button
+            label={t("common.retry")}
+            onPress={() => {
+              setUnavailable(false);
+              setTemples(null);
+              setRetry((n) => n + 1);
+            }}
+          />
+        </>
+      )}
+      {!unavailable && (plan ? <Collapsible title={t("trip.change")}>{form}</Collapsible> : form)}
     </Screen>
   );
 }

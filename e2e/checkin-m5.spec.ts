@@ -164,6 +164,8 @@ test("M5 journey: devotee's QR pass is scanned by camera at the gate → partial
   gate.on("pageerror", (err) => pageErrors.push(`${gate.url()}: ${err.message}`));
   await gate.goto(`${CONSOLE}/temples/${templeId}/scan`);
   await signInViaUi(gate, adminEmail);
+  // A second navigation can abort the sign-in request on a slower device.
+  await expect(gate.getByRole("heading", { name: "Sign in to the console" })).toBeHidden();
   await gate.goto(`${CONSOLE}/temples/${templeId}/scan`);
   await expect(gate.getByRole("heading", { name: "Scan passes", level: 1 })).toBeVisible();
   await expectAccessible(gate);

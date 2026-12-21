@@ -1,3 +1,4 @@
+import { selection, useReducedMotion } from "@/lib/motion";
 import type { MessageKey } from "@mds/i18n";
 import { type ComponentRef, type ReactNode, type RefObject, useEffect, useRef, useState } from "react";
 import {
@@ -155,8 +156,13 @@ export function Screen({
 /** Grey placeholder blocks shown while something loads, shaped like what is coming. */
 export function Skeleton({ label, kind = "cards" }: { label: string; kind?: "cards" | "page" | "rows" }) {
   const c = useColors();
+  const reduced = useReducedMotion();
   const pulse = useRef(new Animated.Value(0.55)).current;
   useEffect(() => {
+    if (reduced) {
+      pulse.setValue(1);
+      return;
+    }
     const loop = Animated.loop(
       Animated.sequence([
         Animated.timing(pulse, { toValue: 1, duration: 700, useNativeDriver: Platform.OS !== "web" }),
@@ -165,7 +171,7 @@ export function Skeleton({ label, kind = "cards" }: { label: string; kind?: "car
     );
     loop.start();
     return () => loop.stop();
-  }, [pulse]);
+  }, [pulse, reduced]);
   const block = (h: number, w: DimensionValue = "100%", r: number = radius.md) => (
     <View style={{ height: h, width: w, borderRadius: r, backgroundColor: c.surfaceMuted }} />
   );
@@ -578,7 +584,10 @@ export function SegmentTabs<T extends string | number>({
         accessibilityRole="tab"
         aria-selected={on}
         accessibilityState={{ selected: on }}
-        onPress={() => onChange(it.key)}
+        onPress={() => {
+          if (!on) selection();
+          onChange(it.key);
+        }}
         onLayout={(e) => {
           xs.current.set(String(it.key), e.nativeEvent.layout.x);
           if (it.key === value)

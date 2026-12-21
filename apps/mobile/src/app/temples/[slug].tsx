@@ -1,4 +1,4 @@
-import { SaveTemple, TempleFestivals } from "@/components/discovery";
+import { SaveTemple, TempleFestivals, useDiscovery } from "@/components/discovery";
 import type { PublicTempleProfile, TimingRow } from "@mds/contracts";
 import { deityName, type MessageKey } from "@mds/i18n";
 import { router, useLocalSearchParams, useNavigation } from "expo-router";
@@ -64,6 +64,8 @@ export default function TempleScreen() {
   const [tab, setTab] = useState<"about" | "book" | "crowd" | "timings" | "rules">(
     initialTab === "book" || initialTab === "crowd" ? initialTab : "about",
   );
+  const { remember } = useDiscovery();
+  const [retry, setRetry] = useState(0);
   const navigation = useNavigation();
   const scroller = useRef<ComponentRef<typeof ScrollView>>(null);
   const tabsY = useRef(0);
@@ -76,16 +78,26 @@ export default function TempleScreen() {
   }, [navigation, scrolled, name, t]);
 
   useEffect(() => {
+    let current = true;
+    setState("loading");
+    setTemple(null);
     api
       .GET("/v1/catalog/temples/{slug}", { params: { path: { slug }, query: { locale } } })
       .then(({ data, response }) => {
+        if (!current) return;
         if (data) {
+          remember(slug);
           setTemple(data);
           setState("ok");
         } else setState(response.status === 404 ? "missing" : "error");
       })
-      .catch(() => setState("error"));
-  }, [slug, locale]);
+      .catch(() => {
+        if (current) setState("error");
+      });
+    return () => {
+      current = false;
+    };
+  }, [slug, locale, remember, retry]);
 
   if (state === "loading")
     return (
@@ -99,6 +111,7 @@ export default function TempleScreen() {
         <Notice tone="error">
           {state === "missing" ? t("temple.notFoundBody") : t("web.apiUnavailable")}
         </Notice>
+        {state === "error" && <Button label={t("common.retry")} onPress={() => setRetry((v) => v + 1)} />}
       </Screen>
     );
 

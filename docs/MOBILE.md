@@ -122,3 +122,39 @@ App name *Mandir Darshan Seva*, scheme `mandirdarshan://`, bundle/package id `co
 5. Check that expired offers disappear and that an offline refresh offers retry. Phone scheduling
    needs a native build. Browser previews cover the agenda only. Android can delay delivery.
    Remote push, when configured, has separate controls and can also send a day-before reminder.
+
+## Phase 7 release checklist
+
+The public test APK uses test signing. Keep real bookings disabled without authorisation.
+Use a demo account. No Play submission or paid service is part of this change.
+
+1. On Android, check a cold start and warm return with and without connectivity. Inspect the
+   adaptive icon and splash, TalkBack order, large text, system motion reduction and haptics.
+   Repeat in each supported language and light and dark themes.
+2. Confirm a demo visit, open the countdown and compare the time and temple on the pass.
+   Test the Phase 6 notification checklist above, including locked-screen privacy and tap routing.
+3. View four temples. Check the newest three on Home, clear them, then verify session changes
+   clear history. Check saved recommendations exclude demos.
+4. Save two temples, open Saved online, then save a route in Trip planner. Enable airplane mode
+   and reopen. Verify timestamps, demo labels and route stops, with no cached slots or crowd claims.
+   Check an already downloaded pass offline. Remove the saved route offline and restart.
+5. Reconnect, retry, and verify cancellation, expiry, revoked access, sign-out and account deletion.
+   On a shared phone remove saved routes and favourites separately. Never use a personal pass as
+   a screenshot fixture.
+6. Before store release, verify release signing and backup exclusions for credentials and passes,
+   review the merged manifest and SDK permissions, complete privacy and data-safety disclosures,
+   verify deletion and support links, finish native accessibility and security testing, capture
+   store screenshots and obtain founder approval. Record device, OS, build and results.
+
+### Phase 7 dependency and privacy review
+
+The production dependency audit on 21 December found three moderate advisories in
+`react-native-svg → css-select → css-what` (6.2.2), with no high or critical findings.
+The app uses local SVG primitives for artwork and QR paths. No remote CSS or SVG markup
+loader was found. Review the next compatible SVG package before release. Avoid forcing a
+major selector engine upgrade underneath the current Expo SDK.
+
+Authentication stays in native secure storage. Cached passes remain in app storage and are
+cleared on account exit. Check device backup and restore behaviour before a public launch.
+The route and favourites are shared on the device. History is session-only. Review the
+microphone, camera and notification prompts against actual device behaviour.

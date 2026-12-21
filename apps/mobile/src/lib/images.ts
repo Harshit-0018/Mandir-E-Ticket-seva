@@ -11,6 +11,7 @@ export function commonsSource(url: string, width: number) {
     ? { uri }
     : {
         uri,
+        cache: "force-cache" as const,
         headers: {
           "User-Agent":
             "MandirDarshanSeva/0.1 (https://mandir-e-ticket-seva.vercel.app; mandirdarshanseva@gmail.com)",

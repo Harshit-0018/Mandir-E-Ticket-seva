@@ -539,6 +539,8 @@ test("Discovery saves locally, explains matches and sends only a confirmed plan 
   await p.getByRole("radio", { name: "Extra rest" }).click();
   await button("Plan my trip").click();
   await expect(p.getByTestId("trip-plan")).toBeVisible();
+  await button("Save route on this device").click();
+  await expect(button("Remove saved route")).toBeVisible();
   await button("Ask Narad ji about this plan").click();
   await expect(p.getByText("1. Alpha", { exact: true })).toBeVisible();
   await expect(p.getByText("2. Beta", { exact: true })).toBeVisible();
@@ -552,6 +554,17 @@ test("Discovery saves locally, explains matches and sends only a confirmed plan 
     party: 2,
     pace: "relaxed",
   });
+  await p.route("**/v1/**", (r) => r.abort());
+  await p.goto(APP);
+  const offline = p.getByTestId("offline-temples");
+  await expect(offline.getByText("Alpha", { exact: true })).toBeVisible();
+  await expect(offline.getByText("Gamma")).toHaveCount(0);
+  await expect(offline.getByRole("link")).toHaveCount(0);
+  await p.goto(APP + "/trip");
+  await expect(p.getByText(/Alpha · Pune/)).toBeVisible();
+  await button("Remove saved route").click();
+  await p.reload();
+  await expect(p.getByText(/Alpha · Pune/)).toHaveCount(0);
   await p.close();
 });
 
