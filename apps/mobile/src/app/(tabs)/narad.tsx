@@ -1,3 +1,4 @@
+import { useDiscovery } from "@/components/discovery";
 import type { NaradAction, NaradReply } from "@mds/contracts";
 import { type MessageKey, SPEECH_LANG } from "@mds/i18n";
 import * as Speech from "expo-speech";
@@ -60,10 +61,22 @@ export default function NaradScreen() {
 
   useEffect(() => () => void Speech.stop(), []);
   useEffect(() => {
-    if (params.temple && params.templeName) setTemple({ slug: params.temple, name: params.templeName });
+    if (params.temple && params.templeName) {
+      setTrip(undefined);
+      setTemple({ slug: params.temple, name: params.templeName });
+    }
   }, [params.temple, params.templeName]);
 
   const [done, setDone] = useState<MessageKey[]>([]);
+  const { handoff, setHandoff } = useDiscovery();
+  useEffect(() => {
+    if (!handoff || busy) return;
+    setTemple(null);
+    setTrip(handoff);
+    setDone([]);
+    setQuestion((current) => current || t("discover.prompt"));
+    setHandoff(undefined);
+  }, [handoff, busy, t, setHandoff]);
   const toggleItem = (key: MessageKey) =>
     setDone((prev) => (prev.includes(key) ? prev.filter((x) => x !== key) : [...prev, key]));
   const [autoSpeak, setAutoSpeak] = useState(false);
@@ -498,6 +511,14 @@ export default function NaradScreen() {
                 </Pressable>
               </>
             )}
+          </View>
+        )}
+        {trip && !trip.pendingDate && !temple && (
+          <View style={{ gap: space.xs }}>
+            <Small>
+              {t("narad.trip")} · {formatDate(trip.from, locale)} · {t("trip.smart.party")} {trip.party} ·{" "}
+              {t(`trip.smart.${trip.pace}`)}
+            </Small>
           </View>
         )}
         {temple && (

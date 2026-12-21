@@ -1,3 +1,4 @@
+import { SaveTemple, TempleFestivals } from "@/components/discovery";
 import type { PublicTempleProfile, TimingRow } from "@mds/contracts";
 import { deityName, type MessageKey } from "@mds/i18n";
 import { router, useLocalSearchParams, useNavigation } from "expo-router";
@@ -175,6 +176,7 @@ export default function TempleScreen() {
           </Text>
         )}
       </Hero>
+      <SaveTemple slug={temple.slug} name={texts.name} />
 
       <Card testID="temple-today" style={{ gap: space.md }}>
         <Heading level={3}>{t("temple.today")}</Heading>
@@ -236,6 +238,7 @@ export default function TempleScreen() {
             <Heading level={2}>{t("temple.about")}</Heading>
             <Body>{texts.about}</Body>
           </Card>
+          <TempleFestivals key={temple.slug} slug={temple.slug} />
           {texts.visitingTips && (
             <Card>
               <Heading level={2}>{t("temple.visitingTips")}</Heading>
@@ -268,7 +271,7 @@ export default function TempleScreen() {
             )}
           </Collapsible>
           {d.facilities.length > 0 && (
-            <Collapsible title={t("temple.facilities")}>
+            <Collapsible title={t("temple.facilities")} initiallyOpen>
               {d.facilities.map((f) => (
                 <Body key={f.type}>
                   {f.available ? "✓ " : "✕ "}

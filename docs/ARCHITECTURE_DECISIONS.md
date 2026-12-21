@@ -650,3 +650,16 @@ Keep the booking-only demo queue separate. Show waiting progress on the other vi
 the called QR by the difference between the server deadline and snapshot time, measured from the
 request start to avoid adding network latency. Discard the snapshot on backgrounding and refresh
 on return. No new persistence, notifications provider, permissions or infrastructure.
+
+## ADR-071 — Mobile temple discovery and planning
+
+Save only explicitly selected public temple slugs in device storage. The list is shared on the
+device, survives sign-out and does not sync to a user account. A second tap removes a favourite.
+Read published summaries in the active language. For You gives equal weight to a shared city
+and state, a shared deity and a linked festival in the next 90 days. Show the reasons and
+date basis. Exclude demo temples from recommendations and from preference signals. Never
+infer location, attendance or crowd levels. A saved entry can reappear when republished.
+
+Use the existing planning API for travel preferences. Only the returned stops, dates, party,
+pace and daily hours enter the in-memory Narad trip context when the user requests it.
+The question remains editable before sending. No new paid services, API writes or permissions.

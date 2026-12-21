@@ -460,3 +460,94 @@ test("Darshan Day keeps the two QR codes separate, recovers offline and clears r
   expect(await p.evaluate(() => localStorage.getItem("mds.passes"))).not.toContain(ref);
   await p.close();
 });
+
+test("Discovery saves locally, explains matches and sends only a confirmed plan to Narad", async ({
+  browser,
+}) => {
+  const p = await freshPage(browser);
+  const places = ["Alpha", "Beta", "Gamma"].map((name, i) => ({
+    id: randomUUID(),
+    name,
+    slug: name.toLowerCase(),
+    city: i === 2 ? "Nashik" : "Pune",
+    deities: i === 2 ? ["Ganesh"] : ["Shiva"],
+    stateCode: "MH",
+    bookingMode: "INFO_ONLY",
+    image: null,
+    shortDescription: "",
+  }));
+  const from = new Date(Date.now() + 86400000).toISOString().slice(0, 10);
+  const headers = {
+    "access-control-allow-origin": "*",
+    "access-control-allow-methods": "GET,POST,OPTIONS",
+    "access-control-allow-headers": "authorization,content-type",
+  };
+  let sent = 0;
+  await p.route("**/v1/**", async (r) => {
+    if (r.request().method() === "OPTIONS") return r.fulfill({ status: 204, headers });
+    const { pathname: path, searchParams } = new URL(r.request().url());
+    if (path.endsWith("/assistant/ask")) sent++;
+    const data = path.endsWith("/temples")
+      ? { items: places, total: places.length }
+      : path.endsWith("/festivals")
+        ? {
+            items: [
+              {
+                name: "Temple festival",
+                startsOn: from,
+                endsOn: from,
+                dateBasis: "EXPECTED",
+                temples: [{ slug: "gamma" }],
+              },
+            ],
+          }
+        : path.endsWith("/trips/plan")
+          ? {
+              from,
+              to: from,
+              warnings: [],
+              days: [
+                {
+                  date: from,
+                  stops: places
+                    .filter((x) => searchParams.get("temples")?.split(",").includes(x.slug))
+                    .map((temple) => ({
+                      temple,
+                      opening: [],
+                      calmer: { hours: [] },
+                      festivals: [],
+                      booking: { mode: "INFO_ONLY" },
+                    })),
+                },
+              ],
+            }
+          : null;
+    return r.fulfill({ headers, status: data ? 200 : 404, json: data ?? {} });
+  });
+  await p.goto(APP);
+  const button = (name: string) => p.getByRole("button", { name, exact: true });
+  await button("Save temple · Alpha").click();
+  await expect(button("Saved · Alpha")).toBeVisible();
+  await p.reload();
+  await p.getByRole("tab", { name: "For you", exact: true }).click();
+  await expect(p.getByText("Also in Pune")).toBeVisible();
+  await expect(p.getByText(/Temple festival/)).toBeVisible();
+  await button("Save temple · Beta").click();
+  await p.getByRole("tab", { name: "Saved · 2" }).click();
+  await button("Plan a trip").click();
+  await button("One person more").click();
+  await p.getByRole("radio", { name: "Extra rest" }).click();
+  await button("Plan my trip").click();
+  await expect(p.getByTestId("trip-plan")).toBeVisible();
+  await button("Ask Narad ji about this plan").click();
+  await expect(p.getByRole("textbox")).toHaveValue("Help me plan darshan for these temples.");
+  expect(sent).toBe(0);
+  const request = p.waitForRequest((r) => r.url().endsWith("/assistant/ask") && r.method() === "POST");
+  await button("Ask").click();
+  expect((await request).postDataJSON().trip).toMatchObject({
+    temples: ["alpha", "beta"],
+    party: 2,
+    pace: "relaxed",
+  });
+  await p.close();
+});

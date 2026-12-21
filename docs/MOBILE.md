@@ -86,3 +86,14 @@ App name *Mandir Darshan Seva*, scheme `mandirdarshan://`, bundle/package id `co
 3. Reconnect on the visit date and join the demo queue from My bookings. Switch to Pass. Call the group
    from the staff console and tap the call to open the separate demo code.
 4. Background the app through the deadline. Reopen and check that the old call code stays hidden.
+
+## Phase 4 device checks
+
+1. Save two temples, close and reopen the app, then check Saved. Switch languages and remove one.
+2. Save a real catalogue entry and check For you. Verify the explanation for each match.
+   A demo favourite must never generate recommendations. Empty results are possible.
+3. Check a temple with a linked upcoming festival. Compare the date, basis and source with the calendar.
+4. From Saved, open the planner. Up to five published favourites are preselected. With more,
+   choose up to five from the list. Set the number travelling and try extra rest.
+5. Open the itinerary in Narad ji. Check the group and date, edit the draft and send it.
+   Verify the same temples appear in the response. Check the phone in both themes with large text.
