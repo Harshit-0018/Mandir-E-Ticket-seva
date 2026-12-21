@@ -638,3 +638,15 @@ refresh failure may leave a previously saved pass available with an offline noti
 require an online booking refresh. Only the temple slug and name go to Narad ji. Directions open the
 existing map service on request using published coordinates when available. No background location,
 new personal fields, paid providers or additional infrastructure.
+
+## ADR-070 — Family review, enlarged passes and queue calls on mobile
+
+Review reuses the active hold, its quoted amount and the in-memory attendee list. Only the final
+action submits the booking or starts test checkout. Editing does not reserve more places or reset
+the timer. The enlarged view uses the same signed pass and offline warnings as the booking screen.
+Gate validation remains authoritative.
+
+Keep the booking-only demo queue separate. Show waiting progress on the other visit panels. Bound
+the called QR by the difference between the server deadline and snapshot time, measured from the
+request start to avoid adding network latency. Discard the snapshot on backgrounding and refresh
+on return. No new persistence, notifications provider, permissions or infrastructure.

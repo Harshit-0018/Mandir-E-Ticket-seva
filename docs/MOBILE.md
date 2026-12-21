@@ -78,3 +78,11 @@ accounts, so it waits for explicit approval.
 ## Identifiers
 App name *Mandir Darshan Seva*, scheme `mandirdarshan://`, bundle/package id `com.mandirdarshanseva.app`
 (can change freely until the first store upload). Icon: the simple temple mark in `assets/` (replaceable).
+
+## Phase 3 device checks
+
+1. Hold two demo places. Review names and age groups, edit one and confirm that the timer keeps running.
+2. Confirm once. Open the entry pass, enlarge it and use Android Back to return. Repeat in airplane mode.
+3. Reconnect on the visit date and join the demo queue from My bookings. Switch to Pass. Call the group
+   from the staff console and tap the call to open the separate demo code.
+4. Background the app through the deadline. Reopen and check that the old call code stays hidden.

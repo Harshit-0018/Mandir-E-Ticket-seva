@@ -1,7 +1,8 @@
 import { useFocusEffect } from "expo-router";
 import { allowQueueAlert, queueAlert, remindersSupported } from "@/lib/reminders";
 import { useState, useEffect, useCallback, useRef } from "react";
-import { View } from "react-native";
+import { callWindow } from "@/lib/queue-window";
+import { AppState, View } from "react-native";
 import { router } from "expo-router";
 import { Button, Card, Small, Notice, Text } from "@/components/ui";
 import { QrCode } from "@/components/qr";
@@ -27,13 +28,21 @@ export function DemoLine({
   const [board, setBoard] = useState<DemoBoard | null>(null);
   const [error, setError] = useState(false),
     [busy, setBusy] = useState(false);
+  const [expires, setExpires] = useState(0);
+  useEffect(() => {
+    if (!expires) return;
+    const timer = setTimeout(() => setExpires(0), Math.max(0, expires - Date.now()));
+    return () => clearTimeout(timer);
+  }, [expires]);
   const generation = useRef(0);
   const load = useCallback(async () => {
+    const started = Date.now();
     const seq = ++generation.current;
     try {
       const { data } = await api.GET("/v1/me/demo-queue/{ref}", { params: { path: { ref: id } } });
       if (seq !== generation.current) return;
       if (!data) throw Error();
+      setExpires(data.mine?.state === "CALLED" ? started + callWindow(data.asOf, data.mine.deadline) : 0);
       setBoard(data);
       setError(false);
     } catch {
@@ -47,9 +56,20 @@ export function DemoLine({
     useCallback(() => {
       if (!enabled) return;
       void load();
-      const timer = setInterval(() => void load(), 12000);
+      let active = true;
+      const subscription = AppState.addEventListener("change", (state) => {
+        active = state === "active";
+        generation.current++;
+        setBoard(null);
+        setExpires(0);
+        if (active) void load();
+      });
+      const timer = setInterval(() => {
+        if (active) void load();
+      }, 12000);
       return () => {
         generation.current++;
+        subscription.remove();
         clearInterval(timer);
       };
     }, [load, enabled]),
@@ -88,9 +108,10 @@ export function DemoLine({
       hour: "2-digit",
       minute: "2-digit",
     }) + " IST";
+  const showCode = called && expires > Date.now() && !board?.paused;
   const alert = board?.paused
     ? t("trip.queue.paused")
-    : called && mine.deadline
+    : showCode && mine.deadline
       ? t("trip.queue.called") + " " + fmt(mine.deadline)
       : mine?.state === "WAITING" && mine.ahead === 0
         ? t("trip.queue.next")
@@ -104,11 +125,23 @@ export function DemoLine({
     last.current = key;
     void queueAlert(t("trip.queue.title"), alert).catch(() => setNotify(false));
   }, [alert, enabled, live, mine, notify, t]);
-  const wait = mine?.minutes ? mine.minutes + " " + t("trip.queue.min") : t("trip.queue.unknown");
+  const wait =
+    typeof mine?.minutes === "number" ? mine.minutes + " " + t("trip.queue.min") : t("trip.queue.unknown");
   if (collapsed)
-    return live && alert && onOpen ? (
+    return live && onOpen && (alert || !called) ? (
       <View accessibilityLiveRegion="polite">
-        <Button label={t("dayMode.queue") + " · " + alert} onPress={onOpen} />
+        <Button
+          kind={alert ? "primary" : "secondary"}
+          label={
+            t("dayMode.queue") +
+            " · " +
+            (showCode && mine.deadline
+              ? t("visit.turn") + " " + fmt(mine.deadline)
+              : (alert ??
+                t("trip.queue.ahead") + " · " + mine.ahead + " · " + t("trip.queue.estimate") + " · " + wait))
+          }
+          onPress={onOpen}
+        />
       </View>
     ) : null;
   return (
@@ -135,9 +168,10 @@ export function DemoLine({
               <Text style={{ fontSize: 22, color: c.primary }}>
                 D-{mine.number} · {t("trip.queue.pax")} {mine.pax}
               </Text>
-              {called && !board.paused && (
+              {called && !board.paused && !showCode && <Notice>{t("visit.checkCall")}</Notice>}
+              {showCode && (
                 <View style={{ alignItems: "center" }}>
-                  <QrCode size={180} label={t("trip.queue.scan")} value={"MDS-DEMO:" + mine.ticket} />
+                  <QrCode size={216} label={t("trip.queue.scan")} value={"MDS-DEMO:" + mine.ticket} />
                 </View>
               )}
               {!called && !board.paused && (

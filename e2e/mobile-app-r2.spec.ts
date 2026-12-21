@@ -113,6 +113,11 @@ test("R2 mobile app: browse, sign in, book and open the saved pass offline", asy
     .getByRole("radiogroup", { name: "Person 2: Age group" })
     .getByRole("radio", { name: "Senior (60+)" })
     .click();
+  await app.getByRole("button", { name: "Review booking" }).click();
+  await expect(app.getByText("Ravi Kumar", { exact: true })).toBeVisible();
+  await app.getByRole("button", { name: "Edit people" }).click();
+  await expect(app.getByLabel("Person 2: Name")).toHaveValue("Ravi Kumar");
+  await app.getByRole("button", { name: "Review booking" }).click();
   await app.getByRole("button", { name: "Confirm booking" }).click();
   await expect(app.getByText("Booking confirmed. We have emailed you the details.")).toBeVisible();
   const title = await app.getByRole("heading", { name: /^Booking [0-9A-Z]{10}$/ }).textContent();
@@ -120,6 +125,9 @@ test("R2 mobile app: browse, sign in, book and open the saved pass offline", asy
   await expect(app.getByRole("img", { name: `Entry pass QR code for booking ${ref}` })).toBeVisible();
   await expect(app.getByText("Ravi Kumar (Senior (60+))")).toBeVisible();
 
+  await app.getByRole("button", { name: "Enlarge entry pass" }).click();
+  await expect(app.getByRole("button", { name: "Close", exact: true })).toBeVisible();
+  await app.getByRole("button", { name: "Close", exact: true }).click();
   // 4. The booking is in My bookings; with no network the saved pass still opens.
   await app.goto(`${APP}/bookings`);
   await expect(app.getByRole("link", { name: `General Darshan · ${templeName}` })).toBeVisible();
@@ -425,7 +433,8 @@ test("Darshan Day keeps the two QR codes separate, recovers offline and clears r
   const queue = p.getByRole("tab", { name: "Queue", exact: true });
   const token = p.getByRole("img", { name: "Scan demo token" });
   await expect(entry).toBeVisible();
-  await queue.click();
+  await p.getByRole("button", { name: /Queue.*Your turn/ }).click();
+  await expect(queue).toHaveAttribute("aria-selected", "true");
   await expect(token).toBeVisible();
   await expect(entry).toHaveCount(0);
   await p.getByRole("tab", { name: "Pass", exact: true }).click();
@@ -436,6 +445,14 @@ test("Darshan Day keeps the two QR codes separate, recovers offline and clears r
   await expect(p.getByText(/You are offline. This pass was saved/)).toBeVisible();
   await expect(entry).toBeVisible();
   await expect(queue).toHaveCount(0);
+  await p.getByRole("button", { name: "Enlarge entry pass" }).click();
+  const enlarged = p.getByRole("dialog").locator(entry);
+  await expect(enlarged).toBeVisible();
+  await expect(enlarged.locator("path")).toHaveAttribute(
+    "d",
+    (await entry.first().locator("path").getAttribute("d"))!,
+  );
+  await p.getByRole("button", { name: "Close", exact: true }).click();
   state = "revoked";
   await p.getByRole("button", { name: "Try again" }).click();
   await expect(p.getByTestId("darshan-day")).toHaveCount(0);

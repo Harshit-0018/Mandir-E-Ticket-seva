@@ -52,6 +52,7 @@ export default function BookScreen() {
   const [full, setFull] = useState(false);
   const [waiting, setWaiting] = useState<WaitlistEntry | null>(null);
   const family = useFamily(hold !== null);
+  const [review, setReview] = useState(false);
   const [saveNew, setSaveNew] = useState(false);
   const isPicked = (name: string) =>
     people.some((p) => p.displayName.trim().toLowerCase() === name.trim().toLowerCase());
@@ -70,6 +71,7 @@ export default function BookScreen() {
   const confirmKey = useRef<string | null>(null);
 
   const adopt = useCallback((h: Hold) => {
+    setReview(false);
     setHold(h);
     setDeadline(Date.now() + h.expiresInSeconds * 1000);
     setLeft(h.expiresInSeconds);
@@ -370,37 +372,73 @@ export default function BookScreen() {
                 </View>
                 <Small>{t("book.heldHelp")}</Small>
               </View>
-              <Heading level={3}>{t("book.attendees")}</Heading>
-              <Small>{t("book.attendeesHelp")}</Small>
-              <FamilyPicker
-                items={family.items}
-                picked={isPicked}
-                room={people.some((p) => !p.displayName.trim())}
-                onToggle={toggleFamily}
-              />
-              {people.map((p, i) => (
-                <View key={i} style={{ gap: space.sm, paddingVertical: space.sm }}>
-                  <Field
-                    label={`${t("book.attendee", { n: i + 1 })}: ${t("book.name")}`}
-                    value={p.displayName}
-                    maxLength={80}
-                    autoComplete={i === 0 ? "name" : "off"}
-                    onChangeText={(v) =>
-                      setPeople((xs) => xs.map((x, j) => (j === i ? { ...x, displayName: v } : x)))
-                    }
+              {review ? (
+                <>
+                  <Heading level={2}>{t("visit.review")}</Heading>
+                  <Small>
+                    {slot.temple.name} · {when}
+                  </Small>
+                  {people.map((p, i) => (
+                    <View
+                      key={i}
+                      style={{
+                        paddingVertical: space.sm,
+                        borderBottomWidth: 1,
+                        borderColor: c.border,
+                        gap: space.xs,
+                      }}
+                    >
+                      <Small>
+                        {t("book.attendee", { n: i + 1 })} · {t(`book.age.${p.ageBand}` as MessageKey)}
+                      </Small>
+                      <Body style={{ fontWeight: "600" }}>{p.displayName.trim()}</Body>
+                    </View>
+                  ))}
+                  {hold.amountPaise === 0 && (
+                    <Heading level={3}>{t("book.total", { amount: t("tbook.free") })}</Heading>
+                  )}
+                  <Button
+                    label={t("visit.edit")}
+                    kind="secondary"
+                    disabled={busy}
+                    onPress={() => setReview(false)}
                   />
-                  <Choices
-                    label={`${t("book.attendee", { n: i + 1 })}: ${t("book.ageBand")}`}
-                    options={AGES}
-                    value={p.ageBand}
-                    onChange={(v) =>
-                      setPeople((xs) => xs.map((x, j) => (j === i ? { ...x, ageBand: v } : x)))
-                    }
-                    render={(a) => t(`book.age.${a}` as MessageKey)}
+                </>
+              ) : (
+                <>
+                  <Heading level={3}>{t("book.attendees")}</Heading>
+                  <Small>{t("book.attendeesHelp")}</Small>
+                  <FamilyPicker
+                    items={family.items}
+                    picked={isPicked}
+                    room={people.some((p) => !p.displayName.trim())}
+                    onToggle={toggleFamily}
                   />
-                </View>
-              ))}
-              {family.loaded && <Check label={t("book.saveNew")} value={saveNew} onChange={setSaveNew} />}
+                  {people.map((p, i) => (
+                    <View key={i} style={{ gap: space.sm, paddingVertical: space.sm }}>
+                      <Field
+                        label={`${t("book.attendee", { n: i + 1 })}: ${t("book.name")}`}
+                        value={p.displayName}
+                        maxLength={80}
+                        autoComplete={i === 0 ? "name" : "off"}
+                        onChangeText={(v) =>
+                          setPeople((xs) => xs.map((x, j) => (j === i ? { ...x, displayName: v } : x)))
+                        }
+                      />
+                      <Choices
+                        label={`${t("book.attendee", { n: i + 1 })}: ${t("book.ageBand")}`}
+                        options={AGES}
+                        value={p.ageBand}
+                        onChange={(v) =>
+                          setPeople((xs) => xs.map((x, j) => (j === i ? { ...x, ageBand: v } : x)))
+                        }
+                        render={(a) => t(`book.age.${a}` as MessageKey)}
+                      />
+                    </View>
+                  ))}
+                  {family.loaded && <Check label={t("book.saveNew")} value={saveNew} onChange={setSaveNew} />}
+                </>
+              )}
               {hold.amountPaise > 0 && (
                 <View
                   style={{
@@ -424,15 +462,17 @@ export default function BookScreen() {
               )}
               <Button
                 label={
-                  hold.amountPaise > 0
-                    ? t("book.pay", { amount: formatRupees(hold.amountPaise, locale) })
-                    : t("book.confirm")
+                  !review
+                    ? t("visit.review")
+                    : hold.amountPaise > 0
+                      ? t("book.pay", { amount: formatRupees(hold.amountPaise, locale) })
+                      : t("book.confirm")
                 }
                 busy={busy}
                 disabled={
                   people.some((p) => !p.displayName.trim()) || (hold.amountPaise > 0 && payEnabled !== true)
                 }
-                onPress={() => void confirm()}
+                onPress={() => (review ? void confirm() : setReview(true))}
               />
               <Button
                 kind="secondary"
