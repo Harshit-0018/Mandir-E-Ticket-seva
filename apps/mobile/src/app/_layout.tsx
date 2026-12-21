@@ -48,6 +48,7 @@ function Navigator() {
       <Stack.Screen name="(tabs)" options={{ headerShown: false, title: t("app.name") }} />
       <Stack.Screen name="temples/[slug]" options={{ title: t("app.temple") }} />
       <Stack.Screen name="book" options={{ title: t("book.title") }} />
+      <Stack.Screen name="circle" options={{ title: t("circle.title") }} />
       <Stack.Screen name="alerts" options={{ title: t("alerts.title") }} />
       <Stack.Screen name="trip" options={{ title: t("trip.nav") }} />
       <Stack.Screen name="auth" options={{ headerShown: false, animation: "none" }} />

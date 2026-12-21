@@ -158,3 +158,23 @@ Authentication stays in native secure storage. Cached passes remain in app stora
 cleared on account exit. Check device backup and restore behaviour before a public launch.
 The route and favourites are shared on the device. History is session-only. Review the
 microphone, camera and notification prompts against actual device behaviour.
+
+## Phase 8 device checks
+
+1. Sign in on two phones with different demo accounts. Open Family circle from Home
+   or Account. Create a circle with a nickname. Under Members generate an invitation.
+   Share privately or scan the QR from the other phone. Enter a nickname and join.
+   Check that a third account cannot reuse the invitation.
+2. Choose temples and dates in the planner and share the proposed route. The organiser
+   sets the trip. Confirm Going and request extra rest. Check the party size and pace
+   before opening the editable Narad draft. No bookings are made automatically.
+3. Make a demo group booking and open Visits. Share the visit. Check the other phone
+   sees the summary without credentials. Join the demo queue from My bookings and
+   call from the staff console. Check the foreground alert, then stop sharing.
+4. Enable reminders on a physical phone with a shared visit more than 31 minutes away.
+   Check the private notification, tap routing and cancellation after online refresh.
+   Refresh online after changes, especially when another person cancels a visit.
+5. Under Check in, agree on a meeting point. Send, change and clear a status.
+   Test the dialler with a trusted number without placing a real call. Try offline
+   recovery, denied camera permission, transfer, departure and account deletion.
+   Check large text and TalkBack in English, Hindi, Tamil and Telugu.

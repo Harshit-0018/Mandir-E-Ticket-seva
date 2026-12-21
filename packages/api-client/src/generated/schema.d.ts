@@ -1005,6 +1005,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/me/circle": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** My family circle with limited visit and queue information */
+        get: operations["CircleController_read"];
+        put?: never;
+        /** Manage a family circle, invitation, shared visit or check-in */
+        post: operations["CircleController_change"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/me/demo-queue/{ref}": {
         parameters: {
             query?: never;
@@ -6332,6 +6350,203 @@ export interface operations {
             };
         };
     };
+    CircleController_read: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        circle: {
+                            /** Format: uuid */
+                            id: string;
+                            /** Format: uuid */
+                            version: string;
+                            /** Format: date-time */
+                            asOf: string;
+                            /** Format: date-time */
+                            inviteUntil: string | null;
+                            /** @enum {string} */
+                            meeting: "gate" | "desk" | "parking" | "none";
+                            plan: {
+                                temples: string[];
+                                /** Format: date */
+                                date: string;
+                                /** Format: date */
+                                to?: string;
+                            } | null;
+                            members: {
+                                alias: string;
+                                /** @enum {string} */
+                                answer: "maybe" | "going" | "away";
+                                rest: boolean;
+                                /** @enum {string} */
+                                signal: "arrived" | "safe" | "none";
+                                /** Format: date-time */
+                                at: string | null;
+                                suggestion: {
+                                    temples: string[];
+                                    /** Format: date */
+                                    date: string;
+                                    /** Format: date */
+                                    to?: string;
+                                } | null;
+                                /** Format: uuid */
+                                id: string;
+                                me: boolean;
+                                organiser: boolean;
+                                visit: {
+                                    name: string;
+                                    demo: boolean;
+                                    /** Format: date-time */
+                                    starts: string;
+                                    /** Format: date-time */
+                                    ends: string;
+                                    pax: number;
+                                    /** @enum {string|null} */
+                                    queue: "WAITING" | "CALLED" | "PAUSED" | null;
+                                    ahead: number | null;
+                                    /** Format: date-time */
+                                    deadline: string | null;
+                                } | null;
+                            }[];
+                        } | null;
+                    };
+                };
+            };
+        };
+    };
+    CircleController_change: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    action: "create";
+                    alias: string;
+                } | {
+                    /** @enum {string} */
+                    action: "join";
+                    alias: string;
+                    /** Format: uuid */
+                    code: string;
+                } | {
+                    /** Format: uuid */
+                    circle: string;
+                    /** @enum {string} */
+                    action: "invite";
+                } | {
+                    /** Format: uuid */
+                    circle: string;
+                    /** @enum {string} */
+                    action: "revoke";
+                } | {
+                    /** Format: uuid */
+                    circle: string;
+                    /** @enum {string} */
+                    action: "leave";
+                } | {
+                    /** Format: uuid */
+                    circle: string;
+                    /** @enum {string} */
+                    action: "transfer";
+                    /** Format: uuid */
+                    member: string;
+                } | {
+                    /** Format: uuid */
+                    circle: string;
+                    /** @enum {string} */
+                    action: "remove";
+                    /** Format: uuid */
+                    member: string;
+                } | {
+                    /** Format: uuid */
+                    circle: string;
+                    /** @enum {string} */
+                    action: "plan";
+                    plan: {
+                        temples: string[];
+                        /** Format: date */
+                        date: string;
+                        /** Format: date */
+                        to?: string;
+                    };
+                } | {
+                    /** Format: uuid */
+                    circle: string;
+                    /** @enum {string} */
+                    action: "suggest";
+                    plan: {
+                        temples: string[];
+                        /** Format: date */
+                        date: string;
+                        /** Format: date */
+                        to?: string;
+                    } | null;
+                } | {
+                    /** Format: uuid */
+                    circle: string;
+                    /** @enum {string} */
+                    action: "meeting";
+                    /** @enum {string} */
+                    meeting: "gate" | "desk" | "parking" | "none";
+                } | {
+                    /** Format: uuid */
+                    circle: string;
+                    /** @enum {string} */
+                    action: "signal";
+                    /** @enum {string} */
+                    signal: "arrived" | "safe" | "none";
+                } | {
+                    /** Format: uuid */
+                    circle: string;
+                    /** @enum {string} */
+                    action: "respond";
+                    /** @enum {string} */
+                    answer: "maybe" | "going" | "away";
+                    rest: boolean;
+                    /** Format: uuid */
+                    version: string;
+                } | {
+                    /** Format: uuid */
+                    circle: string;
+                    /** @enum {string} */
+                    action: "share";
+                    ref: string | null;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        invite: {
+                            /** Format: uuid */
+                            code: string;
+                            /** Format: date-time */
+                            expires: string;
+                        } | null;
+                    };
+                };
+            };
+        };
+    };
     DemoQueueController_mine: {
         parameters: {
             query?: never;
@@ -10019,6 +10234,34 @@ export interface operations {
                             /** Format: date-time */
                             closedAt: string | null;
                         }[];
+                        circle: {
+                            alias: string;
+                            /** @enum {string} */
+                            answer: "maybe" | "going" | "away";
+                            rest: boolean;
+                            /** @enum {string} */
+                            signal: "arrived" | "safe" | "none";
+                            /** Format: date-time */
+                            at: string | null;
+                            suggestion: {
+                                temples: string[];
+                                /** Format: date */
+                                date: string;
+                                /** Format: date */
+                                to?: string;
+                            } | null;
+                            organiser: boolean;
+                            /** @enum {string} */
+                            meeting: "gate" | "desk" | "parking" | "none";
+                            plan: {
+                                temples: string[];
+                                /** Format: date */
+                                date: string;
+                                /** Format: date */
+                                to?: string;
+                            } | null;
+                            sharedRef: string | null;
+                        } | null;
                         savedAttendees: {
                             displayName: string;
                             ageBand: string;

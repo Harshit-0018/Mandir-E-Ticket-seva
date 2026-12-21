@@ -48,7 +48,7 @@
       [
         "expo-camera",
         {
-          "cameraPermission": "The camera is used by temple staff to scan entry passes at the gate.",
+          "cameraPermission": "Scan family invitations or, for temple staff, entry passes at the gate.",
           "microphonePermission": "Narad ji uses the microphone only while you ask a question by voice. Your phone turns the speech into text.",
           "recordAudioAndroid": true
         }

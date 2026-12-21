@@ -104,6 +104,9 @@ export default function AccountScreen() {
         </Card>
       )}
       {session.status === "signed-in" && <ProfileHeader name={session.name} email={session.email} />}
+      {session.status === "signed-in" && (
+        <Button label={t("circle.title")} onPress={() => router.push("/circle")} />
+      )}
       {session.status === "signed-in" && <FamilyCard />}
       {session.status === "signed-in" && <RemindersCard />}
       {session.status === "signed-in" && <NotificationsCard />}

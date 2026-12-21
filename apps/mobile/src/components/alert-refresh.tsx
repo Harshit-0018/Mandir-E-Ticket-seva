@@ -4,6 +4,8 @@ import { api, useSession } from "@/lib/session";
 import { useI18n } from "@/lib/i18n";
 import { useDiscovery } from "./discovery";
 import {
+  wantsCircle,
+  syncCircle,
   clearFestivals,
   readPreferences,
   remindersOn,
@@ -38,6 +40,11 @@ export function AlertRefresh() {
       const seq = ++generation,
         version = reminderRevision();
       if (!(await remindersOn()) || generation !== seq) return;
+      if (await wantsCircle()) {
+        const group = await api.GET("/v1/me/circle").catch(() => null);
+        if (group?.data && seq === generation)
+          await syncCircle(group.data.circle, t, version).catch(() => undefined);
+      }
       const { data } = await api.GET("/v1/me/bookings", { params: { query: { when: "upcoming" } } });
       if (data && seq === generation) await syncReminders(data.items, t, { complete: true, version });
     }

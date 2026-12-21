@@ -10,6 +10,7 @@ import {
   type Pending,
 } from "./alert-plan";
 import {
+  syncCircle,
   reminderRevision,
   reminderSession,
   scheduledIds,
@@ -143,4 +144,46 @@ it("ignores a late booking response after a cancellation or a switch of account"
   reminderSession(true);
   await syncReminders([b], t, { complete: true, version: beforeLogout });
   expect(await scheduledIds()).toHaveLength(0);
+});
+
+it("schedules shared family visits privately once per start, removing them on exit", async () => {
+  const member = {
+    id: "m",
+    alias: "Private",
+    rest: false,
+    answer: "going" as const,
+    me: false,
+    organiser: false,
+    signal: "none" as const,
+    at: null,
+    suggestion: null,
+    visit: {
+      name: "Private temple",
+      demo: true,
+      pax: 1,
+      queue: null,
+      ahead: null,
+      deadline: null,
+      starts: b.slot.startsAt,
+      ends: b.slot.endsAt,
+    },
+  };
+  const circle = {
+    id: "g",
+    version: "v",
+    members: [member, member],
+    asOf: b.slot.startsAt,
+    inviteUntil: null,
+    meeting: "none" as const,
+    plan: null,
+  };
+  const rev = reminderRevision();
+  expect(await syncCircle(circle, t, rev)).toBe(false);
+  expect(await syncCircle(circle, t, rev, true)).toBe(true);
+  await syncCircle(circle, t, rev);
+  expect(device.size).toBe(1);
+  expect(JSON.stringify([...device.values()])).not.toContain("Private");
+  expect([...device.values()][0]?.content.data).toMatchObject({ path: "/circle", at: start - 1800000 });
+  await syncCircle(null, t, rev);
+  expect(device.size).toBe(0);
 });

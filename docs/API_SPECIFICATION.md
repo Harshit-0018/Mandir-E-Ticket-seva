@@ -183,3 +183,13 @@
 - GET and POST `/v1/temples/{templeId}/demo-queue` require `checkin.perform`. Staff call the expected day and number or present a scanned ticket. The staff board includes the waiting order, group sizes and join times without private tickets.
 - POST requires `Idempotency-Key`. Refresh after a conflict. GET is private and uncached.
 - Estimates and counts describe the simulated queue only. No booking or check-in records are created.
+
+## Family circle (ADR-075)
+
+GET /v1/me/circle returns a nullable circle with public member IDs, voluntary statuses,
+plan version and limited visit summaries. POST /v1/me/circle takes a CircleAction from
+the contracts package. Both require sign-in and use private, no-store responses. Only
+the invite action returns the one-time code. Never put it in a server URL. Use 409 to
+prompt refresh on invalid or expired membership, invite, plan or stale RSVP. Only the
+organiser may invite, revoke, publish, set the meeting point, remove or transfer.
+GET /v1/me/export and DELETE /v1/me cover the membership. See generated OpenAPI for shapes.

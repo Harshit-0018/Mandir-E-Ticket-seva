@@ -1,3 +1,4 @@
+import { CircleExport } from "./circle.js";
 import { DemoQueueRecord } from "./demo-queue.js";
 import { z } from "zod";
 import { BookingMode, PlatformRole, SupportedLocale, TempleRole } from "./domain-enums.js";
@@ -87,6 +88,7 @@ export const AccountExport = z.object({
   demoQueue: z.array(DemoQueueRecord),
   waitlist: z.array(ExportedWaitlistEntry),
   /** Family members saved for quick booking. */
+  circle: CircleExport.nullable(),
   savedAttendees: z.array(
     z.object({ displayName: z.string(), ageBand: z.string(), savedAt: z.iso.datetime() }),
   ),

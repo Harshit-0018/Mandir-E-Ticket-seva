@@ -714,3 +714,33 @@ passes retain their separate revocation, account cleanup and offline rules.
 
 Use the matching Expo SDK selection feedback module. Failure is non-blocking. Respect reduced
 motion on the navigation stack and loading placeholders. Continue to use the free test APK workflow.
+
+## ADR-075 — Family circle and group visit coordination
+
+Use authenticated account routes in the booking module. One account may join one circle
+of up to 12 accounts. This is separate from saved attendees, who never acquire access.
+An organiser shares one random, single-use invite valid for 30 minutes. Store only its
+digest. A new invitation, removal or transfer invalidates the previous invitation. Joining
+requires explicit acceptance and a nickname. The recipient of a forwarded link can redeem
+it first. Share it privately and review membership.
+
+Members can propose dates and temples. The organiser publishes one current route. A new
+route version clears replies and check-ins. Only confirmed participants inform the planner.
+A request for extra rest from any confirmed participant selects relaxed pace. Narad receives
+the planning context on explicit handoff. Names, updates, tickets and phone numbers are
+excluded. The planner recalculates timings from current data. An RSVP cannot reserve a place.
+
+A member may share a summary of one personally held eligible booking. Check ownership and
+eligibility on the server and resolve an active demo queue via the existing service. Return
+no pass, booking reference or gate credential to other members. The owner alone uses the
+existing booking and admission flows. No new admission route, paid service or queue priority.
+
+Safety updates are voluntary statements. Display the latest for 12 hours, with no GPS.
+They can be cleared, replaced or removed by leaving. The last stored statement remains
+exportable until cleared. A meeting point is an agreed label, not a verified facility.
+A typed phone number stays in the screen and is passed only to the device dialler on request.
+No emergency dispatch. Do not infer attendance or medical needs.
+
+Use foreground refresh and existing native scheduling. Group reminders require explicit opt-in
+and use generic text, one per shared start time. Refresh online to reconcile changes. Queue
+alerts work on the open Visits screen. There is no new remote push or background tracking.

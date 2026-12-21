@@ -23,3 +23,4 @@ export * from "./planning.js";
 export * from "./pilot.js";
 export * from "./payments.js";
 export * from "./demo-queue.js";
+export * from "./circle.js";
