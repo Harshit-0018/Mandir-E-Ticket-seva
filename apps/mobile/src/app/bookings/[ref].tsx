@@ -68,6 +68,7 @@ export default function BookingScreen() {
       const latest = await cachePass(ref);
       if (n !== generation.current) return;
       if (!latest) {
+        void clearReminders(ref).catch(() => undefined);
         setBooking(null);
         setPass(null);
         setMissing(true);

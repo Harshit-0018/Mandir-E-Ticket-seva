@@ -635,3 +635,82 @@ test("Narad mobile prioritises saved temples, honours local mode and clears the 
   await expect(p.getByText(/Lotus Mandir/)).toHaveCount(0);
   await p.close();
 });
+
+test("Alert centre shows eligible visits, current offers and saved festivals only", async ({ browser }) => {
+  const p = await freshPage(browser);
+  await p.addInitScript(() => {
+    localStorage.setItem("mds.session", "alerts-test");
+    localStorage.setItem("mds.saved-temples", JSON.stringify(["saved"]));
+  });
+  const future = new Date(Date.now() + 7200000).toISOString();
+  const past = new Date(Date.now() - 7200000).toISOString();
+  const slot = {
+    localDate: future.slice(0, 10),
+    localStart: "11:00",
+    localEnd: "12:00",
+    temple: { name: "Demo Lotus", bookingMode: "DEMO" },
+    darshanType: { name: "General Darshan" },
+    startsAt: future,
+    endsAt: new Date(Date.now() + 10800000).toISOString(),
+  };
+  const booking = { ref: "TEST123456", slot, pax: 3, admitted: 1, status: "CONFIRMED" };
+  const offer = {
+    id: "offer",
+    slot: { ...slot, temple: { ...slot.temple, name: "Held temple" } },
+    status: "OFFERED",
+    offer: { expiresAt: future },
+  };
+  const festival = {
+    id: "event",
+    startsOn: future.slice(0, 10),
+    endsOn: new Date(Date.now() + 86400000).toISOString().slice(0, 10),
+    dateBasis: "EXPECTED",
+    name: "Family festival",
+    temples: [{ slug: "saved", name: "Saved temple" }],
+  };
+  let fail = false;
+  await p.route("**/v1/**", async (route) => {
+    const path = new URL(route.request().url()).pathname;
+    const headers = {
+      "access-control-allow-origin": "*",
+      "access-control-allow-methods": "GET,OPTIONS",
+      "access-control-allow-headers": "authorization,content-type",
+    };
+    if (route.request().method() === "OPTIONS") return route.fulfill({ status: 204, headers });
+    if (fail && path.endsWith("/me/bookings")) return route.fulfill({ headers, status: 503, json: {} });
+    const json = path.endsWith("/me")
+      ? { memberships: [], name: "Test" }
+      : path.endsWith("/me/bookings")
+        ? {
+            items: [
+              booking,
+              { ...booking, status: "CANCELLED_BY_TEMPLE", ref: "CANCEL1234" },
+              { ...booking, admitted: 3, ref: "ADMIT12345" },
+            ],
+          }
+        : path.endsWith("/waitlist")
+          ? { items: [offer, { ...offer, id: "expired", offer: { expiresAt: past } }] }
+          : path.endsWith("/festivals")
+            ? { items: [festival, { ...festival, name: "Other event", temples: [{ slug: "other" }] }] }
+            : path.endsWith("/facets")
+              ? { deities: [] }
+              : { items: [] };
+    await route.fulfill({ headers, json });
+  });
+  await p.goto(APP);
+  await p.getByRole("link", { name: "Alerts", exact: true }).click();
+  await expect(p.getByText("Demo Lotus", { exact: true })).toHaveCount(1);
+  await expect(p.getByText("Held temple", { exact: true })).toHaveCount(1);
+  await expect(p.getByText(/Family festival/)).toBeVisible();
+  await expect(p.getByText(/Other event/)).toHaveCount(0);
+  await expect(p.getByTestId("reminders-card")).toHaveCount(0);
+  fail = true;
+  await p.reload();
+  await expect(p.getByRole("button", { name: "Try again" })).toBeVisible();
+  await expect(p.getByText("Demo Lotus", { exact: true })).toHaveCount(0);
+  fail = false;
+  await p.getByRole("button", { name: "Try again" }).click();
+  await p.getByRole("link", { name: /Demo Lotus/ }).click();
+  await expect(p).toHaveURL(/bookings\/TEST123456/);
+  await p.close();
+});

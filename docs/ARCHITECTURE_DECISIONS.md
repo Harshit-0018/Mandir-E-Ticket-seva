@@ -677,3 +677,20 @@ Only open HTTPS source links without embedded credentials. Surface assisted and 
 status when supplied by the API. Local answers use the Seva API without Workers AI and still
 need a network connection. Keep speech opt-in and reuse the existing device privacy preference.
 No new provider, permission, background listener, transcript storage or paid service.
+
+## ADR-073 — Mobile visit alerts
+
+Show a signed-in agenda from existing bookings, waitlist offers and published festival links.
+Match saved slugs on the phone. Never infer a reservation or availability from a reminder.
+Keep dates and expiry times in IST. Festival dates retain the calendar's date basis.
+
+Continue the local 24-hour and two-hour defaults. Offer a 30-minute lead, generic private copy
+and an optional festival reminder. Group festivals by day, schedule at 18:00 IST the previous
+evening and cap at ten festival dates within the 90-day feed. Do not ask for permission during
+background refresh. Saving enabled settings can request permission, as can the explicit demo
+queue action. The existing remote push subscription remains separate.
+
+Serialise changes to the device schedule. Compare identifiers, content, route and timestamp.
+Discard pre-cancellation booking snapshots and clear local reminders on account exit. Refresh on
+app foreground, language and relevant data changes. Network failure cannot prove cancellation.
+Delivery is best effort. No exact alarm privilege, additional provider, new server job or fee.

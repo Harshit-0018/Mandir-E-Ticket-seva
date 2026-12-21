@@ -1,51 +1,84 @@
-import type { Booking } from "@mds/contracts";
+import type { Booking, Festival } from "@mds/contracts";
+import type { Translator } from "@mds/i18n";
 import * as Notifications from "expo-notifications";
 import { Platform } from "react-native";
-import { formatTime } from "./format";
 import { store } from "./storage";
-
-/**
- * Darshan reminders: notifications scheduled on this phone (nothing is sent through our server) a day
- * before and two hours before each confirmed booking. Identifiers are `darshan-<ref>-<when>`.
- */
-const PREFIX = "darshan-";
-const OFF_KEY = "reminders.off";
-const CHANNEL = "reminders";
-const BEFORE = [
-  { key: "1d", ms: 24 * 3600 * 1000 },
-  { key: "2h", ms: 2 * 3600 * 1000 },
-] as const;
-
-type Translate = (
-  key: "reminder.dayTitle" | "reminder.soonTitle" | "reminder.body" | "reminder.demo" | "account.reminders",
-  vars?: Record<string, string>,
-) => string;
-
-export function remindersSupported(): boolean {
+import {
+  visitAlarms,
+  festivalAlarms,
+  changes,
+  preferences,
+  visitPrefix,
+  festivalPrefix,
+  type Alarm,
+  type Preferences,
+} from "./alert-plan";
+const OFF_KEY = "reminders.off",
+  PREF_KEY = "reminders.preferences",
+  CHANNEL = "reminders";
+type Translate = Translator;
+export function remindersSupported() {
   return Platform.OS !== "web";
 }
-
-export async function remindersOn(): Promise<boolean> {
-  return !(await store.getJson<boolean>(OFF_KEY));
+export async function remindersOn() {
+  return !(await store.getJson<boolean>(OFF_KEY, { strict: true }));
+}
+export async function readPreferences() {
+  return preferences(await store.getJson<Preferences>(PREF_KEY, { strict: true }));
+}
+export async function permissionGranted() {
+  const status = await Notifications.getPermissionsAsync();
+  if (!status.granted) return false;
+  if (Platform.OS === "android") {
+    const channel = await Notifications.getNotificationChannelAsync(CHANNEL);
+    if (channel?.importance === Notifications.AndroidImportance.NONE) return false;
+  }
+  return true;
 }
 
-async function ours(): Promise<Notifications.NotificationRequest[]> {
-  return (await Notifications.getAllScheduledNotificationsAsync()).filter((n) =>
-    n.identifier.startsWith(PREFIX),
+let tail = Promise.resolve();
+let signedIn = false;
+// A response started before cancellation or sign-out must not restore old alarms.
+let revision = 0;
+export function reminderRevision() {
+  return revision;
+}
+function serial<T>(job: () => Promise<T>) {
+  const next = tail.then(job);
+  tail = next.then(
+    () => undefined,
+    () => undefined,
   );
+  return next;
 }
-
-/** Removes every darshan reminder, or only those for one booking. */
-export async function clearReminders(ref?: string): Promise<void> {
-  if (!remindersSupported()) return;
-  for (const n of await ours())
-    if (!ref || n.identifier.startsWith(`${PREFIX}${ref}-`))
-      await Notifications.cancelScheduledNotificationAsync(n.identifier);
+export function reminderSession(active: boolean) {
+  signedIn = active;
+  if (!active) void clearReminders().catch(() => undefined);
 }
-
-export async function setRemindersOn(on: boolean): Promise<void> {
-  await store.setJson(OFF_KEY, !on);
-  if (!on) await clearReminders();
+const owned = (id: string) => id.startsWith(visitPrefix) || id.startsWith(festivalPrefix);
+async function reconcile(wanted: Alarm[], include: (id: string) => boolean) {
+  const current = await Notifications.getAllScheduledNotificationsAsync();
+  const diff = changes(current, wanted, include);
+  for (const id of diff.remove) await Notifications.cancelScheduledNotificationAsync(id);
+  for (const alarm of diff.add) {
+    if (!signedIn || alarm.at <= Date.now() + 60000) continue;
+    await Notifications.scheduleNotificationAsync({
+      identifier: alarm.identifier,
+      content: { title: alarm.title, body: alarm.body, data: { path: alarm.path, at: alarm.at } },
+      trigger: {
+        type: Notifications.SchedulableTriggerInputTypes.DATE,
+        date: new Date(alarm.at),
+        channelId: CHANNEL,
+      },
+    });
+  }
+}
+export function clearReminders(ref?: string) {
+  revision++;
+  return serial(() => reconcile([], (id) => (ref ? id.startsWith(visitPrefix + ref + "-") : owned(id))));
+}
+export function clearFestivals() {
+  return serial(() => reconcile([], (id) => id.startsWith(festivalPrefix)));
 }
 
 /** Asks for notification permission if it has not been answered yet. False when notifications are off. */
@@ -56,63 +89,61 @@ async function allowed(t: Translate, ask: boolean): Promise<boolean> {
       importance: Notifications.AndroidImportance.HIGH,
     });
   const now = await Notifications.getPermissionsAsync();
-  if (now.granted) return true;
+  if (now.granted) return permissionGranted();
   if (!ask || !now.canAskAgain) return false;
-  return (await Notifications.requestPermissionsAsync()).granted;
+  await Notifications.requestPermissionsAsync();
+  return permissionGranted();
 }
 
-/**
- * Makes the phone's reminders match these upcoming bookings: confirmed ones get (or keep) theirs, any other
- * booking's are removed. With `complete`, reminders for bookings not in the list are removed too.
- * Returns false when notifications are not allowed.
- */
-export async function syncReminders(
+export function syncReminders(
   bookings: readonly Booking[],
-  t: Translate,
-  { complete = false, ask = true }: { complete?: boolean; ask?: boolean } = {},
-): Promise<boolean> {
-  if (!remindersSupported() || !(await remindersOn())) return true;
-  const confirmed = bookings.filter(
-    (b) => b.status === "CONFIRMED" && Date.parse(b.slot.startsAt) > Date.now(),
-  );
-  const keep = new Set(confirmed.map((b) => b.ref));
-  for (const b of bookings) if (!keep.has(b.ref)) await clearReminders(b.ref);
-  if (complete)
-    for (const n of await ours()) {
-      const ref = n.identifier.slice(PREFIX.length).split("-")[0] ?? "";
-      if (!keep.has(ref)) await Notifications.cancelScheduledNotificationAsync(n.identifier);
-    }
-  if (confirmed.length === 0) return true;
-  if (!(await allowed(t, ask))) return false;
-  for (const b of confirmed) {
-    const starts = Date.parse(b.slot.startsAt);
-    const demo = b.slot.temple.bookingMode === "DEMO";
-    const body = t("reminder.body", {
-      temple: b.slot.temple.name,
-      type: b.slot.darshanType.name,
-      time: formatTime(b.slot.localStart),
-    });
-    for (const w of BEFORE) {
-      const at = starts - w.ms;
-      const id = `${PREFIX}${b.ref}-${w.key}`;
-      await Notifications.cancelScheduledNotificationAsync(id).catch(() => undefined);
-      if (at <= Date.now() + 60_000) continue;
-      await Notifications.scheduleNotificationAsync({
-        identifier: id,
-        content: {
-          title: t(w.key === "1d" ? "reminder.dayTitle" : "reminder.soonTitle"),
-          body: demo ? `${t("reminder.demo")} ${body}` : body,
-          data: { path: `/bookings/${b.ref}` },
-        },
-        trigger: {
-          type: Notifications.SchedulableTriggerInputTypes.DATE,
-          date: new Date(at),
-          channelId: CHANNEL,
-        },
-      });
-    }
-  }
-  return true;
+  t: Translator,
+  { complete = false, version = revision }: { complete?: boolean; version?: number } = {},
+) {
+  return serial(async () => {
+    if (!signedIn || version !== revision) return false;
+    const on = (await remindersOn()) && (await allowed(t, false));
+    const wanted = on ? visitAlarms(bookings, await readPreferences(), Date.now(), t) : [];
+    await reconcile(
+      wanted,
+      (id) =>
+        id.startsWith(visitPrefix) &&
+        (complete || bookings.some((b) => id.startsWith(visitPrefix + b.ref + "-"))),
+    );
+    return on;
+  });
+}
+export function syncFestivals(events: Festival[], t: Translator) {
+  return serial(async () => {
+    if (!signedIn) return;
+    const on = (await remindersOn()) && (await readPreferences()).festivals && (await allowed(t, false));
+    await reconcile(on ? festivalAlarms(events, Date.now(), t) : [], (id) => id.startsWith(festivalPrefix));
+  });
+}
+export async function saveAlerts(
+  on: boolean,
+  prefs: Preferences,
+  bookings: Booking[],
+  events: Festival[],
+  t: Translator,
+  version = revision,
+) {
+  if (on && !(await allowed(t, true))) return false;
+  return serial(async () => {
+    if (!signedIn || version !== revision) throw Error("stale reminders");
+    await store.setJson(PREF_KEY, prefs);
+    await store.setJson(OFF_KEY, !on);
+    const now = Date.now();
+    const wanted = on
+      ? [...visitAlarms(bookings, prefs, now, t), ...(prefs.festivals ? festivalAlarms(events, now, t) : [])]
+      : [];
+    await reconcile(wanted, owned);
+    return true;
+  });
+}
+export async function scheduledIds() {
+  await tail;
+  return (await Notifications.getAllScheduledNotificationsAsync()).map((n) => n.identifier).filter(owned);
 }
 /** Device-only demo alert while the queue is open. Never register or contact a push provider. */
 export async function allowQueueAlert(t: Translate) {
