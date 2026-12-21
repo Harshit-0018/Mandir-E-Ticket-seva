@@ -28,12 +28,15 @@ import { I18nProvider, useI18n } from "@/lib/i18n";
 import { SessionProvider } from "@/lib/session";
 import { markFontsReady, useColors, withFont } from "@/lib/theme";
 
+import { useReducedMotion } from "@/lib/motion";
 function Navigator() {
+  const reduced = useReducedMotion();
   const c = useColors();
   const { t } = useI18n();
   return (
     <Stack
       screenOptions={{
+        animation: reduced ? "none" : "fade_from_bottom",
         headerStyle: { backgroundColor: c.background },
         headerTintColor: c.text,
         headerShadowVisible: true,
@@ -80,17 +83,21 @@ export default function RootLayout() {
   });
   if (loaded) markFontsReady();
   // A moment on first start; if the fonts cannot load, the app carries on with the system font.
-  if (!loaded && !error) return null;
+
   return (
     <SafeAreaProvider>
       <I18nProvider>
         <SessionProvider>
           <DiscoveryProvider>
-            <StatusBar style="auto" />
-            <Navigator />
-            <PushHandler />
-            <AlertRefresh />
-            <Welcome />
+            {(loaded || error) && (
+              <>
+                <StatusBar style="auto" />
+                <Navigator />
+                <PushHandler />
+                <AlertRefresh />
+                <Welcome />
+              </>
+            )}
           </DiscoveryProvider>
         </SessionProvider>
       </I18nProvider>

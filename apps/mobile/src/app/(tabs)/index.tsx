@@ -1,3 +1,4 @@
+import { OfflineTemples, saveLibrary } from "@/components/offline";
 import { cataloguePages } from "@/lib/catalogue";
 import { SaveTemple, useDiscovery, useFestivals, FestivalLine } from "@/components/discovery";
 import { discover } from "@/lib/discovery";
@@ -5,7 +6,7 @@ import { TRIP_MAX_TEMPLES, type TempleSummary } from "@mds/contracts";
 import { deityName } from "@mds/i18n";
 import { Link, router } from "expo-router";
 import { type ReactNode, useCallback, useEffect, useState, useRef } from "react";
-import { Image, Pressable, TextInput, View } from "react-native";
+import { AppState, Image, Pressable, TextInput, View } from "react-native";
 import { HomeHeader, NextVisit } from "@/components/home-header";
 import { HOME_BATCH } from "@/lib/home";
 import { CrowdPill } from "@/components/crowd-pill";
@@ -115,12 +116,34 @@ export default function TemplesScreen() {
   const c = useColors();
   const [visible, setVisible] = useState(HOME_BATCH);
   const [revision, setRevision] = useState(0);
+  const retries = useRef(0);
   const request = useRef(0);
   const [q, setQ] = useState("");
   const [mode, setMode] = useState<"all" | "saved" | "ideas">("all");
-  const { saved, error: storageError, restore } = useDiscovery();
+  const { recent, setRecent, ready, saved, error: storageError, restore } = useDiscovery();
   const events = useFestivals(mode !== "all");
-  const [catalogue, setItems] = useState<TempleSummary[] | null>(null);
+  const [page, setPage] = useState<{
+    items: TempleSummary[];
+    locale: typeof locale;
+    complete: boolean;
+    at: number;
+  } | null>(null);
+  const catalogue = page?.items ?? null;
+  const [cacheError, setCacheError] = useState(false);
+  useEffect(() => {
+    if (!ready || !page) return;
+    let active = true;
+    void saveLibrary(page.locale, page.items, saved, page.complete, page.at)
+      .then(() => {
+        if (active) setCacheError(false);
+      })
+      .catch(() => {
+        if (active) setCacheError(true);
+      });
+    return () => {
+      active = false;
+    };
+  }, [ready, page, saved]);
   const [error, setError] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const [deity, setDeity] = useState("");
@@ -151,10 +174,13 @@ export default function TemplesScreen() {
           () => seq === request.current,
           mode === "all" ? { q: query || undefined, deity: deity || undefined } : undefined,
         );
-        if (seq === request.current) setItems(rows);
+        if (seq === request.current) {
+          retries.current = 0;
+          setPage({ items: rows, locale, complete: mode !== "all", at: Date.now() });
+        }
       } catch {
         if (seq === request.current) {
-          setItems(null);
+          setPage(null);
           setError(true);
         }
       }
@@ -163,7 +189,7 @@ export default function TemplesScreen() {
   );
 
   useEffect(() => {
-    setItems(null);
+    setPage(null);
     setVisible(HOME_BATCH);
     setError(false);
     const timer = setTimeout(() => void load(q.trim()), q ? 300 : 0);
@@ -173,6 +199,27 @@ export default function TemplesScreen() {
     };
   }, [q, load]);
 
+  useEffect(() => {
+    if (!error) return;
+    const retry = () => void load(q.trim());
+    const sub = AppState.addEventListener("change", (state) => {
+      if (state === "active") retry();
+    });
+    const timer =
+      retries.current < 2
+        ? setTimeout(() => {
+            retries.current++;
+            retry();
+          }, 30000)
+        : undefined;
+    return () => {
+      clearTimeout(timer);
+      sub.remove();
+    };
+  }, [error, load, q]);
+  const history = recent
+    .map((s) => catalogue?.find((p) => p.slug === s))
+    .filter((p): p is TempleSummary => !!p);
   return (
     <Screen
       testID="temples-screen"
@@ -231,6 +278,48 @@ export default function TemplesScreen() {
           </View>
         )}
 
+        {!q && !deity && mode === "all" && history.length > 0 && (
+          <View style={{ gap: space.xs }}>
+            <View
+              style={{
+                flexDirection: "row",
+                alignItems: "center",
+                justifyContent: "space-between",
+                flexWrap: "wrap",
+              }}
+            >
+              <Heading level={3}>{t("journey.recent")}</Heading>
+              <Pressable
+                accessibilityRole="button"
+                style={{ minHeight: 48, minWidth: 48, justifyContent: "center" }}
+                onPress={() => setRecent([])}
+              >
+                <Text style={{ color: c.primary }}>{t("journey.clear")}</Text>
+              </Pressable>
+            </View>
+            <View style={{ flexDirection: "row", flexWrap: "wrap", gap: space.sm }}>
+              {history.map((p) => (
+                <Link key={p.slug} href={{ pathname: "/temples/[slug]", params: { slug: p.slug } }} asChild>
+                  <Pressable
+                    style={{
+                      minHeight: 48,
+                      maxWidth: "100%",
+                      padding: space.md,
+                      borderRadius: radius.md,
+                      backgroundColor: c.accentSoft,
+                      justifyContent: "center",
+                    }}
+                  >
+                    <Text style={{ color: c.primary, fontWeight: "600" }}>
+                      {p.name}
+                      {p.bookingMode === "DEMO" ? " · " + t("search.demoBadge") : ""} ›
+                    </Text>
+                  </Pressable>
+                </Link>
+              ))}
+            </View>
+          </View>
+        )}
         {mode === "saved" && (
           <View
             style={{
@@ -242,6 +331,7 @@ export default function TemplesScreen() {
           >
             <Heading level={2}>{t("discover.saved")}</Heading>
             <Small>{t("discover.local")}</Small>
+            {cacheError && <Notice tone="error">{t("journey.failed")}</Notice>}
             {storageError && <Button label={t("common.retry")} onPress={() => void restore()} />}
             {items && items.length > 0 && (
               <Button
@@ -301,6 +391,7 @@ export default function TemplesScreen() {
         {error && (
           <>
             <Notice tone="error">{t("web.apiUnavailable")}</Notice>
+            {!q && !deity && mode !== "ideas" && <OfflineTemples saved={saved} />}
             <Button label={t("common.retry")} onPress={() => void load(q.trim())} />
           </>
         )}

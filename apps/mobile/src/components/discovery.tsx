@@ -1,10 +1,12 @@
 import type { Festival, NaradTrip } from "@mds/contracts";
-import { createContext, useContext, useEffect, useState, useRef, type ReactNode } from "react";
+import { useCallback, createContext, useContext, useEffect, useState, useRef, type ReactNode } from "react";
 import { View, Pressable, Linking } from "react-native";
+import { viewed } from "@/lib/journey";
+import { selection } from "@/lib/motion";
 import { store } from "@/lib/storage";
 import { readSaved } from "@/lib/discovery";
 import { useI18n } from "@/lib/i18n";
-import { api } from "@/lib/session";
+import { api, useSession } from "@/lib/session";
 import { useColors, space, radius } from "@/lib/theme";
 import { formatDate } from "@/lib/format";
 import { Small, Text, Notice, Card, Heading, Body, Button } from "./ui";
@@ -12,6 +14,10 @@ import { router } from "expo-router";
 
 const key = "mds.saved-temples";
 function useLibrary() {
+  const { session } = useSession();
+  const [recent, setRecent] = useState<string[]>([]);
+  useEffect(() => setRecent([]), [session.status]);
+  const remember = useCallback((slug: string) => setRecent((old) => viewed(old, slug)), []);
   const [saved, setSaved] = useState<string[]>([]);
   const [ready, setReady] = useState(false);
   const [error, setError] = useState(false);
@@ -38,6 +44,7 @@ function useLibrary() {
     try {
       await store.setJson(key, next);
       setSaved(next);
+      selection();
       setError(false);
     } catch {
       setError(true);
@@ -46,7 +53,7 @@ function useLibrary() {
       lock.current = false;
     }
   }
-  return { saved, ready, writing, error, toggle, restore, handoff, setHandoff };
+  return { recent, setRecent, remember, saved, ready, writing, error, toggle, restore, handoff, setHandoff };
 }
 const Library = createContext<ReturnType<typeof useLibrary> | null>(null);
 export function DiscoveryProvider({ children }: { children: ReactNode }) {

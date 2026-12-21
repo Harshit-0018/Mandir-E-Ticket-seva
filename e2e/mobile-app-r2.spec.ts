@@ -539,6 +539,8 @@ test("Discovery saves locally, explains matches and sends only a confirmed plan 
   await p.getByRole("radio", { name: "Extra rest" }).click();
   await button("Plan my trip").click();
   await expect(p.getByTestId("trip-plan")).toBeVisible();
+  await button("Save route on this device").click();
+  await expect(button("Remove saved route")).toBeVisible();
   await button("Ask Narad ji about this plan").click();
   await expect(p.getByText("1. Alpha", { exact: true })).toBeVisible();
   await expect(p.getByText("2. Beta", { exact: true })).toBeVisible();
@@ -552,6 +554,17 @@ test("Discovery saves locally, explains matches and sends only a confirmed plan 
     party: 2,
     pace: "relaxed",
   });
+  await p.route("**/v1/**", (r) => r.abort());
+  await p.goto(APP);
+  const offline = p.getByTestId("offline-temples");
+  await expect(offline.getByText("Alpha", { exact: true })).toBeVisible();
+  await expect(offline.getByText("Gamma")).toHaveCount(0);
+  await expect(offline.getByRole("link")).toHaveCount(0);
+  await p.goto(APP + "/trip");
+  await expect(p.getByText(/Alpha · Pune/)).toBeVisible();
+  await button("Remove saved route").click();
+  await p.reload();
+  await expect(p.getByText(/Alpha · Pune/)).toHaveCount(0);
   await p.close();
 });
 
@@ -699,15 +712,18 @@ test("Alert centre shows eligible visits, current offers and saved festivals onl
   });
   await p.goto(APP);
   await p.getByRole("link", { name: "Alerts", exact: true }).click();
-  await expect(p.getByText("Demo Lotus", { exact: true })).toHaveCount(1);
-  await expect(p.getByText("Held temple", { exact: true })).toHaveCount(1);
+  // Expo can retain Home's next-visit shortcut behind the active Alerts screen.
+  const agenda = p.getByTestId("alerts-screen");
+  await expect(agenda).toBeVisible();
+  await expect(agenda.getByText("Demo Lotus", { exact: true })).toHaveCount(1);
+  await expect(agenda.getByText("Held temple", { exact: true })).toHaveCount(1);
   await expect(p.getByText(/Family festival/)).toBeVisible();
   await expect(p.getByText(/Other event/)).toHaveCount(0);
   await expect(p.getByTestId("reminders-card")).toHaveCount(0);
   fail = true;
   await p.reload();
   await expect(p.getByRole("button", { name: "Try again" })).toBeVisible();
-  await expect(p.getByText("Demo Lotus", { exact: true })).toHaveCount(0);
+  await expect(agenda.getByText("Demo Lotus", { exact: true })).toHaveCount(0);
   fail = false;
   await p.getByRole("button", { name: "Try again" }).click();
   await p.getByRole("link", { name: /Demo Lotus/ }).click();

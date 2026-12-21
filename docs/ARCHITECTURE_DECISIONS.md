@@ -694,3 +694,23 @@ Serialise changes to the device schedule. Compare identifiers, content, route an
 Discard pre-cancellation booking snapshots and clear local reminders on account exit. Refresh on
 app foreground, language and relevant data changes. Network failure cannot prove cancellation.
 Delivery is best effort. No exact alarm privilege, additional provider, new server job or fee.
+
+## ADR-074 — Mobile continuity and release preparation
+
+Use the phone clock for greetings. Keep booking times in IST and leave admission to the gate.
+Keep up to three recently opened public slugs in memory, clearable on Home and reset on session
+changes. Show names only from the current catalogue. Reuse the existing saved-temple ranking.
+
+Store only summaries for explicitly saved temples, per language, with their fetch time.
+On failure show read-only summaries and retry. Coalesce simultaneous identical catalogue reads,
+never writes. Use native image caching for Commons thumbnails. Keep attribution intact.
+
+Offer one explicit, replaceable offline itinerary on this device. Show the shared-device warning
+before saving and keep removal available without a network. The copy contains dates, public
+names and cities, suggested arrival times and demo flags. It excludes tickets, availability,
+crowd data, coordinates, party and accessibility preferences. Like favourites it survives sign-out.
+No account sync, background tracking or server-side personal data was added. Existing signed
+passes retain their separate revocation, account cleanup and offline rules.
+
+Use the matching Expo SDK selection feedback module. Failure is non-blocking. Respect reduced
+motion on the navigation stack and loading placeholders. Continue to use the free test APK workflow.

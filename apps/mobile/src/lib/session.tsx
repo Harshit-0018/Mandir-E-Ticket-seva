@@ -72,6 +72,8 @@ export function SessionProvider({ children }: { children: ReactNode }) {
           name: data.name,
           memberships: data.memberships,
         });
+      } else if (response.status >= 500 || response.status === 429) {
+        throw Error("Session temporarily unavailable");
       } else if (response.status === 401) {
         reminderSession(false);
         token = null;

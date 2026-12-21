@@ -10,7 +10,7 @@
     "splash": {
       "image": "./assets/splash-icon.png",
       "resizeMode": "contain",
-      "backgroundColor": "#FFF9F2"
+      "backgroundColor": "#F7EBDF"
     },
     "ios": {
       "supportsTablet": true,
@@ -22,9 +22,8 @@
     "android": {
       "package": "com.mandirdarshanseva.app",
       "adaptiveIcon": {
-        "backgroundColor": "#B4410F",
+        "backgroundColor": "#862D27",
         "foregroundImage": "./assets/android-icon-foreground.png",
-        "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false
@@ -57,7 +56,7 @@
       [
         "expo-notifications",
         {
-          "color": "#B4410F",
+          "color": "#862D27",
           "defaultChannel": "default"
         }
       ],
