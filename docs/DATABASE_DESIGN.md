@@ -220,3 +220,9 @@ and then the group before accepting or changing a membership. Deleting the organ
 the group unless the role has already been transferred. Membership rows cascade on closure.
 Account export includes the caller's own details and current plan. No invitation or other
 member's profile is exported. Audit changes by action and group ID in the same transaction.
+
+## Directory Phase 9
+
+Existing versioned content JSON supports an absent postal code for INFO_ONLY.
+No schema migration. Directory seed changes go through content review and the
+existing publication transaction. See ADR-076 and the source checklist in DIRECTORY.md.

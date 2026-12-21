@@ -22,6 +22,9 @@ export function validateForPublication(
   }
   const doc = parsed.data;
   const issues: RuleIssue[] = [];
+  if (bookingMode !== "INFO_ONLY" && !doc.location.pincode) {
+    issues.push({ path: "location.pincode", message: "A PIN code is required for booking locations" });
+  }
   if (bookingMode === "EXTERNAL_OFFICIAL" && !doc.links.officialBookingUrl) {
     issues.push({
       path: "links.officialBookingUrl",
@@ -67,7 +70,14 @@ export function projectProfile(doc: TempleContentDocument): ProfileProjection {
     deities: doc.deities,
     tags: doc.tags,
     searchText: normaliseSearchText(
-      [names, doc.location.city, doc.location.district, state, ...doc.deities].join(" "),
+      [
+        names,
+        doc.location.city,
+        doc.location.district,
+        state,
+        ...doc.deities,
+        ...(doc.tags ?? []).map((tag) => tag.replaceAll("-", " ")),
+      ].join(" "),
     ),
   };
 }

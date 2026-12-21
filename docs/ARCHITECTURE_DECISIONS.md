@@ -744,3 +744,14 @@ No emergency dispatch. Do not infer attendance or medical needs.
 Use foreground refresh and existing native scheduling. Group reminders require explicit opt-in
 and use generic text, one per shared start time. Refresh online to reconcile changes. Queue
 alerts work on the open Visits screen. There is no new remote push or background tracking.
+
+## ADR-076 — Expand the public directory without invented operational details
+
+Phase 9A–9B extends ADR-028 and ADR-053. Accept a missing postal code for
+INFO_ONLY at publication. If supplied it must be six digits. Booking modes retain
+mandatory PINs. Use locality-level map coordinates with explicit approximate labels.
+A public tourism source confirms identity and locality, never partnership or access.
+Distinguish the geographic reference from the descriptive source. Machine summaries
+stay marked until independently reviewed. Retain existing editorial content and skip
+working drafts. Add missing facilities and schedules only with explicit references.
+An alias is a discovery tag. Use a stable slug tie-breaker for every catalogue page.

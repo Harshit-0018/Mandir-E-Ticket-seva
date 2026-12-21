@@ -4,7 +4,13 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { bootstrapPlatformAdmin } from "../../cli/bootstrap-admin.js";
 import { seedDemoCrowd, seedDemoSchedules, seedDemoTemples } from "../../cli/seed-demo.js";
 import { seedRealTemples } from "../../cli/seed-temples.js";
-import { DATABASE_URL, type Harness, startHarness, uniqueEmail } from "../../test-support/harness.js";
+import {
+  flushDirectoryEvents,
+  DATABASE_URL,
+  type Harness,
+  startHarness,
+  uniqueEmail,
+} from "../../test-support/harness.js";
 import { FestivalService } from "../calendar/index.js";
 import { istToday } from "../scheduling/index.js";
 
@@ -21,6 +27,7 @@ describe("trip planner and best time to visit (ADR-044)", () => {
     const { userId } = await bootstrapPlatformAdmin(DATABASE_URL, email);
     const actor = { userId, email, name: "Planner", platformRoles: ["platform_admin" as const] };
     await seedRealTemples(h.app, actor);
+    await flushDirectoryEvents(h);
     await seedDemoTemples(h.app, actor);
     await seedDemoSchedules(h.app, actor);
     await seedDemoCrowd(h.app, actor);

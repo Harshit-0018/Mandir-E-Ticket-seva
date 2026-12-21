@@ -24,6 +24,14 @@ const doc = {
 };
 
 describe("validateForPublication", () => {
+  it("allows unknown postal codes only for information listings", () => {
+    const noPin = { ...doc, location: { ...doc.location, pincode: undefined } };
+    expect(validateForPublication(noPin, "INFO_ONLY").ok).toBe(true);
+    for (const mode of ["DEMO", "NATIVE", "EXTERNAL_OFFICIAL"] as const) {
+      const result = validateForPublication(noPin, mode);
+      expect(!result.ok && result.issues.some((i) => i.path === "location.pincode")).toBe(true);
+    }
+  });
   it("passes a valid INFO_ONLY document", () => {
     expect(validateForPublication(doc, "INFO_ONLY").ok).toBe(true);
   });
@@ -52,7 +60,10 @@ describe("validateForPublication", () => {
 
 describe("projectProfile", () => {
   it("builds searchable text from names in all locales, place and deities", () => {
-    const p = projectProfile(validateForPublication(doc, "INFO_ONLY").ok ? (doc as never) : (doc as never));
+    const result = validateForPublication({ ...doc, tags: ["forest-shrine"] }, "INFO_ONLY");
+    if (!result.ok) throw Error("Invalid test document");
+    const p = projectProfile(result.doc);
+    expect(p.searchText).toContain("forest shrine");
     expect(p.searchText).toContain("shri ganesh mandir");
     expect(p.searchText).toContain("श्री गणेश मंदिर");
     expect(p.searchText).toContain("maharashtra");

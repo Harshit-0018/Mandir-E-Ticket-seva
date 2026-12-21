@@ -120,3 +120,13 @@ export function invitationTokenFor(h: Harness, email: string): string {
   if (!m?.[1]) throw new Error(`No invitation email for ${email}`);
   return decodeURIComponent(m[1]);
 }
+
+// Tests disable the continuous worker. A directory import now creates several
+// batches of due events. Deliver them in the publishing suite's capture mailbox
+// before later suites exercise individual invitations and notifications.
+export async function flushDirectoryEvents(h: Harness) {
+  for (let batch = 0; batch < 20; batch++) {
+    if ((await h.dispatcher.runOnce(50)) < 50) return;
+  }
+  throw new Error("Unexpected directory event backlog");
+}

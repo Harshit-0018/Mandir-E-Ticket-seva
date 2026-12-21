@@ -94,7 +94,7 @@ export class CatalogQueryService {
         from temple_profiles p
         join temples t on t.id = p.temple_id
        where ${sql.join(where, sql` and `)}
-       order by ${order}
+       order by ${order}, t.slug asc
        limit ${q.pageSize} offset ${offset}`);
 
     return {

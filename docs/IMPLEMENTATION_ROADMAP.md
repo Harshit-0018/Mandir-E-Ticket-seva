@@ -69,3 +69,9 @@ Phase 8A–8E covers invited groups, proposed itineraries, booking and queue sum
 voluntary check-ins and Narad handoff (ADR-075). Next milestone is a two-phone demo
 with permission, expiry, offline and accessibility checks. Keep ticket ownership private.
 Review any future delegated passes or remote notifications separately before launch.
+
+## Directory Phase 9A and 9B
+
+100 real listings and three demos in the seed. Next verify machine-language summaries,
+refresh seasonal guidance, confirm booking destinations manually and obtain suitable
+licensed photographs. Check storage, compute and transfer before another batch.
