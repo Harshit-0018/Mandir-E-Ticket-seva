@@ -4,6 +4,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { DATABASE_URL, type Harness, startHarness, uniqueEmail } from "../test-support/harness.js";
 import { bootstrapPlatformAdmin } from "./bootstrap-admin.js";
 import { ALL_REAL_TEMPLES, MORE_TEMPLES } from "./more-temples.js";
+import { DIRECTORY_TEMPLES } from "./directory.js";
 import { REAL_TEMPLES } from "./real-temples.js";
 import { seedDemoTemples } from "./seed-demo.js";
 import { TEMPLE_TRANSLATIONS } from "./temple-translations/index.js";
@@ -18,6 +19,8 @@ describe("verified real temples seed", () => {
   afterAll(() => h.close());
 
   it("publishes every real temple through the workflow with sources on every section, idempotently", async () => {
+    expect(ALL_REAL_TEMPLES).toHaveLength(100);
+    expect(DIRECTORY_TEMPLES).toHaveLength(67);
     expect(REAL_TEMPLES).toHaveLength(15);
     expect(MORE_TEMPLES).toHaveLength(18);
     expect(new Set(ALL_REAL_TEMPLES.map((t) => t.slug)).size).toBe(ALL_REAL_TEMPLES.length);
@@ -38,9 +41,18 @@ describe("verified real temples seed", () => {
       expect(["INFO_ONLY", "EXTERNAL_OFFICIAL"]).toContain(profile.bookingMode);
       // Link-out only: booking URL present exactly for EXTERNAL_OFFICIAL temples.
       expect(Boolean(profile.content.links.officialBookingUrl)).toBe(t.bookingMode === "EXTERNAL_OFFICIAL");
-      expect(profile.content.sources.some((s) => s.type === "OFFICIAL_SITE")).toBe(true);
+
       // No schedules or bookings on this platform for real temples.
       await api.get(`/v1/catalog/temples/${t.slug}/darshan-types`).expect(404);
+      if (DIRECTORY_TEMPLES.includes(t)) {
+        expect(profile.bookingMode).toBe("INFO_ONLY");
+        expect(profile.content.translationStatus).toEqual({ hi: "MACHINE", ta: "MACHINE", te: "MACHINE" });
+        expect(profile.content.sources.filter((s) => s.url?.startsWith("https://"))).toHaveLength(2);
+        expect(profile.content.media).toHaveLength(0);
+        continue;
+      }
+      expect(profile.content.sources.some((s) => s.type === "OFFICIAL_SITE")).toBe(true);
+      expect(profile.content.sources.some((s) => s.key === "directory-guide" && s.url)).toBe(true);
       // The team-researched batch must say on the page that nobody has verified it yet.
       const check = profile.content.sources.find((s) => s.key === "check");
       expect(check?.title.includes("not yet verified")).toBe(!founderVerified);
@@ -209,6 +221,10 @@ describe("verified real temples seed", () => {
     );
     expect(k3.content.translationStatus).toEqual({ hi: "REVIEWED", ta: "REVIEWED", te: "REVIEWED" });
     expect(await seedRealTemples(h.app, actor)).toEqual([]);
+    // Restore the reviewed Tirumala fixture for repeated local runs.
+    await content.saveDraft(hi.id, actor, doc);
+    const restored = await content.submit(hi.id, actor);
+    await content.review(restored.working!.id, actor, { decision: "approve" });
   });
 
   it("keeps fictional demo temples apart from real ones in nearby lists and browsing order", async () => {
@@ -230,10 +246,19 @@ describe("verified real temples seed", () => {
     expect(list(realNearby)).not.toContain("demo-shiva-temple-varanasi");
     expect(list(demoNearby)).not.toContain("kashi-vishwanath-temple-varanasi");
     // Browsing without a search lists every real temple before any demo temple.
-    const all = await api.get("/v1/catalog/temples?pageSize=50").expect(200);
-    const modes = (all.body as { items: { bookingMode: string }[] }).items.map(
-      (i) => i.bookingMode === "DEMO",
-    );
+    const modes: boolean[] = [];
+    const seen = new Set<string>();
+    for (let page = 1; page <= 100; page++) {
+      const { body } = await api.get("/v1/catalog/temples?pageSize=50&page=" + page).expect(200);
+      for (const item of body.items) {
+        expect(seen.has(item.slug)).toBe(false);
+        seen.add(item.slug);
+        modes.push(item.bookingMode === "DEMO");
+      }
+      if (modes.length >= body.total) break;
+    }
+    expect(seen.size).toBeGreaterThanOrEqual(103);
+    expect(modes).toContain(true);
     expect(modes.indexOf(true)).toBeGreaterThan(modes.lastIndexOf(false));
   });
 });

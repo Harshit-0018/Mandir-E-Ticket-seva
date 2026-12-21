@@ -313,7 +313,10 @@ export const TempleLocation = z.object({
   city: shortText(100),
   district: shortText(100),
   stateCode: StateCode,
-  pincode: z.string().regex(/^[1-9]\d{5}$/, "6-digit PIN code"),
+  pincode: z
+    .string()
+    .regex(/^[1-9]\d{5}$/, "6-digit PIN code")
+    .optional(),
 });
 
 export const TempleContentDocument = z

@@ -31,7 +31,8 @@ export async function cataloguePages(
   for (let page = 1; page <= 100 && current(); page++) {
     const data = await sharedPage(locale, page, search);
     for (const place of data.items) rows.set(place.slug, place);
-    if (search || !data.total || page * 50 >= data.total) break;
+    if (!data.total || page * (data.pageSize || 50) >= data.total) break;
+    if (!data.items.length || page === 100) throw Error("Incomplete catalogue");
   }
   return [...rows.values()];
 }

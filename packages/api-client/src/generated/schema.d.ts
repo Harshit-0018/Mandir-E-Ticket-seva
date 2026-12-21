@@ -3248,7 +3248,7 @@ export interface operations {
                                 district: string;
                                 /** @enum {string} */
                                 stateCode: "AN" | "AP" | "AR" | "AS" | "BR" | "CH" | "CG" | "DH" | "DL" | "GA" | "GJ" | "HR" | "HP" | "JK" | "JH" | "KA" | "KL" | "LA" | "LD" | "MP" | "MH" | "MN" | "ML" | "MZ" | "NL" | "OD" | "PY" | "PB" | "RJ" | "SK" | "TN" | "TS" | "TR" | "UP" | "UK" | "WB";
-                                pincode: string;
+                                pincode?: string;
                             };
                             /** @default [] */
                             deities: string[];

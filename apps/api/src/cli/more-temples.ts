@@ -1,3 +1,4 @@
+import { DIRECTORY_TEMPLES } from "./directory.js";
 import type { ContentSection } from "@mds/contracts";
 import { REAL_TEMPLES, type RealTemple } from "./real-temples.js";
 
@@ -751,4 +752,4 @@ export const MORE_TEMPLES: RealTemple[] = [
 ];
 
 /** Every real temple the seeder publishes: the founder-verified 15 first, then the team-researched batch. */
-export const ALL_REAL_TEMPLES: RealTemple[] = [...REAL_TEMPLES, ...MORE_TEMPLES];
+export const ALL_REAL_TEMPLES: RealTemple[] = [...REAL_TEMPLES, ...MORE_TEMPLES, ...DIRECTORY_TEMPLES];

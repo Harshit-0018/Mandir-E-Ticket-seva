@@ -3304,8 +3304,7 @@
                             "addressLine",
                             "city",
                             "district",
-                            "stateCode",
-                            "pincode"
+                            "stateCode"
                           ],
                           "additionalProperties": false
                         },

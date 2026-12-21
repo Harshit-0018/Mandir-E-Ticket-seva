@@ -193,3 +193,9 @@ the invite action returns the one-time code. Never put it in a server URL. Use 4
 prompt refresh on invalid or expired membership, invite, plan or stale RSVP. Only the
 organiser may invite, revoke, publish, set the meeting point, remove or transfer.
 GET /v1/me/export and DELETE /v1/me cover the membership. See generated OpenAPI for shapes.
+
+## Directory publication (ADR-076)
+
+A temple location may omit pincode on information-only profiles. Render the locality
+without a postal code in that case. Supply a valid six-digit code for booking modes.
+The catalogue uses stable slug tie-breaking. Follow page and total across search results.

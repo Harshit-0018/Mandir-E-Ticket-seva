@@ -1,5 +1,7 @@
+import { DIRECTORY_TEMPLES, directoryUpdate } from "./directory.js";
+import type { TempleContentInput } from "@mds/contracts";
 import type { INestApplicationContext } from "@nestjs/common";
-import { eq } from "drizzle-orm";
+import { inArray } from "drizzle-orm";
 import type { Principal } from "../common/auth/principal.js";
 import { DRIZZLE, type Database } from "../infra/database/database.module.js";
 import { ContentService } from "../modules/catalog/index.js";
@@ -16,11 +18,11 @@ import {
 } from "./temple-translations/index.js";
 
 /**
- * Publishes the real temples (the founder-verified 15, then the team-researched batch in more-temples.ts)
+ * Publishes 15 founder-checked, 18 team-researched and 67 directory listings
  * through the normal workflow (create → draft → submit → approve),
  * so validation (provenance on every section, booking-mode link rules), audit and the public projection apply
  * exactly as for any temple. Idempotent: temples whose slug exists keep their content (edit them in the console),
- * except that a published temple with no photo gets one reviewed revision adding its Commons photo, and one
+ * apart from the one-time directory update and these backfills. A published temple with no photo gets one reviewed revision adding its Commons photo, and one
  * with a language missing gets a reviewed revision adding the machine translation, marked MACHINE (ADR-053).
  */
 export async function seedRealTemples(app: INestApplicationContext, actor: Principal): Promise<string[]> {
@@ -28,11 +30,45 @@ export async function seedRealTemples(app: INestApplicationContext, actor: Princ
   const tenancy = app.get(TenancyService);
   const content = app.get(ContentService);
   const created: string[] = [];
+  const known = await db
+    .select({ id: temples.id, slug: temples.slug })
+    .from(temples)
+    .where(
+      inArray(
+        temples.slug,
+        ALL_REAL_TEMPLES.map((t) => t.slug),
+      ),
+    );
+  const bySlug = new Map(known.map((t) => [t.slug, t]));
   for (const t of ALL_REAL_TEMPLES) {
-    const [existing] = await db.select({ id: temples.id }).from(temples).where(eq(temples.slug, t.slug));
+    const existing = bySlug.get(t.slug);
+    // These information listings have no media or reviewed translation backfill.
+    if (existing && DIRECTORY_TEMPLES.includes(t)) continue;
     if (existing) {
-      if (await addMissingPhoto(content, existing.id, actor, t.slug)) created.push(`${t.slug} (photo)`);
-      const added = await addMissingTranslations(content, existing.id, actor, t.slug);
+      const state = await content.getState(existing.id);
+      if (!state.published || state.working) continue;
+      const revised = directoryUpdate(t.slug, state.published.document as TempleContentInput);
+      if (revised) {
+        await content.saveDraft(existing.id, actor, revised);
+        const submission = await content.submit(existing.id, actor);
+        await content.review(submission.working!.id, actor, {
+          decision: "approve",
+          comment:
+            "Added public directory reference and search tag, plus sourced visitor details where available.",
+        });
+        created.push(t.slug + " (directory)");
+      }
+      const needsPhoto =
+        mediaFor(t.slug).length > 0 && !(state.published.document as { media?: unknown[] }).media?.length;
+      const addedPhoto = needsPhoto && (await addMissingPhoto(content, existing.id, actor, t.slug));
+      if (addedPhoto) created.push(t.slug + " (photo)");
+      const added = await addMissingTranslations(
+        content,
+        existing.id,
+        actor,
+        t.slug,
+        revised || addedPhoto ? undefined : state,
+      );
       if (added.length) created.push(`${t.slug} (${added.join(", ")})`);
       continue;
     }
@@ -41,10 +77,10 @@ export async function seedRealTemples(app: INestApplicationContext, actor: Princ
       name: t.name,
       bookingMode: t.bookingMode,
     });
-    const base = t.content as { texts: Record<string, unknown> };
-    const { texts, translationStatus } = withTranslations(t.slug, base.texts, {});
+    const base = directoryUpdate(t.slug, t.content) ?? t.content;
+    const { texts, translationStatus } = withTranslations(t.slug, base.texts, base.translationStatus ?? {});
     await content.saveDraft(temple.id, actor, {
-      ...t.content,
+      ...base,
       texts,
       translationStatus,
       media: mediaFor(t.slug),
@@ -120,8 +156,9 @@ async function addMissingTranslations(
   templeId: string,
   actor: Principal,
   slug: string,
+  stateBefore?: Awaited<ReturnType<ContentService["getState"]>>,
 ): Promise<TranslatedLocale[]> {
-  const state = await content.getState(templeId);
+  const state = stateBefore ?? (await content.getState(templeId));
   const doc = state.published?.document as
     { texts: Record<string, unknown>; translationStatus?: Record<string, unknown> } | undefined;
   if (!doc || state.working) return [];
