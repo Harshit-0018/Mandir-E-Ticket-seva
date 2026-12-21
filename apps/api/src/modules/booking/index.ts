@@ -1,3 +1,6 @@
+import { CircleService } from "./application/circle.service.js";
+import { CircleController } from "./http/circle.controller.js";
+export { CircleService };
 import { DemoQueueService } from "./application/demo-queue.service.js";
 import { DemoQueueController } from "./http/demo-queue.controller.js";
 export { DemoQueueService };
@@ -31,6 +34,7 @@ export { SavedAttendeesService } from "./application/saved-attendees.service.js"
 @Module({
   imports: [PassesModule, OperationsModule],
   controllers: [
+    CircleController,
     DemoQueueController,
     BookingController,
     TempleBookingsController,
@@ -38,6 +42,7 @@ export { SavedAttendeesService } from "./application/saved-attendees.service.js"
     SavedAttendeesController,
   ],
   providers: [
+    CircleService,
     DemoQueueService,
     BookingService,
     IdempotencyService,
@@ -50,6 +55,7 @@ export { SavedAttendeesService } from "./application/saved-attendees.service.js"
     WaitlistEmailHandler,
   ],
   exports: [
+    CircleService,
     DemoQueueService,
     BookingService,
     HoldSweeper,

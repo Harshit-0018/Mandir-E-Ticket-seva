@@ -559,6 +559,7 @@ export function SegmentTabs<T extends string | number>({
   items,
   value,
   onChange,
+  grid = false,
   wrap = false,
 }: {
   label: string;
@@ -566,6 +567,7 @@ export function SegmentTabs<T extends string | number>({
   value: T;
   onChange: (v: T) => void;
   /** Lay the options out on as many lines as needed, so every one is visible (no sideways scrolling). */
+  grid?: boolean;
   wrap?: boolean;
 }) {
   const c = useColors();
@@ -594,6 +596,7 @@ export function SegmentTabs<T extends string | number>({
             ref.current?.scrollTo({ x: Math.max(0, e.nativeEvent.layout.x - 24), animated: false });
         }}
         style={{
+          ...(grid ? { flexBasis: "46%" as const, flexGrow: 1 } : {}),
           minHeight: 48,
           paddingHorizontal: space.lg,
           borderRadius: radius.md,

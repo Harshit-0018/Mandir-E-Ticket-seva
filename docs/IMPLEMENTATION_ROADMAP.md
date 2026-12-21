@@ -62,3 +62,10 @@ Rationale for ordering:
 | Framework churn (Next/Nest/Expo majors in 2026) | Pin versions, monthly upgrade window, Renovate |
 | SMS DLT registration needs a legal entity | Email OTP in R1; phone OTP when entity ready |
 | Scope creep from long-term vision | Release gates above; new ideas go to backlog, not into the current milestone |
+
+## Mobile Phase 8 — family circle
+
+Phase 8A–8E covers invited groups, proposed itineraries, booking and queue summaries,
+voluntary check-ins and Narad handoff (ADR-075). Next milestone is a two-phone demo
+with permission, expiry, offline and accessibility checks. Keep ticket ownership private.
+Review any future delegated passes or remote notifications separately before launch.

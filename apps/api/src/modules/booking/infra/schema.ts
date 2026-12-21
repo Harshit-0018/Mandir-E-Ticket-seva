@@ -1,3 +1,4 @@
+import type { CirclePlan } from "@mds/contracts";
 /**
  * Booking tables (M4). Capacity is counted only in `slot_inventory` (scheduling module); holds and
  * bookings reference slots. Invariants in the database: one active hold per user per darshan type,
@@ -6,6 +7,7 @@
  */
 import { sql } from "drizzle-orm";
 import {
+  boolean,
   check,
   index,
   integer,
@@ -256,5 +258,55 @@ export const demoQueue = pgTable(
       "demo_queue_transition",
       sql`(${t.calledAt} is null or ${t.calledAt}>=${t.joinedAt}) and (${t.servedAt} is null or (${t.leftAt} is null and ${t.calledAt} is not null and ${t.servedAt}>=${t.calledAt} and ${t.servedAt}<${t.calledAt}+interval '10 minutes'))`,
     ),
+  ],
+);
+
+export const circles = pgTable(
+  "family_circles",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    owner: uuid("owner")
+      .notNull()
+      .references(() => users.id),
+    version: uuid("version").notNull().defaultRandom(),
+    plan: jsonb("plan").$type<CirclePlan>(),
+    meeting: text("meeting").notNull().default("none"),
+    invite: text("invite").unique(),
+    expires: ts("expires"),
+  },
+  (t) => [
+    check("circle_meeting_ck", sql`${t.meeting} in ('gate','desk','parking','none')`),
+    check("circle_invite_ck", sql`(${t.invite} is null)=(${t.expires} is null)`),
+  ],
+);
+export const circleMembers = pgTable(
+  "family_circle_members",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    circle: uuid("circle")
+      .notNull()
+      .references(() => circles.id, { onDelete: "cascade" }),
+    userId: uuid("user_id")
+      .notNull()
+      .unique()
+      .references(() => users.id),
+    seat: smallint("seat").notNull(),
+    alias: text("alias").notNull(),
+    answer: text("answer").notNull().default("maybe"),
+    rest: boolean("rest").notNull().default(false),
+    signal: text("signal").notNull().default("none"),
+    at: ts("at"),
+    suggestion: jsonb("suggestion").$type<CirclePlan>(),
+    sharedRef: text("shared_ref").references(() => bookings.ref, { onDelete: "set null" }),
+  },
+  (t) => [
+    uniqueIndex("circle_seat_uq").on(t.circle, t.seat),
+    uniqueIndex("circle_alias_uq").on(t.circle, sql`lower(${t.alias})`),
+    check("circle_seat_ck", sql`${t.seat} between 1 and 12`),
+    check(
+      "circle_signal_ck",
+      sql`${t.signal} in ('none','safe','arrived') and (${t.signal}='none')=(${t.at} is null)`,
+    ),
+    check("circle_answer_ck", sql`${t.answer} in ('maybe','going','away')`),
   ],
 );

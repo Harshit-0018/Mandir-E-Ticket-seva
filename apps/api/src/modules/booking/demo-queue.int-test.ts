@@ -96,6 +96,27 @@ describe("demo virtual queue", () => {
     await Promise.all([post(a, path, join, key).expect(200), post(a, path, join, key).expect(200)]);
     await post(a, path, join).expect(409);
     await post(b, secondPath, join).expect(200);
+    const endpoint = "/v1/me/circle";
+    await post(a, endpoint, { action: "create", alias: "One" }).expect(200);
+    const circle = (await a.get(endpoint).expect(200)).body.circle.id;
+    const invite = (await post(a, endpoint, { circle, action: "invite" }).expect(200)).body.invite;
+    await post(b, endpoint, { action: "join", alias: "Two", code: invite.code }).expect(200);
+    const [place] = await sql`select slug from temples where id=${id}`;
+    const plan = {
+      temples: [place!.slug],
+      date: new Date(h.app.get(Clock).now().getTime() + 86400000).toISOString().slice(0, 10),
+    };
+    await post(b, endpoint, { circle, action: "suggest", plan }).expect(200);
+    await post(b, endpoint, { circle, action: "plan", plan }).expect(403);
+    await post(a, endpoint, { circle, action: "plan", plan }).expect(200);
+    expect((await b.get(endpoint).expect(200)).body.circle.plan).toEqual(plan);
+    const ref = path.split("/").at(-1)!;
+    await post(b, endpoint, { circle, action: "share", ref }).expect(409);
+    await post(a, endpoint, { circle, action: "share", ref }).expect(200);
+    const shared = (await b.get(endpoint).expect(200)).body.circle;
+    expect(shared.members[0].visit).toMatchObject({ queue: "WAITING", pax: 4, demo: true });
+    expect(JSON.stringify(shared)).not.toContain(ref);
+    expect(JSON.stringify(shared)).not.toContain("ticket");
     const first = await read(a),
       second = await read(b);
     expect(second.line).toBeUndefined();
@@ -114,6 +135,9 @@ describe("demo virtual queue", () => {
     await post(admin, gate, scan).expect(409);
     await post(admin, gate, { ...call, number: 2 }).expect(409);
     await post(admin, gate, call).expect(200);
+    expect((await b.get(endpoint).expect(200)).body.circle.members[0].visit.queue).toBe("CALLED");
+    await post(a, endpoint, { circle, action: "share", ref: null }).expect(200);
+    expect((await b.get(endpoint).expect(200)).body.circle.members[0].visit).toBeNull();
     await post(admin, gate, { ...call, number: 2 }).expect(409);
     const scans = await Promise.all([post(admin, gate, scan), post(admin, gate, scan)]);
     expect(scans.map((r) => r.status).sort()).toEqual([200, 409]);

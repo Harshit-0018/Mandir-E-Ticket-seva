@@ -1,4 +1,4 @@
-import type { Booking, Festival } from "@mds/contracts";
+import type { Booking, Festival, CircleState } from "@mds/contracts";
 import type { Translator } from "@mds/i18n";
 import * as Notifications from "expo-notifications";
 import { Platform } from "react-native";
@@ -53,8 +53,12 @@ function serial<T>(job: () => Promise<T>) {
 }
 export function reminderSession(active: boolean) {
   signedIn = active;
-  if (!active) void clearReminders().catch(() => undefined);
+  if (!active) {
+    void clearReminders().catch(() => undefined);
+    void serial(() => store.setJson("circle.reminders", false)).catch(() => undefined);
+  }
 }
+const circleAlarm = (id: string) => id.startsWith("family-visit-");
 const owned = (id: string) => id.startsWith(visitPrefix) || id.startsWith(festivalPrefix);
 async function reconcile(wanted: Alarm[], include: (id: string) => boolean) {
   const current = await Notifications.getAllScheduledNotificationsAsync();
@@ -75,7 +79,9 @@ async function reconcile(wanted: Alarm[], include: (id: string) => boolean) {
 }
 export function clearReminders(ref?: string) {
   revision++;
-  return serial(() => reconcile([], (id) => (ref ? id.startsWith(visitPrefix + ref + "-") : owned(id))));
+  return serial(() =>
+    reconcile([], (id) => (ref ? id.startsWith(visitPrefix + ref + "-") : owned(id) || circleAlarm(id))),
+  );
 }
 export function clearFestivals() {
   return serial(() => reconcile([], (id) => id.startsWith(festivalPrefix)));
@@ -137,7 +143,8 @@ export async function saveAlerts(
     const wanted = on
       ? [...visitAlarms(bookings, prefs, now, t), ...(prefs.festivals ? festivalAlarms(events, now, t) : [])]
       : [];
-    await reconcile(wanted, owned);
+    await reconcile(wanted, (id) => owned(id) || (!on && circleAlarm(id)));
+    if (!on) await store.setJson("circle.reminders", false);
     return true;
   });
 }
@@ -152,4 +159,33 @@ export async function allowQueueAlert(t: Translate) {
 export async function queueAlert(title: string, body: string) {
   if (!remindersSupported() || !(await remindersOn())) return;
   await Notifications.scheduleNotificationAsync({ content: { title, body }, trigger: null });
+}
+
+export async function wantsCircle() {
+  return (await store.getJson<boolean>("circle.reminders", { strict: true })) === true;
+}
+// Only an explicit switch may prompt. Use a neutral message and one alarm per start time.
+export function syncCircle(group: CircleState, t: Translator, version: number, choice?: boolean) {
+  return serial(async () => {
+    if (!signedIn || version !== revision) return false;
+    const requested = choice ?? (await wantsCircle());
+    if (!requested && choice === undefined) return false;
+    const enabled = !!group && requested && (await remindersOn()) && (await allowed(t, choice === true));
+    if (!signedIn || version !== revision) return false;
+    const starts = new Set<number>();
+    if (enabled && group)
+      for (const member of group.members) {
+        if (!member.me && member.visit) starts.add(Date.parse(member.visit.starts));
+      }
+    const wanted = [...starts].map((start) => ({
+      identifier: "family-visit-" + start,
+      at: start - 1800000,
+      title: t("app.name"),
+      body: t("alerts.check"),
+      path: "/circle",
+    }));
+    await reconcile(wanted, circleAlarm);
+    await store.setJson("circle.reminders", enabled);
+    return enabled;
+  });
 }

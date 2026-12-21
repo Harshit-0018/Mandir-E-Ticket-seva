@@ -15,6 +15,7 @@ import { AuditService } from "../../audit/index.js";
 import {
   DemoQueueService,
   BookingService,
+  CircleService,
   SavedAttendeesService,
   WaitlistService,
 } from "../../booking/index.js";
@@ -42,6 +43,7 @@ export class PrivacyService {
     @Inject(UserLifecycleService) private readonly users: UserLifecycleService,
     @Inject(PushService) private readonly push: PushService,
     @Inject(WhatsappConversationService) private readonly whatsapp: WhatsappConversationService,
+    @Inject(CircleService) private readonly circles: CircleService,
     @Inject(SavedAttendeesService) private readonly saved: SavedAttendeesService,
     @Inject(CrowdWatchService) private readonly watches: CrowdWatchService,
   ) {}
@@ -54,6 +56,7 @@ export class PrivacyService {
       waitlist,
       rows,
       notificationDevices,
+      circle,
       savedAttendees,
       whatsappNumbers,
       crowdWatches,
@@ -76,6 +79,7 @@ export class PrivacyService {
         .where(and(eq(memberships.userId, p.userId), eq(memberships.status, "ACTIVE")))
         .orderBy(asc(temples.name)),
       this.push.devicesForExport(p.userId),
+      this.circles.exportForUser(p.userId),
       this.saved.exportForUser(p.userId),
       this.whatsapp.linksForExport(p.userId),
       this.watches.exportForUser(p.userId),
@@ -98,6 +102,7 @@ export class PrivacyService {
       bookings,
       demoQueue,
       waitlist,
+      circle,
       savedAttendees,
       notificationDevices,
       whatsappNumbers,
@@ -111,6 +116,7 @@ export class PrivacyService {
       const { email } = await this.users.lockForDeletion(tx, p.userId);
       // Cancellation audit rows name the account by id only (empty email is stored as null); the email is about to disappear.
       const actor = { userId: p.userId, email: "", name: "" };
+      await this.circles.erase(tx, p.userId);
       await this.demo.remove(tx, p.userId);
       const leftWaitlist = await this.waitlist.closeForDeletedUser(tx, p.userId);
       const closed = await this.bookings.closeForDeletedUser(tx, actor);

@@ -275,6 +275,7 @@ describe("tenancy", () => {
         "/holds/:holdId",
         "/bookings",
         "/me/bookings",
+        "/me/circle", // My membership only. CircleService checks membership, ownership and organiser actions.
         "/me/export",
         "/bookings/:ref",
         "/bookings/:ref/cancel",

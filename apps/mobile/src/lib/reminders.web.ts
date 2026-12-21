@@ -32,3 +32,10 @@ export async function queueAlert(..._args: unknown[]) {}
 export function reminderRevision() {
   return 0;
 }
+
+export async function wantsCircle() {
+  return false;
+}
+export async function syncCircle(..._args: unknown[]) {
+  return false;
+}

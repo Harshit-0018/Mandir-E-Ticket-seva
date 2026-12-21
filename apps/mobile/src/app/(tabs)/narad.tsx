@@ -102,7 +102,7 @@ export default function NaradScreen() {
     reset();
     setTrip(handoff.trip);
     setNames(handoff.names);
-    setQuestion(t("discover.prompt"));
+    setQuestion(t(handoff.trip.family ? "circle.prompt" : "discover.prompt"));
     setHandoff(undefined);
   }, [handoff, reset, t, setHandoff]);
   const toggleItem = (key: MessageKey) =>

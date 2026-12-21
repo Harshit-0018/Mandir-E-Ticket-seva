@@ -730,3 +730,81 @@ test("Alert centre shows eligible visits, current offers and saved festivals onl
   await expect(p).toHaveURL(/bookings\/TEST123456/);
   await p.close();
 });
+
+test("Family circle invites require consent and Narad receives only the confirmed trip", async ({
+  browser,
+}) => {
+  const p = await freshPage(browser);
+  const code = randomUUID(),
+    id = randomUUID();
+  const date = istDate(1);
+  const guest = {
+    id: randomUUID(),
+    alias: "Guest",
+    answer: "going",
+    rest: true,
+    signal: "none",
+    at: null,
+    suggestion: null,
+    me: true,
+    organiser: false,
+    visit: null,
+  };
+  const owner = { ...guest, alias: "Host", id: randomUUID(), rest: false, me: false, organiser: true };
+  let joined = false,
+    updates = 0;
+  await p.addInitScript(() => localStorage.setItem("mds.session", "fixture"));
+  await p.route("**/v1/**", async (r) => {
+    const req = r.request(),
+      path = new URL(req.url()).pathname;
+    const headers = {
+      "access-control-allow-origin": "*",
+      "access-control-allow-headers": "*",
+      "access-control-allow-methods": "GET,POST,OPTIONS",
+    };
+    if (req.method() === "OPTIONS") return r.fulfill({ status: 204, headers });
+    if (path.endsWith("/circle") && req.method() === "POST") {
+      const body = req.postDataJSON();
+      updates++;
+      if (body.action === "join") {
+        expect(body.code).toBe(code);
+        joined = true;
+      }
+      if (body.action === "signal") guest.signal = body.signal;
+      return r.fulfill({ headers, json: { invite: null } });
+    }
+    const circle = joined
+      ? {
+          id,
+          version: id,
+          meeting: "gate",
+          plan: { temples: ["alpha"], date },
+          members: [owner, guest],
+          inviteUntil: null,
+          asOf: new Date().toISOString(),
+        }
+      : null;
+    const json = path.endsWith("/circle")
+      ? { circle }
+      : path.endsWith("/me")
+        ? { name: "Guest", memberships: [], platformRoles: [] }
+        : path.endsWith("/temples")
+          ? { items: [{ slug: "alpha", name: "Alpha", bookingMode: "INFO_ONLY" }] }
+          : { items: [] };
+    return r.fulfill({ headers, json });
+  });
+  await p.goto(APP + "/circle?code=" + code);
+  await p.getByLabel("Your nickname").fill("Guest");
+  expect(updates).toBe(0);
+  await p.getByRole("button", { name: "Join circle" }).click();
+  await expect(p.getByText("2 of 2 going")).toBeVisible();
+  await p.getByRole("tab", { name: "Members", exact: true }).click();
+  await expect(p.getByRole("button", { name: "Invite one person" })).toHaveCount(0);
+  await p.getByRole("tab", { name: "Our trip", exact: true }).click();
+  await p.getByRole("button", { name: "Ask Narad ji about this plan" }).click();
+  await expect(p.getByRole("textbox")).toHaveValue(
+    "Help our family plan this journey with the selected pace and rest breaks.",
+  );
+  expect(updates).toBe(1);
+  await p.close();
+});

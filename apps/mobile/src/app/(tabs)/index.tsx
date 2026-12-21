@@ -10,7 +10,7 @@ import { AppState, Image, Pressable, TextInput, View } from "react-native";
 import { HomeHeader, NextVisit } from "@/components/home-header";
 import { HOME_BATCH } from "@/lib/home";
 import { CrowdPill } from "@/components/crowd-pill";
-import { CalendarIcon, RouteIcon, SearchIcon, TempleIcon, VeenaIcon } from "@/components/icons";
+import { PersonIcon, CalendarIcon, RouteIcon, SearchIcon, TempleIcon, VeenaIcon } from "@/components/icons";
 import {
   Badge,
   Body,
@@ -274,6 +274,11 @@ export default function TemplesScreen() {
               icon={<CalendarIcon color={c.primary} />}
               label={t("web.navFestivals")}
               onPress={() => router.navigate("/festivals")}
+            />
+            <QuickTile
+              icon={<PersonIcon color={c.primary} />}
+              label={t("circle.title")}
+              onPress={() => router.push("/circle")}
             />
           </View>
         )}

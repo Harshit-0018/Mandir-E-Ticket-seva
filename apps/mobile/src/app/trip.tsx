@@ -303,6 +303,20 @@ export default function TripScreen() {
           </Small>
           <Button
             kind="secondary"
+            label={t("circle.sharePlan")}
+            onPress={() =>
+              router.push({
+                pathname: "/circle",
+                params: {
+                  temples: context.temples.join(","),
+                  date: context.from,
+                  ...(context.to ? { to: context.to } : {}),
+                },
+              })
+            }
+          />
+          <Button
+            kind="secondary"
             label={t("discover.ask")}
             onPress={() => {
               setHandoff({

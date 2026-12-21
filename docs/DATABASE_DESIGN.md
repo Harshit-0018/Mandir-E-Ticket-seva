@@ -208,3 +208,15 @@ A trigger rejects joining or serving outside active demo temples. Forced RLS use
 A booking foreign key and triggers enforce ownership, party size, confirmed status and slot checks. Legacy rows without bookings remain historical only.
 Account export includes queue activity without the bearer token. Account deletion detaches the user
 and closes pending entries while preserving anonymous daily counts.
+
+## Family circle (migration 0025, ADR-075)
+
+The booking module owns family_circles (organiser, version, plan, meeting choice and hashed
+invitation with expiry) and family_circle_members (membership UUID, unique account, seat,
+alias, reply, rest preference, suggestion, last voluntary update and optional booking link).
+These are personal account records without a temple scope. The service checks the signed-in
+member and limits organiser operations. Unique seats 1–12 bound capacity. Lock the account
+and then the group before accepting or changing a membership. Deleting the organiser closes
+the group unless the role has already been transferred. Membership rows cascade on closure.
+Account export includes the caller's own details and current plan. No invitation or other
+member's profile is exported. Audit changes by action and group ID in the same transaction.
