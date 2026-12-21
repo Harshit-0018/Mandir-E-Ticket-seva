@@ -225,6 +225,7 @@ export function DarshanDay({
               <Pressable
                 key={key}
                 accessibilityRole="tab"
+                aria-selected={key === panel}
                 accessibilityState={{ selected: key === panel }}
                 onPress={() => select(key)}
                 style={{

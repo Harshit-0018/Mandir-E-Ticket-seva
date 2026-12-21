@@ -5,7 +5,7 @@ import type { Booking, BookingPass } from "@mds/contracts";
 import { formatRupees, type MessageKey } from "@mds/i18n";
 import { useLocalSearchParams, useFocusEffect } from "expo-router";
 import { useCallback, useRef, useState } from "react";
-import { AppState, Linking, Share, View, useWindowDimensions } from "react-native";
+import { AppState, Modal, Linking, Share, View, useWindowDimensions } from "react-native";
 import { QrCode } from "@/components/qr";
 import {
   Badge,
@@ -39,6 +39,7 @@ export default function BookingScreen() {
   const { session } = useSession();
   const { width } = useWindowDimensions();
   const generation = useRef(0);
+  const [expanded, setExpanded] = useState(false);
   const [fresh, setFresh] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const { ref, new: isNew } = useLocalSearchParams<{ ref: string; new?: string }>();
@@ -167,6 +168,7 @@ export default function BookingScreen() {
   const confirmed = booking.status === "CONFIRMED";
 
   const day = dayPhase(booking, now);
+  const canExpand = confirmed && pass && booking.admitted < booking.pax && now < Date.parse(pass.validUntil);
   const ticket = (
     <>
       {confirmed && pass && (
@@ -186,6 +188,9 @@ export default function BookingScreen() {
               until: formatDateTime(pass.validUntil, locale),
             })}
           </Small>
+          {canExpand && (
+            <Button kind="secondary" label={t("visit.expand")} onPress={() => setExpanded(true)} />
+          )}
           <Small>{t("pass.fallback")}</Small>
           <Small>{t("pass.brightness")}</Small>
           {booking.admitted > 0 && (
@@ -198,6 +203,38 @@ export default function BookingScreen() {
   );
   return (
     <Screen testID="booking-screen" refreshing={refreshing} onRefresh={() => void load()}>
+      {expanded && canExpand && pass && (
+        <Modal visible onRequestClose={() => setExpanded(false)}>
+          <Screen topInset>
+            <View style={{ alignSelf: "center", width: "100%", maxWidth: 560, gap: space.lg }}>
+              <Button label={t("common.close")} kind="secondary" onPress={() => setExpanded(false)} />
+              <Heading level={2}>{t("pass.title")}</Heading>
+              <Body>
+                {s.temple.name} · {t("trip.queue.pax")} {booking.pax}
+              </Body>
+              {pass.demo && <Notice>{t("pass.demo")}</Notice>}
+              {offline && <Notice>{t("app.offlinePass")}</Notice>}
+              <View style={{ alignItems: "center", gap: space.md }}>
+                <QrCode
+                  size={Math.max(120, Math.min(520, width - 48))}
+                  value={pass.token}
+                  label={t("pass.qrLabel", { ref: booking.ref })}
+                />
+                <Heading level={2}>{booking.ref}</Heading>
+              </View>
+              <Small>
+                {t("pass.validity", {
+                  from: formatDateTime(pass.validFrom, locale),
+                  until: formatDateTime(pass.validUntil, locale),
+                })}
+              </Small>
+              {booking.admitted > 0 && (
+                <Body>{t("pass.entered", { admitted: booking.admitted, pax: booking.pax })}</Body>
+              )}
+            </View>
+          </Screen>
+        </Modal>
+      )}
       <View style={{ gap: space.lg, width: "100%", maxWidth: 680, alignSelf: "center" }}>
         {isNew === "1" && confirmed && (
           <StepBar current={3} labels={[t("book.step.people"), t("book.step.names"), t("book.step.pass")]} />
