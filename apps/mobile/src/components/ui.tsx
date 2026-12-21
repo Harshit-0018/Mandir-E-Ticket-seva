@@ -470,6 +470,7 @@ export function Choices<T extends string | number>({
             <Pressable
               key={String(o)}
               accessibilityRole="radio"
+              aria-checked={on}
               accessibilityState={{ checked: on }}
               onPress={() => onChange(o)}
               style={[
@@ -536,7 +537,7 @@ const styles = StyleSheet.create({
   },
   wrap: { flexDirection: "row", flexWrap: "wrap", gap: space.sm },
   chip: {
-    minHeight: 44,
+    minHeight: 48,
     minWidth: 48,
     paddingHorizontal: space.md,
     borderWidth: 2,
@@ -575,6 +576,7 @@ export function SegmentTabs<T extends string | number>({
       <Pressable
         key={String(it.key)}
         accessibilityRole="tab"
+        aria-selected={on}
         accessibilityState={{ selected: on }}
         onPress={() => onChange(it.key)}
         onLayout={(e) => {
@@ -583,7 +585,7 @@ export function SegmentTabs<T extends string | number>({
             ref.current?.scrollTo({ x: Math.max(0, e.nativeEvent.layout.x - 24), animated: false });
         }}
         style={{
-          minHeight: 44,
+          minHeight: 48,
           paddingHorizontal: space.lg,
           borderRadius: radius.md,
           alignItems: "center",

@@ -1,4 +1,7 @@
-import type { TempleSummary } from "@mds/contracts";
+import { cataloguePages } from "@/lib/catalogue";
+import { SaveTemple, useDiscovery, useFestivals, FestivalLine } from "@/components/discovery";
+import { discover } from "@/lib/discovery";
+import { TRIP_MAX_TEMPLES, type TempleSummary } from "@mds/contracts";
 import { deityName } from "@mds/i18n";
 import { Link, router } from "expo-router";
 import { type ReactNode, useCallback, useEffect, useState, useRef } from "react";
@@ -114,7 +117,10 @@ export default function TemplesScreen() {
   const [revision, setRevision] = useState(0);
   const request = useRef(0);
   const [q, setQ] = useState("");
-  const [items, setItems] = useState<TempleSummary[] | null>(null);
+  const [mode, setMode] = useState<"all" | "saved" | "ideas">("all");
+  const { saved, error: storageError, restore } = useDiscovery();
+  const events = useFestivals(mode !== "all");
+  const [catalogue, setItems] = useState<TempleSummary[] | null>(null);
   const [error, setError] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const [deity, setDeity] = useState("");
@@ -127,17 +133,25 @@ export default function TemplesScreen() {
       .catch(() => undefined);
   }, []);
 
+  const { favourites, ideas, dates } = discover(catalogue ?? [], saved, events);
+  const items = !catalogue
+    ? null
+    : mode === "saved"
+      ? favourites
+      : mode === "ideas"
+        ? ideas.map((i) => i.place)
+        : catalogue;
   const load = useCallback(
     async (query: string) => {
       const seq = ++request.current;
       setError(false);
       try {
-        const { data } = await api.GET("/v1/catalog/temples", {
-          params: { query: { q: query || undefined, deity: deity || undefined, locale, pageSize: 50 } },
-        });
-        if (seq !== request.current) return;
-        setItems(data?.items ?? null);
-        setError(!data);
+        const rows = await cataloguePages(
+          locale,
+          () => seq === request.current,
+          mode === "all" ? { q: query || undefined, deity: deity || undefined } : undefined,
+        );
+        if (seq === request.current) setItems(rows);
       } catch {
         if (seq === request.current) {
           setItems(null);
@@ -145,7 +159,7 @@ export default function TemplesScreen() {
         }
       }
     },
-    [locale, deity],
+    [locale, deity, mode],
   );
 
   useEffect(() => {
@@ -173,9 +187,31 @@ export default function TemplesScreen() {
     >
       <View style={{ width: "100%", maxWidth: 820, alignSelf: "center", gap: space.lg }}>
         <HomeHeader />
-        <SearchBox value={q} onChange={setQ} />
+        <SearchBox
+          value={q}
+          onChange={(v) => {
+            setMode("all");
+            setQ(v);
+          }}
+        />
 
-        {!q && !deity && (
+        {!q && !deity && <NextVisit revision={revision} />}
+        <SegmentTabs
+          wrap
+          label={t("discover.explore")}
+          items={[
+            { key: "all", label: t("discover.explore") },
+            { key: "saved", label: t("discover.saved") + " · " + saved.length },
+            { key: "ideas", label: t("discover.ideas") },
+          ]}
+          value={mode}
+          onChange={(v) => {
+            setQ("");
+            setDeity("");
+            setMode(v);
+          }}
+        />
+        {!q && !deity && mode === "all" && (
           <View style={{ flexDirection: "row", gap: space.sm }}>
             <QuickTile
               icon={<RouteIcon color={c.primary} />}
@@ -195,7 +231,34 @@ export default function TemplesScreen() {
           </View>
         )}
 
-        {!q && !deity && <NextVisit revision={revision} />}
+        {mode === "saved" && (
+          <View
+            style={{
+              backgroundColor: c.accentSoft,
+              padding: space.lg,
+              gap: space.sm,
+              borderRadius: radius.lg,
+            }}
+          >
+            <Heading level={2}>{t("discover.saved")}</Heading>
+            <Small>{t("discover.local")}</Small>
+            {storageError && <Button label={t("common.retry")} onPress={() => void restore()} />}
+            {items && items.length > 0 && (
+              <Button
+                label={t("app.quickTrip")}
+                onPress={() =>
+                  router.push({
+                    pathname: "/trip",
+                    params: {
+                      temples: items.length <= TRIP_MAX_TEMPLES ? items.map((x) => x.slug).join(",") : "",
+                    },
+                  })
+                }
+              />
+            )}
+          </View>
+        )}
+        {mode === "ideas" && <Small>{t("discover.why")}</Small>}
         <View
           style={{
             flexDirection: "row",
@@ -223,7 +286,7 @@ export default function TemplesScreen() {
             </Pressable>
           ) : null}
         </View>
-        {deities.length > 0 && (
+        {mode === "all" && deities.length > 0 && (
           <SegmentTabs
             label={t("search.byDeity")}
             items={[
@@ -243,67 +306,91 @@ export default function TemplesScreen() {
         )}
         {!items && !error && <Skeleton label={t("bookings.loading")} />}
 
-        {items?.length === 0 && <Body>{t("search.noResults")}</Body>}
-        {items?.slice(0, visible).map((temple) => (
-          <Link key={temple.id} href={{ pathname: "/temples/[slug]", params: { slug: temple.slug } }} asChild>
-            <Pressable
-              accessibilityRole="link"
+        {items?.length === 0 && <Body>{t(mode === "all" ? "search.noResults" : "discover.empty")}</Body>}
+        {items?.slice(0, visible).map((temple, index) => {
+          const idea = mode === "ideas" ? ideas[index] : null;
+          const event = dates.get(temple.slug);
+          return (
+            <View
+              key={temple.id}
               style={{
-                padding: space.md,
+                ...cardShadow,
+                backgroundColor: c.surface,
                 borderWidth: 1,
                 borderColor: c.border,
                 borderRadius: radius.lg,
-                backgroundColor: c.surface,
-                gap: space.sm,
+                padding: space.xs,
               }}
             >
-              <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
-                {temple.image ? (
-                  <Image
-                    source={commonsSource(temple.image.url, 250)}
-                    accessibilityIgnoresInvertColors
-                    alt={temple.image.alt}
-                    style={{
-                      width: 82,
-                      height: 86,
-                      borderRadius: radius.md,
-                      backgroundColor: c.surfaceMuted,
-                    }}
-                  />
-                ) : (
-                  <View
-                    accessibilityElementsHidden
-                    importantForAccessibility="no-hide-descendants"
-                    style={{
-                      width: 82,
-                      height: 86,
-                      borderRadius: radius.md,
-                      backgroundColor: c.surfaceMuted,
-                      alignItems: "center",
-                      justifyContent: "center",
-                    }}
-                  >
-                    <TempleIcon color={c.primary} size={40} />
+              <Link href={{ pathname: "/temples/[slug]", params: { slug: temple.slug } }} asChild>
+                <Pressable
+                  accessibilityRole="link"
+                  style={{
+                    padding: space.md,
+                    borderWidth: 0,
+                    borderColor: c.border,
+                    borderRadius: radius.lg,
+                    backgroundColor: c.surface,
+                    gap: space.sm,
+                  }}
+                >
+                  <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
+                    {temple.image ? (
+                      <Image
+                        source={commonsSource(temple.image.url, 330)}
+                        accessibilityIgnoresInvertColors
+                        alt={temple.image.alt}
+                        style={{
+                          width: 98,
+                          height: 106,
+                          borderRadius: radius.md,
+                          backgroundColor: c.surfaceMuted,
+                        }}
+                      />
+                    ) : (
+                      <View
+                        accessibilityElementsHidden
+                        importantForAccessibility="no-hide-descendants"
+                        style={{
+                          width: 82,
+                          height: 86,
+                          borderRadius: radius.md,
+                          backgroundColor: c.surfaceMuted,
+                          alignItems: "center",
+                          justifyContent: "center",
+                        }}
+                      >
+                        <TempleIcon color={c.primary} size={40} />
+                      </View>
+                    )}
+                    <View style={{ flex: 1, gap: space.xs }}>
+                      {temple.bookingMode === "DEMO" && (
+                        <Badge label={t("search.demoBadge")} tone="warning" />
+                      )}
+                      <Heading level={2} style={{ fontSize: 19, lineHeight: 24 }}>
+                        {temple.name}
+                      </Heading>
+                      <Small>
+                        {temple.city}, {stateName(temple.stateCode, locale)}
+                      </Small>
+                    </View>
+                    <Text aria-hidden style={{ color: c.primary, fontSize: 22 }}>
+                      ›
+                    </Text>
                   </View>
-                )}
-                <View style={{ flex: 1, gap: space.xs }}>
-                  {temple.bookingMode === "DEMO" && <Badge label={t("search.demoBadge")} tone="warning" />}
-                  <Heading level={2} style={{ fontSize: 19, lineHeight: 24 }}>
-                    {temple.name}
-                  </Heading>
-                  <Small>
-                    {temple.city}, {stateName(temple.stateCode, locale)}
-                  </Small>
-                </View>
-                <Text aria-hidden style={{ color: c.primary, fontSize: 22 }}>
-                  ›
-                </Text>
-              </View>
-              {temple.shortDescription ? <Body numberOfLines={2}>{temple.shortDescription}</Body> : null}
-              <CrowdPill slug={temple.slug} />
-            </Pressable>
-          </Link>
-        ))}
+                  {idea?.city && <Small>{t("discover.city", { city: temple.city })}</Small>}
+                  {idea?.deity && (
+                    <Small>{t("discover.deity", { deity: deityName(idea.deity, locale) })}</Small>
+                  )}
+                  {mode !== "all" && event && <FestivalLine event={event} />}
+                  {temple.shortDescription ? <Body numberOfLines={2}>{temple.shortDescription}</Body> : null}
+                  <CrowdPill slug={temple.slug} />
+                </Pressable>
+              </Link>
+              <SaveTemple slug={temple.slug} name={temple.name} />
+            </View>
+          );
+        })}
         {items && items.length > visible && (
           <Button
             kind="secondary"

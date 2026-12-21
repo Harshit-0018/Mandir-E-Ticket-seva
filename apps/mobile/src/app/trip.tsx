@@ -1,3 +1,6 @@
+import { cataloguePages } from "@/lib/catalogue";
+import { useDiscovery } from "@/components/discovery";
+import { TRIP_MAX_TEMPLES as MAX, type NaradTrip } from "@mds/contracts";
 import type { TempleSummary, TripPlan, TripStop, TripWarning } from "@mds/contracts";
 import type { MessageKey } from "@mds/i18n";
 import { router, useLocalSearchParams } from "expo-router";
@@ -17,6 +20,7 @@ import {
   Notice,
   Screen,
   Small,
+  Stepper,
   Text,
 } from "@/components/ui";
 import { formatDate, formatTime, stateName } from "@/lib/format";
@@ -24,7 +28,6 @@ import { useI18n } from "@/lib/i18n";
 import { api } from "@/lib/session";
 import { radius, space, TOUCH, useColors } from "@/lib/theme";
 
-const MAX = 5;
 const istToday = () => new Date(Date.now() + 330 * 60_000).toISOString().slice(0, 10);
 const addDays = (d: string, n: number) =>
   new Date(Date.parse(`${d}T00:00:00Z`) + n * 86_400_000).toISOString().slice(0, 10);
@@ -36,6 +39,7 @@ export default function TripScreen() {
   const c = useColors();
   const params = useLocalSearchParams<{
     temples?: string;
+
     from?: string;
     to?: string;
     party?: string;
@@ -43,6 +47,14 @@ export default function TripScreen() {
     start?: string;
     end?: string;
   }>();
+  const { saved, setHandoff } = useDiscovery();
+  const [context, setContext] = useState<NaradTrip>();
+  const [party, setParty] = useState(
+    /^([1-9]|1[0-9]|20)$/.test(params.party ?? "") ? Number(params.party) : 1,
+  );
+  const [pace, setPace] = useState<NaradTrip["pace"]>(
+    params.pace === "early" || params.pace === "relaxed" ? params.pace : "calm",
+  );
   const today = istToday();
   const [temples, setTemples] = useState<TempleSummary[] | null>(null);
   const [chosen, setChosen] = useState<string[]>(
@@ -62,19 +74,31 @@ export default function TripScreen() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    api
-      .GET("/v1/catalog/temples", { params: { query: { pageSize: 50, locale } } })
-      .then(({ data }) => setTemples(data?.items ?? []))
-      .catch(() => setTemples([]));
-  }, [locale]);
+    let current = true;
+    void cataloguePages(locale, () => current)
+      .then((rows) => {
+        if (current) setTemples(rows);
+      })
+      .catch(() => {
+        if (current) {
+          setTemples([]);
+          setError(t("web.apiUnavailable"));
+        }
+      });
+    return () => {
+      current = false;
+    };
+  }, [locale, t]);
 
   const shown = useMemo(() => {
     const s = q.trim().toLowerCase();
-    const all = temples ?? [];
+    const all = [...(temples ?? [])].sort(
+      (a, b) => Number(saved.includes(b.slug)) - Number(saved.includes(a.slug)),
+    );
     return s
       ? all.filter((x) => `${x.name} ${x.city} ${stateName(x.stateCode, locale)}`.toLowerCase().includes(s))
       : all;
-  }, [q, temples, locale]);
+  }, [q, temples, locale, saved]);
 
   const run = async (slugs = chosen, start = from, len = length) => {
     if (!slugs.length) return setError(t("trip.needTemple"));
@@ -86,10 +110,8 @@ export default function TripScreen() {
           query: {
             temples: slugs.join(","),
             from: start,
-            ...(params.party ? { party: Number(params.party) } : {}),
-            ...(params.pace === "early" || params.pace === "calm" || params.pace === "relaxed"
-              ? { pace: params.pace }
-              : {}),
+            party,
+            pace,
             ...(params.start ? { start: params.start } : {}),
             ...(params.end ? { end: params.end } : {}),
             ...(len ? { to: addDays(start, len - 1) } : {}),
@@ -97,8 +119,23 @@ export default function TripScreen() {
           },
         },
       });
-      if (data) setPlan(data);
-      else
+      if (data) {
+        setPlan(data);
+        const stops = data.days.flatMap((d) => d.stops.map((x) => x.temple.slug));
+        setContext(
+          stops.length
+            ? {
+                temples: [...new Set(stops)],
+                from: data.from,
+                ...(data.requestedTo ? { to: data.requestedTo } : {}),
+                party,
+                pace,
+                start: params.start ?? "06:00",
+                end: params.end ?? "18:00",
+              }
+            : undefined,
+        );
+      } else
         setError(
           t(response.status === 400 || response.status === 404 ? "trip.badDates" : "trip.unavailable"),
         );
@@ -129,229 +166,147 @@ export default function TripScreen() {
       },
     ).format(new Date(`${iso}T00:00:00Z`));
 
-  return (
-    <Screen>
-      <Hero title={t("trip.title")} subtitle={t("trip.subtitle")} />
-
-      {plan && <PlanView plan={plan} />}
-      {error && <Notice tone="error">{error}</Notice>}
-      {plan ? (
-        <Collapsible title={t("trip.change")}>
-          <View style={{ gap: space.md }}>
-            <Card>
-              <Heading level={2}>{t("trip.pickTemples")}</Heading>
-              <Small accessibilityLiveRegion="polite">
-                {chosen.length >= MAX ? t("trip.maxReached") : t("trip.selected", { count: chosen.length })}
-              </Small>
-              {chosen.length > 0 && (
-                <View style={{ flexDirection: "row", flexWrap: "wrap", gap: space.xs }}>
-                  {chosen.map((slug, i) => (
-                    <Pressable
-                      key={slug}
-                      accessibilityRole="button"
-                      accessibilityHint={t("common.close")}
-                      onPress={() => toggle(slug)}
-                      style={{
-                        backgroundColor: c.primary,
-                        borderRadius: radius.lg,
-                        paddingHorizontal: 12,
-                        minHeight: 40,
-                        justifyContent: "center",
-                      }}
-                    >
-                      <Text style={{ color: c.onPrimary, fontWeight: "600" }}>
-                        {i + 1}. {temples?.find((x) => x.slug === slug)?.name ?? slug} ×
-                      </Text>
-                    </Pressable>
-                  ))}
-                </View>
-              )}
-              <Field
-                label={t("trip.filter")}
-                placeholder={t("trip.filterHint")}
-                value={q}
-                onChangeText={setQ}
-              />
-              {!temples ? (
-                <Loading label={t("common.loading")} />
-              ) : (
-                <View style={{ gap: 2 }}>
-                  <View style={{ gap: 2 }}>
-                    {(q || showAll ? shown : shown.slice(0, 8)).map((x) => {
-                      const on = chosen.includes(x.slug);
-                      const off = !on && chosen.length >= MAX;
-                      return (
-                        <Pressable
-                          key={x.slug}
-                          accessibilityRole="checkbox"
-                          accessibilityState={{ checked: on, disabled: off }}
-                          disabled={off}
-                          onPress={() => toggle(x.slug)}
-                          style={{
-                            minHeight: TOUCH,
-                            flexDirection: "row",
-                            alignItems: "center",
-                            gap: space.sm,
-                            paddingVertical: 6,
-                            paddingHorizontal: space.sm,
-                            borderRadius: radius.md,
-                            backgroundColor: on ? c.accentSoft : "transparent",
-                            opacity: off ? 0.5 : 1,
-                          }}
-                        >
-                          <Text style={{ fontSize: 20, color: on ? c.primary : c.textMuted }}>
-                            {on ? "☑" : "☐"}
-                          </Text>
-                          <View style={{ flex: 1 }}>
-                            <Text style={{ fontWeight: "600", fontSize: 16 }}>{x.name}</Text>
-                            <Small>
-                              {x.city}, {stateName(x.stateCode, locale)}
-                            </Small>
-                          </View>
-                        </Pressable>
-                      );
-                    })}
-                  </View>
-                </View>
-              )}
-              {temples && shown.length === 0 && <Small>{t("trip.noMatch", { q })}</Small>}
-              {temples && !q && !showAll && shown.length > 8 && (
-                <Button
-                  kind="secondary"
-                  label={t("trip.showAll", { count: shown.length })}
-                  onPress={() => setShowAll(true)}
-                />
-              )}
-            </Card>
-
-            <Card>
-              <Choices
-                label={t("trip.from")}
-                options={startOptions}
-                value={from}
-                onChange={setFrom}
-                render={day}
-              />
-              <Choices
-                label={t("trip.to")}
-                options={LENGTHS}
-                value={length}
-                onChange={setLength}
-                render={(n) => (n === 0 ? t("trip.lengthAuto") : t("trip.lengthDays", { n }))}
-              />
-              <Small>{t("trip.toHint")}</Small>
-              <Button label={t("trip.submit")} busy={busy} onPress={() => void run()} />
-            </Card>
+  const form = (
+    <View style={{ gap: space.md }}>
+      <Card>
+        <Heading level={2}>{t("trip.pickTemples")}</Heading>
+        <Small accessibilityLiveRegion="polite">
+          {chosen.length >= MAX ? t("trip.maxReached") : t("trip.selected", { count: chosen.length })}
+        </Small>
+        {chosen.length > 0 && (
+          <View style={{ flexDirection: "row", flexWrap: "wrap", gap: space.xs }}>
+            {chosen.map((slug, i) => (
+              <Pressable
+                key={slug}
+                accessibilityRole="button"
+                accessibilityHint={t("common.close")}
+                onPress={() => toggle(slug)}
+                style={{
+                  backgroundColor: c.primary,
+                  borderRadius: radius.lg,
+                  paddingHorizontal: 12,
+                  minHeight: 48,
+                  justifyContent: "center",
+                }}
+              >
+                <Text style={{ color: c.onPrimary, fontWeight: "600" }}>
+                  {i + 1}. {temples?.find((x) => x.slug === slug)?.name ?? slug} ×
+                </Text>
+              </Pressable>
+            ))}
           </View>
-        </Collapsible>
-      ) : (
-        <>
-          <Card>
-            <Heading level={2}>{t("trip.pickTemples")}</Heading>
-            <Small accessibilityLiveRegion="polite">
-              {chosen.length >= MAX ? t("trip.maxReached") : t("trip.selected", { count: chosen.length })}
-            </Small>
-            {chosen.length > 0 && (
-              <View style={{ flexDirection: "row", flexWrap: "wrap", gap: space.xs }}>
-                {chosen.map((slug, i) => (
+        )}
+        <Field label={t("trip.filter")} placeholder={t("trip.filterHint")} value={q} onChangeText={setQ} />
+        {!temples ? (
+          <Loading label={t("common.loading")} />
+        ) : (
+          <View style={{ gap: 2 }}>
+            <View style={{ gap: 2 }}>
+              {(q || showAll ? shown : shown.slice(0, Math.max(8, saved.length))).map((x) => {
+                const on = chosen.includes(x.slug);
+                const off = !on && chosen.length >= MAX;
+                return (
                   <Pressable
-                    key={slug}
-                    accessibilityRole="button"
-                    accessibilityHint={t("common.close")}
-                    onPress={() => toggle(slug)}
+                    key={x.slug}
+                    accessibilityRole="checkbox"
+                    aria-checked={on}
+                    accessibilityState={{ checked: on, disabled: off }}
+                    disabled={off}
+                    onPress={() => toggle(x.slug)}
                     style={{
-                      backgroundColor: c.primary,
-                      borderRadius: radius.lg,
-                      paddingHorizontal: 12,
-                      minHeight: 40,
-                      justifyContent: "center",
+                      minHeight: TOUCH,
+                      flexDirection: "row",
+                      alignItems: "center",
+                      gap: space.sm,
+                      paddingVertical: 6,
+                      paddingHorizontal: space.sm,
+                      borderRadius: radius.md,
+                      backgroundColor: on ? c.accentSoft : "transparent",
+                      opacity: off ? 0.5 : 1,
                     }}
                   >
-                    <Text style={{ color: c.onPrimary, fontWeight: "600" }}>
-                      {i + 1}. {temples?.find((x) => x.slug === slug)?.name ?? slug} ×
+                    <Text style={{ fontSize: 20, color: on ? c.primary : c.textMuted }}>
+                      {on ? "☑" : "☐"}
                     </Text>
+                    <View style={{ flex: 1 }}>
+                      <Text style={{ color: c.text, fontWeight: "600", fontSize: 16 }}>
+                        {saved.includes(x.slug) ? "♥ " : ""}
+                        {x.name}
+                      </Text>
+                      <Small>
+                        {x.city}, {stateName(x.stateCode, locale)}
+                      </Small>
+                    </View>
                   </Pressable>
-                ))}
-              </View>
-            )}
-            <Field
-              label={t("trip.filter")}
-              placeholder={t("trip.filterHint")}
-              value={q}
-              onChangeText={setQ}
-            />
-            {!temples ? (
-              <Loading label={t("common.loading")} />
-            ) : (
-              <View style={{ gap: 2 }}>
-                <View style={{ gap: 2 }}>
-                  {(q || showAll ? shown : shown.slice(0, 8)).map((x) => {
-                    const on = chosen.includes(x.slug);
-                    const off = !on && chosen.length >= MAX;
-                    return (
-                      <Pressable
-                        key={x.slug}
-                        accessibilityRole="checkbox"
-                        accessibilityState={{ checked: on, disabled: off }}
-                        disabled={off}
-                        onPress={() => toggle(x.slug)}
-                        style={{
-                          minHeight: TOUCH,
-                          flexDirection: "row",
-                          alignItems: "center",
-                          gap: space.sm,
-                          paddingVertical: 6,
-                          paddingHorizontal: space.sm,
-                          borderRadius: radius.md,
-                          backgroundColor: on ? c.accentSoft : "transparent",
-                          opacity: off ? 0.5 : 1,
-                        }}
-                      >
-                        <Text style={{ fontSize: 20, color: on ? c.primary : c.textMuted }}>
-                          {on ? "☑" : "☐"}
-                        </Text>
-                        <View style={{ flex: 1 }}>
-                          <Text style={{ fontWeight: "600", fontSize: 16 }}>{x.name}</Text>
-                          <Small>
-                            {x.city}, {stateName(x.stateCode, locale)}
-                          </Small>
-                        </View>
-                      </Pressable>
-                    );
-                  })}
-                </View>
-              </View>
-            )}
-            {temples && shown.length === 0 && <Small>{t("trip.noMatch", { q })}</Small>}
-            {temples && !q && !showAll && shown.length > 8 && (
-              <Button
-                kind="secondary"
-                label={t("trip.showAll", { count: shown.length })}
-                onPress={() => setShowAll(true)}
-              />
-            )}
-          </Card>
+                );
+              })}
+            </View>
+          </View>
+        )}
+        {temples && shown.length === 0 && <Small>{t("trip.noMatch", { q })}</Small>}
+        {temples && !q && !showAll && shown.length > Math.max(8, saved.length) && (
+          <Button
+            kind="secondary"
+            label={t("trip.showAll", { count: shown.length })}
+            onPress={() => setShowAll(true)}
+          />
+        )}
+      </Card>
 
-          <Card>
-            <Choices
-              label={t("trip.from")}
-              options={startOptions}
-              value={from}
-              onChange={setFrom}
-              render={day}
-            />
-            <Choices
-              label={t("trip.to")}
-              options={LENGTHS}
-              value={length}
-              onChange={setLength}
-              render={(n) => (n === 0 ? t("trip.lengthAuto") : t("trip.lengthDays", { n }))}
-            />
-            <Small>{t("trip.toHint")}</Small>
-            <Button label={t("trip.submit")} busy={busy} onPress={() => void run()} />
-          </Card>
-        </>
+      <Card>
+        <Stepper
+          label={t("trip.smart.party")}
+          value={party}
+          max={20}
+          onChange={setParty}
+          fewerLabel={t("book.fewer")}
+          moreLabel={t("book.more")}
+        />
+        <Choices
+          label={t("trip.smart.pace")}
+          options={["calm", "early", "relaxed"] as const}
+          value={pace}
+          onChange={setPace}
+          render={(p) => t(`trip.smart.${p}`)}
+        />
+        <Choices label={t("trip.from")} options={startOptions} value={from} onChange={setFrom} render={day} />
+        <Choices
+          label={t("trip.to")}
+          options={LENGTHS}
+          value={length}
+          onChange={setLength}
+          render={(n) => (n === 0 ? t("trip.lengthAuto") : t("trip.lengthDays", { n }))}
+        />
+        <Small>{t("trip.toHint")}</Small>
+        <Button label={t("trip.submit")} busy={busy} onPress={() => void run()} />
+      </Card>
+    </View>
+  );
+  return (
+    <Screen>
+      <Hero title={t("trip.smart.name")} subtitle={t("trip.smart.lead")} />
+      {plan && context && (
+        <Card>
+          <Heading level={2}>{t("narad.trip")}</Heading>
+          <Body>
+            {t("trip.smart.party")} · {context.party} · {t(`trip.smart.${context.pace}`)}
+          </Body>
+          <Small>
+            {context.start} – {context.end} IST
+          </Small>
+          <Button
+            kind="secondary"
+            label={t("discover.ask")}
+            onPress={() => {
+              setHandoff(context);
+              router.navigate("/narad");
+            }}
+          />
+        </Card>
       )}
+      {plan && <PlanView plan={plan} />}
+      {error && <Notice tone="error">{error}</Notice>}
+      {plan ? <Collapsible title={t("trip.change")}>{form}</Collapsible> : form}
     </Screen>
   );
 }

@@ -1,3 +1,4 @@
+import { DiscoveryProvider } from "@/components/discovery";
 // Only the weights the app uses (the packages' index would bundle every weight).
 import DMSans_400Regular from "@expo-google-fonts/dm-sans/400Regular/DMSans_400Regular.ttf";
 import DMSans_500Medium from "@expo-google-fonts/dm-sans/500Medium/DMSans_500Medium.ttf";
@@ -82,10 +83,12 @@ export default function RootLayout() {
     <SafeAreaProvider>
       <I18nProvider>
         <SessionProvider>
-          <StatusBar style="auto" />
-          <Navigator />
-          <PushHandler />
-          <Welcome />
+          <DiscoveryProvider>
+            <StatusBar style="auto" />
+            <Navigator />
+            <PushHandler />
+            <Welcome />
+          </DiscoveryProvider>
         </SessionProvider>
       </I18nProvider>
     </SafeAreaProvider>
