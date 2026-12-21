@@ -17,7 +17,7 @@ function useLibrary() {
   const [error, setError] = useState(false);
   const [writing, setWriting] = useState(false);
   const lock = useRef(false);
-  const [handoff, setHandoff] = useState<NaradTrip>();
+  const [handoff, setHandoff] = useState<{ trip: NaradTrip; names: string[] }>();
   async function restore() {
     try {
       setSaved(readSaved(await store.getJson(key, { strict: true })));

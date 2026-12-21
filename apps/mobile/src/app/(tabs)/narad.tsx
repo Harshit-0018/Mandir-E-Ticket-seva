@@ -1,20 +1,22 @@
-import { useDiscovery } from "@/components/discovery";
+import { NaradStart, TemplePicker } from "@/components/narad-start";
+import { sourceLink } from "@/lib/narad-mobile";
+import { SaveTemple, useDiscovery } from "@/components/discovery";
 import type { NaradAction, NaradReply } from "@mds/contracts";
 import { type MessageKey, SPEECH_LANG } from "@mds/i18n";
 import * as Speech from "expo-speech";
 import { router, useLocalSearchParams } from "expo-router";
 import { type ComponentRef, useCallback, useEffect, useRef, useState } from "react";
-import { Linking, Pressable, ScrollView, TextInput, View } from "react-native";
+import { Linking, Modal, Pressable, ScrollView, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { VeenaIcon } from "@/components/icons";
-import { Button, Notice, Small, Text } from "@/components/ui";
+import { Button, Screen, Card, Heading, Notice, Small, Text } from "@/components/ui";
 import { VoiceButton } from "@/components/voice-button";
 import { formatDate } from "@/lib/format";
 import { useI18n } from "@/lib/i18n";
 import { useKeyboardOverlap } from "@/lib/keyboard";
 import { store } from "@/lib/storage";
 import { api } from "@/lib/session";
-import { radius, space, useColors, withFont } from "@/lib/theme";
+import { radius, space, useColors } from "@/lib/theme";
 
 interface Turn {
   id: number;
@@ -32,6 +34,11 @@ export default function NaradScreen() {
   const [question, setQuestion] = useState("");
   const [trip, setTrip] = useState<NaradReply["trip"]>();
   const [turns, setTurns] = useState<Turn[]>([]);
+  const [linkError, setLinkError] = useState(false);
+  const [names, setNames] = useState<string[]>([]);
+  const [picking, setPicking] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState(false);
   const [privacy, setPrivacy] = useState(false);
   const [available, setAvailable] = useState(false);
   const [allowAi, setAllowAi] = useState(false);
@@ -50,33 +57,54 @@ export default function NaradScreen() {
   const [busy, setBusy] = useState(false);
   const [voiceProblem, setVoiceProblem] = useState<string | null>(null);
   const [speaking, setSpeaking] = useState<number | null>(null);
+  const lastY = useRef(0);
   const scroller = useRef<ComponentRef<typeof ScrollView>>(null);
   // The question box sits at the bottom: when the keyboard opens, lift it by exactly the part it would cover.
   const frame = useRef<ComponentRef<typeof View>>(null);
   const keyboard = useKeyboardOverlap(frame);
-  useEffect(() => {
-    if (keyboard > 0) setTimeout(() => scroller.current?.scrollToEnd({ animated: true }), 60);
-  }, [keyboard]);
+
   const insets = useSafeAreaInsets();
 
-  useEffect(() => () => void Speech.stop(), []);
+  const [done, setDone] = useState<MessageKey[]>([]);
+  const active = useRef(0);
+  const reset = useCallback(() => {
+    active.current++;
+    void Speech.stop();
+    setSpeaking(null);
+    setBusy(false);
+    setDone([]);
+    setTurns([]);
+    setTemple(null);
+    setTrip(undefined);
+    setNames([]);
+    setQuestion("");
+    setVoiceProblem(null);
+    setLinkError(false);
+    scroller.current?.scrollTo({ y: 0, animated: false });
+  }, []);
+  useEffect(
+    () => () => {
+      active.current++;
+      void Speech.stop();
+    },
+    [],
+  );
   useEffect(() => {
     if (params.temple && params.templeName) {
-      setTrip(undefined);
+      reset();
       setTemple({ slug: params.temple, name: params.templeName });
     }
-  }, [params.temple, params.templeName]);
+  }, [params.temple, params.templeName, reset]);
 
-  const [done, setDone] = useState<MessageKey[]>([]);
   const { handoff, setHandoff } = useDiscovery();
   useEffect(() => {
-    if (!handoff || busy) return;
-    setTemple(null);
-    setTrip(handoff);
-    setDone([]);
-    setQuestion((current) => current || t("discover.prompt"));
+    if (!handoff) return;
+    reset();
+    setTrip(handoff.trip);
+    setNames(handoff.names);
+    setQuestion(t("discover.prompt"));
     setHandoff(undefined);
-  }, [handoff, busy, t, setHandoff]);
+  }, [handoff, reset, t, setHandoff]);
   const toggleItem = (key: MessageKey) =>
     setDone((prev) => (prev.includes(key) ? prev.filter((x) => x !== key) : [...prev, key]));
   const [autoSpeak, setAutoSpeak] = useState(false);
@@ -101,12 +129,13 @@ export default function NaradScreen() {
     [speaking],
   );
   const ask = useCallback(
-    async (text: string) => {
+    async (text: string, keepDraft = false) => {
       const q = text.trim().slice(0, 500);
       if (!q || busy) return;
-      const id = Date.now();
+      const id = ++active.current;
       setTurns((prev) => [...prev, { id, question: q }]);
-      setQuestion("");
+      setLinkError(false);
+      if (!keepDraft) setQuestion("");
       setBusy(true);
       try {
         const { data } = await api.POST("/v1/assistant/ask", {
@@ -118,6 +147,7 @@ export default function NaradScreen() {
             ...(temple ? { temple: temple.slug } : {}),
           },
         });
+        if (active.current !== id) return;
         if (!data) throw new Error("no answer");
         setTurns((prev) => prev.map((x) => (x.id === id ? { ...x, reply: data } : x)));
         if (autoSpeak) read({ id, question: q, reply: data });
@@ -132,15 +162,27 @@ export default function NaradScreen() {
       } catch {
         setTurns((prev) => prev.map((x) => (x.id === id ? { ...x, error: true } : x)));
       } finally {
-        setBusy(false);
+        if (active.current === id) setBusy(false);
       }
     },
     [busy, locale, temple, trip, allowAi, autoSpeak, read],
   );
 
+  async function browse(url: string) {
+    setLinkError(false);
+    try {
+      await Linking.openURL(url);
+    } catch {
+      setLinkError(true);
+    }
+  }
   const open = (a: NaradAction) => {
     const path = a.href.split(/[?#]/)[0]!;
-    if (!path.startsWith("/")) return void Linking.openURL(a.href);
+    if (!path.startsWith("/")) {
+      const url = sourceLink(a.href);
+      if (url) void browse(url);
+      return;
+    }
     const m = /^\/temples\/([a-z0-9-]+)$/.exec(path);
     if (m) return router.push({ pathname: "/temples/[slug]", params: { slug: m[1]! } });
     const best = /^\/temples\/([a-z0-9-]+)\/best-time-to-visit$/.exec(path);
@@ -174,96 +216,50 @@ export default function NaradScreen() {
     ? ([1, 2, 3, 4, 5, 6] as const).map((n) => t(`narad.t${n}` as MessageKey, { temple: temple.name }))
     : ([1, 2, 3, 4, 5, 6] as const).map((n) => t(`narad.q${n}` as MessageKey));
 
-  const bubble = { borderRadius: 20, paddingHorizontal: space.lg, paddingVertical: space.md };
+  const bubble = { borderRadius: radius.lg, paddingHorizontal: space.lg, paddingVertical: space.md };
   return (
     <View
       ref={frame}
       testID="narad-screen"
-      style={{ flex: 1, backgroundColor: c.background, paddingBottom: keyboard }}
+      style={{
+        flex: 1,
+        backgroundColor: c.background,
+        paddingBottom: keyboard,
+        width: "100%",
+        maxWidth: 760,
+        alignSelf: "center",
+      }}
     >
       <ScrollView
         ref={scroller}
         contentContainerStyle={{ padding: space.lg, gap: space.lg, flexGrow: 1 }}
         keyboardShouldPersistTaps="handled"
-        onContentSizeChange={() => turns.length && scroller.current?.scrollToEnd({ animated: true })}
+        onContentSizeChange={() => {
+          if (turns.length > 0)
+            scroller.current?.scrollTo({ y: Math.max(0, lastY.current - space.lg), animated: false });
+        }}
       >
-        <Pressable
-          accessibilityRole="switch"
-          accessibilityState={{ checked: autoSpeak }}
-          onPress={() => {
-            if (autoSpeak) void Speech.stop();
-            setAutoSpeak(!autoSpeak);
-          }}
-          style={{
-            alignSelf: "flex-start",
-            minHeight: 48,
-            justifyContent: "center",
-            paddingHorizontal: 12,
-            borderRadius: 10,
-            backgroundColor: autoSpeak ? c.primary : c.surface,
-          }}
-        >
-          <Text style={text(14, { color: autoSpeak ? c.onPrimary : c.primary })}>
-            {autoSpeak ? "✓ " : ""}
-            {t("narad.autoSpeak")}
-          </Text>
-        </Pressable>
-        {turns.length === 0 ? (
-          <View
-            style={{
-              flex: 1,
-              justifyContent: "center",
-              alignItems: "center",
-              gap: space.md,
-              paddingVertical: space.xl,
-            }}
-          >
-            <View
-              style={{
-                width: 64,
-                height: 64,
-                borderRadius: 32,
-                backgroundColor: c.primary,
-                alignItems: "center",
-                justifyContent: "center",
-              }}
-            >
-              <VeenaIcon color={c.onPrimary} size={40} />
-            </View>
-            <Text
-              accessibilityRole="header"
-              style={withFont(
-                { color: c.text, fontSize: 28, lineHeight: 34, fontWeight: "700", textAlign: "center" },
-                "display",
-              )}
-            >
-              {t("narad.tagline")}
-            </Text>
-            <Text style={text(15, { color: c.textMuted, textAlign: "center" })}>{t("narad.intro")}</Text>
-            <View style={{ alignSelf: "stretch", gap: space.sm, marginTop: space.sm }}>
-              {(temple ? quick : [t("narad.example"), ...quick]).map((q) => (
-                <Pressable
-                  key={q}
-                  accessibilityRole="button"
-                  onPress={() => void ask(q)}
-                  style={{
-                    minHeight: 48,
-                    justifyContent: "center",
-                    paddingHorizontal: space.lg,
-                    borderRadius: radius.md,
-                    borderWidth: 1,
-                    borderColor: c.border,
-                    backgroundColor: c.surface,
-                  }}
-                >
-                  <Text style={text(14, { fontWeight: "500" })}>{q}</Text>
-                </Pressable>
-              ))}
-            </View>
-          </View>
+        {!turns.length ? (
+          <NaradStart
+            temple={temple}
+            trip={trip}
+            names={names}
+            questions={temple ? quick : [t("narad.example"), ...quick]}
+            pick={() => setPicking(true)}
+            ask={(q) => void ask(q, true)}
+          />
         ) : (
           turns.map((turn) => (
-            <View key={turn.id} style={{ gap: space.md }}>
+            <View
+              key={turn.id}
+              onLayout={(e) => {
+                if (turn === turns.at(-1)) {
+                  lastY.current = e.nativeEvent.layout.y;
+                  scroller.current?.scrollTo({ y: Math.max(0, lastY.current - space.lg), animated: false });
+                }
+              }}
+              style={{ gap: space.md }}
+            >
               <View
                 style={{ ...bubble, alignSelf: "flex-end", maxWidth: "85%", backgroundColor: c.surfaceMuted }}
               >
@@ -276,7 +272,7 @@ export default function NaradScreen() {
                   <Button
                     kind="secondary"
                     label={t("common.retry")}
-                    onPress={() => void ask(turn.question)}
+                    onPress={() => void ask(turn.question, true)}
                   />
                 </>
               )}
@@ -301,7 +297,14 @@ export default function NaradScreen() {
                     >
                       {t("narad.reply")}
                     </Text>
-                    <Text style={text(15)}>{turn.reply.answer}</Text>
+                    <Text selectable accessibilityLiveRegion="polite" style={text(16)}>
+                      {turn.reply.answer}
+                    </Text>
+                    {turn.reply.aiStatus && (
+                      <Small>
+                        {t(turn.reply.aiStatus === "assisted" ? "guide.assisted" : "guide.fallback")}
+                      </Small>
+                    )}
 
                     {turn.reply.trip && !turn.reply.trip.pendingDate && (
                       <View
@@ -339,6 +342,7 @@ export default function NaradScreen() {
                               <Pressable
                                 key={k}
                                 accessibilityRole="checkbox"
+                                aria-checked={done.includes(k)}
                                 accessibilityState={{ checked: done.includes(k) }}
                                 onPress={() => toggleItem(k)}
                                 style={{ minHeight: 48, justifyContent: "center" }}
@@ -381,21 +385,14 @@ export default function NaradScreen() {
                               • {line}
                             </Text>
                           ))}
-                          {x.source && (
-                            <Small>
-                              {t("festivals.source", { title: x.source.title })}
-                              {x.source.verifiedAt
-                                ? ` · ${t("festivals.checked", { date: formatDate(x.source.verifiedAt, locale) })}`
-                                : ""}
-                            </Small>
-                          )}
+                          {x.source && <ReplySource source={x.source} browse={browse} />}
                         </View>
                       ))}
                     <View style={{ flexDirection: "row", flexWrap: "wrap", gap: space.sm }}>
                       {turn.reply.actions
                         .filter(
                           (a) =>
-                            !a.href.startsWith("/") ||
+                            !!sourceLink(a.href) ||
                             /^\/(temples\/|festivals|bookings|trip-planner|book\?)/.test(a.href),
                         )
                         .map((a) => (
@@ -439,6 +436,9 @@ export default function NaradScreen() {
                         </Text>
                       </Pressable>
                     </View>
+                    {turn === turns.at(-1) && turn.reply.temple && (
+                      <SaveTemple slug={turn.reply.temple.slug} name={turn.reply.temple.name} />
+                    )}
                     {turn === turns.at(-1) && turn.reply.suggestions.length > 0 && (
                       <View style={{ gap: space.xs }}>
                         <Small>{t("narad.followUp")}</Small>
@@ -446,9 +446,9 @@ export default function NaradScreen() {
                           <Pressable
                             key={q}
                             accessibilityRole="button"
-                            onPress={() => void ask(q)}
+                            onPress={() => void ask(q, true)}
                             style={{
-                              minHeight: 44,
+                              minHeight: 48,
                               justifyContent: "center",
                               paddingHorizontal: space.md,
                               borderRadius: radius.md,
@@ -481,96 +481,118 @@ export default function NaradScreen() {
           borderColor: c.border,
         }}
       >
-        {available && (
-          <View>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityState={{ expanded: privacy }}
-              onPress={() => setPrivacy(!privacy)}
-              style={{ minHeight: 48, justifyContent: "center" }}
-            >
-              <Text style={text(14, { color: c.primary })}>
-                {t(allowAi ? "narad.ai" : "narad.local")} {privacy ? "−" : "+"}
-              </Text>
-            </Pressable>
-            {privacy && (
-              <>
-                <Small>{t("narad.disclose")}</Small>
+        {picking && (
+          <TemplePicker
+            close={() => setPicking(false)}
+            choose={(x) => {
+              setPicking(false);
+              setTemple(x);
+            }}
+          />
+        )}
+        {privacy && (
+          <Modal visible onRequestClose={() => setPrivacy(false)}>
+            <Screen topInset>
+              <View style={{ width: "100%", maxWidth: 660, alignSelf: "center", gap: space.lg }}>
+                <Button kind="secondary" label={t("common.close")} onPress={() => setPrivacy(false)} />
+                <Heading level={1}>{t("guide.settings")}</Heading>
                 <Pressable
-                  accessibilityRole="button"
-                  disabled={busy}
+                  accessibilityRole="switch"
+                  aria-checked={autoSpeak}
+                  accessibilityState={{ checked: autoSpeak }}
                   onPress={() => {
-                    setAllowAi(!allowAi);
-                    void store.setJson("mds-narad-local", allowAi).catch(() => {});
+                    if (autoSpeak) void Speech.stop();
+                    setAutoSpeak(!autoSpeak);
                   }}
-                  style={{ minHeight: 48, justifyContent: "center" }}
+                  style={{
+                    alignSelf: "flex-start",
+                    minHeight: 48,
+                    justifyContent: "center",
+                    paddingHorizontal: 12,
+                    borderRadius: 10,
+                    backgroundColor: autoSpeak ? c.primary : c.surface,
+                  }}
                 >
-                  <Text style={text(15, { color: c.primary })}>
-                    {t(allowAi ? "narad.disable" : "narad.enable")}
+                  <Text style={text(14, { color: autoSpeak ? c.onPrimary : c.primary })}>
+                    {autoSpeak ? "✓ " : ""}
+                    {t("narad.autoSpeak")}
                   </Text>
                 </Pressable>
-              </>
-            )}
-          </View>
+
+                {available && (
+                  <Card>
+                    <Heading level={2}>{t(allowAi ? "guide.ai" : "guide.local")}</Heading>
+                    <Small>{t("narad.disclose")}</Small>
+                    <Button
+                      disabled={busy || saving}
+                      kind="secondary"
+                      label={t(allowAi ? "narad.disable" : "narad.enable")}
+                      onPress={async () => {
+                        setSaving(true);
+                        setSaveError(false);
+                        try {
+                          await store.setJson("mds-narad-local", allowAi);
+                          setAllowAi(!allowAi);
+                        } catch {
+                          setSaveError(true);
+                        } finally {
+                          setSaving(false);
+                        }
+                      }}
+                    />
+                    {saveError && <Notice tone="error">{t("guide.error")}</Notice>}
+                  </Card>
+                )}
+                <Small>{t("narad.honesty")}</Small>
+              </View>
+            </Screen>
+          </Modal>
         )}
-        {trip && !trip.pendingDate && !temple && (
-          <View style={{ gap: space.xs }}>
-            <Small>
-              {t("narad.trip")} · {formatDate(trip.from, locale)} · {t("trip.smart.party")} {trip.party} ·{" "}
-              {t(`trip.smart.${trip.pace}`)}
-            </Small>
-          </View>
+        {turns.length > 0 && trip && !trip.pendingDate && !temple && (
+          <Small>
+            {t("narad.trip")} · {formatDate(trip.from, locale)} · {t("trip.smart.party")} {trip.party} ·{" "}
+            {t(`trip.smart.${trip.pace}`)}
+          </Small>
         )}
         {temple && (
-          <View style={{ flexDirection: "row", alignItems: "center", flexWrap: "wrap", gap: space.sm }}>
-            <Small>{t("narad.aboutTemple", { temple: temple.name })}</Small>
+          <View style={{ flexDirection: "row", alignItems: "center", gap: space.sm }}>
+            <Small style={{ flex: 1 }}>{t("narad.aboutTemple", { temple: temple.name })}</Small>
             <Pressable
               accessibilityRole="button"
               disabled={busy}
+              style={{ maxWidth: "52%", minHeight: 48, justifyContent: "center" }}
               onPress={() => {
                 setTemple(null);
                 setTrip(undefined);
+                setDone([]);
               }}
-              style={{ minHeight: 48, justifyContent: "center" }}
             >
               <Text style={text(13, { color: c.primary, fontWeight: "600" })}>{t("narad.anyTemple")}</Text>
             </Pressable>
-            {turns.length > 0 && (
-              <Pressable
-                accessibilityRole="button"
-                disabled={busy}
-                onPress={() => {
-                  void Speech.stop();
-                  setDone([]);
-                  setTurns([]);
-                  setTrip(undefined);
-                  setTemple(null);
-                  setQuestion("");
-                }}
-                style={{ minHeight: 48, justifyContent: "center", marginLeft: "auto" }}
-              >
-                <Text style={text(13, { color: c.primary, fontWeight: "600" })}>{t("narad.clear")}</Text>
-              </Pressable>
-            )}
           </View>
         )}
-        {!temple && turns.length > 0 && (
+        <View style={{ flexDirection: "row", alignItems: "center", gap: space.md }}>
           <Pressable
             accessibilityRole="button"
-            disabled={busy}
-            onPress={() => {
-              void Speech.stop();
-              setDone([]);
-              setTurns([]);
-              setTrip(undefined);
-              setTemple(null);
-              setQuestion("");
-            }}
-            style={{ minHeight: 48, justifyContent: "center", alignSelf: "flex-end" }}
+            onPress={() => setPrivacy(true)}
+            style={{ flex: 1, minHeight: 48, justifyContent: "center" }}
           >
-            <Text style={text(13, { color: c.primary, fontWeight: "600" })}>{t("narad.clear")}</Text>
+            <Text style={text(13, { color: c.primary, fontWeight: "600" })}>
+              {t("guide.settings")}
+              {available ? " · " + t(allowAi ? "guide.ai" : "guide.local") : ""}
+            </Text>
           </Pressable>
-        )}
+          {(turns.length > 0 || trip) && (
+            <Pressable
+              disabled={busy}
+              accessibilityRole="button"
+              style={{ minHeight: 48, maxWidth: "42%", justifyContent: "center" }}
+              onPress={reset}
+            >
+              <Text style={text(14, { color: c.primary, fontWeight: "600" })}>{t("narad.clear")}</Text>
+            </Pressable>
+          )}
+        </View>
         <View
           style={{
             flexDirection: "row",
@@ -619,9 +641,9 @@ export default function NaradScreen() {
             disabled={busy || !question.trim()}
             onPress={() => void ask(question)}
             style={{
-              width: 40,
-              height: 40,
-              borderRadius: 20,
+              width: 48,
+              height: 48,
+              borderRadius: 24,
               alignItems: "center",
               justifyContent: "center",
               backgroundColor: c.primary,
@@ -631,11 +653,40 @@ export default function NaradScreen() {
             <Text style={{ color: c.onPrimary, fontSize: 18, fontWeight: "700" }}>↑</Text>
           </Pressable>
         </View>
+        {linkError && <Small>{t("common.networkError")}</Small>}
         {voiceProblem && (
           <Text style={text(13, { color: c.danger, textAlign: "center" })}>{voiceProblem}</Text>
         )}
-        <Text style={text(11, { color: c.textMuted, textAlign: "center" })}>{t("narad.honesty")}</Text>
+        {!keyboard && (
+          <Text style={text(12, { color: c.textMuted, textAlign: "center" })}>{t("narad.honesty")}</Text>
+        )}
       </View>
     </View>
+  );
+}
+function ReplySource({
+  source,
+  browse,
+}: {
+  source: NonNullable<NaradReply["sections"][number]["source"]>;
+  browse: (url: string) => Promise<void>;
+}) {
+  const { t, locale } = useI18n(),
+    c = useColors();
+  const url = sourceLink(source.url);
+  const caption =
+    t("festivals.source", { title: source.title }) +
+    (source.verifiedAt
+      ? " · " + t("festivals.checked", { date: formatDate(source.verifiedAt, locale) })
+      : "");
+  if (!url) return <Small>{caption}</Small>;
+  return (
+    <Pressable
+      accessibilityRole="link"
+      style={{ minHeight: 48, justifyContent: "center" }}
+      onPress={() => void browse(url)}
+    >
+      <Small style={{ color: c.primary, textDecorationLine: "underline" }}>{caption}</Small>
+    </Pressable>
   );
 }

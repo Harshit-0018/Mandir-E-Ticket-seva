@@ -97,3 +97,14 @@ App name *Mandir Darshan Seva*, scheme `mandirdarshan://`, bundle/package id `co
    choose up to five from the list. Set the number travelling and try extra rest.
 5. Open the itinerary in Narad ji. Check the group and date, edit the draft and send it.
    Verify the same temples appear in the response. Check the phone in both themes with large text.
+
+## Phase 5 device checks
+
+1. Open Narad ji, choose a saved temple and ask about timings. Check the source and save or
+   remove the temple from the answer. Try a typed draft while tapping a suggested question.
+2. From a multi-stop plan, review the stops and group before sending. Try a follow-up, then
+   Start again. Confirm the earlier itinerary no longer appears.
+3. Under Voice & privacy, try spoken replies, stop playback and test microphone denial.
+   Choose local answers, reopen and verify the preference. Local answers still require internet.
+4. Check Android Back in the picker and settings, keyboard clearance with large text and the
+   opening lines of a long answer. Check both themes and all four languages.
