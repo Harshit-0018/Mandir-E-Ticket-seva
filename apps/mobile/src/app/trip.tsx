@@ -298,7 +298,10 @@ export default function TripScreen() {
             kind="secondary"
             label={t("discover.ask")}
             onPress={() => {
-              setHandoff(context);
+              setHandoff({
+                trip: context,
+                names: plan.days.flatMap((day) => day.stops.map((stop) => stop.temple.name)),
+              });
               router.navigate("/narad");
             }}
           />

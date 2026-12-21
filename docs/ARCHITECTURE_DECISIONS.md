@@ -663,3 +663,17 @@ infer location, attendance or crowd levels. A saved entry can reappear when repu
 Use the existing planning API for travel preferences. Only the returned stops, dates, party,
 pace and daily hours enter the in-memory Narad trip context when the user requests it.
 The question remains editable before sending. No new paid services, API writes or permissions.
+
+## ADR-072 — Narad ji on mobile
+
+Use the existing catalogue and chat endpoints. Search in memory and rank saved slugs first.
+Choosing a temple prepares questions locally. An explicit question sends the selected slug
+with the normal conversation context. Display the itinerary's published stop names on the
+device and keep them outside the assistant request. A new planner handoff or temple deep link
+starts a fresh conversation. Ignore late replies belonging to a previous one.
+
+Keep source attribution and verification dates visible, including citations without a link.
+Only open HTTPS source links without embedded credentials. Surface assisted and fallback
+status when supplied by the API. Local answers use the Seva API without Workers AI and still
+need a network connection. Keep speech opt-in and reuse the existing device privacy preference.
+No new provider, permission, background listener, transcript storage or paid service.

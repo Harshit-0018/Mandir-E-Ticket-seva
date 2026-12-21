@@ -540,6 +540,9 @@ test("Discovery saves locally, explains matches and sends only a confirmed plan 
   await button("Plan my trip").click();
   await expect(p.getByTestId("trip-plan")).toBeVisible();
   await button("Ask Narad ji about this plan").click();
+  await expect(p.getByText("1. Alpha", { exact: true })).toBeVisible();
+  await expect(p.getByText("2. Beta", { exact: true })).toBeVisible();
+  await expect(button("Plan Kashi tomorrow for 4 people with extra rest")).toHaveCount(0);
   await expect(p.getByRole("textbox")).toHaveValue("Help me plan darshan for these temples.");
   expect(sent).toBe(0);
   const request = p.waitForRequest((r) => r.url().endsWith("/assistant/ask") && r.method() === "POST");
@@ -549,5 +552,86 @@ test("Discovery saves locally, explains matches and sends only a confirmed plan 
     party: 2,
     pace: "relaxed",
   });
+  await p.close();
+});
+
+test("Narad mobile prioritises saved temples, honours local mode and clears the conversation", async ({
+  browser,
+}) => {
+  const p = await freshPage(browser);
+  await p.addInitScript(() => localStorage.setItem("mds.saved-temples", JSON.stringify(["second"])));
+  const requests: unknown[] = [];
+  const headers = {
+    "access-control-allow-origin": "*",
+    "access-control-allow-methods": "GET,POST,OPTIONS",
+    "access-control-allow-headers": "authorization,content-type",
+  };
+  await p.route("**/v1/**", async (route) => {
+    const req = route.request();
+    if (req.method() === "OPTIONS") return route.fulfill({ status: 204, headers });
+    const path = new URL(req.url()).pathname;
+    if (path.endsWith("/assistant/ask")) requests.push(req.postDataJSON());
+    return route.fulfill({
+      headers,
+      json: path.endsWith("/capabilities")
+        ? { cloudflare: true }
+        : path.endsWith("/temples")
+          ? {
+              items: ["first", "second"].map((slug) => ({
+                slug,
+                name: slug === "second" ? "Lotus Mandir" : "Sun Mandir",
+                stateCode: "MH",
+                city: "Pune",
+                deities: ["Shiva"],
+                bookingMode: "DEMO",
+              })),
+            }
+          : path.endsWith("/ask")
+            ? {
+                answer: "Opening times from the catalogue",
+                locale: "en",
+                temple: { slug: "second", name: "Lotus Mandir" },
+                sections: [
+                  {
+                    title: "Timings",
+                    lines: Array.from({ length: 30 }, (_, i) => "Sample line " + i),
+                    tone: "normal",
+                    source: { title: "Temple office", url: "https://example.org/timings", verifiedAt: null },
+                  },
+                ],
+                actions: [],
+                suggestions: [],
+              }
+            : { items: [] },
+    });
+  });
+  await p.goto(APP + "/narad");
+  const button = (name: string | RegExp) => p.getByRole("button", { name });
+  await button(/Voice & privacy.*Automatic AI/).click();
+  await button("Use local answers only").click();
+  await expect(button("Allow automatic AI")).toBeVisible();
+  await p.getByRole("dialog").getByRole("button", { name: "Close", exact: true }).click();
+  await p.reload();
+  await expect(button(/Voice & privacy.*Local answers/)).toBeVisible();
+  await button("Choose a temple").click();
+  const picker = p.getByRole("dialog");
+  await expect(picker.getByRole("button", { name: /Mandir/ }).first()).toContainText("Lotus Mandir");
+  await picker.getByLabel("Find a temple").fill("Lotus");
+  await picker.getByRole("button", { name: /Lotus Mandir/ }).click();
+  expect(requests).toHaveLength(0);
+  await p.getByRole("textbox").fill("My draft");
+  await button("Lotus Mandir timings today").click();
+  await expect(p.getByText("Opening times from the catalogue")).toBeInViewport();
+  expect(requests).toHaveLength(1);
+  expect(requests[0]).toMatchObject({ temple: "second", locale: "en" });
+  expect(requests[0]).not.toHaveProperty("allowAi");
+  await expect(p.getByRole("textbox")).toHaveValue("My draft");
+  await button("Saved · Lotus Mandir").click();
+  await expect(button("Save temple · Lotus Mandir")).toBeVisible();
+  await expect(p.getByRole("link", { name: /Temple office/ })).toBeVisible();
+  await button("Start again").click();
+  await expect(button("Choose a temple")).toBeVisible();
+  await expect(p.getByText("Opening times from the catalogue")).toHaveCount(0);
+  await expect(p.getByText(/Lotus Mandir/)).toHaveCount(0);
   await p.close();
 });
