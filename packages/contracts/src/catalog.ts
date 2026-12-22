@@ -328,6 +328,32 @@ export const TempleContentDocument = z
       te: TempleTexts.optional(),
     }),
     location: TempleLocation,
+    visitorGuide: z
+      .object({
+        rail: shortText(100),
+        airport: shortText(100),
+        transportSource: shortText(40),
+        advice: z
+          .object({
+            code: z.enum([
+              "gadgets",
+              "photos",
+              "modest",
+              "devices",
+              "gokarna",
+              "murudeshwar",
+              "linga",
+              "traditional",
+              "akshardham",
+              "tirumala",
+            ]),
+            sourceKey: shortText(40),
+          })
+          .optional(),
+        festival: z.object({ name: shortText(100), sourceKey: shortText(40) }).optional(),
+        aarti: z.object({ times: z.array(HHMM).min(1).max(12), sourceKey: shortText(40) }).optional(),
+      })
+      .optional(),
     deities: z.array(shortText(60)).max(12).default([]),
     tags: z
       .array(z.string().regex(/^[a-z0-9-]{1,30}$/))
@@ -353,6 +379,22 @@ export const TempleContentDocument = z
     const keys = new Set(d.sources.map((s) => s.key));
     if (keys.size !== d.sources.length)
       ctx.addIssue({ code: "custom", path: ["sources"], message: "Source keys must be unique" });
+    const guide = d.visitorGuide;
+    if (guide) {
+      for (const key of [
+        guide.transportSource,
+        guide.advice?.sourceKey,
+        guide.festival?.sourceKey,
+        guide.aarti?.sourceKey,
+      ]) {
+        if (key && !d.sources.some((s) => s.key === key && s.url))
+          ctx.addIssue({
+            code: "custom",
+            path: ["visitorGuide"],
+            message: "Visitor information needs a linked source",
+          });
+      }
+    }
     for (const [section, p] of Object.entries(d.provenance)) {
       if (p && !keys.has(p.sourceKey)) {
         ctx.addIssue({

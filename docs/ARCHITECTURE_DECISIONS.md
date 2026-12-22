@@ -755,3 +755,7 @@ Distinguish the geographic reference from the descriptive source. Machine summar
 stay marked until independently reviewed. Retain existing editorial content and skip
 working drafts. Add missing facilities and schedules only with explicit references.
 An alias is a discovery tag. Use a stable slug tie-breaker for every catalogue page.
+
+## ADR-077 - Source visitor information separately (accepted)
+
+Keep optional visitorGuide in the versioned temple document. Require source references for travel, festival, aarti and visitor advice. Keep regular hours separate from ritual times. Show gateways without promising proximity or connections. Link licensed images to their creator, licence and source file. Preserve missing states when evidence is inadequate. Apply one additive revision through the existing publication workflow and skip working drafts. Do not replace editorial translations or introduce a recurring import.

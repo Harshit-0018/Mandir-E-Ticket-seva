@@ -3250,6 +3250,24 @@ export interface operations {
                                 stateCode: "AN" | "AP" | "AR" | "AS" | "BR" | "CH" | "CG" | "DH" | "DL" | "GA" | "GJ" | "HR" | "HP" | "JK" | "JH" | "KA" | "KL" | "LA" | "LD" | "MP" | "MH" | "MN" | "ML" | "MZ" | "NL" | "OD" | "PY" | "PB" | "RJ" | "SK" | "TN" | "TS" | "TR" | "UP" | "UK" | "WB";
                                 pincode?: string;
                             };
+                            visitorGuide?: {
+                                rail: string;
+                                airport: string;
+                                transportSource: string;
+                                advice?: {
+                                    /** @enum {string} */
+                                    code: "gadgets" | "photos" | "modest" | "devices" | "gokarna" | "murudeshwar" | "linga" | "traditional" | "akshardham" | "tirumala";
+                                    sourceKey: string;
+                                };
+                                festival?: {
+                                    name: string;
+                                    sourceKey: string;
+                                };
+                                aarti?: {
+                                    times: string[];
+                                    sourceKey: string;
+                                };
+                            };
                             /** @default [] */
                             deities: string[];
                             /** @default [] */

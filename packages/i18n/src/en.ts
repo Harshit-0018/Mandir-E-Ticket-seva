@@ -415,6 +415,23 @@ export const en = {
     "Darshan bookings for this temple are handled by the temple's own official system. Mandir Darshan Seva does not sell or resell these bookings.",
   "temple.infoOnlyNote":
     "Online darshan booking is not available through Mandir Darshan Seva for this temple.",
+  "temple.guide.travel": "Rail via {rail} · Fly via {airport}",
+  "temple.guide.onward":
+    "Plan the onward journey separately. Check local transport and access before departure.",
+  "temple.guide.festival": "Festival highlight · {name}",
+  "temple.guide.aarti": "Aarti · {times} IST",
+  "temple.guide.gadgets": "Leave phones and electronic devices outside the temple.",
+  "temple.guide.photos": "Photography is prohibited inside the complex.",
+  "temple.guide.modest": "Please wear modest clothing inside the temple.",
+  "temple.guide.devices": "No mobile phones, photography or video inside.",
+  "temple.guide.gokarna": "Men should wear a dhoti or lungi for the inner shrine. No photography inside.",
+  "temple.guide.murudeshwar": "Wear modest traditional clothing and leave footwear at the entrance.",
+  "temple.guide.linga": "Wear modest clothing. Do not touch the Shivling.",
+  "temple.guide.traditional":
+    "Traditional dress is required. Review the temple's dress rules before leaving.",
+  "temple.guide.akshardham":
+    "Cover shoulders and upper arms. Deposit phones and cameras at the cloakroom before security.",
+  "temple.guide.tirumala": "Check the dress code for your seva. TTD recommends traditional attire.",
   "temple.visitingTips": "Visiting tips",
   "temple.nearby": "Nearby temples",
   "temple.source": "Source: {source}",

@@ -264,6 +264,21 @@ export default function TempleScreen() {
               {"\n"}
               {city} {d.location.pincode}
             </Body>
+            {d.visitorGuide && (
+              <>
+                <Body>
+                  {t("temple.guide.travel", { rail: d.visitorGuide.rail, airport: d.visitorGuide.airport })}
+                </Body>
+                <Small>{t("temple.guide.onward")}</Small>
+                {d.visitorGuide.festival && (
+                  <Body>{t("temple.guide.festival", { name: d.visitorGuide.festival.name })}</Body>
+                )}
+                {d.visitorGuide.aarti && (
+                  <Body>{t("temple.guide.aarti", { times: d.visitorGuide.aarti.times.join(" · ") })}</Body>
+                )}
+                {d.visitorGuide.advice && <Body>{t(`temple.guide.${d.visitorGuide.advice.code}`)}</Body>}
+              </>
+            )}
             <Button kind="secondary" label={t("temple.openGoogleMaps")} onPress={directions} />
             {d.gates.length > 0 && (
               <View style={{ gap: space.xs, marginTop: space.sm }}>
