@@ -226,3 +226,7 @@ member's profile is exported. Audit changes by action and group ID in the same t
 Existing versioned content JSON supports an absent postal code for INFO_ONLY.
 No schema migration. Directory seed changes go through content review and the
 existing publication transaction. See ADR-076 and the source checklist in DIRECTORY.md.
+
+## Visitor guides (ADR-077)
+
+Optional visitorGuide data lives in existing revision JSON. No DDL change. The seed skips working drafts and already supplemented profiles. Review corrections through the console.

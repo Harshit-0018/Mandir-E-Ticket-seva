@@ -48,6 +48,7 @@ export interface SourceForm {
   capturedAt: string;
 }
 export interface ContentForm {
+  visitorGuide?: unknown;
   en: TextsForm;
   hi: TextsForm;
   ta: TextsForm;
@@ -167,6 +168,7 @@ function textsFrom(v: unknown): TextsForm {
 export function fromDocument(raw: unknown): ContentForm {
   const d = obj(raw);
   const form = emptyForm();
+  form.visitorGuide = d.visitorGuide;
   const texts = obj(d.texts);
   form.en = textsFrom(texts.en);
   form.hi = textsFrom(texts.hi);
@@ -291,6 +293,7 @@ export function toDocument(form: ContentForm): Record<string, unknown> {
       ...(hasTelugu ? { te: { ...form.textExtras.te, ...textsTo(form.te) } } : {}),
     },
     translationStatus,
+    ...(form.visitorGuide ? { visitorGuide: form.visitorGuide } : {}),
     location: compact({
       lat: num(form.location.lat),
       lng: num(form.location.lng),

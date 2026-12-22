@@ -51,20 +51,24 @@ describe("verified real temples seed", () => {
 
       // No schedules or bookings on this platform for real temples.
       await api.get(`/v1/catalog/temples/${t.slug}/darshan-types`).expect(404);
+      expect(profile.content.visitorGuide?.rail).toBeTruthy();
+      expect(profile.content.visitorGuide?.airport).toBeTruthy();
+      const noPhoto = ["shrinathji-temple-nathdwara", "sheetla-mata-temple-gurugram"].includes(t.slug);
+      expect(profile.content.media).toHaveLength(noPhoto ? 0 : 1);
       if (DIRECTORY_TEMPLES.includes(t)) {
         expect(profile.bookingMode).toBe("INFO_ONLY");
         expect(profile.content.translationStatus).toEqual({ hi: "MACHINE", ta: "MACHINE", te: "MACHINE" });
-        expect(profile.content.sources.filter((s) => s.url?.startsWith("https://"))).toHaveLength(2);
-        expect(profile.content.media).toHaveLength(0);
-        continue;
+        expect(
+          profile.content.sources.filter((s) => s.url?.startsWith("https://")).length,
+        ).toBeGreaterThanOrEqual(3);
+      } else {
+        expect(profile.content.sources.some((s) => s.type === "OFFICIAL_SITE")).toBe(true);
+        expect(profile.content.sources.some((s) => s.key === "directory-guide" && s.url)).toBe(true);
+        // The team-researched batch must say on the page that nobody has verified it yet.
+        const check = profile.content.sources.find((s) => s.key === "check");
+        expect(check?.title.includes("not yet verified")).toBe(!founderVerified);
       }
-      expect(profile.content.sources.some((s) => s.type === "OFFICIAL_SITE")).toBe(true);
-      expect(profile.content.sources.some((s) => s.key === "directory-guide" && s.url)).toBe(true);
-      // The team-researched batch must say on the page that nobody has verified it yet.
-      const check = profile.content.sources.find((s) => s.key === "check");
-      expect(check?.title.includes("not yet verified")).toBe(!founderVerified);
-      // Every temple shows one credited, licensed Commons photo, except Shrinathji (no suitable free photo yet).
-      if (t.slug === "shrinathji-temple-nathdwara") {
+      if (noPhoto) {
         expect(profile.content.media).toHaveLength(0);
         continue;
       }

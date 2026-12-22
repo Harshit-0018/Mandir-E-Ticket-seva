@@ -75,3 +75,7 @@ Review any future delegated passes or remote notifications separately before lau
 100 real listings and three demos in the seed. Next verify machine-language summaries,
 refresh seasonal guidance, confirm booking destinations manually and obtain suitable
 licensed photographs. Check storage, compute and transfer before another batch.
+
+## Directory follow-up
+
+Phase 9C (ADR-077) adds sourced rail and airport options to 100 real profiles. Across the catalogue, 98 have credited photos, 50 have regular hours, 46 have festival highlights, 13 have facility lists, 10 have new visitor notes and four have separate aarti times. No change to booking authority. See [directory review](DIRECTORY.md). Next, verify missing images and visitor information against official publications, review language quality and run on-device checks.

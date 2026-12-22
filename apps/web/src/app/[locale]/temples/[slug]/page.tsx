@@ -521,6 +521,27 @@ export default async function TemplePage({ params, searchParams }: Props) {
                 <br />
                 {place.city} {d.location.pincode}
               </address>
+              {d.visitorGuide && (
+                <>
+                  <p className="mt-3 font-medium">
+                    {t("temple.guide.travel", { rail: d.visitorGuide.rail, airport: d.visitorGuide.airport })}
+                  </p>
+                  <p className="text-sm mt-1">{t("temple.guide.onward")}</p>
+                  {d.visitorGuide.festival && (
+                    <p className="mt-3 font-medium">
+                      {t("temple.guide.festival", { name: d.visitorGuide.festival.name })}
+                    </p>
+                  )}
+                  {d.visitorGuide.aarti && (
+                    <p className="mt-3 font-medium">
+                      {t("temple.guide.aarti", { times: d.visitorGuide.aarti.times.join(" · ") })}
+                    </p>
+                  )}
+                  {d.visitorGuide.advice && (
+                    <p className="mt-3 font-medium">{t(`temple.guide.${d.visitorGuide.advice.code}`)}</p>
+                  )}
+                </>
+              )}
               <ul className="mt-4 flex flex-col gap-2">
                 <li>
                   <a

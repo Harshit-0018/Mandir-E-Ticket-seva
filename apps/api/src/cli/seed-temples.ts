@@ -1,4 +1,5 @@
-import { DIRECTORY_TEMPLES, directoryUpdate } from "./directory.js";
+import { addVisitorGuide } from "./visitor-guide.js";
+import { directoryUpdate } from "./directory.js";
 import type { TempleContentInput } from "@mds/contracts";
 import type { INestApplicationContext } from "@nestjs/common";
 import { inArray } from "drizzle-orm";
@@ -42,19 +43,20 @@ export async function seedRealTemples(app: INestApplicationContext, actor: Princ
   const bySlug = new Map(known.map((t) => [t.slug, t]));
   for (const t of ALL_REAL_TEMPLES) {
     const existing = bySlug.get(t.slug);
-    // These information listings have no media or reviewed translation backfill.
-    if (existing && DIRECTORY_TEMPLES.includes(t)) continue;
+
     if (existing) {
       const state = await content.getState(existing.id);
       if (!state.published || state.working) continue;
-      const revised = directoryUpdate(t.slug, state.published.document as TempleContentInput);
+      const current = state.published.document as TempleContentInput;
+      const directory = directoryUpdate(t.slug, current);
+      const revised = addVisitorGuide(t.slug, directory ?? current) ?? directory;
       if (revised) {
         await content.saveDraft(existing.id, actor, revised);
         const submission = await content.submit(existing.id, actor);
         await content.review(submission.working!.id, actor, {
           decision: "approve",
           comment:
-            "Added public directory reference and search tag, plus sourced visitor details where available.",
+            "Added sourced travel guidance and available visitor information, including credited photography where eligible.",
         });
         created.push(t.slug + " (directory)");
       }
@@ -77,7 +79,8 @@ export async function seedRealTemples(app: INestApplicationContext, actor: Princ
       name: t.name,
       bookingMode: t.bookingMode,
     });
-    const base = directoryUpdate(t.slug, t.content) ?? t.content;
+    const original = directoryUpdate(t.slug, t.content) ?? t.content;
+    const base = addVisitorGuide(t.slug, original) ?? original;
     const { texts, translationStatus } = withTranslations(t.slug, base.texts, base.translationStatus ?? {});
     await content.saveDraft(temple.id, actor, {
       ...base,
@@ -105,7 +108,7 @@ async function addMissingPhoto(content: ContentService, templeId: string, actor:
   const submitted = await content.submit(templeId, actor);
   await content.review(submitted.working!.id, actor, {
     decision: "approve",
-    comment: "Added a freely licensed Wikimedia Commons photo with credit (4 Dec 2026)",
+    comment: "Added a freely licensed Wikimedia Commons photo with attribution",
   });
   return true;
 }

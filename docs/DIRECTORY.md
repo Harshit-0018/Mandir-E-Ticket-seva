@@ -1,10 +1,10 @@
 # Temple directory review · Phase 9
 
-The target is 100 real places and three demos. The 33 original records remain linked
+The seed covers 100 real places and three demos. The 33 original records remain linked
 to their previous evidence and translations. Supplemental government links establish
 identity or locality, without certifying all earlier claims. The 67 new records each
 have a tourism or government reference, a separate approximate coordinate reference,
-and no booking, live crowd, hours or gate claims. These are research records. No temple
+and no native booking or live crowd claims. These are research records. No temple
 endorsement is implied. Confirm daily access separately, particularly for heritage sites.
 
 ## Evidence and remaining review
@@ -22,7 +22,13 @@ endorsement is implied. Confirm daily access separately, particularly for herita
   link checks were inconclusive. No redirect change without verified destinations.
 - The [Nathdwara gateway photo](https://commons.wikimedia.org/wiki/File:Gateway_To_Temple,_Nathdwara.jpg)
   is 275 by 189, too small for the media contract. Keep the existing empty state until
-  a suitable licensed photograph is available. Source images for the 67 additions separately.
+  a suitable licensed photograph is available. Sheetla Mata in Gurugram also needs a positively identified photo.
+
+## Visitor guidance
+
+Phase 9C (ADR-077) adds sourced rail and airport options to 100 real profiles. Across the catalogue, 98 have credited photos, 50 have regular hours, 46 have festival highlights, 13 have facility lists, 10 have new visitor notes and four have separate aarti times. No change to booking authority.
+
+See [travel and schedule sources](../apps/api/src/cli/visitor-data.ts) and [photo credits](../apps/api/src/cli/guide-photos.ts). Railway stations and airports are possible gateways. Some require substantial onward travel. Do not infer service availability, nearest distance or accessible transport. Festival names do not establish dates. Recheck holiday and seasonal exceptions directly with the temple. The 67 regional descriptions now include site-specific highlights on unchanged machine text.
 
 ## Publishing and quality control
 

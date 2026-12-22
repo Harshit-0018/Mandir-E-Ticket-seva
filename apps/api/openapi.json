@@ -3308,6 +3308,106 @@
                           ],
                           "additionalProperties": false
                         },
+                        "visitorGuide": {
+                          "type": "object",
+                          "properties": {
+                            "rail": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 100
+                            },
+                            "airport": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 100
+                            },
+                            "transportSource": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 40
+                            },
+                            "advice": {
+                              "type": "object",
+                              "properties": {
+                                "code": {
+                                  "type": "string",
+                                  "enum": [
+                                    "gadgets",
+                                    "photos",
+                                    "modest",
+                                    "devices",
+                                    "gokarna",
+                                    "murudeshwar",
+                                    "linga",
+                                    "traditional",
+                                    "akshardham",
+                                    "tirumala"
+                                  ]
+                                },
+                                "sourceKey": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 40
+                                }
+                              },
+                              "required": [
+                                "code",
+                                "sourceKey"
+                              ],
+                              "additionalProperties": false
+                            },
+                            "festival": {
+                              "type": "object",
+                              "properties": {
+                                "name": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 100
+                                },
+                                "sourceKey": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 40
+                                }
+                              },
+                              "required": [
+                                "name",
+                                "sourceKey"
+                              ],
+                              "additionalProperties": false
+                            },
+                            "aarti": {
+                              "type": "object",
+                              "properties": {
+                                "times": {
+                                  "minItems": 1,
+                                  "maxItems": 12,
+                                  "type": "array",
+                                  "items": {
+                                    "type": "string",
+                                    "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+                                  }
+                                },
+                                "sourceKey": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 40
+                                }
+                              },
+                              "required": [
+                                "times",
+                                "sourceKey"
+                              ],
+                              "additionalProperties": false
+                            }
+                          },
+                          "required": [
+                            "rail",
+                            "airport",
+                            "transportSource"
+                          ],
+                          "additionalProperties": false
+                        },
                         "deities": {
                           "default": [],
                           "maxItems": 12,

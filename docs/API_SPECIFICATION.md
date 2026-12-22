@@ -199,3 +199,7 @@ GET /v1/me/export and DELETE /v1/me cover the membership. See generated OpenAPI 
 A temple location may omit pincode on information-only profiles. Render the locality
 without a postal code in that case. Supply a valid six-digit code for booking modes.
 The catalogue uses stable slug tie-breaking. Follow page and total across search results.
+
+## Visitor guides (ADR-077)
+
+Temple content optionally includes visitorGuide with rail, airport and transportSource. Optional festival, advice and aarti records reference document sources. Aarti times use IST. Continue using timings for regular visiting hours. Missing fields imply no confirmed information.

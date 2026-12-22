@@ -1,3 +1,4 @@
+import { guidePhotos } from "./guide-photos.js";
 import type { MediaItem } from "@mds/contracts";
 
 /**
@@ -317,6 +318,6 @@ export const REAL_TEMPLE_PHOTOS: Record<string, Photo> = {
 };
 
 export function mediaFor(slug: string): MediaItem[] {
-  const photo = REAL_TEMPLE_PHOTOS[slug];
+  const photo = REAL_TEMPLE_PHOTOS[slug] ?? guidePhotos[slug];
   return photo ? [{ ...photo, primary: true }] : [];
 }
