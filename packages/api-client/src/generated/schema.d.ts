@@ -180,6 +180,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/admin/temples/{id}/visibility": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Set public directory visibility without changing content or booking authority */
+        patch: operations["TenancyController_setDirectoryVisibility"];
+        trace?: never;
+    };
     "/v1/temples/{templeId}/members": {
         parameters: {
             query?: never;
@@ -2451,6 +2468,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         items: {
+                            directoryVisible: boolean;
                             /** Format: uuid */
                             id: string;
                             slug: string;
@@ -2500,6 +2518,53 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
+                        directoryVisible: boolean;
+                        /** Format: uuid */
+                        id: string;
+                        slug: string;
+                        name: string;
+                        /** @enum {string} */
+                        bookingMode: "NATIVE" | "EXTERNAL_OFFICIAL" | "INFO_ONLY" | "DEMO";
+                        /** @enum {string} */
+                        status: "DRAFT" | "ACTIVE" | "SUSPENDED";
+                        /** Format: date-time */
+                        createdAt: string;
+                    };
+                };
+            };
+            /** @description Requires platform permission platform.temples.manage */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    TenancyController_setDirectoryVisibility: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    directoryVisible: boolean;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        directoryVisible: boolean;
                         /** Format: uuid */
                         id: string;
                         slug: string;
@@ -2914,6 +2979,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
+                        directoryVisible: boolean;
                         /** Format: uuid */
                         id: string;
                         slug: string;

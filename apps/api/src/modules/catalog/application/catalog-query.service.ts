@@ -29,7 +29,7 @@ interface SummaryRow extends Record<string, unknown> {
   total: number;
 }
 
-const PUBLIC = sql`t.status = 'ACTIVE'`;
+const PUBLIC = sql`t.status = 'ACTIVE' AND t.directory_visible`;
 
 function summarise(r: SummaryRow, locale: SupportedLocale): TempleSummary {
   const textsLocale = r.document.texts[locale] ? locale : "en";

@@ -34,8 +34,13 @@ See [travel and schedule sources](../apps/api/src/cli/visitor-data.ts) and [phot
 
 Use the existing seed workflow, with no new jobs or external runtime calls. A working
 draft is a reason to review a record manually. Never clear drafts to force a refresh.
-After deployment, wait for background publication. Check the sitemap for 100 unique
-real slugs and page through 103 results including the three demos. Check that search
+After deployment, wait for background publication. Check the sitemap for the original 33 real slugs and page through 36 results including the three demos. Check that search
 can reach later pages, all new records have both references, and none has a booking
 action. Review new evidence before extending schedules or facility claims.
 Use existing console revisions for corrections. Check hosting quotas before growth.
+
+## Public directory visibility (ADR-078)
+
+Directory visibility (ADR-078) keeps all 100 real profiles. The original 33 are public and the 67 Phase 9 additions start hidden. Three demos remain separate. In Console > Platform administration > Temples, a platform manager can show or hide one active real temple. Confirm the action and allow for cache refresh. Visibility changes do not grant booking authority.
+
+Check all 100 profiles through the platform list. Public results initially include 33 real temples and three demos. Check each expansion URL for a 404. The coverage figures above describe the complete retained dataset.

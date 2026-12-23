@@ -311,6 +311,12 @@ export const ta: Partial<Record<MessageKey, string>> = {
   "temple.bookOfficialNote":
     "இந்தக் கோயிலின் தரிசன முன்பதிவுகளைக் கோயிலின் சொந்த அதிகாரப்பூர்வ அமைப்பே கையாள்கிறது. Mandir Darshan Seva இந்த முன்பதிவுகளை விற்பதோ மறுவிற்பனை செய்வதோ இல்லை.",
   "temple.infoOnlyNote": "இந்தக் கோயிலுக்கு Mandir Darshan Seva வழியாக ஆன்லைன் தரிசன முன்பதிவு இல்லை.",
+  "temples.public": "பொதுவில் உள்ளது",
+  "temples.hidden": "மறைக்கப்பட்டது",
+  "temples.hide": "பட்டியலில் மறைக்கவும்",
+  "temples.show": "பட்டியலில் காட்டவும்",
+  "temples.confirmHide": "இணையதளம் மற்றும் செயலியில் {name} கோயிலை மறைக்கவா? விவரங்கள் நிர்வாகப் பகுதியில் இருக்கும்.",
+  "temples.confirmShow": "இணையதளம் மற்றும் செயலியில் {name} கோயிலைக் காட்டவா?",
   "temple.guide.travel": "ரயில் வழி {rail} · விமான வழி {airport}",
   "temple.guide.onward": "அங்கிருந்து செல்ல உள்ளூர் போக்குவரத்து மற்றும் நுழைவு விவரங்களை முன்பே சரிபார்க்கவும்.",
   "temple.guide.festival": "சிறப்பு விழா · {name}",

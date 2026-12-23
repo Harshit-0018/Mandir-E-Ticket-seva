@@ -15,7 +15,7 @@ export async function getTripPlan(q: TripPlanQuery): Promise<PlanResult> {
   try {
     const res = await fetch(`${SERVER_API_URL}/v1/trips/plan?${qs}`, {
       cache: "no-store",
-      headers: { accept: "application/json" },
+      headers: { accept: "application/json", "X-Directory-Version": "2" },
     });
     if (res.status === 400 || res.status === 404) return { ok: false, reason: "invalid" };
     if (!res.ok) return { ok: false, reason: "unavailable" };
@@ -32,7 +32,7 @@ export async function getBestTime(slug: string, locale: Locale): Promise<BestTim
     res = await fetch(
       `${SERVER_API_URL}/v1/catalog/temples/${encodeURIComponent(slug)}/best-time?locale=${locale}`,
       {
-        next: { revalidate: 3600, tags: [CATALOG_TAG, templeTag(slug)] },
+        next: { revalidate: 30, tags: [CATALOG_TAG, templeTag(slug)] },
         headers: { accept: "application/json" },
       },
     );

@@ -196,6 +196,7 @@ export class AvailabilityService {
           eq(slots.status, "OPEN"),
           gt(slots.startsAt, now),
           eq(darshanTypes.status, "ACTIVE"),
+          eq(temples.directoryVisible, true),
           eq(temples.status, "ACTIVE"),
           inArray(temples.bookingMode, [...SCHEDULABLE_BOOKING_MODES]),
         ),
@@ -255,6 +256,7 @@ export class AvailabilityService {
       .where(
         and(
           eq(temples.slug, slug),
+          eq(temples.directoryVisible, true),
           eq(temples.status, "ACTIVE"),
           inArray(temples.bookingMode, [...SCHEDULABLE_BOOKING_MODES]),
         ),

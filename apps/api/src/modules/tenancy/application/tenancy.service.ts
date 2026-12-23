@@ -40,6 +40,7 @@ export const INVITATION_CREATED = "tenancy.invitation_created";
 type TempleRow = typeof temples.$inferSelect;
 const toTenant = (t: TempleRow): TempleTenant => ({
   id: t.id,
+  directoryVisible: t.directoryVisible,
   slug: t.slug,
   name: t.name,
   bookingMode: BookingMode.parse(t.bookingMode),
@@ -57,7 +58,12 @@ export class TenancyService {
 
   // ---------- Platform: temple onboarding ----------
 
-  async createTemple(actor: Principal, body: CreateTempleBody, requestId?: string): Promise<TempleTenant> {
+  async createTemple(
+    actor: Principal,
+    body: CreateTempleBody,
+    requestId?: string,
+    directoryVisible = true,
+  ): Promise<TempleTenant> {
     if (body.bookingMode === "NATIVE") {
       // A new temple has no recorded permission yet (ADR-046): create it as INFO_ONLY, record the permission,
       // then switch online booking on.
@@ -74,6 +80,7 @@ export class TenancyService {
           .insert(temples)
           .values({
             slug: body.slug,
+            directoryVisible,
             name: body.name,
             bookingMode: body.bookingMode,
             createdBy: actor.userId,
@@ -91,6 +98,7 @@ export class TenancyService {
             name: temple.name,
             bookingMode: temple.bookingMode,
             status: temple.status,
+            directoryVisible,
           },
           requestId,
         });
@@ -112,6 +120,44 @@ export class TenancyService {
     }
   }
 
+  async setDirectoryVisibility(
+    actor: Principal,
+    id: string,
+    directoryVisible: boolean,
+    requestId?: string,
+  ): Promise<TempleTenant> {
+    return this.db.transaction(async (tx) => {
+      const [row] = await tx.select().from(temples).where(eq(temples.id, id)).for("update");
+      if (!row) throw new AppException("NOT_FOUND", 404, "Temple not found");
+      if (row.bookingMode === "DEMO" || row.status !== "ACTIVE")
+        throw new AppException("CONFLICT", 409, "Only active real temples can change visibility");
+      if (row.directoryVisible === directoryVisible) return toTenant(row);
+      const [updated] = await tx
+        .update(temples)
+        .set({ directoryVisible, updatedAt: new Date() })
+        .where(eq(temples.id, id))
+        .returning();
+      await this.audit.record(tx, {
+        actor,
+        templeId: id,
+        entity: "temple",
+        entityId: id,
+        action: "temple.visibility_changed",
+        before: { directoryVisible: row.directoryVisible },
+        after: { directoryVisible },
+        requestId,
+      });
+      await this.outbox.enqueue(tx, {
+        eventType: "tenancy.visibility_changed",
+        aggregateType: "temple",
+        aggregateId: id,
+        templeId: id,
+        payload: { slug: row.slug, directoryVisible },
+        requestId,
+      });
+      return toTenant(updated!);
+    });
+  }
   async listTemples(): Promise<TempleTenant[]> {
     const rows = await this.db.select().from(temples).orderBy(asc(temples.name));
     return rows.map(toTenant);

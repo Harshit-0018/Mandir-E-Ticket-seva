@@ -4,6 +4,7 @@
  */
 import { sql } from "drizzle-orm";
 import {
+  boolean,
   check,
   date,
   index,
@@ -24,6 +25,7 @@ export const temples = pgTable(
   "temples",
   {
     id: uuid("id").primaryKey().defaultRandom(),
+    directoryVisible: boolean("directory_visible").notNull().default(true),
     slug: text("slug").notNull().unique(),
     name: text("name").notNull(),
     bookingMode: text("booking_mode").notNull(),

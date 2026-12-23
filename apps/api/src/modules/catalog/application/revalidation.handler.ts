@@ -19,25 +19,26 @@ export class RevalidationHandler implements OnModuleInit {
   ) {}
 
   onModuleInit(): void {
-    this.dispatcher.register(TEMPLE_PUBLISHED, async (event) => {
-      const { slug } = z.object({ slug: z.string() }).parse(event.payload);
-      if (!this.env.WEB_REVALIDATE_SECRET) {
-        this.logger.debug(`WEB_REVALIDATE_SECRET not set; skipping website refresh for ${slug}`);
-        return;
-      }
-      const res = await fetch(
-        `${(this.env.WEB_INTERNAL_URL ?? this.env.WEB_URL).replace(/\/$/, "")}/api/revalidate`,
-        {
-          method: "POST",
-          headers: {
-            "content-type": "application/json",
-            "x-revalidate-secret": this.env.WEB_REVALIDATE_SECRET,
+    for (const type of [TEMPLE_PUBLISHED, "tenancy.visibility_changed"])
+      this.dispatcher.register(type, async (event) => {
+        const { slug } = z.object({ slug: z.string() }).parse(event.payload);
+        if (!this.env.WEB_REVALIDATE_SECRET) {
+          this.logger.debug(`WEB_REVALIDATE_SECRET not set; skipping website refresh for ${slug}`);
+          return;
+        }
+        const res = await fetch(
+          `${(this.env.WEB_INTERNAL_URL ?? this.env.WEB_URL).replace(/\/$/, "")}/api/revalidate`,
+          {
+            method: "POST",
+            headers: {
+              "content-type": "application/json",
+              "x-revalidate-secret": this.env.WEB_REVALIDATE_SECRET,
+            },
+            body: JSON.stringify({ tags: ["catalog", `temple:${slug}`] }),
+            signal: AbortSignal.timeout(5000),
           },
-          body: JSON.stringify({ tags: ["catalog", `temple:${slug}`] }),
-          signal: AbortSignal.timeout(5000),
-        },
-      );
-      if (!res.ok) throw new Error(`Website revalidation failed with HTTP ${res.status}`);
-    });
+        );
+        if (!res.ok) throw new Error(`Website revalidation failed with HTTP ${res.status}`);
+      });
   }
 }

@@ -342,6 +342,7 @@ export class PilotService {
       name: t.name,
       bookingMode: BookingMode.parse(t.bookingMode),
       status: TempleStatus.parse(t.status),
+      directoryVisible: t.directoryVisible,
       createdAt: t.createdAt.toISOString(),
     };
   }

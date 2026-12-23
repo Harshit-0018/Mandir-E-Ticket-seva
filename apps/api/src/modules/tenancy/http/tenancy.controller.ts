@@ -1,6 +1,7 @@
 import { Body, Controller, Delete, Get, HttpCode, Inject, Param, Patch, Post } from "@nestjs/common";
 import { ApiNoContentResponse, ApiOperation, ApiResponse, ApiTags } from "@nestjs/swagger";
 import {
+  DirectoryVisibilityBody,
   AcceptInvitationBody,
   AcceptInvitationResponse,
   CreateTempleBody,
@@ -42,6 +43,18 @@ export class TenancyController {
     return this.tenancy.createTemple(p, body, requestId);
   }
 
+  @Patch("admin/temples/:id/visibility")
+  @RequirePlatformPermission("platform.temples.manage")
+  @ApiOperation({ summary: "Set public directory visibility without changing content or booking authority" })
+  @ApiResponse({ status: 200, standardSchema: TempleTenant })
+  setDirectoryVisibility(
+    @CurrentPrincipal() p: Principal,
+    @Param("id", { schema: Uuid }) id: string,
+    @Body({ schema: DirectoryVisibilityBody }) body: DirectoryVisibilityBody,
+    @RequestId() requestId?: string,
+  ) {
+    return this.tenancy.setDirectoryVisibility(p, id, body.directoryVisible, requestId);
+  }
   @Get("admin/temples")
   @RequirePlatformPermission("platform.temples.read")
   @ApiOperation({ summary: "List temple tenants" })
