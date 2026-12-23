@@ -299,6 +299,12 @@ export const te: Partial<Record<MessageKey, string>> = {
   "temple.bookOfficialNote":
     "ఈ ఆలయ దర్శన బుకింగ్‌లను ఆలయపు సొంత అధికారిక వ్యవస్థ నిర్వహిస్తుంది. Mandir Darshan Seva ఈ బుకింగ్‌లను అమ్మదు, మళ్ళీ అమ్మదు.",
   "temple.infoOnlyNote": "ఈ ఆలయానికి Mandir Darshan Seva ద్వారా ఆన్‌లైన్ దర్శన బుకింగ్ అందుబాటులో లేదు.",
+  "temples.public": "అందరికీ కనిపిస్తుంది",
+  "temples.hidden": "దాచబడింది",
+  "temples.hide": "జాబితాలో దాచండి",
+  "temples.show": "జాబితాలో చూపండి",
+  "temples.confirmHide": "వెబ్‌సైట్ మరియు యాప్‌లో {name} ఆలయాన్ని దాచాలా? వివరాలు కన్సోల్‌లో ఉంటాయి.",
+  "temples.confirmShow": "వెబ్‌సైట్ మరియు యాప్‌లో {name} ఆలయాన్ని చూపాలా?",
   "temple.guide.travel": "రైలు మార్గం {rail} · విమాన మార్గం {airport}",
   "temple.guide.onward": "అక్కడి నుంచి ప్రయాణానికి స్థానిక రవాణా, ప్రవేశ వివరాలను ముందే తెలుసుకోండి.",
   "temple.guide.festival": "ప్రధాన ఉత్సవం · {name}",

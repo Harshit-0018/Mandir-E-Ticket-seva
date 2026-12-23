@@ -338,6 +338,6 @@ describe("catalog: content workflow and public catalogue", () => {
 
     await request(h.app.getHttpServer()).get("/v1/catalog/temples?near=not-a-point").expect(400);
     const facets = await request(h.app.getHttpServer()).get("/v1/catalog/facets").expect(200);
-    expect(facets.headers["cache-control"]).toContain("s-maxage");
+    expect(facets.headers["cache-control"]).toContain("no-store");
   });
 });

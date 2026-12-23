@@ -34,6 +34,14 @@ export class FestivalService {
               this.db
                 .select({ k: festivalTemples.festivalKey })
                 .from(festivalTemples)
+                .innerJoin(
+                  temples,
+                  and(
+                    eq(temples.slug, festivalTemples.templeSlug),
+                    eq(temples.directoryVisible, true),
+                    eq(temples.status, "ACTIVE"),
+                  ),
+                )
                 .where(eq(festivalTemples.templeSlug, q.temple)),
             ),
           ]
@@ -119,7 +127,14 @@ export class FestivalService {
         noteTe: festivalTemples.noteTe,
       })
       .from(festivalTemples)
-      .innerJoin(temples, and(eq(temples.slug, festivalTemples.templeSlug), eq(temples.status, "ACTIVE")))
+      .innerJoin(
+        temples,
+        and(
+          eq(temples.slug, festivalTemples.templeSlug),
+          eq(temples.directoryVisible, true),
+          eq(temples.status, "ACTIVE"),
+        ),
+      )
       .innerJoin(templeProfiles, eq(templeProfiles.templeId, temples.id))
       .where(inArray(festivalTemples.festivalKey, [...new Set(rows.map((r) => r.key))]))
       .orderBy(asc(temples.name));

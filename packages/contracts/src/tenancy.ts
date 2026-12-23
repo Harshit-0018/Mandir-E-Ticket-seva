@@ -15,7 +15,10 @@ export const Slug = z
   .max(80)
   .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "Use lowercase letters, numbers and single hyphens");
 
+export const DirectoryVisibilityBody = z.object({ directoryVisible: z.boolean() }).strict();
+export type DirectoryVisibilityBody = z.infer<typeof DirectoryVisibilityBody>;
 export const TempleTenant = z.object({
+  directoryVisible: z.boolean(),
   id: z.uuid(),
   slug: z.string(),
   name: z.string(),

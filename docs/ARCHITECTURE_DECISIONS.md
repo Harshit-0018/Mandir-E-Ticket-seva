@@ -759,3 +759,9 @@ An alias is a discovery tag. Use a stable slug tie-breaker for every catalogue p
 ## ADR-077 - Source visitor information separately (accepted)
 
 Keep optional visitorGuide in the versioned temple document. Require source references for travel, festival, aarti and visitor advice. Keep regular hours separate from ritual times. Show gateways without promising proximity or connections. Link licensed images to their creator, licence and source file. Preserve missing states when evidence is inadequate. Apply one additive revision through the existing publication workflow and skip working drafts. Do not replace editorial translations or introduce a recurring import.
+
+## ADR-078 - Directory visibility (accepted)
+
+Directory visibility (ADR-078) keeps all 100 real profiles. The original 33 are public and the 67 Phase 9 additions start hidden. Three demos remain separate. In Console > Platform administration > Temples, a platform manager can show or hide one active real temple. Confirm the action and allow for cache refresh. Visibility changes do not grant booking authority.
+
+Visibility is independent of publication and suspension. Migration 0026 uses an explicit list of expansion slugs. Fresh installs set the same flag at creation. Existing tenants keep their setting through content edits and repeated seeds. Only platform.temples.manage may toggle it. Require ACTIVE status and visibility together in public queries. Audit the change and enqueue website refresh in the same transaction. This controls discovery, not copies already downloaded.

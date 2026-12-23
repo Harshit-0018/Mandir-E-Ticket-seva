@@ -230,3 +230,9 @@ existing publication transaction. See ADR-076 and the source checklist in DIRECT
 ## Visitor guides (ADR-077)
 
 Optional visitorGuide data lives in existing revision JSON. No DDL change. The seed skips working drafts and already supplemented profiles. Review corrections through the console.
+
+## Public directory visibility (ADR-078)
+
+Directory visibility (ADR-078) keeps all 100 real profiles. The original 33 are public and the 67 Phase 9 additions start hidden. Three demos remain separate. In Console > Platform administration > Temples, a platform manager can show or hide one active real temple. Confirm the action and allow for cache refresh. Visibility changes do not grant booking authority.
+
+Migration 0026 adds temples.directory_visible. Public reads also require active status. No content or revision is removed.

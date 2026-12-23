@@ -84,6 +84,7 @@ export class CircleService {
           lt(b.admitted, b.pax),
           eq(slots.status, "OPEN"),
           gt(slots.endsAt, this.clock.now()),
+          eq(temples.directoryVisible, true),
           eq(temples.status, "ACTIVE"),
         ),
       );
@@ -145,7 +146,13 @@ export class CircleService {
     const rows = await tx
       .select({ slug: temples.slug })
       .from(temples)
-      .where(and(inArray(temples.slug, plan.temples), eq(temples.status, "ACTIVE")));
+      .where(
+        and(
+          inArray(temples.slug, plan.temples),
+          eq(temples.directoryVisible, true),
+          eq(temples.status, "ACTIVE"),
+        ),
+      );
     if (rows.length !== plan.temples.length) conflict();
   }
   async erase(tx: Tx, user: string) {

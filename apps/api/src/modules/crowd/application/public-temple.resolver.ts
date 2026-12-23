@@ -13,7 +13,7 @@ export class PublicTempleResolver {
     const [t] = await this.db
       .select({ id: temples.id })
       .from(temples)
-      .where(and(eq(temples.slug, slug), eq(temples.status, "ACTIVE")));
+      .where(and(eq(temples.slug, slug), eq(temples.directoryVisible, true), eq(temples.status, "ACTIVE")));
     if (!t) throw new AppException("NOT_FOUND", 404, "Temple not found");
     return t.id;
   }

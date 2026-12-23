@@ -1,5 +1,5 @@
 import { addVisitorGuide } from "./visitor-guide.js";
-import { directoryUpdate } from "./directory.js";
+import { DIRECTORY_TEMPLES, directoryUpdate } from "./directory.js";
 import type { TempleContentInput } from "@mds/contracts";
 import type { INestApplicationContext } from "@nestjs/common";
 import { inArray } from "drizzle-orm";
@@ -74,11 +74,16 @@ export async function seedRealTemples(app: INestApplicationContext, actor: Princ
       if (added.length) created.push(`${t.slug} (${added.join(", ")})`);
       continue;
     }
-    const temple = await tenancy.createTemple(actor, {
-      slug: t.slug,
-      name: t.name,
-      bookingMode: t.bookingMode,
-    });
+    const temple = await tenancy.createTemple(
+      actor,
+      {
+        slug: t.slug,
+        name: t.name,
+        bookingMode: t.bookingMode,
+      },
+      undefined,
+      !DIRECTORY_TEMPLES.includes(t),
+    );
     const original = directoryUpdate(t.slug, t.content) ?? t.content;
     const base = addVisitorGuide(t.slug, original) ?? original;
     const { texts, translationStatus } = withTranslations(t.slug, base.texts, base.translationStatus ?? {});

@@ -323,6 +323,12 @@ export const hi: Partial<Record<MessageKey, string>> = {
   "temple.bookOfficialNote":
     "इस मंदिर की दर्शन बुकिंग मंदिर की अपनी आधिकारिक व्यवस्था से होती है। मंदिर दर्शन सेवा ये बुकिंग न बेचती है, न दोबारा बेचती है।",
   "temple.infoOnlyNote": "इस मंदिर के लिए मंदिर दर्शन सेवा पर ऑनलाइन दर्शन बुकिंग उपलब्ध नहीं है।",
+  "temples.public": "सार्वजनिक",
+  "temples.hidden": "छिपा हुआ",
+  "temples.hide": "सूची से छिपाएँ",
+  "temples.show": "सूची में दिखाएँ",
+  "temples.confirmHide": "क्या {name} को वेबसाइट और ऐप से छिपाएँ? प्रोफ़ाइल कंसोल में रहेगी।",
+  "temples.confirmShow": "क्या {name} को वेबसाइट और ऐप पर दिखाएँ?",
   "temple.guide.travel": "रेल मार्ग से {rail} · हवाई मार्ग से {airport}",
   "temple.guide.onward": "आगे की यात्रा अलग से तय करें। निकलने से पहले स्थानीय परिवहन और प्रवेश की जानकारी लें।",
   "temple.guide.festival": "प्रमुख उत्सव · {name}",

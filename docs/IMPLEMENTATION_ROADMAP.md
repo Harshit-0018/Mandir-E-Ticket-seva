@@ -79,3 +79,9 @@ licensed photographs. Check storage, compute and transfer before another batch.
 ## Directory follow-up
 
 Phase 9C (ADR-077) adds sourced rail and airport options to 100 real profiles. Across the catalogue, 98 have credited photos, 50 have regular hours, 46 have festival highlights, 13 have facility lists, 10 have new visitor notes and four have separate aarti times. No change to booking authority. See [directory review](DIRECTORY.md). Next, verify missing images and visitor information against official publications, review language quality and run on-device checks.
+
+## Public directory visibility (ADR-078)
+
+Directory visibility (ADR-078) keeps all 100 real profiles. The original 33 are public and the 67 Phase 9 additions start hidden. Three demos remain separate. In Console > Platform administration > Temples, a platform manager can show or hide one active real temple. Confirm the action and allow for cache refresh. Visibility changes do not grant booking authority.
+
+Demonstrate the original directory to prospective partners. Restore approved profiles individually through the console.

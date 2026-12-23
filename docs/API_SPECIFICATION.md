@@ -203,3 +203,9 @@ The catalogue uses stable slug tie-breaking. Follow page and total across search
 ## Visitor guides (ADR-077)
 
 Temple content optionally includes visitorGuide with rail, airport and transportSource. Optional festival, advice and aarti records reference document sources. Aarti times use IST. Continue using timings for regular visiting hours. Missing fields imply no confirmed information.
+
+## Public directory visibility (ADR-078)
+
+Directory visibility (ADR-078) keeps all 100 real profiles. The original 33 are public and the 67 Phase 9 additions start hidden. Three demos remain separate. In Console > Platform administration > Temples, a platform manager can show or hide one active real temple. Confirm the action and allow for cache refresh. Visibility changes do not grant booking authority.
+
+PATCH /v1/admin/temples/{id}/visibility takes a boolean directoryVisible. The platform.temples.manage permission is required. The updated tenant is returned. Demo and inactive tenants return 409. Public detail returns 404 while hidden.

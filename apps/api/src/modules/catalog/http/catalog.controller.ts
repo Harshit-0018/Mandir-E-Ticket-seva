@@ -18,7 +18,7 @@ const Slug = z
   .regex(/^[a-z0-9]+(-[a-z0-9]+)*$/)
   .max(80);
 const LocaleQuery = z.object({ locale: SupportedLocale.default("en") });
-const CACHE = "public, max-age=60, s-maxage=300, stale-while-revalidate=600";
+const CACHE = "private, no-store";
 
 /** Public, unauthenticated catalogue. Only ACTIVE temples with published content are visible. */
 @ApiTags("catalog")

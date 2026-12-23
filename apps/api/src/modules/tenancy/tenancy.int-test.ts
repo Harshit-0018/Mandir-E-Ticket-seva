@@ -66,6 +66,11 @@ describe("tenancy", () => {
         .expect(403);
       expect(ProblemDetails.parse(res.body).code).toBe("FORBIDDEN");
       await devotee.get("/v1/admin/temples").expect(403);
+      await devotee
+        .patch("/v1/admin/temples/11111111-1111-4111-8111-111111111111/visibility")
+        .set("origin", ORIGIN)
+        .send({ directoryVisible: true })
+        .expect(403);
       await devotee.get("/v1/admin/audit").expect(403);
     });
   });

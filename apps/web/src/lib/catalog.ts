@@ -19,8 +19,8 @@ async function get<T>(path: string, tags: string[], revalidate = 3600): Promise<
   let res: Response;
   try {
     res = await fetch(`${SERVER_API_URL}/v1/catalog/${path}`, {
-      next: { tags, revalidate },
-      headers: { accept: "application/json" },
+      next: { tags, revalidate: Math.min(30, revalidate) },
+      headers: { accept: "application/json", "X-Directory-Version": "2" },
     });
   } catch (cause) {
     throw new CatalogUnavailableError("Catalog API unreachable", { cause });

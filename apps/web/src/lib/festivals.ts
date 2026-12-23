@@ -30,8 +30,8 @@ export async function getFestivals(q: {
     // The calendar changes only when a release reloads it; ten minutes of caching keeps a fresh deploy's
     // first (possibly still empty) answer from lingering.
     res = await fetch(`${SERVER_API_URL}/v1/catalog/festivals?${qs}`, {
-      next: { revalidate: 600, tags: ["festivals"] },
-      headers: { accept: "application/json" },
+      next: { revalidate: 30, tags: ["festivals", "catalog"] },
+      headers: { accept: "application/json", "X-Directory-Version": "2" },
     });
   } catch (cause) {
     throw new CatalogUnavailableError("Festival API unreachable", { cause });

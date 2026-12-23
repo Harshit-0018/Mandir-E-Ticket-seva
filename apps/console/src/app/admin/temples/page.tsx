@@ -37,6 +37,32 @@ function Temples() {
   const [busy, setBusy] = useState(false);
   const [name, setName] = useState("");
   const { state: session } = useSession();
+  const manage =
+    session.status === "ready" && platformRolesAllow(session.me.platformRoles, "platform.temples.manage");
+  const [changing, setChanging] = useState<string | null>(null);
+  async function toggle(tp: TempleTenant) {
+    if (
+      !window.confirm(
+        t(tp.directoryVisible ? "temples.confirmHide" : "temples.confirmShow", { name: tp.name }),
+      )
+    )
+      return;
+    setChanging(tp.id);
+    setError(null);
+    setNotice(null);
+    try {
+      const { data, error: err } = await api.PATCH("/v1/admin/temples/{id}/visibility", {
+        params: { path: { id: tp.id } },
+        body: { directoryVisible: !tp.directoryVisible },
+      });
+      if (!data) return setError(problemMessage(err));
+      setItems((old) => old?.map((x) => (x.id === data.id ? data : x)) ?? null);
+    } catch {
+      setError(t("common.networkError"));
+    } finally {
+      setChanging(null);
+    }
+  }
   const canEditContent =
     session.status === "ready" && platformRolesAllow(session.me.platformRoles, "platform.content.edit");
   const [slug, setSlug] = useState("");
@@ -108,6 +134,30 @@ function Temples() {
                         {t(`bookingMode.${tp.bookingMode}`)}
                       </Badge>
                       <Badge>{t(`status.${tp.status}`)}</Badge>
+                      {tp.status === "ACTIVE" && tp.bookingMode !== "DEMO" && (
+                        <>
+                          <span role="status">
+                            <Badge>{t(tp.directoryVisible ? "temples.public" : "temples.hidden")}</Badge>
+                          </span>
+                          {manage && (
+                            <button
+                              type="button"
+                              disabled={changing !== null}
+                              onClick={() => void toggle(tp)}
+                              className="min-h-12 rounded-md border border-border px-3 text-sm font-medium hover:bg-surface-muted disabled:opacity-60"
+                              aria-label={
+                                t(tp.directoryVisible ? "temples.hide" : "temples.show") + " " + tp.name
+                              }
+                            >
+                              {changing === tp.id ? (
+                                <Spinner />
+                              ) : (
+                                t(tp.directoryVisible ? "temples.hide" : "temples.show")
+                              )}
+                            </button>
+                          )}
+                        </>
+                      )}
                       {tp.bookingMode !== "DEMO" && (
                         <Link
                           href={`/admin/temples/${tp.id}/permissions`}

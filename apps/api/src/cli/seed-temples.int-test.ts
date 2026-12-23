@@ -1,7 +1,9 @@
-import { PublicTempleProfile } from "@mds/contracts";
+import { TempleContentDocument, TempleList, PublicTempleProfile } from "@mds/contracts";
 import request from "supertest";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import {
+  signInPlatformAdmin,
+  ORIGIN,
   flushDirectoryEvents,
   DATABASE_URL,
   type Harness,
@@ -39,11 +41,21 @@ describe("verified real temples seed", () => {
     expect(await seedRealTemples(h.app, actor)).toEqual([]);
 
     const api = request(h.app.getHttpServer());
+    const platform = await signInPlatformAdmin(h);
+    const all = TempleList.parse((await platform.agent.get("/v1/admin/temples").expect(200)).body).items;
+    const ids = new Map(all.map((x) => [x.slug, x.id]));
+    const content = h.app.get(ContentService);
     for (const t of ALL_REAL_TEMPLES) {
       const founderVerified = REAL_TEMPLES.includes(t);
-      const profile = PublicTempleProfile.parse(
-        (await api.get(`/v1/catalog/temples/${t.slug}`).expect(200)).body,
-      );
+      const id = ids.get(t.slug)!;
+      const hidden = DIRECTORY_TEMPLES.includes(t);
+      const res = await api.get("/v1/catalog/temples/" + t.slug).expect(hidden ? 404 : 200);
+      const profile = hidden
+        ? {
+            bookingMode: all.find((x) => x.id === id)!.bookingMode,
+            content: TempleContentDocument.parse((await content.getState(id)).published!.document),
+          }
+        : PublicTempleProfile.parse(res.body);
       expect(profile.bookingMode).toBe(t.bookingMode);
       expect(["INFO_ONLY", "EXTERNAL_OFFICIAL"]).toContain(profile.bookingMode);
       // Link-out only: booking URL present exactly for EXTERNAL_OFFICIAL temples.
@@ -83,7 +95,23 @@ describe("verified real temples seed", () => {
     // Real temples are listed for search engines (unlike demo temples) and found by search.
     const sitemap = await api.get("/v1/catalog/sitemap").expect(200);
     const slugs = (sitemap.body as { items: { slug: string }[] }).items.map((i) => i.slug);
-    for (const t of ALL_REAL_TEMPLES) expect(slugs).toContain(t.slug);
+    for (const t of ALL_REAL_TEMPLES) expect(slugs.includes(t.slug)).toBe(!DIRECTORY_TEMPLES.includes(t));
+    const sample = DIRECTORY_TEMPLES[0]!.slug,
+      id = ids.get(sample)!;
+    const path = "/v1/admin/temples/" + id + "/visibility";
+    const before = (await content.getState(id)).published!.id;
+    await api.patch(path).set("origin", ORIGIN).send({ directoryVisible: true }).expect(401);
+    const change = (directoryVisible: boolean) =>
+      platform.agent.patch(path).set("origin", ORIGIN).send({ directoryVisible }).expect(200);
+    try {
+      await change(true);
+      await seedRealTemples(h.app, actor);
+      await api.get("/v1/catalog/temples/" + sample).expect(200);
+    } finally {
+      await change(false);
+    }
+    await api.get("/v1/catalog/temples/" + sample).expect(404);
+    expect((await content.getState(id)).published!.id).toBe(before);
     const search = await api.get("/v1/catalog/temples?q=kashi").expect(200);
     expect((search.body as { items: { slug: string }[] }).items.map((i) => i.slug)).toContain(
       "kashi-vishwanath-temple-varanasi",
@@ -268,7 +296,8 @@ describe("verified real temples seed", () => {
       }
       if (modes.length >= body.total) break;
     }
-    expect(seen.size).toBeGreaterThanOrEqual(103);
+    expect(seen.size).toBeGreaterThanOrEqual(36);
+    for (const t of DIRECTORY_TEMPLES) expect(seen.has(t.slug)).toBe(false);
     expect(modes).toContain(true);
     expect(modes.indexOf(true)).toBeGreaterThan(modes.lastIndexOf(false));
   });
