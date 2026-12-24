@@ -1905,8 +1905,8 @@ export const en = {
   "forTemples.eyebrow": "For temple trusts and administrations",
   "forTemples.title": "Calmer darshan for your devotees",
   "forTemples.lead":
-    "Take darshan bookings online, check passes at the gate, and see how crowded the temple is, all in one place built for Indian temples.",
-  "forTemples.cta": "Ask to join",
+    "Set a visitor limit for each darshan slot, check QR passes even when the network drops, and see when queues are growing. Your temple decides when to open or pause bookings.",
+  "forTemples.cta": "Discuss a pilot",
   "forTemples.offerTitle": "What your temple gets",
   "forTemples.offer.booking.title": "Online darshan booking",
   "forTemples.offer.booking.body":
@@ -1921,7 +1921,7 @@ export const en = {
   "forTemples.offer.page.body":
     "Timings, rules, dress code, facilities and directions in English, Hindi, Tamil and Telugu, checked with you before anything is published.",
   "forTemples.stepsTitle": "How a pilot works",
-  "forTemples.step1.title": "We talk",
+  "forTemples.step1.title": "Walk us through a busy day",
   "forTemples.step1.body": "Tell us about your temple, your darshan arrangements and your busiest days.",
   "forTemples.step2.title": "Written permission",
   "forTemples.step2.body":
@@ -1934,9 +1934,11 @@ export const en = {
     "Devotees' details are used only for their bookings. We do not sell or share them.",
   "forTemples.promise.honest": "We never show estimated or demo crowd figures as live.",
   "forTemples.promise.money": "We do not collect money for your temple without a separate written agreement.",
-  "forTemples.promise.control": "Your staff decide slots, limits and pauses; every change is logged.",
-  "forTemples.formTitle": "Ask to join",
-  "forTemples.formLead": "We will reply by email, usually within a few days.",
+  "forTemples.promise.control":
+    "Your staff set the slots and limits and can pause bookings. Every change is logged.",
+  "forTemples.formTitle": "Discuss a pilot for your temple",
+  "forTemples.formLead":
+    "Tell us what your staff need most. We’ll reply by email. Sending this request does not authorise bookings.",
   "forTemples.field.templeName": "Temple name",
   "forTemples.field.city": "Town or city",
   "forTemples.field.state": "State",
