@@ -28,34 +28,67 @@ export default async function ForTemplesPage() {
   const { t } = await getI18n();
   const k = (s: string) => `forTemples.${s}` as MessageKey;
   return (
-    <div className="container-page flex flex-col gap-16 py-10 sm:py-14 lg:gap-20">
-      <header className="flex flex-col gap-4 border-b border-border pb-12">
-        <p className="eyebrow">{t("forTemples.eyebrow")}</p>
-        <h1 className="display-title max-w-3xl text-4xl leading-tight sm:text-5xl">
-          {t("forTemples.title")}
-        </h1>
-        <p className="max-w-2xl text-lg leading-relaxed text-text-muted">{t("forTemples.lead")}</p>
-        <div className="mt-2">
-          <a
-            href="#join"
-            className="inline-flex min-h-12 items-center rounded-md bg-primary px-6 font-semibold text-on-primary hover:bg-primary-hover"
-          >
-            {t("forTemples.cta")}
-          </a>
-        </div>
-      </header>
+    <div className="container-page flex flex-col gap-26 py-10 sm:py-14 lg:gap-20">
+      <div className="grid items-center gap-9 lg:grid-cols-[1.15fr_1fr] lg:gap-16">
+        <header className="flex flex-col items-start gap-5">
+          <p className="eyebrow">{t("forTemples.eyebrow")}</p>
+          <h1 className="display-title max-w-2xl text-balance text-4xl leading-tight sm:text-5xl lg:text-6xl">
+            {t("forTemples.title")}
+          </h1>
+          <p className="max-w-2xl text-lg leading-relaxed text-text-muted">{t("forTemples.lead")}</p>
+          <div className="mt-2 flex flex-wrap gap-3">
+            <a
+              href="#join"
+              className="inline-flex min-h-12 items-center rounded-md bg-primary px-6 font-semibold text-on-primary hover:bg-primary-hover"
+            >
+              {t("forTemples.cta")}
+              <span aria-hidden="true" className="ml-4 text-xl">
+                ↓
+              </span>
+            </a>
+            <a
+              href="#offer"
+              className="inline-flex min-h-12 items-center rounded-md border border-border px-5 font-semibold text-primary hover:bg-surface"
+            >
+              {t("forTemples.offerTitle")}
+            </a>
+          </div>
+        </header>{" "}
+        <section
+          aria-labelledby="steps"
+          className="relative rounded-xl border border-border bg-surface p-6 shadow-sm sm:p-8"
+        >
+          <h2 id="steps" className="mb-6 border-b border-border pb-5 font-serif text-2xl sm:text-3xl">
+            {t("forTemples.stepsTitle")}
+          </h2>
+          <ol className="flex flex-col gap-6">
+            {STEPS.map((n) => (
+              <li key={n} className="relative grid grid-cols-[2.25rem_1fr] gap-x-4 gap-y-1">
+                <span
+                  aria-hidden="true"
+                  className="row-span-2 flex h-9 w-9 items-center justify-center rounded-full bg-primary font-bold text-on-primary"
+                >
+                  {n}
+                </span>
+                <h3 className="text-lg font-semibold">{t(k(`step${n}.title`))}</h3>
+                <p className="col-start-2 leading-relaxed text-text-muted">{t(k(`step${n}.body`))}</p>
+              </li>
+            ))}
+          </ol>
+        </section>
+      </div>
 
       <section aria-labelledby="offer" className="flex flex-col gap-6">
-        <h2 id="offer" className="font-serif text-2xl sm:text-3xl">
+        <h2 id="offer" className="scroll-mt-24 font-serif text-2xl sm:text-3xl">
           {t("forTemples.offerTitle")}
         </h2>
-        <ul className="grid gap-4 sm:grid-cols-2">
+        <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           {OFFERS.map((o) => (
-            <li key={o} className="flex gap-4 rounded-lg border border-border bg-surface p-5">
+            <li key={o} className="flex flex-col gap-4 rounded-lg border border-border bg-surface p-6">
               <svg
                 aria-hidden="true"
                 viewBox="0 0 24 24"
-                className="h-10 w-10 shrink-0 rounded-md bg-primary/10 p-2 text-primary"
+                className="h-12 w-12 shrink-0 rounded-md bg-primary/10 p-2 text-primary"
                 fill="none"
                 stroke="currentColor"
                 strokeWidth="1.8"
@@ -73,51 +106,39 @@ export default async function ForTemplesPage() {
         </ul>
       </section>
 
-      <section aria-labelledby="steps" className="flex flex-col gap-6">
-        <h2 id="steps" className="font-serif text-2xl sm:text-3xl">
-          {t("forTemples.stepsTitle")}
-        </h2>
-        <ol className="grid gap-4 md:grid-cols-3">
-          {STEPS.map((n) => (
-            <li key={n} className="flex flex-col gap-2 rounded-lg bg-surface-muted p-5">
-              <span
-                aria-hidden="true"
-                className="flex h-9 w-9 items-center justify-center rounded-full bg-primary font-bold text-on-primary"
-              >
-                {n}
-              </span>
-              <h3 className="text-lg font-semibold">{t(k(`step${n}.title`))}</h3>
-              <p className="leading-relaxed text-text-muted">{t(k(`step${n}.body`))}</p>
-            </li>
-          ))}
-        </ol>
-      </section>
-
-      <section aria-labelledby="promises" className="flex flex-col gap-4">
-        <h2 id="promises" className="font-serif text-2xl sm:text-3xl">
-          {t("forTemples.promisesTitle")}
-        </h2>
-        <ul className="grid gap-3 sm:grid-cols-2">
-          {PROMISES.map((p) => (
-            <li key={p} className="flex gap-3 leading-relaxed">
-              <span aria-hidden="true" className="mt-1 text-primary">
-                ✓
-              </span>
-              {t(k(`promise.${p}`))}
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      <section id="join" aria-labelledby="join-title" className="scroll-mt-24">
-        <div className="mx-auto flex max-w-2xl flex-col gap-4 rounded-lg border border-border bg-surface p-6 sm:p-8">
-          <h2 id="join-title" className="font-serif text-2xl sm:text-3xl">
-            {t("forTemples.formTitle")}
+      <div
+        id="join"
+        className="grid scroll-mt-24 items-start gap-8 border-t border-border pt-12 lg:grid-cols-[2fr_3fr] lg:gap-16"
+      >
+        <section aria-labelledby="promises" className="flex flex-col gap-5 lg:sticky lg:top-28">
+          <h2 id="promises" className="font-serif text-2xl sm:text-3xl">
+            {t("forTemples.promisesTitle")}
           </h2>
-          <p className="text-text-muted">{t("forTemples.formLead")}</p>
-          <JoinRequestForm />
-        </div>
-      </section>
+          <ul className="grid divide-y divide-border">
+            {PROMISES.map((p) => (
+              <li key={p} className="flex items-start gap-3 py-4 leading-relaxed">
+                <span
+                  aria-hidden="true"
+                  className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary/10 font-semibold text-primary"
+                >
+                  ✓
+                </span>
+                {t(k(`promise.${p}`))}
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <section aria-labelledby="join-title" className="min-w-0">
+          <div className="flex shadow-sm flex-col gap-4 rounded-lg border border-border bg-surface p-6 sm:p-8">
+            <h2 id="join-title" className="font-serif text-2xl sm:text-3xl">
+              {t("forTemples.formTitle")}
+            </h2>
+            <p className="text-text-muted">{t("forTemples.formLead")}</p>
+            <JoinRequestForm />
+          </div>
+        </section>
+      </div>
     </div>
   );
 }
