@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import type { MessageKey } from "@mds/i18n";
+import { PilotDemo } from "@/components/pilot-demo";
 import { JoinRequestForm } from "@/components/join-request-form";
 import { getI18n } from "@/lib/i18n";
 import { languageAlternates } from "@/lib/locale";
@@ -28,7 +29,7 @@ export default async function ForTemplesPage() {
   const { t } = await getI18n();
   const k = (s: string) => `forTemples.${s}` as MessageKey;
   return (
-    <div className="container-page flex flex-col gap-26 py-10 sm:py-14 lg:gap-20">
+    <div className="container-page flex flex-col gap-12 py-10 sm:py-14 lg:gap-20">
       <div className="grid items-center gap-9 lg:grid-cols-[1.15fr_1fr] lg:gap-16">
         <header className="flex flex-col items-start gap-5">
           <p className="eyebrow">{t("forTemples.eyebrow")}</p>
@@ -38,22 +39,22 @@ export default async function ForTemplesPage() {
           <p className="max-w-2xl text-lg leading-relaxed text-text-muted">{t("forTemples.lead")}</p>
           <div className="mt-2 flex flex-wrap gap-3">
             <a
-              href="#join"
+              href="#demo"
               className="inline-flex min-h-12 items-center rounded-md bg-primary px-6 font-semibold text-on-primary hover:bg-primary-hover"
             >
-              {t("forTemples.cta")}
+              {t("pilotDemo.open")}
               <span aria-hidden="true" className="ml-4 text-xl">
                 ↓
               </span>
             </a>
             <a
-              href="#offer"
+              href="#join"
               className="inline-flex min-h-12 items-center rounded-md border border-border px-5 font-semibold text-primary hover:bg-surface"
             >
-              {t("forTemples.offerTitle")}
+              {t("forTemples.cta")}
             </a>
           </div>
-        </header>{" "}
+        </header>
         <section
           aria-labelledby="steps"
           className="relative rounded-xl border border-border bg-surface p-6 shadow-sm sm:p-8"
@@ -78,6 +79,7 @@ export default async function ForTemplesPage() {
         </section>
       </div>
 
+      <PilotDemo />
       <section aria-labelledby="offer" className="flex flex-col gap-6">
         <h2 id="offer" className="scroll-mt-24 font-serif text-2xl sm:text-3xl">
           {t("forTemples.offerTitle")}
