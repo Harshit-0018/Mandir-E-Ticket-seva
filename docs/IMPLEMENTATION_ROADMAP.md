@@ -85,3 +85,7 @@ Phase 9C (ADR-077) adds sourced rail and airport options to 100 real profiles. A
 Directory visibility (ADR-078) keeps all 100 real profiles. The original 33 are public and the 67 Phase 9 additions start hidden. Three demos remain separate. In Console > Platform administration > Temples, a platform manager can show or hide one active real temple. Confirm the action and allow for cache refresh. Visibility changes do not grant booking authority.
 
 Demonstrate the original directory to prospective partners. Restore approved profiles individually through the console.
+
+## Partnership walkthrough
+
+Phase 10B (ADR-079) adds a sign-in-free simulation to For Temples and Administrators. Run a practice shift, book family groups, pause reservations, call the next group, simulate gate scans and download a labelled CSV. The pilot link leads to the existing enquiry form. Next, review onboarding for Phase 10C. Business proposal and pilot audit work remain separate.

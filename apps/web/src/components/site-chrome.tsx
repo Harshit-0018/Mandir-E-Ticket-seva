@@ -14,7 +14,7 @@ export async function SiteHeader() {
   const theme = parseTheme((await cookies()).get(THEME_COOKIE)?.value);
   return (
     <header className="sticky top-0 z-40 border-b border-border bg-background print:static">
-      <div className="container-page relative flex min-h-[4.5rem] items-center gap-3 py-2 xl:min-h-20 xl:gap-8">
+      <div className="container-page relative flex min-h-[4.5rem] items-center gap-3 py-2 xl:min-h-20 xl:gap-3 2xl:gap-6">
         <Link href={lp("/")} className="mr-auto flex min-h-11 min-w-0 items-center gap-2.5 xl:mr-0">
           <TempleMark />
           <span className="font-serif text-lg leading-[1.1] font-medium tracking-[-0.01em] text-text sm:text-[1.4rem] sm:leading-none">
@@ -27,7 +27,7 @@ export async function SiteHeader() {
         <div className="flex shrink-0 items-center gap-2 2xl:gap-3">
           <Link
             href={lp("/for-temples")}
-            className="hidden min-h-11 items-center px-2 text-sm font-medium text-text-muted underline-offset-4 hover:text-text hover:underline xl:inline-flex"
+            className="hidden min-h-12 max-w-40 items-center px-2 text-center text-sm font-medium text-text-muted underline-offset-4 hover:text-text hover:underline xl:inline-flex"
           >
             {t("forTemples.nav")}
           </Link>

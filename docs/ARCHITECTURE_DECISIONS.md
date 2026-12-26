@@ -765,3 +765,7 @@ Keep optional visitorGuide in the versioned temple document. Require source refe
 Directory visibility (ADR-078) keeps all 100 real profiles. The original 33 are public and the 67 Phase 9 additions start hidden. Three demos remain separate. In Console > Platform administration > Temples, a platform manager can show or hide one active real temple. Confirm the action and allow for cache refresh. Visibility changes do not grant booking authority.
 
 Visibility is independent of publication and suspension. Migration 0026 uses an explicit list of expansion slugs. Fresh installs set the same flag at creation. Existing tenants keep their setting through content edits and repeated seeds. Only platform.temples.manage may toggle it. Require ACTIVE status and visibility together in public queries. Audit the change and enqueue website refresh in the same transaction. This controls discovery, not copies already downloaded.
+
+## ADR-079 - Isolated administrator rehearsal (accepted)
+
+A local UI model illustrates a fictional 12-person morning slot. It never calls booking, queue or gate services. The QR carries only a demo marker and sequential group number. The scan button simulates the result without opening a camera. Two visitors per minute per lane is an illustrative assumption, never a real crowd reading. Reports are local to the current session and labelled simulated. Reload or reset clears the exercise. No changes to permission, real pass validation or the written agreement requirement.
