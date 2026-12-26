@@ -89,3 +89,7 @@ Demonstrate the original directory to prospective partners. Restore approved pro
 ## Partnership walkthrough
 
 Phase 10B (ADR-079) adds a sign-in-free simulation to For Temples and Administrators. Run a practice shift, book family groups, pause reservations, call the next group, simulate gate scans and download a labelled CSV. The pilot link leads to the existing enquiry form. Next, review onboarding for Phase 10C. Business proposal and pilot audit work remain separate.
+
+## Partnership onboarding
+
+Phase 10C extends the existing partnership enquiry (ADR-046). Administrators select their needs, enter contact details and review a masked summary before consenting. Only an accepted submission shows the tailored meeting checklist. No local persistence, new data fields, paid services or booking permissions. Next, review the existing leads console for Phase 10D.
