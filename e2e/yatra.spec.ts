@@ -40,6 +40,24 @@ test("My Yatra keeps a plan separate from personal passes", async ({ browser }) 
   await page.reload();
   await expect(phone).toBeChecked();
   await expectAccessible(page);
+
+  const family = main.getByRole("button", { name: "Family", exact: true });
+  const comfort = main.getByRole("button", { name: "Senior comfort" });
+  await family.click();
+  await comfort.click();
+  await main.getByRole("checkbox", { name: /meeting point/ }).check();
+  await page.reload();
+  await expect(comfort).toHaveAttribute("aria-pressed", "true");
+  await expect(main.getByRole("checkbox", { name: /meeting point/ })).toBeChecked();
+  await expect(main.getByText(/Access details unavailable/)).toBeVisible();
+  await expect(main.getByRole("link", { name: /Plan with extra rest/ })).toHaveAttribute(
+    "href",
+    /pace=relaxed/,
+  );
+  await expectAccessible(page);
+  await family.click();
+  await comfort.click();
+  await expect(phone).toBeChecked();
   await phone.uncheck();
   await expect(main.getByText("0 of 4 ready")).toBeVisible();
   await main.getByRole("button", { name: "Remove saved route" }).click();

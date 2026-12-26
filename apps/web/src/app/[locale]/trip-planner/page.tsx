@@ -230,7 +230,7 @@ export default async function TripPlannerPage({ searchParams }: { searchParams: 
                   </span>
                 ))}
               </div>
-              <SaveYatra days={routeCopy(result.plan, 0).days} />
+              <SaveYatra party={party} days={routeCopy(result.plan, 0).days} />
               <TripActions path={path} key={path} />
               <PlanView preferences={query.toString()} plan={result.plan} t={t} lp={lp} locale={locale} />
             </>

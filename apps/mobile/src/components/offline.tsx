@@ -1,5 +1,9 @@
 import {
   yatraDay,
+  assistanceOptions,
+  toggleAssistance,
+  comfortPlan,
+  saveYatra,
   preparation,
   toggleTask,
   stopNotes,
@@ -85,7 +89,15 @@ export function OfflineTemples({ saved }: { saved: string[] }) {
     </View>
   );
 }
-export function SavedRoute({ plan, dashboard = false }: { plan: TripPlan | null; dashboard?: boolean }) {
+export function SavedRoute({
+  plan,
+  party,
+  dashboard = false,
+}: {
+  plan: TripPlan | null;
+  party?: number | undefined;
+  dashboard?: boolean;
+}) {
   const now = useVisitTime();
   const { locale, t } = useI18n();
   const [copy, setCopy] = useState<YatraRoute | null>(null);
@@ -120,9 +132,9 @@ export function SavedRoute({ plan, dashboard = false }: { plan: TripPlan | null;
     setBusy(true);
     setError(false);
     try {
-      const next: YatraRoute | null = value ? routeCopy(value, Date.now()) : null;
-      if (next && copy?.checked && JSON.stringify(copy.days) === JSON.stringify(next.days))
-        next.checked = copy.checked;
+      const next = value
+        ? saveYatra(copy, { ...routeCopy(value, Date.now()), ...(party ? { party } : {}) })
+        : null;
       if (next) await store.setJson(routeKey, next);
       else await store.remove(routeKey);
       setCopy(next);
@@ -132,12 +144,11 @@ export function SavedRoute({ plan, dashboard = false }: { plan: TripPlan | null;
       setBusy(false);
     }
   }
-  async function check(task: PrepTask) {
+  async function persist(next: YatraRoute) {
     if (!copy || busy) return;
     setBusy(true);
     setError(false);
     try {
-      const next = toggleTask(copy, task);
       await store.setJson(routeKey, next);
       setCopy(next);
     } catch {
@@ -146,6 +157,9 @@ export function SavedRoute({ plan, dashboard = false }: { plan: TripPlan | null;
       setBusy(false);
     }
   }
+  const c = useColors();
+  const params = copy ? comfortPlan(copy) : null;
+  const large = dashboard && copy?.comfort;
   const focus = copy ? itineraryFocus(copy, now) : null;
   if (!dashboard && !plan && !copy && !error) return null;
   return (
@@ -159,6 +173,64 @@ export function SavedRoute({ plan, dashboard = false }: { plan: TripPlan | null;
       {copy && (
         <>
           <Stamp at={copy.at} />
+          {dashboard && (
+            <View
+              style={{
+                paddingVertical: space.md,
+                gap: space.sm,
+                borderTopWidth: 1,
+                borderBottomWidth: 1,
+                borderColor: c.border,
+              }}
+            >
+              <Heading level={2}>{t("yatra.assist")}</Heading>
+              {copy.party && (
+                <Body>
+                  {t("trip.smart.party")} · {copy.party}
+                </Body>
+              )}
+              <Small>{t("yatra.assistHint")}</Small>
+              <View style={{ flexDirection: "row", flexWrap: "wrap", gap: space.sm }}>
+                {assistanceOptions.map((option) => {
+                  const on = !!copy[option];
+                  return (
+                    <Pressable
+                      key={option}
+                      disabled={busy}
+                      accessibilityRole="checkbox"
+                      accessibilityLabel={t(`yatra.${option}`)}
+                      accessibilityState={{ checked: on, disabled: busy }}
+                      onPress={() => void persist(toggleAssistance(copy, option))}
+                      style={{
+                        minHeight: 48,
+                        justifyContent: "center",
+                        paddingHorizontal: space.md,
+                        paddingVertical: space.sm,
+                        borderWidth: on ? 2 : 1,
+                        borderColor: on ? c.primary : c.border,
+                        borderRadius: 8,
+                      }}
+                    >
+                      <Body style={{ color: on ? c.primary : c.text, fontWeight: "600" }}>
+                        {on ? "✓ " : ""}
+                        {t(`yatra.${option}`)}
+                      </Body>
+                    </Pressable>
+                  );
+                })}
+              </View>
+              {large && params && (
+                <>
+                  <Body>{t("yatra.assistRest")}</Body>
+                  <Button
+                    kind="secondary"
+                    label={t("yatra.assistPlan")}
+                    onPress={() => router.push({ pathname: "/trip", params })}
+                  />
+                </>
+              )}
+            </View>
+          )}
           {dashboard && !focus && <Small>{t("yatra.ended")}</Small>}
           {copy.days.map((day) => (
             <View key={day.date} style={{ gap: space.xs }}>
@@ -177,7 +249,12 @@ export function SavedRoute({ plan, dashboard = false }: { plan: TripPlan | null;
                     accessibilityRole={dashboard && p.slug ? "link" : undefined}
                     style={
                       dashboard && p.slug
-                        ? { minHeight: 48, paddingVertical: 12, textDecorationLine: "underline" }
+                        ? {
+                            minHeight: 48,
+                            paddingVertical: 12,
+                            textDecorationLine: "underline",
+                            ...(large ? { fontSize: 21, lineHeight: 30 } : {}),
+                          }
                         : undefined
                     }
                     onPress={
@@ -191,6 +268,21 @@ export function SavedRoute({ plan, dashboard = false }: { plan: TripPlan | null;
                     {p.demo ? " · " + t("search.demoBadge") : ""}
                   </Body>
                   {p.until && <Small>{t("trip.smart.until", { time: formatTime(p.until) + " IST" })}</Small>}
+                  {large && (
+                    <View
+                      style={{
+                        borderLeftWidth: 3,
+                        borderColor: c.primary,
+                        paddingLeft: space.md,
+                        gap: space.xs,
+                      }}
+                    >
+                      <Heading level={3}>{t("trip.smart.access")}</Heading>
+                      <Body style={{ fontSize: 19, lineHeight: 28 }}>
+                        {p.access || t("yatra.assistUnknown")}
+                      </Body>
+                    </View>
+                  )}
                   {stopNotes(p).map((k) => (
                     <Body key={k}>{t(k)}</Body>
                   ))}
@@ -198,7 +290,9 @@ export function SavedRoute({ plan, dashboard = false }: { plan: TripPlan | null;
               ))}
             </View>
           ))}
-          {dashboard && <Checklist route={copy} busy={busy} onCheck={(task) => void check(task)} />}
+          {dashboard && (
+            <Checklist route={copy} busy={busy} onCheck={(task) => void persist(toggleTask(copy, task))} />
+          )}
         </>
       )}
       {error && <Notice tone="error">{t("journey.failed")}</Notice>}
