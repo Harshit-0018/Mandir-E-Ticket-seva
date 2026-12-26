@@ -70,6 +70,7 @@ export async function SiteFooter() {
     {
       title: t("footer.colVisits"),
       links: [
+        { href: lp("/my-yatra"), label: t("yatra.title") },
         { href: lp("/bookings"), label: t("account.myBookings") },
         { href: lp("/account"), label: t("account.link") },
       ],

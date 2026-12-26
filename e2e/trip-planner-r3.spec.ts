@@ -48,6 +48,8 @@ test("R3: trip planner — pick temples and dates, get a day-by-day plan with ho
   await expect(plan.getByRole("heading", { name: "Day 1", level: 3 })).toBeVisible();
   // Pune and Varanasi are far apart: a travel day, with the estimate called rough.
   await expect(plan.getByText("Travel day")).toBeVisible();
+  await page.getByRole("button", { name: "Save route on this device" }).click();
+  await expect(page.getByText("Saved to My Yatra")).toBeVisible();
   await expect(plan.getByText(/rough estimates/)).toBeVisible();
   // Crowd hours for demo temples are simulated and say so.
   await expect(plan.getByText("Simulated demo data").first()).toBeVisible();

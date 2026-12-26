@@ -242,7 +242,12 @@ export default function TemplesScreen() {
           }}
         />
 
-        {!q && !deity && <NextVisit revision={revision} />}
+        {!q && !deity && (
+          <>
+            <NextVisit revision={revision} />
+            <Button kind="secondary" label={t("yatra.title")} onPress={() => router.push("/my-yatra")} />
+          </>
+        )}
         <SegmentTabs
           wrap
           label={t("discover.explore")}

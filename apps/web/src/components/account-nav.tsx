@@ -31,6 +31,9 @@ export function AccountNav() {
   const account = useAccount(usePathname());
   return (
     <HeaderMenu label={t("account.link")} button={<PersonIcon />} round>
+      <Link href={lp("/my-yatra")} className={menuItemCls}>
+        {t("yatra.title")}
+      </Link>
       {account.status === "signed-in" ? (
         <>
           <p className="px-3 pb-2 pt-1.5 text-sm text-text-muted">

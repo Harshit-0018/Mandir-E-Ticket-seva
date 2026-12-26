@@ -1,4 +1,7 @@
-import { useState, useEffect } from "react";
+import { yatraDay } from "@mds/contracts";
+import { useFocusEffect, router } from "expo-router";
+import { useVisitTime } from "@/lib/use-visit-time";
+import { useCallback, useState, useEffect } from "react";
 import { View } from "react-native";
 import type { Locale } from "@mds/i18n";
 import type { TempleSummary, TripPlan } from "@mds/contracts";
@@ -7,7 +10,7 @@ import { routeCopy, summary, validRoute, validSummary } from "@/lib/journey";
 import { useI18n } from "@/lib/i18n";
 import { formatDate, formatDateTime, formatTime } from "@/lib/format";
 import { space } from "@/lib/theme";
-import { Card, Heading, Button, Small, Notice, Body } from "./ui";
+import { Skeleton, Card, Heading, Button, Small, Notice, Body } from "./ui";
 type Place = ReturnType<typeof summary> & { at: number };
 type Library = { places: Place[] };
 const routeKey = "mds.route.v1";
@@ -74,28 +77,37 @@ export function OfflineTemples({ saved }: { saved: string[] }) {
     </View>
   );
 }
-export function SavedRoute({ plan }: { plan: TripPlan | null }) {
+export function SavedRoute({ plan, dashboard = false }: { plan: TripPlan | null; dashboard?: boolean }) {
+  const now = useVisitTime();
   const { locale, t } = useI18n();
   const [copy, setCopy] = useState<ReturnType<typeof routeCopy> | null>(null);
   const [busy, setBusy] = useState(true),
     [error, setError] = useState(false);
-  useEffect(() => {
-    let active = true;
-    void store
-      .getJson<ReturnType<typeof routeCopy>>(routeKey, { strict: true })
-      .then((value) => {
-        if (active) setCopy(validRoute(value));
-      })
-      .catch(() => {
-        if (active) setError(true);
-      })
-      .finally(() => {
-        if (active) setBusy(false);
-      });
-    return () => {
-      active = false;
-    };
-  }, []);
+  useFocusEffect(
+    useCallback(() => {
+      let active = true;
+      setBusy(true);
+      setError(false);
+      void store
+        .getJson<ReturnType<typeof routeCopy>>(routeKey, { strict: true })
+        .then((value) => {
+          if (active) {
+            const route = validRoute(value);
+            setCopy(route);
+            if (value && !route) setError(true);
+          }
+        })
+        .catch(() => {
+          if (active) setError(true);
+        })
+        .finally(() => {
+          if (active) setBusy(false);
+        });
+      return () => {
+        active = false;
+      };
+    }, []),
+  );
   async function save(value: TripPlan | null) {
     setBusy(true);
     setError(false);
@@ -110,20 +122,38 @@ export function SavedRoute({ plan }: { plan: TripPlan | null }) {
       setBusy(false);
     }
   }
-  if (!plan && !copy && !error) return null;
+  if (!dashboard && !plan && !copy && !error) return null;
   return (
     <Card>
       <Heading level={2}>{t("journey.route")}</Heading>
-      <Small>{t("journey.shared")}</Small>
+      <Small>{t("yatra.note")}</Small>
+      {dashboard &&
+        !copy &&
+        !error &&
+        (busy ? <Skeleton label={t("bookings.loading")} /> : <Body>{t("yatra.empty")}</Body>)}
       {copy && (
         <>
           <Stamp at={copy.at} />
           {copy.days.map((day) => (
             <View key={day.date} style={{ gap: space.xs }}>
+              <Small>{t(yatraDay(day.date, now))}</Small>
               <Heading level={3}>{formatDate(day.date, locale)}</Heading>
               {!day.places.length && <Small>{t("journey.travel")}</Small>}
               {day.places.map((p, i) => (
-                <Body key={i}>
+                <Body
+                  key={i}
+                  accessibilityRole={dashboard && p.slug ? "link" : undefined}
+                  style={
+                    dashboard && p.slug
+                      ? { minHeight: 48, paddingVertical: 12, textDecorationLine: "underline" }
+                      : undefined
+                  }
+                  onPress={
+                    dashboard && p.slug
+                      ? () => router.push({ pathname: "/temples/[slug]", params: { slug: p.slug! } })
+                      : undefined
+                  }
+                >
                   {p.arrival ? formatTime(p.arrival) + " IST · " : ""}
                   {p.name} · {p.city}
                   {p.demo ? " · " + t("search.demoBadge") : ""}
@@ -134,7 +164,13 @@ export function SavedRoute({ plan }: { plan: TripPlan | null }) {
         </>
       )}
       {error && <Notice tone="error">{t("journey.failed")}</Notice>}
-      {plan && <Button disabled={busy} label={t("journey.save")} onPress={() => void save(plan)} />}
+      {plan && (
+        <Button
+          disabled={busy}
+          label={t(copy ? "yatra.replace" : "journey.save")}
+          onPress={() => void save(plan)}
+        />
+      )}
       {copy && (
         <Button
           disabled={busy}
