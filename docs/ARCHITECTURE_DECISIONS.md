@@ -773,3 +773,7 @@ A local UI model illustrates a fictional 12-person morning slot. It never calls 
 ## ADR-080 - Internal partnership follow-ups (accepted)
 
 Keep the existing platform.requests.manage permission. Each enquiry has at most one dated follow-up in Indian calendar time. Dates are day-level reminders inside the console. They do not create calendar events, notify anyone or change a temple tenant. Onboarded and closed requests have no reminders. Keep the latest 25 stage and scheduling updates in the existing platform record, without duplicating contact details or staff notes. Store the staff note as the current editable summary. Record each update in the same transaction as its audit entry. Lock the row and compare the supplied version to prevent lost updates.
+
+## ADR-081 - Public temple enquiries (accepted)
+
+Supersedes ADR-079 for public presentation. Keep the simulation off the public page. Explain staff capabilities and invite questions or a meeting through the existing consent-based form. The permission-gated Partnerships dashboard remains internal. No automatic scheduling, trial, or authorisation.

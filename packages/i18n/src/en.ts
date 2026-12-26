@@ -1934,22 +1934,27 @@ export const en = {
   "forTemples.nav": "For Temples and Administrators",
   "forTemples.metaTitle": "For Temples and Administrators — Mandir Darshan Seva",
   "forTemples.metaDescription":
-    "Online darshan booking with QR passes, gate scanning that works offline, and an honest crowd dashboard for your temple.",
+    "Learn how the temple console supports staff and devotees. Contact us to discuss your temple’s needs.",
   "forTemples.eyebrow": "For temple trusts and administrations",
   "forTemples.title": "Calmer darshan for your devotees",
   "forTemples.lead":
-    "Set a visitor limit for each darshan slot, check QR passes even when the network drops, and see when queues are growing. Your temple decides when to open or pause bookings.",
-  "forTemples.cta": "Discuss a pilot",
-  "forTemples.offerTitle": "What your temple gets",
+    "When darshan hours change, families need to know before they set out. We work with your team to share visiting guidance and organise entry around your temple’s routines.",
+  "forTemples.founder": "A note from the founder",
+  "forTemples.vision":
+    "I want a family travelling hours for darshan to know what to expect at the gate. That starts with listening to the people who open it every morning.",
+  "forTemples.console":
+    "Manage each temple in a separate workspace. Give staff access for their duties, review admissions by shift and use past attendance to plan for busy days.",
+  "forTemples.cta": "Contact our team",
+  "forTemples.offerTitle": "Inside the temple console",
   "forTemples.offer.booking.title": "Online darshan booking",
   "forTemples.offer.booking.body":
-    "Time slots you set, a limit per slot that is never exceeded, family bookings, cancellations and a waitlist. Devotees get a QR pass by email and in the app.",
+    "With written authorisation, your team sets slot limits. Families can reserve a time and receive a QR pass.",
   "forTemples.offer.gate.title": "Pass checking at the gate",
   "forTemples.offer.gate.body":
-    "Staff scan passes with a phone. It keeps working when the network drops and catches passes that were already used.",
-  "forTemples.offer.crowd.title": "Crowd dashboard and alerts",
+    "Staff check passes on a phone. A prepared scanner can record entries offline and sync when the connection returns.",
+  "forTemples.offer.crowd.title": "Crowd guidance",
   "forTemples.offer.crowd.body":
-    "Queue length and waiting time from your staff or counters, usual busy hours, forecasts and Green/Yellow/Orange/Red alerts. Always labelled with where the numbers come from.",
+    "Share staff observations with devotees before and after booking. Estimates and forecasts are labelled so families can judge when to visit.",
   "forTemples.offer.page.title": "A verified temple page",
   "forTemples.offer.page.body":
     "Timings, rules, dress code, facilities and directions in English, Hindi, Tamil and Telugu, checked with you before anything is published.",
@@ -1969,12 +1974,12 @@ export const en = {
   "forTemples.promise.money": "We do not collect money for your temple without a separate written agreement.",
   "forTemples.promise.control":
     "Your staff set the slots and limits and can pause bookings. Every change is logged.",
-  "forTemples.formTitle": "Discuss a pilot for your temple",
+  "forTemples.formTitle": "How can we help your temple?",
   "forTemples.formLead":
-    "Tell us what your staff need most. We’ll reply by email. Sending this request does not authorise bookings.",
+    "Ask a question or request a meeting. We’ll review your needs and reply by email. Sending this form makes no commitment.",
   "forTemples.join.plan.BOOKING": "Which time slots fill first, and how many visitors can each accommodate?",
   "forTemples.join.plan.GATE_SCANNING": "How does your team check passes when the network is down?",
-  "forTemples.join.plan.CROWD_DASHBOARD": "Where do queues build up, and who reports the wait?",
+  "forTemples.join.plan.CROWD_DASHBOARD": "When is your temple busiest, and how do you inform visitors?",
   "forTemples.join.plan.TEMPLE_PAGE": "Who can confirm visiting hours, dress rules and facilities?",
   "partners.nav": "Partnerships",
   "partners.title": "Founder partnership dashboard",
@@ -2034,7 +2039,7 @@ export const en = {
   "forTemples.interest.CROWD_DASHBOARD": "Crowd dashboard and alerts",
   "forTemples.interest.TEMPLE_PAGE": "A verified temple page",
   "forTemples.field.message": "Anything else (optional)",
-  "forTemples.field.messageHelp": "For example daily visitors, busiest days, or how darshan works today.",
+  "forTemples.field.messageHelp": "Tell us what you need help with or suggest a convenient time to meet.",
   "forTemples.consent": "I agree to be contacted by Mandir Darshan Seva about my temple joining.",
   "forTemples.submit": "Send request",
   "forTemples.sent.title": "Thank you, we have received your request",
