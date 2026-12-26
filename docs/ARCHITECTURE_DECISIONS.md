@@ -785,3 +785,7 @@ Keep one explicitly saved public route per browser or mobile installation, visib
 ## ADR-083 - My Yatra preparation (accepted)
 
 Extend the local route snapshot from ADR-082 with optional planner times, flags and checked task IDs. Derive preparation from the saved route, never from personal data or guessed temple rules. Use IST to highlight the planned stop without inferring admission or live availability. Existing snapshots stay readable. Save a fresh plan to include the new timing details. Removing the route clears its checklist. No API or database changes.
+
+## ADR-084 - Family and senior assistance (accepted)
+
+Extend ADR-083 with optional local family and comfort preferences, planner group size and published access text. Neither mode records ages, health data or identities. Fall back to advice to ask the temple when guidance is missing. Replanning prefills stops, known group size and relaxed pace only. Dates require review. Booking and gate rules stay unchanged. Changing dates or party resets preparation, and replacing the temple sequence drops assistance preferences.

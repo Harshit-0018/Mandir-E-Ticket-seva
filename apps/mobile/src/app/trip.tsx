@@ -291,7 +291,7 @@ export default function TripScreen() {
   return (
     <Screen>
       <Hero title={t("trip.smart.name")} subtitle={t("trip.smart.lead")} />
-      <SavedRoute plan={plan} />
+      <SavedRoute plan={plan} party={context?.party} />
       <Button kind="secondary" label={t("yatra.title")} onPress={() => router.push("/my-yatra")} />
       {plan && context && (
         <Card>

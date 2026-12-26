@@ -2,6 +2,10 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import {
+  assistanceOptions,
+  toggleAssistance,
+  comfortPlan,
+  saveYatra,
   preparation,
   toggleTask,
   itineraryFocus,
@@ -66,11 +70,11 @@ const action =
   "inline-flex min-h-12 items-center justify-center rounded-md bg-primary px-5 font-semibold text-on-primary hover:bg-primary-hover";
 const link =
   "inline-flex min-h-12 items-center font-semibold text-primary underline-offset-4 hover:underline";
-export function SaveYatra({ days }: { days: YatraRoute["days"] }) {
+export function SaveYatra({ days, party }: { party: number; days: YatraRoute["days"] }) {
   const { route, update, error, loading } = useRoute(),
     t = useT(),
     lp = useLocalePath();
-  const saved = route && JSON.stringify(days) === JSON.stringify(route.days);
+  const saved = route && route.party === party && JSON.stringify(days) === JSON.stringify(route.days);
   return (
     <div className="print:hidden">
       <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
@@ -81,7 +85,7 @@ export function SaveYatra({ days }: { days: YatraRoute["days"] }) {
             type="button"
             disabled={loading}
             className={action}
-            onClick={() => update({ days, at: Date.now() })}
+            onClick={() => update(saveYatra(route, { days, party, at: Date.now() }))}
           >
             {t(route ? "yatra.replace" : "journey.save")}
           </button>
@@ -144,6 +148,44 @@ function Skeleton() {
       aria-busy="true"
       className="h-20 animate-pulse rounded-lg bg-surface-muted motion-reduce:animate-none"
     />
+  );
+}
+function AssistancePanel({ route, update }: { route: YatraRoute; update: (r: YatraRoute) => void }) {
+  const t = useT(),
+    lp = useLocalePath(),
+    params = comfortPlan(route);
+  return (
+    <section className="rounded-xl border border-border bg-surface p-6 shadow-sm">
+      <h2 className="font-serif text-3xl">{t("yatra.assist")}</h2>
+      {route.party && (
+        <p className="mt-2 font-semibold text-primary">
+          {t("trip.smart.party")} · {route.party}
+        </p>
+      )}
+      <p className="mt-2 text-text-muted">{t("yatra.assistHint")}</p>
+      <div className="mt-4 flex flex-wrap gap-2">
+        {assistanceOptions.map((option) => (
+          <button
+            key={option}
+            type="button"
+            aria-pressed={!!route[option]}
+            className="min-h-12 rounded-md border border-border px-4 py-2 font-semibold aria-pressed:bg-primary aria-pressed:text-on-primary"
+            onClick={() => update(toggleAssistance(route, option))}
+          >
+            {route[option] && <span aria-hidden="true">✓ </span>}
+            {t(`yatra.${option}`)}
+          </button>
+        ))}
+      </div>
+      {route.comfort && params && (
+        <>
+          <p className="mt-4 text-text-muted">{t("yatra.assistRest")}</p>
+          <Link className={link} href={lp("/trip-planner?" + new URLSearchParams(params).toString())}>
+            {t("yatra.assistPlan")} →
+          </Link>
+        </>
+      )}
+    </section>
   );
 }
 function Preparation({ route, update }: { route: YatraRoute; update: (route: YatraRoute) => void }) {
@@ -233,6 +275,7 @@ export function Yatra() {
               </Link>
             </nav>
           </section>
+          {route && <AssistancePanel route={route} update={update} />}
           {route && <Preparation route={route} update={update} />}
         </div>
         <section className="rounded-xl border border-border bg-surface p-6 shadow-sm sm:p-8">
@@ -255,7 +298,12 @@ export function Yatra() {
                     <p className="font-semibold text-primary">{t("yatra.focus")}</p>
                   )}
                   {!day.places.length && <p>{t("journey.travel")}</p>}
-                  <ol className="ml-1 border-l border-border pl-5">
+                  <ol
+                    className={
+                      "ml-1 border-l border-border pl-5 " +
+                      (route.comfort ? "text-xl leading-relaxed [&_p]:text-lg [&_span]:text-lg" : "")
+                    }
+                  >
                     {day.places.map((p, i) => (
                       <li
                         key={i}
@@ -291,6 +339,12 @@ export function Yatra() {
                           <p className="w-full text-sm text-text-muted">
                             {t("trip.smart.until", { time: formatTime(p.until) + " IST" })}
                           </p>
+                        )}
+                        {route.comfort && (
+                          <div className="my-3 w-full rounded-lg border border-border bg-surface-muted p-4">
+                            <p className="font-semibold">{t("trip.smart.access")}</p>
+                            <p className="mt-1 break-words">{p.access || t("yatra.assistUnknown")}</p>
+                          </div>
                         )}
                         {stopNotes(p).map((k) => (
                           <p key={k} className="w-full text-sm font-medium text-primary">

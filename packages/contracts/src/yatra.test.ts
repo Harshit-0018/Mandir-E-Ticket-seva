@@ -1,6 +1,9 @@
 import { describe, it, expect } from "vitest";
 import {
   preparation,
+  saveYatra,
+  comfortPlan,
+  toggleAssistance,
   toggleTask,
   itineraryFocus,
   stopNotes,
@@ -83,6 +86,40 @@ describe("itinerary and preparation", () => {
     expect(validRoute({ ...route, days: [{ ...day, places: [{ ...first, depart: "29:45" }] }] })).toBeNull();
     expect(
       validRoute(JSON.parse('{"checked":["unknown"],"at":0,"days":[{"date":"2027-01-01","places":[]}]}')),
+    ).toBeNull();
+  });
+});
+
+describe("family and senior assistance", () => {
+  const stop = { slug: "temple", name: "A", city: "Kochi", demo: false, arrival: "07:00" };
+  const route: YatraRoute = { at: 1, party: 4, days: [{ date: "2027-02-10", places: [stop] }] };
+  it("allows both options without altering the itinerary or unrelated progress", () => {
+    const family = toggleAssistance(toggleTask(route, "phone"), "family");
+    expect(preparation(family).list).toContain("passes");
+    expect(preparation(family).list).not.toContain("pass");
+    const both = toggleAssistance(toggleTask(family, "meet"), "comfort");
+    expect(preparation(both).list).toEqual(expect.arrayContaining(["meet", "access", "seating"]));
+    expect(toggleAssistance(both, "family").checked).toEqual(["phone"]);
+    expect(both.days).toBe(route.days);
+    expect(comfortPlan(both)).toEqual({ temples: "temple", party: "4", pace: "relaxed" });
+  });
+  it("keeps settings for revised dates but resets stale tasks and drops preferences on a different trip", () => {
+    const previous = toggleTask(toggleAssistance(route, "family"), "meet");
+    expect(saveYatra(previous, route).checked).toEqual(["meet"]);
+    const revised = saveYatra(previous, { ...route, party: 2 });
+    expect(revised.family).toBe(true);
+    expect(revised.checked).toBeUndefined();
+    const changed = { at: 3, days: [{ date: "2027-03-01", places: [{ ...stop, slug: "other" }] }] };
+    expect(saveYatra(previous, changed)).toEqual(changed);
+  });
+  it("rejects malformed assistance data and avoids incomplete replans", () => {
+    expect(validRoute({ ...route, party: 21 })).toBeNull();
+    expect(validRoute(JSON.parse(JSON.stringify({ ...route, comfort: "yes" })))).toBeNull();
+    expect(
+      comfortPlan({
+        at: 0,
+        days: [{ date: "2027-02-10", places: [{ name: "A", city: "Kochi", demo: false, arrival: null }] }],
+      }),
     ).toBeNull();
   });
 });
