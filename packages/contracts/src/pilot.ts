@@ -92,7 +92,18 @@ export type JoinRequestBody = z.infer<typeof JoinRequestBody>;
 export const JoinRequestStatus = z.enum(["NEW", "CONTACTED", "ONBOARDED", "CLOSED"]);
 export type JoinRequestStatus = z.infer<typeof JoinRequestStatus>;
 
+export const PartnershipAction = z.enum(["CALL", "MEETING", "DEMO", "FOLLOW_UP"]);
+export type PartnershipAction = z.infer<typeof PartnershipAction>;
+export const PartnershipFollowUp = z.object({ action: PartnershipAction, date: IsoDate }).strict();
+export const PartnershipActivity = z.object({
+  at: z.iso.datetime(),
+  status: JoinRequestStatus,
+  completed: PartnershipAction.nullable(),
+  scheduled: PartnershipFollowUp.nullable(),
+});
 export const JoinRequest = z.object({
+  followUp: PartnershipFollowUp.nullable(),
+  activity: z.array(PartnershipActivity),
   id: z.uuid(),
   templeName: z.string(),
   city: z.string(),
@@ -115,7 +126,13 @@ export const JoinRequestList = z.object({ items: z.array(JoinRequest) });
 export type JoinRequestList = z.infer<typeof JoinRequestList>;
 
 export const UpdateJoinRequestBody = z
-  .object({ status: JoinRequestStatus, staffNote: z.string().trim().max(2000).nullable().default(null) })
+  .object({
+    followUp: PartnershipFollowUp.nullable().optional(),
+    completed: z.boolean().optional(),
+    expectedUpdatedAt: z.iso.datetime().optional(),
+    status: JoinRequestStatus,
+    staffNote: z.string().trim().max(2000).nullable().default(null),
+  })
   .strict();
 export type UpdateJoinRequestBody = z.infer<typeof UpdateJoinRequestBody>;
 

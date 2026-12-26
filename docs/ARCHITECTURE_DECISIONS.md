@@ -769,3 +769,7 @@ Visibility is independent of publication and suspension. Migration 0026 uses an 
 ## ADR-079 - Isolated administrator rehearsal (accepted)
 
 A local UI model illustrates a fictional 12-person morning slot. It never calls booking, queue or gate services. The QR carries only a demo marker and sequential group number. The scan button simulates the result without opening a camera. Two visitors per minute per lane is an illustrative assumption, never a real crowd reading. Reports are local to the current session and labelled simulated. Reload or reset clears the exercise. No changes to permission, real pass validation or the written agreement requirement.
+
+## ADR-080 - Internal partnership follow-ups (accepted)
+
+Keep the existing platform.requests.manage permission. Each enquiry has at most one dated follow-up in Indian calendar time. Dates are day-level reminders inside the console. They do not create calendar events, notify anyone or change a temple tenant. Onboarded and closed requests have no reminders. Keep the latest 25 stage and scheduling updates in the existing platform record, without duplicating contact details or staff notes. Store the staff note as the current editable summary. Record each update in the same transaction as its audit entry. Lock the row and compare the supplied version to prevent lost updates.

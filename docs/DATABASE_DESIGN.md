@@ -236,3 +236,7 @@ Optional visitorGuide data lives in existing revision JSON. No DDL change. The s
 Directory visibility (ADR-078) keeps all 100 real profiles. The original 33 are public and the 67 Phase 9 additions start hidden. Three demos remain separate. In Console > Platform administration > Temples, a platform manager can show or hide one active real temple. Confirm the action and allow for cache refresh. Visibility changes do not grant booking authority.
 
 Migration 0026 adds temples.directory_visible. Public reads also require active status. No content or revision is removed.
+
+## Partnership follow-ups (ADR-080)
+
+Migration 0027 adds nullable next_action and follow_up_on to temple_join_requests, plus an activity JSONB array with a 25-entry limit. Existing requests start with no reminder and an empty history. This platform-level inbox remains independent of temple tenants.

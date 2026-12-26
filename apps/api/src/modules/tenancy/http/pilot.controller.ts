@@ -21,7 +21,10 @@ import type { Principal } from "../../../common/auth/principal.js";
 import { PilotService } from "../application/pilot.service.js";
 
 const Uuid = z.uuid();
-const ListQuery = z.object({ status: JoinRequestStatus.optional() });
+const ListQuery = z.object({
+  offset: z.coerce.number().int().min(0).max(2147483647).optional(),
+  status: JoinRequestStatus.optional(),
+});
 
 /** Pilot readiness (ADR-046). */
 @ApiTags("pilot")
@@ -93,12 +96,12 @@ export class PilotController {
   @ApiOperation({ summary: "Temple join requests" })
   @ApiResponse({ status: 200, standardSchema: JoinRequestList })
   async requests(@Query({ schema: ListQuery }) q: z.infer<typeof ListQuery>) {
-    return { items: await this.pilot.listJoinRequests(q.status) };
+    return { items: await this.pilot.listJoinRequests(q.status, q.offset) };
   }
 
   @Patch("admin/temple-requests/:id")
   @RequirePlatformPermission("platform.requests.manage")
-  @ApiOperation({ summary: "Update a join request's status and note" })
+  @ApiOperation({ summary: "Update a partnership stage, staff note and follow-up" })
   @ApiResponse({ status: 200, standardSchema: JoinRequest })
   update(
     @CurrentPrincipal() p: Principal,

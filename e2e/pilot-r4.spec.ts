@@ -76,10 +76,25 @@ test("pilot readiness: a temple asks to join → staff track it → permission r
   await signInViaUi(admin, adminEmail);
   const card = admin.getByRole("listitem").filter({ hasText: templeName });
   await expect(card.getByText("Online booking, Crowd dashboard")).toBeVisible();
+  await admin.getByLabel("Search temple, city or state").fill(templeName);
+  await card.getByRole("button", { name: /Manage/ }).click();
+  await card.getByLabel("Next action").selectOption("DEMO");
+  await card.getByLabel("Follow-up date (IST)").fill("2025-01-05");
   await card.getByLabel("Status").selectOption("CONTACTED");
   await card.getByLabel("Staff note").fill("Visited on Monday");
   await card.getByRole("button", { name: "Save" }).click();
   await expect(card.getByText("Saved.")).toBeVisible();
+  await expect(card.getByText("Overdue", { exact: true })).toBeVisible();
+  await admin.reload();
+  await admin.getByRole("button", { name: /Due or overdue/ }).click();
+  await card.getByRole("button", { name: /Manage/ }).click();
+  await expect(card.getByLabel("Staff note")).toHaveValue("Visited on Monday");
+  await card.getByLabel("Mark current follow-up done").check();
+  await card.getByRole("button", { name: "Save" }).click();
+  await expect(card).toHaveCount(0);
+  await admin.getByRole("button", { name: /All enquiries/ }).click();
+  await card.getByRole("button", { name: /Manage/ }).click();
+  await expect(card.getByText(/Completed.*Demo/)).toBeVisible();
   await expectAccessible(admin);
 
   // 3. The temple is onboarded as information-only (online booking cannot be chosen at creation).

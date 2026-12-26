@@ -93,3 +93,7 @@ Phase 10B (ADR-079) adds a sign-in-free simulation to For Temples and Administra
 ## Partnership onboarding
 
 Phase 10C extends the existing partnership enquiry (ADR-046). Administrators select their needs, enter contact details and review a masked summary before consenting. Only an accepted submission shows the tailored meeting checklist. No local persistence, new data fields, paid services or booking permissions. Next, review the existing leads console for Phase 10D.
+
+## Founder dashboard
+
+Phase 10D (ADR-080) upgrades the existing platform request inbox at /admin/temple-requests. Open Partnerships to search enquiries and filter by stage, interest and follow-up. Overdue and due reminders appear first. Expand Manage to see masked contact links, staff notes and recent activity. The dashboard never sends reminders or grants booking permission. Next, prepare the Phase 10E partnership proposal.

@@ -1,0 +1,5 @@
+ALTER TABLE "temple_join_requests" ADD COLUMN "next_action" text;--> statement-breakpoint
+ALTER TABLE "temple_join_requests" ADD COLUMN "follow_up_on" date;--> statement-breakpoint
+ALTER TABLE "temple_join_requests" ADD COLUMN "activity" jsonb DEFAULT '[]'::jsonb NOT NULL;--> statement-breakpoint
+ALTER TABLE "temple_join_requests" ADD CONSTRAINT "join_requests_follow_up_ck" CHECK (("temple_join_requests"."next_action" is null and "temple_join_requests"."follow_up_on" is null) or ("temple_join_requests"."status" in ('NEW','CONTACTED') and "temple_join_requests"."next_action" is not null and "temple_join_requests"."next_action" in ('CALL','MEETING','DEMO','FOLLOW_UP') and "temple_join_requests"."follow_up_on" is not null));--> statement-breakpoint
+ALTER TABLE "temple_join_requests" ADD CONSTRAINT "join_requests_activity_ck" CHECK (jsonb_typeof("temple_join_requests"."activity") = 'array' and jsonb_array_length("temple_join_requests"."activity") <= 25);

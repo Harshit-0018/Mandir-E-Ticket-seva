@@ -4,6 +4,8 @@ import {
   type ChangeBookingModeBody,
   type JoinRequest,
   type JoinRequestBody,
+  PartnershipActivity,
+  PartnershipFollowUp,
   JoinInterest,
   JoinRequestStatus,
   type RecordAuthorisationBody,
@@ -286,12 +288,13 @@ export class PilotService {
     });
   }
 
-  async listJoinRequests(status?: JoinRequestStatus): Promise<JoinRequest[]> {
+  async listJoinRequests(status?: JoinRequestStatus, offset = 0): Promise<JoinRequest[]> {
     const rows = await this.db
       .select()
       .from(templeJoinRequests)
       .where(status ? eq(templeJoinRequests.status, status) : undefined)
-      .orderBy(desc(templeJoinRequests.createdAt))
+      .orderBy(desc(templeJoinRequests.createdAt), desc(templeJoinRequests.id))
+      .offset(offset)
       .limit(500);
     return rows.map(joinDto);
   }
@@ -303,12 +306,39 @@ export class PilotService {
     requestId?: string,
   ): Promise<JoinRequest> {
     return this.db.transaction(async (tx) => {
+      const [prior] = await tx
+        .select()
+        .from(templeJoinRequests)
+        .where(eq(templeJoinRequests.id, id))
+        .for("update");
+      if (!prior) throw new AppException("NOT_FOUND", 404, "Request not found");
+      const previous = joinDto(prior);
+      if (body.expectedUpdatedAt && body.expectedUpdatedAt !== previous.updatedAt)
+        throw new AppException("CONFLICT", 409, "This request changed. Refresh before saving.");
+      if (body.completed && !previous.followUp)
+        throw new AppException("CONFLICT", 409, "No scheduled follow-up");
+      const finished = body.status === "ONBOARDED" || body.status === "CLOSED";
+      if (finished && body.followUp)
+        throw new AppException("CONFLICT", 409, "Finished requests cannot have a follow-up");
+      const scheduled = finished
+        ? null
+        : body.followUp === undefined
+          ? body.completed
+            ? null
+            : previous.followUp
+          : body.followUp;
+      const completed = body.completed ? previous.followUp!.action : null;
+      const now = new Date(Math.max(Date.now(), prior.updatedAt.getTime() + 1));
+      const event = { at: now.toISOString(), status: body.status, completed, scheduled };
       const [row] = await tx
         .update(templeJoinRequests)
         .set({
           status: body.status,
           staffNote: body.staffNote,
-          updatedAt: new Date(),
+          nextAction: scheduled?.action ?? null,
+          followUpOn: scheduled?.date ?? null,
+          activity: [event, ...previous.activity].slice(0, 25),
+          updatedAt: now,
           updatedBy: actor.userId,
         })
         .where(eq(templeJoinRequests.id, id))
@@ -320,7 +350,7 @@ export class PilotService {
         action: "temple.join_request_updated",
         entity: "temple_join_request",
         entityId: id,
-        after: { status: body.status },
+        after: { status: body.status, completed, scheduled },
         requestId,
       });
       return joinDto(row);
@@ -382,6 +412,8 @@ function joinDto(r: JoinRow): JoinRequest {
     locale: r.locale,
     status: JoinRequestStatus.parse(r.status),
     staffNote: r.staffNote,
+    followUp: r.nextAction ? PartnershipFollowUp.parse({ action: r.nextAction, date: r.followUpOn }) : null,
+    activity: PartnershipActivity.array().parse(r.activity),
     createdAt: r.createdAt.toISOString(),
     updatedAt: r.updatedAt.toISOString(),
   };
