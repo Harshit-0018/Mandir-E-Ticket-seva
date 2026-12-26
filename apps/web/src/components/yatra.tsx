@@ -1,7 +1,17 @@
 "use client";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
-import { nextVisit, validRoute, yatraDay, type Booking, type YatraRoute } from "@mds/contracts";
+import {
+  preparation,
+  toggleTask,
+  itineraryFocus,
+  stopNotes,
+  nextVisit,
+  validRoute,
+  yatraDay,
+  type Booking,
+  type YatraRoute,
+} from "@mds/contracts";
 import { formatDate, formatDateTime, formatTime } from "@/lib/format";
 import { api, useAccount } from "@/lib/client";
 import { useLocale, useLocalePath, useT } from "@/lib/i18n-client";
@@ -30,6 +40,11 @@ function useRoute() {
   }
   function update(value: YatraRoute | null) {
     try {
+      if (read() !== raw) {
+        window.dispatchEvent(new Event("storage"));
+        setFailed(true);
+        return false;
+      }
       if (value) localStorage.setItem(key, JSON.stringify(value));
       else localStorage.removeItem(key);
       setFailed(false);
@@ -131,6 +146,43 @@ function Skeleton() {
     />
   );
 }
+function Preparation({ route, update }: { route: YatraRoute; update: (route: YatraRoute) => void }) {
+  const t = useT();
+  const { list, selected } = preparation(route);
+  return (
+    <section className="rounded-xl border border-border bg-surface p-6 shadow-sm">
+      <h2 className="font-serif text-3xl">{t("yatra.prepare")}</h2>
+      <p role="status" className="mt-2 text-sm font-semibold text-primary">
+        {t("yatra.progress", { done: selected.length, total: list.length })}
+      </p>
+      <div aria-hidden="true" className="my-4 flex gap-1">
+        {list.map((task, i) => (
+          <span
+            key={task}
+            className={"h-1.5 flex-1 rounded-full " + (i < selected.length ? "bg-primary" : "bg-border")}
+          />
+        ))}
+      </div>
+      <ul className="divide-y divide-border">
+        {list.map((task) => (
+          <li key={task}>
+            <label className="flex min-h-12 cursor-pointer items-center gap-3 py-3">
+              <input
+                className="size-5 shrink-0 accent-primary"
+                type="checkbox"
+                checked={selected.includes(task)}
+                onChange={() => update(toggleTask(route, task))}
+              />
+              <span className={selected.includes(task) ? "text-text-muted line-through" : ""}>
+                {t(`yatra.task.${task}`)}
+              </span>
+            </label>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
 export function Yatra() {
   const t = useT(),
     lp = useLocalePath(),
@@ -147,6 +199,7 @@ export function Yatra() {
       window.removeEventListener("focus", tick);
     };
   }, []);
+  const focus = route ? itineraryFocus(route, now) : null;
   return (
     <div className="container-page max-w-6xl py-10 sm:py-14">
       <header className="mb-8 flex flex-wrap items-center justify-between gap-5">
@@ -159,26 +212,29 @@ export function Yatra() {
         </Link>
       </header>
       <div className="grid items-start gap-6 lg:grid-cols-[2fr_3fr]">
-        <section className="rounded-xl border border-border bg-surface p-6 shadow-sm">
-          <h2 className="eyebrow mb-5">{t("app.nextVisit")}</h2>
-          {account.status === "loading" ? (
-            <Skeleton />
-          ) : account.status === "signed-in" ? (
-            <Visit key={account.email} now={now} />
-          ) : (
-            <Link className={link} href={lp("/sign-in?returnTo=%2Fmy-yatra")}>
-              {t("bookings.signInToSee")} →
-            </Link>
-          )}
-          <nav className="mt-5 flex flex-wrap justify-between gap-x-4 border-t border-border pt-2">
-            <Link className={link} href={lp("/bookings")}>
-              {t("account.myBookings")}
-            </Link>
-            <Link className={link} href={lp("/narad")}>
-              {t("narad.title")} →
-            </Link>
-          </nav>
-        </section>
+        <div className="flex min-w-0 flex-col gap-5">
+          <section className="rounded-xl border border-border bg-surface p-6 shadow-sm">
+            <h2 className="eyebrow mb-5">{t("app.nextVisit")}</h2>
+            {account.status === "loading" ? (
+              <Skeleton />
+            ) : account.status === "signed-in" ? (
+              <Visit key={account.email} now={now} />
+            ) : (
+              <Link className={link} href={lp("/sign-in?returnTo=%2Fmy-yatra")}>
+                {t("bookings.signInToSee")} →
+              </Link>
+            )}
+            <nav className="mt-5 flex flex-wrap justify-between gap-x-4 border-t border-border pt-2">
+              <Link className={link} href={lp("/bookings")}>
+                {t("account.myBookings")}
+              </Link>
+              <Link className={link} href={lp("/narad")}>
+                {t("narad.title")} →
+              </Link>
+            </nav>
+          </section>
+          {route && <Preparation route={route} update={update} />}
+        </div>
         <section className="rounded-xl border border-border bg-surface p-6 shadow-sm sm:p-8">
           <h2 className="font-serif text-3xl">{t("journey.route")}</h2>
           {error && <p role="alert">{t("journey.failed")}</p>}
@@ -189,10 +245,15 @@ export function Yatra() {
               <p className="my-3 text-sm text-text-muted">
                 {t("journey.copy", { time: formatDateTime(new Date(route.at).toISOString(), locale) })}
               </p>
+              {!focus && <p className="my-4 text-text-muted">{t("yatra.ended")}</p>}
               {route.days.map((day) => (
                 <div key={day.date} className="border-t border-border py-5">
                   <p className="eyebrow">{t(yatraDay(day.date, now))}</p>
                   <h3 className="my-2 font-serif text-2xl">{formatDate(day.date, locale)}</h3>
+                  {day.extra && <p className="font-semibold text-primary">{t("yatra.extra")}</p>}
+                  {focus?.day === day && !focus.place && (
+                    <p className="font-semibold text-primary">{t("yatra.focus")}</p>
+                  )}
                   {!day.places.length && <p>{t("journey.travel")}</p>}
                   <ol className="ml-1 border-l border-border pl-5">
                     {day.places.map((p, i) => (
@@ -200,8 +261,18 @@ export function Yatra() {
                         key={i}
                         className="relative flex flex-wrap items-baseline gap-x-4 py-2 before:absolute before:top-4 before:-left-[25px] before:size-2 before:rounded-full before:bg-primary"
                       >
+                        {p === focus?.place && (
+                          <p className="w-full text-sm font-semibold text-primary">{t("yatra.focus")}</p>
+                        )}
+                        {p.depart && (
+                          <p className="w-full text-sm">
+                            {t("trip.smart.depart", { time: formatTime(p.depart) + " IST" })}
+                          </p>
+                        )}
                         {p.arrival && (
-                          <span className="text-sm tabular-nums">{formatTime(p.arrival)} IST</span>
+                          <span className="text-sm tabular-nums">
+                            {t("trip.smart.arrival")} · {formatTime(p.arrival)} IST
+                          </span>
                         )}
                         <div>
                           {p.slug ? (
@@ -216,6 +287,16 @@ export function Yatra() {
                             {p.demo ? " · " + t("search.demoBadge") : ""}
                           </p>
                         </div>
+                        {p.until && (
+                          <p className="w-full text-sm text-text-muted">
+                            {t("trip.smart.until", { time: formatTime(p.until) + " IST" })}
+                          </p>
+                        )}
+                        {stopNotes(p).map((k) => (
+                          <p key={k} className="w-full text-sm font-medium text-primary">
+                            {t(k)}
+                          </p>
+                        ))}
                       </li>
                     ))}
                   </ol>
