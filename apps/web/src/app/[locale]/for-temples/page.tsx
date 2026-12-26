@@ -109,10 +109,13 @@ export default async function ForTemplesPage() {
       </section>
 
       <div
-        id="join"
+        id="partnership"
         className="grid scroll-mt-24 items-start gap-8 border-t border-border pt-12 lg:grid-cols-[2fr_3fr] lg:gap-16"
       >
-        <section aria-labelledby="promises" className="flex flex-col gap-5 lg:sticky lg:top-28">
+        <section
+          aria-labelledby="promises"
+          className="order-last lg:order-first flex flex-col gap-5 lg:sticky lg:top-28"
+        >
           <h2 id="promises" className="font-serif text-2xl sm:text-3xl">
             {t("forTemples.promisesTitle")}
           </h2>
@@ -131,8 +134,8 @@ export default async function ForTemplesPage() {
           </ul>
         </section>
 
-        <section aria-labelledby="join-title" className="min-w-0">
-          <div className="flex shadow-sm flex-col gap-4 rounded-lg border border-border bg-surface p-6 sm:p-8">
+        <section id="join" aria-labelledby="join-title" className="min-w-0 scroll-mt-28">
+          <div className="flex shadow-sm flex-col gap-4 rounded-xl border border-border bg-surface p-5 sm:p-8">
             <h2 id="join-title" className="font-serif text-2xl sm:text-3xl">
               {t("forTemples.formTitle")}
             </h2>

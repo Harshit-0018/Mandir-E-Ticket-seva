@@ -34,13 +34,33 @@ test("pilot readiness: a temple asks to join → staff track it → permission r
   await trustee.getByLabel("Temple name").fill(templeName);
   await trustee.getByLabel("Town or city").fill("Nashik");
   await trustee.getByLabel("State").fill("Maharashtra");
+  const onward = trustee.getByRole("button", { name: "Continue", exact: true });
+  await onward.click();
+  await expect(trustee.getByText("Choose at least one.")).toBeVisible();
+  await trustee.getByLabel("Online darshan booking").check();
+  await onward.click();
   await trustee.getByLabel("Your name").fill("Sunita Patil");
   await trustee.getByLabel("Your role at the temple").fill("Trustee");
   await trustee.getByLabel("Email address").fill(trusteeEmail);
+  const review = trustee.getByRole("button", { name: "Review request" });
+  await review.click();
+  await expect(trustee.locator("#join")).not.toContainText(trusteeEmail);
+  await trustee.getByRole("button", { name: "Edit temple needs" }).click();
+  await expect(trustee.getByLabel("Temple name")).toHaveValue(templeName);
+  await expect(trustee.getByLabel("Online darshan booking")).toBeChecked();
   await trustee.getByLabel("Crowd dashboard and alerts").check();
+  await onward.click();
+  await expect(trustee.getByLabel("Email address")).toHaveValue(trusteeEmail);
+  await review.click();
+  await trustee.getByRole("button", { name: "Send request" }).click();
+  await expect(trustee.getByLabel(/I agree to be contacted/)).not.toBeChecked();
   await trustee.getByLabel(/I agree to be contacted/).check();
   await trustee.getByRole("button", { name: "Send request" }).click();
   await expect(trustee.getByText("Thank you, we have received your request")).toBeVisible();
+  await expect(trustee.getByText("Where do queues build up, and who reports the wait?")).toBeVisible();
+  await expect(
+    trustee.getByText("Which time slots fill first, and how many visitors can each accommodate?"),
+  ).toBeVisible();
   // Platform staff are emailed about it.
   await latestEmail(trustee, adminEmail, new RegExp(`New temple request: ${templeName}`));
 
