@@ -57,7 +57,9 @@ test("pilot readiness: a temple asks to join → staff track it → permission r
   await trustee.getByLabel(/I agree to be contacted/).check();
   await trustee.getByRole("button", { name: "Send request" }).click();
   await expect(trustee.getByText("Thank you, we have received your request")).toBeVisible();
-  await expect(trustee.getByText("Where do queues build up, and who reports the wait?")).toBeVisible();
+  await expect(
+    trustee.getByText("When is your temple busiest, and how do you inform visitors?"),
+  ).toBeVisible();
   await expect(
     trustee.getByText("Which time slots fill first, and how many visitors can each accommodate?"),
   ).toBeVisible();

@@ -7,14 +7,14 @@ import { splitLocale } from "@/lib/locale";
 import { NaradIcon } from "./narad-icon";
 
 /**
- * The round "Ask Narad ji" button, bottom-right on every page except Narad ji's own. On a temple page it
+ * The round "Ask Narad ji" button, bottom-right on devotee pages outside the chat. On a temple page it
  * opens Narad ji with that temple chosen.
  */
 export function NaradFab() {
   const t = useT();
   const lp = useLocalePath();
   const { path } = splitLocale(usePathname());
-  if (path === "/narad" || path.startsWith("/narad/")) return null;
+  if (path === "/for-temples" || path === "/narad" || path.startsWith("/narad/")) return null;
   const temple = /^\/temples\/([^/]+)$/.exec(path)?.[1];
   return (
     <>
