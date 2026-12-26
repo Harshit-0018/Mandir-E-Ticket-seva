@@ -56,6 +56,8 @@ export const WEBSITE_PREFIXES = [
   "festivals.",
   "narad.",
   "trip.",
+  "journey.",
+  "yatra.",
   "bestTime.",
   "forTemples.",
 ] as const;

@@ -144,9 +144,13 @@ function MyBookings() {
 
 export default function MyBookingsPage() {
   const t = useT();
+  const lp = useLocalePath();
   return (
     <div className="container-page flex max-w-7xl flex-col gap-8 py-10 sm:py-14">
       <PageIntro eyebrow={t("bookings.eyebrow")} title={t("bookings.title")} intro={t("bookings.intro")} />
+      <Link className="inline-flex min-h-12 items-center font-semibold text-primary" href={lp("/my-yatra")}>
+        {t("yatra.title")} →
+      </Link>
       <Suspense>
         <MyBookings />
       </Suspense>

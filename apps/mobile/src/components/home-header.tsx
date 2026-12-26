@@ -16,7 +16,7 @@ import { api, useSession } from "@/lib/session";
 import { useColors, radius, space } from "@/lib/theme";
 import { Ghats } from "./ghats";
 import { TempleIcon, TicketIcon } from "./icons";
-import { Choices, Heading, Small, Text, untilText } from "./ui";
+import { Skeleton, Choices, Heading, Small, Text, untilText } from "./ui";
 
 export function HomeHeader() {
   const { locale, t, setLocale } = useI18n();
@@ -128,7 +128,9 @@ export function HomeHeader() {
   );
 }
 
-export function NextVisit({ revision }: { revision: number }) {
+export function NextVisit({ revision, dashboard = false }: { revision: number; dashboard?: boolean }) {
+  const [pending, setPending] = useState(true);
+  const [failed, setFailed] = useState(false);
   const { session } = useSession();
   const { locale, t } = useI18n();
   const c = useColors();
@@ -140,6 +142,8 @@ export function NextVisit({ revision }: { revision: number }) {
       let active = true;
       let expiry: ReturnType<typeof setTimeout> | undefined;
       setVisit(null);
+      setPending(true);
+      setFailed(false);
       setCached(false);
       if (session.status !== "signed-in") return;
       async function load() {
@@ -148,7 +152,10 @@ export function NextVisit({ revision }: { revision: number }) {
             params: { query: { when: "upcoming" } },
           });
           if (!active) return;
-          if (!data && response.status >= 400 && response.status < 500) return;
+          if (!data && response.status >= 400 && response.status < 500) {
+            setFailed(true);
+            return;
+          }
           if (!data) throw Error("Upcoming visits unavailable");
           setCached(false);
           const next = nextVisit(data?.items ?? [], Date.now());
@@ -167,6 +174,7 @@ export function NextVisit({ revision }: { revision: number }) {
           const saved = await savedPasses().catch(() => []);
           if (active) {
             setCached(true);
+            setFailed(true);
             setVisit(
               nextVisit(
                 saved
@@ -176,6 +184,8 @@ export function NextVisit({ revision }: { revision: number }) {
               ),
             );
           }
+        } finally {
+          if (active) setPending(false);
         }
       }
       void load();
@@ -185,7 +195,12 @@ export function NextVisit({ revision }: { revision: number }) {
       };
     }, [session, revision]),
   );
-  if (!visit || Date.parse(visit.slot.endsAt) <= now || session.status !== "signed-in") return null;
+  if (!visit || Date.parse(visit.slot.endsAt) <= now || session.status !== "signed-in")
+    return !dashboard ? null : pending ? (
+      <Skeleton label={t("bookings.loading")} />
+    ) : (
+      <Small>{t(failed ? "bookings.error" : "yatra.none")}</Small>
+    );
   const s = visit.slot;
   const countdown = untilText(t, s.startsAt, now);
   const date = t("book.when", {

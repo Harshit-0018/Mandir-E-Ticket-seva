@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { SaveYatra } from "@/components/yatra";
+import { routeCopy } from "@mds/contracts";
 import Link from "next/link";
 import type { TripPlan, TripStop, TripWarning } from "@mds/contracts";
 import { INTL_LOCALE, type Locale, type Translator } from "@mds/i18n";
@@ -98,6 +100,12 @@ export default async function TripPlannerPage({ searchParams }: { searchParams: 
             {t("trip.smart.name")}
           </h1>
           <p className="max-w-2xl text-text-muted sm:text-lg">{t("trip.smart.lead")}</p>
+          <Link
+            href={lp("/my-yatra")}
+            className="inline-flex min-h-12 items-center font-semibold text-primary print:hidden"
+          >
+            {t("yatra.title")} →
+          </Link>
         </div>
       </section>
 
@@ -222,6 +230,7 @@ export default async function TripPlannerPage({ searchParams }: { searchParams: 
                   </span>
                 ))}
               </div>
+              <SaveYatra days={routeCopy(result.plan, 0).days} />
               <TripActions path={path} key={path} />
               <PlanView preferences={query.toString()} plan={result.plan} t={t} lp={lp} locale={locale} />
             </>

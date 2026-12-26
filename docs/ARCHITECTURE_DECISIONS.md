@@ -777,3 +777,7 @@ Keep the existing platform.requests.manage permission. Each enquiry has at most 
 ## ADR-081 - Public temple enquiries (accepted)
 
 Supersedes ADR-079 for public presentation. Keep the simulation off the public page. Explain staff capabilities and invite questions or a meeting through the existing consent-based form. The permission-gated Partnerships dashboard remains internal. No automatic scheduling, trial, or authorisation.
+
+## ADR-082 - My Yatra (accepted)
+
+Keep one explicitly saved public route per browser or mobile installation, visible on shared devices. Reuse the mobile route format, with optional validated temple slugs for new saves. Never store contact details, booking references or QR data in the route. Reuse the authenticated booking list for the next active visit. Calendar days use IST and do not imply attendance. The existing mobile offline pass fallback remains separate. No new service, database or HTTP contract.

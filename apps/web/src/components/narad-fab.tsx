@@ -14,7 +14,8 @@ export function NaradFab() {
   const t = useT();
   const lp = useLocalePath();
   const { path } = splitLocale(usePathname());
-  if (path === "/for-temples" || path === "/narad" || path.startsWith("/narad/")) return null;
+  if (path === "/my-yatra" || path === "/for-temples" || path === "/narad" || path.startsWith("/narad/"))
+    return null;
   const temple = /^\/temples\/([^/]+)$/.exec(path)?.[1];
   return (
     <>
