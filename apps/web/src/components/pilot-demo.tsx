@@ -49,17 +49,22 @@ export function PilotDemo() {
   const group = (i: number) => "D-" + String(i + 1).padStart(2, "0");
   const status = (i: number) =>
     i < s.admitted
-      ? t("pilotDemo.entered")
+      ? t("forTemples.demo.entered")
       : s.called && i === s.admitted
-        ? t("pilotDemo.called")
-        : t("pilotDemo.waiting");
+        ? t("forTemples.demo.called")
+        : t("forTemples.demo.waiting");
   function download() {
     const lines = [
-      [t("crowd.class.SIMULATED"), t("pilotDemo.note"), "06:00 - 07:00 IST"],
-      [t("pilotDemo.booked"), t("pilotDemo.waiting"), t("pilotDemo.entered"), t("pilotDemo.duplicates")],
+      [t("crowd.class.SIMULATED"), t("forTemples.demo.note"), "06:00 - 07:00 IST"],
+      [
+        t("forTemples.demo.booked"),
+        t("forTemples.demo.waiting"),
+        t("forTemples.demo.entered"),
+        t("forTemples.demo.duplicates"),
+      ],
       [booked, waiting, entered, s.repeats],
       [],
-      [t("pilotDemo.booking"), t("tbook.col.people"), t("pilotDemo.gate")],
+      [t("forTemples.demo.booking"), t("forTemples.demo.people"), t("forTemples.demo.gate")],
       ...s.groups.map((n, i) => [group(i), n, status(i)]),
     ];
     const csv = lines
@@ -76,7 +81,7 @@ export function PilotDemo() {
       <span className="font-semibold tabular-nums">
         {group(i)}{" "}
         <span className="ml-2 font-normal text-text-muted">
-          {t("tbook.col.people")} · {n}
+          {t("forTemples.demo.people")} · {n}
         </span>
       </span>
       <span className="text-sm font-medium">{status(i)}</span>
@@ -99,9 +104,9 @@ export function PilotDemo() {
           <div>
             <p className="eyebrow">{t("crowd.class.SIMULATED")}</p>
             <h2 id="demo-title" className="mt-2 font-serif text-3xl sm:text-4xl">
-              {t("pilotDemo.title")}
+              {t("forTemples.demo.title")}
             </h2>
-            <p className="mt-2 text-sm text-text-muted">{t("pilotDemo.note")}</p>
+            <p className="mt-2 text-sm text-text-muted">{t("forTemples.demo.note")}</p>
           </div>
         </div>
         <button
@@ -116,7 +121,7 @@ export function PilotDemo() {
           <span aria-hidden="true" className="mr-2 text-xl">
             ↺
           </span>
-          {t("pilotDemo.reset")}
+          {t("forTemples.demo.reset")}
         </button>
       </div>
       <div className="grid lg:grid-cols-[17rem_1fr]">
@@ -130,14 +135,14 @@ export function PilotDemo() {
                 aria-pressed={stage === tab}
                 onClick={() => go(tab)}
                 className={
-                  "flex min-h-12 items-center gap-2 rounded-md p-3 text-left text-sm font-semibold " +
+                  "flex min-h-12 items-center gap-2 rounded-md p-2 [overflow-wrap:anywhere] text-left text-sm font-semibold " +
                   (stage === tab ? "bg-primary text-on-primary" : "hover:bg-surface")
                 }
               >
                 <span aria-hidden="true" className="font-serif text-lg">
                   0{i + 1}
                 </span>
-                {t(`pilotDemo.${tab}`)}
+                {t(`forTemples.demo.${tab}`)}
               </button>
             ))}
           </div>
@@ -147,7 +152,7 @@ export function PilotDemo() {
             {(["booked", "waiting", "entered"] as const).map((metric, i) => (
               <div key={metric} className="flex min-w-0 flex-col-reverse justify-end gap-1">
                 <dt className="text-sm text-text-muted [overflow-wrap:anywhere]">
-                  {t(`pilotDemo.${metric}`)}
+                  {t(`forTemples.demo.${metric}`)}
                 </dt>
                 <dd className="font-serif text-3xl tabular-nums sm:text-4xl">
                   {[booked, waiting, entered][i]}
@@ -168,16 +173,16 @@ export function PilotDemo() {
             ))}
           </div>
           <h3 tabIndex={-1} ref={panel} className="mb-3 scroll-mt-32 font-serif text-2xl">
-            {t(`pilotDemo.${stage}`)}
+            {t(`forTemples.demo.${stage}`)}
           </h3>
           <div className="flex flex-col items-start gap-4">
             {stage === "booking" && (
               <>
-                <p className="leading-relaxed text-text-muted">{t("pilotDemo.guide")}</p>
+                <p className="leading-relaxed text-text-muted">{t("forTemples.demo.guide")}</p>
                 {left > 0 ? (
                   <fieldset disabled={s.paused} className="min-w-0">
-                    <legend className="mb-3 font-medium">{t("pilotDemo.size")}</legend>
-                    <div className="flex flex-wrap gap-2">
+                    <legend className="mb-3 font-medium">{t("forTemples.demo.size")}</legend>
+                    <div className="grid grid-cols-3 gap-2 sm:flex sm:flex-wrap">
                       {Array.from({ length: Math.min(6, left) }, (_, i) => (
                         <button
                           key={i}
@@ -192,7 +197,7 @@ export function PilotDemo() {
                     </div>
                   </fieldset>
                 ) : (
-                  <p>{t("pilotDemo.full")}</p>
+                  <p>{t("forTemples.demo.full")}</p>
                 )}
                 <div className="flex flex-wrap gap-3">
                   {left > 0 && (
@@ -206,16 +211,16 @@ export function PilotDemo() {
                           go("queue");
                         }}
                       >
-                        {t("pilotDemo.book")}
+                        {t("forTemples.demo.book")}
                       </button>
                       <button type="button" className={secondary} onClick={() => dispatch({ type: "pause" })}>
-                        {t(s.paused ? "pilotDemo.resume" : "pilotDemo.pause")}
+                        {t(s.paused ? "forTemples.demo.resume" : "forTemples.demo.pause")}
                       </button>
                     </>
                   )}
                   {waiting > 0 && (
                     <button type="button" className={secondary} onClick={() => go("queue")}>
-                      {t("pilotDemo.next")}
+                      {t("forTemples.demo.next")}
                     </button>
                   )}
                 </div>
@@ -229,13 +234,13 @@ export function PilotDemo() {
                       <p aria-live="polite" className="text-xl font-semibold text-primary">
                         {t("crowd.fc.minutes", { minutes })}
                       </p>
-                      <p className="mt-1 text-sm text-text-muted">{t("pilotDemo.time")}</p>
+                      <p className="mt-1 text-sm text-text-muted">{t("forTemples.demo.time")}</p>
                       <button
                         type="button"
                         className="min-h-12 font-semibold text-primary underline underline-offset-4"
                         onClick={() => dispatch({ type: "lanes" })}
                       >
-                        {t(s.lanes === 1 ? "pilotDemo.more" : "pilotDemo.less")}
+                        {t(s.lanes === 1 ? "forTemples.demo.more" : "forTemples.demo.less")}
                       </button>
                     </div>
                     <ol className="w-full">{rows.slice(s.admitted)}</ol>
@@ -251,12 +256,12 @@ export function PilotDemo() {
                         go("gate");
                       }}
                     >
-                      {t(s.called ? "pilotDemo.gate" : "pilotDemo.call")} · {group(s.admitted)}
+                      {t(s.called ? "forTemples.demo.gate" : "forTemples.demo.call")} · {group(s.admitted)}
                     </button>
                   )}
                   {left > 0 && waiting > 0 && (
                     <button type="button" className={secondary} onClick={() => go("booking")}>
-                      {t("pilotDemo.add")}
+                      {t("forTemples.demo.add")}
                     </button>
                   )}
                 </div>
@@ -268,12 +273,12 @@ export function PilotDemo() {
                   <div className="flex flex-wrap items-center gap-5 rounded-lg border border-border p-4">
                     <SampleCode number={s.admitted + 1} />
                     <div>
-                      <p className="text-sm text-text-muted">{t("pilotDemo.called")}</p>
+                      <p className="text-sm text-text-muted">{t("forTemples.demo.called")}</p>
                       <p className="my-2 font-semibold">
-                        {group(s.admitted)} · {t("tbook.col.people")} · {s.groups[s.admitted]}
+                        {group(s.admitted)} · {t("forTemples.demo.people")} · {s.groups[s.admitted]}
                       </p>
                       <button type="button" className={primary} onClick={() => scan(s.admitted)}>
-                        {t("pilotDemo.scan")}
+                        {t("forTemples.demo.scan")}
                       </button>
                     </div>
                   </div>
@@ -282,27 +287,27 @@ export function PilotDemo() {
                     <p role="status" className="font-semibold text-primary">
                       {s.admitted > 0 &&
                         (blocked
-                          ? t("pilotDemo.blocked")
+                          ? t("forTemples.demo.blocked")
                           : "✓ " +
                             group(s.admitted - 1) +
                             " · " +
-                            t("scan.admitted", { count: s.groups[s.admitted - 1]! }))}
+                            t("forTemples.demo.admit", { count: s.groups[s.admitted - 1]! }))}
                     </p>
                     {s.admitted > 0 && (
                       <button type="button" className={secondary} onClick={() => scan(s.admitted - 1)}>
-                        {t("pilotDemo.again")}
+                        {t("forTemples.demo.again")}
                       </button>
                     )}
                     {waiting > 0 && (
                       <button type="button" className={primary} onClick={() => go("queue")}>
-                        {t("pilotDemo.next")}
+                        {t("forTemples.demo.next")}
                       </button>
                     )}
                   </>
                 )}
                 {booked > 0 && (
                   <button type="button" className={secondary} onClick={() => go("report")}>
-                    {t("pilotDemo.report")}
+                    {t("forTemples.demo.report")}
                   </button>
                 )}
               </>
@@ -310,18 +315,18 @@ export function PilotDemo() {
             {stage === "report" && (
               <>
                 <p className="font-semibold">
-                  {t("pilotDemo.duplicates")} · {s.repeats}
+                  {t("forTemples.demo.duplicates")} · {s.repeats}
                 </p>
                 {booked > 0 && <ol className="w-full">{rows}</ol>}
                 <div className="flex flex-wrap gap-3">
                   {waiting > 0 && (
                     <button type="button" className={primary} onClick={() => go("queue")}>
-                      {t("pilotDemo.next")}
+                      {t("forTemples.demo.next")}
                     </button>
                   )}
                   {booked > 0 && (
                     <button type="button" className={secondary} onClick={download}>
-                      {t("reports.download")}
+                      {t("forTemples.demo.download")}
                     </button>
                   )}
                   {pilot}
@@ -330,10 +335,10 @@ export function PilotDemo() {
             )}
             {stage !== "booking" && waiting === 0 && (
               <>
-                <p>{t(booked ? "pilotDemo.clear" : "pilotDemo.empty")}</p>
+                <p>{t(booked ? "forTemples.demo.clear" : "forTemples.demo.empty")}</p>
                 {left > 0 && (
                   <button type="button" className={primary} onClick={() => go("booking")}>
-                    {t(booked ? "pilotDemo.add" : "pilotDemo.booking")}
+                    {t(booked ? "forTemples.demo.add" : "forTemples.demo.booking")}
                   </button>
                 )}
               </>

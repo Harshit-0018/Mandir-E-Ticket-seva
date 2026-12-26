@@ -42,7 +42,7 @@ export default async function ForTemplesPage() {
               href="#demo"
               className="inline-flex min-h-12 items-center rounded-md bg-primary px-6 font-semibold text-on-primary hover:bg-primary-hover"
             >
-              {t("pilotDemo.open")}
+              {t("forTemples.demo.open")}
               <span aria-hidden="true" className="ml-4 text-xl">
                 ↓
               </span>
