@@ -2332,6 +2332,16 @@
         "operationId": "PilotController_requests",
         "parameters": [
           {
+            "name": "offset",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 2147483647
+            }
+          },
+          {
             "name": "status",
             "required": false,
             "in": "query",
@@ -2359,6 +2369,95 @@
                       "items": {
                         "type": "object",
                         "properties": {
+                          "followUp": {
+                            "nullable": true,
+                            "type": "object",
+                            "properties": {
+                              "action": {
+                                "type": "string",
+                                "enum": [
+                                  "CALL",
+                                  "MEETING",
+                                  "DEMO",
+                                  "FOLLOW_UP"
+                                ]
+                              },
+                              "date": {
+                                "type": "string",
+                                "format": "date",
+                                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                              }
+                            },
+                            "required": [
+                              "action",
+                              "date"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "activity": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "at": {
+                                  "type": "string",
+                                  "format": "date-time",
+                                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                                },
+                                "status": {
+                                  "type": "string",
+                                  "enum": [
+                                    "NEW",
+                                    "CONTACTED",
+                                    "ONBOARDED",
+                                    "CLOSED"
+                                  ]
+                                },
+                                "completed": {
+                                  "nullable": true,
+                                  "type": "string",
+                                  "enum": [
+                                    "CALL",
+                                    "MEETING",
+                                    "DEMO",
+                                    "FOLLOW_UP"
+                                  ]
+                                },
+                                "scheduled": {
+                                  "nullable": true,
+                                  "type": "object",
+                                  "properties": {
+                                    "action": {
+                                      "type": "string",
+                                      "enum": [
+                                        "CALL",
+                                        "MEETING",
+                                        "DEMO",
+                                        "FOLLOW_UP"
+                                      ]
+                                    },
+                                    "date": {
+                                      "type": "string",
+                                      "format": "date",
+                                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                                    }
+                                  },
+                                  "required": [
+                                    "action",
+                                    "date"
+                                  ],
+                                  "additionalProperties": false
+                                }
+                              },
+                              "required": [
+                                "at",
+                                "status",
+                                "completed",
+                                "scheduled"
+                              ],
+                              "additionalProperties": false
+                            }
+                          },
                           "id": {
                             "type": "string",
                             "format": "uuid",
@@ -2430,6 +2529,8 @@
                           }
                         },
                         "required": [
+                          "followUp",
+                          "activity",
                           "id",
                           "templeName",
                           "city",
@@ -2490,6 +2591,39 @@
               "schema": {
                 "type": "object",
                 "properties": {
+                  "followUp": {
+                    "nullable": true,
+                    "type": "object",
+                    "properties": {
+                      "action": {
+                        "type": "string",
+                        "enum": [
+                          "CALL",
+                          "MEETING",
+                          "DEMO",
+                          "FOLLOW_UP"
+                        ]
+                      },
+                      "date": {
+                        "type": "string",
+                        "format": "date",
+                        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                      }
+                    },
+                    "required": [
+                      "action",
+                      "date"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "completed": {
+                    "type": "boolean"
+                  },
+                  "expectedUpdatedAt": {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                  },
                   "status": {
                     "type": "string",
                     "enum": [
@@ -2522,6 +2656,95 @@
                 "schema": {
                   "type": "object",
                   "properties": {
+                    "followUp": {
+                      "nullable": true,
+                      "type": "object",
+                      "properties": {
+                        "action": {
+                          "type": "string",
+                          "enum": [
+                            "CALL",
+                            "MEETING",
+                            "DEMO",
+                            "FOLLOW_UP"
+                          ]
+                        },
+                        "date": {
+                          "type": "string",
+                          "format": "date",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                        }
+                      },
+                      "required": [
+                        "action",
+                        "date"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "activity": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "at": {
+                            "type": "string",
+                            "format": "date-time",
+                            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                          },
+                          "status": {
+                            "type": "string",
+                            "enum": [
+                              "NEW",
+                              "CONTACTED",
+                              "ONBOARDED",
+                              "CLOSED"
+                            ]
+                          },
+                          "completed": {
+                            "nullable": true,
+                            "type": "string",
+                            "enum": [
+                              "CALL",
+                              "MEETING",
+                              "DEMO",
+                              "FOLLOW_UP"
+                            ]
+                          },
+                          "scheduled": {
+                            "nullable": true,
+                            "type": "object",
+                            "properties": {
+                              "action": {
+                                "type": "string",
+                                "enum": [
+                                  "CALL",
+                                  "MEETING",
+                                  "DEMO",
+                                  "FOLLOW_UP"
+                                ]
+                              },
+                              "date": {
+                                "type": "string",
+                                "format": "date",
+                                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                              }
+                            },
+                            "required": [
+                              "action",
+                              "date"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "required": [
+                          "at",
+                          "status",
+                          "completed",
+                          "scheduled"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
                     "id": {
                       "type": "string",
                       "format": "uuid",
@@ -2593,6 +2816,8 @@
                     }
                   },
                   "required": [
+                    "followUp",
+                    "activity",
                     "id",
                     "templeName",
                     "city",
@@ -2618,7 +2843,7 @@
             "description": "Requires platform permission platform.requests.manage"
           }
         },
-        "summary": "Update a join request's status and note",
+        "summary": "Update a partnership stage, staff note and follow-up",
         "tags": [
           "pilot"
         ]

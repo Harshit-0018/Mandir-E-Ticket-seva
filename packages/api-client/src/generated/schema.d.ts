@@ -381,7 +381,7 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
-        /** Update a join request's status and note */
+        /** Update a partnership stage, staff note and follow-up */
         patch: operations["PilotController_update"];
         trace?: never;
     };
@@ -3052,6 +3052,7 @@ export interface operations {
     PilotController_requests: {
         parameters: {
             query?: {
+                offset?: number;
                 status?: "NEW" | "CONTACTED" | "ONBOARDED" | "CLOSED";
             };
             header?: never;
@@ -3067,6 +3068,26 @@ export interface operations {
                 content: {
                     "application/json": {
                         items: {
+                            followUp: {
+                                /** @enum {string} */
+                                action: "CALL" | "MEETING" | "DEMO" | "FOLLOW_UP";
+                                /** Format: date */
+                                date: string;
+                            } | null;
+                            activity: {
+                                /** Format: date-time */
+                                at: string;
+                                /** @enum {string} */
+                                status: "NEW" | "CONTACTED" | "ONBOARDED" | "CLOSED";
+                                /** @enum {string|null} */
+                                completed: "CALL" | "MEETING" | "DEMO" | "FOLLOW_UP" | null;
+                                scheduled: {
+                                    /** @enum {string} */
+                                    action: "CALL" | "MEETING" | "DEMO" | "FOLLOW_UP";
+                                    /** Format: date */
+                                    date: string;
+                                } | null;
+                            }[];
                             /** Format: uuid */
                             id: string;
                             templeName: string;
@@ -3111,6 +3132,15 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": {
+                    followUp?: {
+                        /** @enum {string} */
+                        action: "CALL" | "MEETING" | "DEMO" | "FOLLOW_UP";
+                        /** Format: date */
+                        date: string;
+                    } | null;
+                    completed?: boolean;
+                    /** Format: date-time */
+                    expectedUpdatedAt?: string;
                     /** @enum {string} */
                     status: "NEW" | "CONTACTED" | "ONBOARDED" | "CLOSED";
                     /** @default null */
@@ -3125,6 +3155,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
+                        followUp: {
+                            /** @enum {string} */
+                            action: "CALL" | "MEETING" | "DEMO" | "FOLLOW_UP";
+                            /** Format: date */
+                            date: string;
+                        } | null;
+                        activity: {
+                            /** Format: date-time */
+                            at: string;
+                            /** @enum {string} */
+                            status: "NEW" | "CONTACTED" | "ONBOARDED" | "CLOSED";
+                            /** @enum {string|null} */
+                            completed: "CALL" | "MEETING" | "DEMO" | "FOLLOW_UP" | null;
+                            scheduled: {
+                                /** @enum {string} */
+                                action: "CALL" | "MEETING" | "DEMO" | "FOLLOW_UP";
+                                /** Format: date */
+                                date: string;
+                            } | null;
+                        }[];
                         /** Format: uuid */
                         id: string;
                         templeName: string;

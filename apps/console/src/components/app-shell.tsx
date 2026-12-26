@@ -236,7 +236,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       )}
       {platformRolesAllow(me.platformRoles, "platform.requests.manage") && (
         <NavLink href="/admin/temple-requests" icon="requests">
-          {t("pilot.nav.requests")}
+          {t("partners.nav")}
         </NavLink>
       )}
       <NavLink href="/admin/audit" icon="shield">

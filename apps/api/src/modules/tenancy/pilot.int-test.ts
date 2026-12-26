@@ -301,8 +301,30 @@ describe("pilot readiness (ADR-046)", () => {
       .expect(200);
     expect(upd.body).toMatchObject({ status: "CONTACTED", staffNote: "Called on Monday" });
 
+    const path = "/v1/admin/temple-requests/" + mine.id;
+    const update = (body: Record<string, unknown>) =>
+      platform.agent
+        .patch(path)
+        .set("origin", ORIGIN)
+        .send({ status: "CONTACTED", staffNote: "Called on Monday", ...body });
+    const followUp = { action: "DEMO", date: daysFromToday(1) };
+    await update({ followUp: { ...followUp, date: "2026-02-31" } }).expect(400);
+    const scheduled = await update({ followUp, expectedUpdatedAt: upd.body.updatedAt }).expect(200);
+    expect(scheduled.body.followUp).toEqual(followUp);
+    await update({ expectedUpdatedAt: upd.body.updatedAt }).expect(409);
+    await update({ followUp, status: "CLOSED" }).expect(409);
+    const result = await update({
+      completed: true,
+      followUp: { action: "MEETING", date: daysFromToday(2) },
+    }).expect(200);
+    expect(result.body.activity[0]).toMatchObject({ completed: "DEMO", scheduled: { action: "MEETING" } });
+    expect(JSON.stringify(result.body.activity)).not.toContain("Called on Monday");
+    const done = await update({ status: "ONBOARDED" }).expect(200);
+    expect(done.body.followUp).toBeNull();
+    await update({ completed: true }).expect(409);
     // Devotees cannot read requests.
     const devotee = await signIn(h, uniqueEmail("devotee"));
     await devotee.get("/v1/admin/temple-requests").expect(403);
+    await devotee.patch(path).set("origin", ORIGIN).send({ status: "NEW", followUp }).expect(403);
   });
 });

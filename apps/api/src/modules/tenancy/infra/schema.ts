@@ -4,6 +4,7 @@
  */
 import { sql } from "drizzle-orm";
 import {
+  jsonb,
   boolean,
   check,
   date,
@@ -171,11 +172,22 @@ export const templeJoinRequests = pgTable(
     locale: text("locale").notNull().default("en"),
     status: text("status").notNull().default("NEW"),
     staffNote: text("staff_note"),
+    nextAction: text("next_action"),
+    followUpOn: date("follow_up_on"),
+    activity: jsonb("activity").notNull().default([]),
     createdAt: ts("created_at").notNull().defaultNow(),
     updatedAt: ts("updated_at").notNull().defaultNow(),
     updatedBy: uuid("updated_by").references(() => users.id, { onDelete: "set null" }),
   },
   (t) => [
+    check(
+      "join_requests_follow_up_ck",
+      sql`(${t.nextAction} is null and ${t.followUpOn} is null) or (${t.status} in ('NEW','CONTACTED') and ${t.nextAction} is not null and ${t.nextAction} in ('CALL','MEETING','DEMO','FOLLOW_UP') and ${t.followUpOn} is not null)`,
+    ),
+    check(
+      "join_requests_activity_ck",
+      sql`jsonb_typeof(${t.activity}) = 'array' and jsonb_array_length(${t.activity}) <= 25`,
+    ),
     index("temple_join_requests_status_idx").on(t.status, t.createdAt),
     check("temple_join_requests_status_valid", sql`${t.status} in ('NEW','CONTACTED','ONBOARDED','CLOSED')`),
   ],

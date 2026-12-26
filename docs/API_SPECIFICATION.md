@@ -209,3 +209,7 @@ Temple content optionally includes visitorGuide with rail, airport and transport
 Directory visibility (ADR-078) keeps all 100 real profiles. The original 33 are public and the 67 Phase 9 additions start hidden. Three demos remain separate. In Console > Platform administration > Temples, a platform manager can show or hide one active real temple. Confirm the action and allow for cache refresh. Visibility changes do not grant booking authority.
 
 PATCH /v1/admin/temples/{id}/visibility takes a boolean directoryVisible. The platform.temples.manage permission is required. The updated tenant is returned. Demo and inactive tenants return 409. Public detail returns 404 while hidden.
+
+## Partnership management (ADR-080)
+
+GET /v1/admin/temple-requests supports optional status and offset, returning up to 500 items in descending creation and ID order. Each item includes followUp and recent activity. PATCH /v1/admin/temple-requests/{id} accepts an optional expectedUpdatedAt, completed flag and followUp (action and calendar date, null to remove). A stale version returns 409. Closing or onboarding clears the reminder. Both endpoints require platform.requests.manage.
