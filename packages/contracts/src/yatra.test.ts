@@ -1,5 +1,14 @@
 import { describe, it, expect } from "vitest";
-import { validRoute, yatraDay, nextVisit } from "./yatra.js";
+import {
+  preparation,
+  toggleTask,
+  itineraryFocus,
+  stopNotes,
+  type YatraRoute,
+  validRoute,
+  yatraDay,
+  nextVisit,
+} from "./yatra.js";
 describe("My Yatra", () => {
   it("uses Indian midnight even on a device abroad", () => {
     const now = Date.parse("2026-12-31T18:30:00Z");
@@ -26,5 +35,54 @@ describe("My Yatra", () => {
     } as const;
     expect(nextVisit([b], Date.parse(b.slot.endsAt) - 1)).toBe(b);
     expect(nextVisit([b], Date.parse(b.slot.endsAt))).toBeNull();
+  });
+});
+
+describe("itinerary and preparation", () => {
+  const first = { name: "A", city: "Kochi", demo: true, arrival: "06:00", until: "08:00" };
+  const next = { ...first, name: "B", arrival: "10:00", until: "12:00", depart: "09:00" };
+  const day = { date: "2027-01-02", places: [first, next] };
+  const route: YatraRoute = { at: 1, days: [day] };
+  it("focuses the current window then the next stop using IST", () => {
+    expect(itineraryFocus(route, Date.parse("2027-01-02T02:29:59Z"))?.place).toBe(first);
+    expect(itineraryFocus(route, Date.parse("2027-01-02T02:30:00Z"))?.place).toBe(next);
+    expect(itineraryFocus(route, Date.parse("2027-01-02T06:30:00Z"))).toBeNull();
+  });
+  it("keeps travel days distinct and does not infer missing times", () => {
+    const travel = { date: "2027-01-01", places: [] };
+    expect(itineraryFocus({ ...route, days: [travel, day] }, Date.parse("2026-12-31T19:00Z"))).toEqual({
+      day: travel,
+      place: null,
+    });
+    expect(stopNotes({ ...first, arrival: null })).toEqual(["yatra.confirm"]);
+    expect(stopNotes({ ...first, noFit: true, unverified: true })).toEqual(["trip.smart.noFit"]);
+  });
+  it("tailors preparation to the saved stops", () => {
+    expect(preparation(route).list).toEqual(["hours", "rules", "pass", "travel", "phone"]);
+    const complex: YatraRoute = {
+      at: 2,
+      days: [{ ...day, extra: true, places: [{ ...first, rest: true, festival: true, groupLimit: true }] }],
+    };
+    expect(preparation(complex).list).toEqual([
+      "revise",
+      "group",
+      "festival",
+      "hours",
+      "rules",
+      "pass",
+      "rest",
+      "phone",
+    ]);
+    expect(toggleTask(complex, "travel")).toBe(complex);
+  });
+  it("round trips task IDs without changing visit facts or save time", () => {
+    const saved = toggleTask(route, "phone");
+    expect(validRoute(JSON.parse(JSON.stringify(saved)))).toEqual(saved);
+    expect(preparation(saved).selected).toEqual(["phone"]);
+    expect(toggleTask(saved, "phone")).toEqual({ ...route, checked: [] });
+    expect(validRoute({ ...route, days: [{ ...day, places: [{ ...first, depart: "29:45" }] }] })).toBeNull();
+    expect(
+      validRoute(JSON.parse('{"checked":["unknown"],"at":0,"days":[{"date":"2027-01-01","places":[]}]}')),
+    ).toBeNull();
   });
 });

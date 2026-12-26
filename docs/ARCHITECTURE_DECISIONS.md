@@ -781,3 +781,7 @@ Supersedes ADR-079 for public presentation. Keep the simulation off the public p
 ## ADR-082 - My Yatra (accepted)
 
 Keep one explicitly saved public route per browser or mobile installation, visible on shared devices. Reuse the mobile route format, with optional validated temple slugs for new saves. Never store contact details, booking references or QR data in the route. Reuse the authenticated booking list for the next active visit. Calendar days use IST and do not imply attendance. The existing mobile offline pass fallback remains separate. No new service, database or HTTP contract.
+
+## ADR-083 - My Yatra preparation (accepted)
+
+Extend the local route snapshot from ADR-082 with optional planner times, flags and checked task IDs. Derive preparation from the saved route, never from personal data or guessed temple rules. Use IST to highlight the planned stop without inferring admission or live availability. Existing snapshots stay readable. Save a fresh plan to include the new timing details. Removing the route clears its checklist. No API or database changes.
