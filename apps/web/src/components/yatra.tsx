@@ -267,6 +267,9 @@ export function Yatra() {
               </Link>
             )}
             <nav className="mt-5 flex flex-wrap justify-between gap-x-4 border-t border-border pt-2">
+              <Link className={link} href={lp("/passport")}>
+                {t("passport.title")} →
+              </Link>
               <Link className={link} href={lp("/bookings")}>
                 {t("account.myBookings")}
               </Link>

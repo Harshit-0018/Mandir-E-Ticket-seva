@@ -793,3 +793,7 @@ Extend ADR-083 with optional local family and comfort preferences, planner group
 ## ADR-085 - Journey-aware Narad Ji (accepted)
 
 Use a shared read-only interpreter for the four saved-route prompts and selected equivalent phrases. Render replies in the existing chat with a device snapshot label and timestamp. Never append the saved route, access notes or checklist to the assistant request or activate a booking. Other questions retain the existing assistant flow. Use IST, identify demo stops and report missing accessibility data. Chat replies describe the snapshot at question time.
+
+## ADR-086 - Personal pilgrimage passport (accepted)
+
+A group admission cannot establish which individual visited. My Yatra therefore uses self-recorded stamps, one per public non-demo temple per IST date. They convey no verification, admission or priority. Only the slug and date persist in local browser or app storage, shared by users of that installation and lost on clearing data. Resolve names from the public directory at display time. No account sync, location, new API, migration or paid service.

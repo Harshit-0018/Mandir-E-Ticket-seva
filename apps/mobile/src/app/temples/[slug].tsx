@@ -190,6 +190,13 @@ export default function TempleScreen() {
         )}
       </Hero>
       <SaveTemple slug={temple.slug} name={texts.name} />
+      {mode !== "DEMO" && (
+        <Button
+          kind="secondary"
+          label={t("passport.add")}
+          onPress={() => router.push({ pathname: "/passport", params: { temple: temple.slug } })}
+        />
+      )}
 
       <Card testID="temple-today" style={{ gap: space.md }}>
         <Heading level={3}>{t("temple.today")}</Heading>

@@ -319,6 +319,14 @@ export default async function TemplePage({ params, searchParams }: Props) {
               >
                 {t("trip.addToTrip")} <span aria-hidden="true">&nbsp;→</span>
               </Link>
+              {!isDemo && (
+                <Link
+                  href={lp("/passport?temple=" + temple.slug)}
+                  className={ui.link + " inline-flex min-h-12 items-center"}
+                >
+                  {t("passport.add")} →
+                </Link>
+              )}
             </p>
           </div>
 
