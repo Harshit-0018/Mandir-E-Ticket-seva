@@ -1,17 +1,25 @@
 import { NaradStart, TemplePicker } from "@/components/narad-start";
 import { sourceLink } from "@/lib/narad-mobile";
 import { SaveTemple, useDiscovery } from "@/components/discovery";
-import type { NaradAction, NaradReply } from "@mds/contracts";
+import {
+  journeyQuestions,
+  journeyAnswer,
+  journeyIntent,
+  validRoute,
+  type YatraRoute,
+  type NaradAction,
+  type NaradReply,
+} from "@mds/contracts";
 import { type MessageKey, SPEECH_LANG } from "@mds/i18n";
 import * as Speech from "expo-speech";
-import { router, useLocalSearchParams } from "expo-router";
+import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
 import { type ComponentRef, useCallback, useEffect, useRef, useState } from "react";
 import { Linking, Modal, Pressable, ScrollView, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { VeenaIcon } from "@/components/icons";
 import { Button, Screen, Card, Heading, Notice, Small, Text } from "@/components/ui";
 import { VoiceButton } from "@/components/voice-button";
-import { formatDate } from "@/lib/format";
+import { formatDate, formatTime, formatDateTime } from "@/lib/format";
 import { useI18n } from "@/lib/i18n";
 import { useKeyboardOverlap } from "@/lib/keyboard";
 import { store } from "@/lib/storage";
@@ -29,7 +37,19 @@ interface Turn {
 export default function NaradScreen() {
   const { t, locale } = useI18n();
   const c = useColors();
-  const params = useLocalSearchParams<{ temple?: string; templeName?: string }>();
+  const params = useLocalSearchParams<{ temple?: string; templeName?: string; yatra?: string }>();
+  const [saved, setSaved] = useState<YatraRoute | null>(null);
+  useFocusEffect(
+    useCallback(() => {
+      let live = true;
+      void store.getJson<YatraRoute>("mds.route.v1").then((value) => {
+        if (live) setSaved(validRoute(value));
+      });
+      return () => {
+        live = false;
+      };
+    }, []),
+  );
   const [temple, setTemple] = useState<{ slug: string; name: string } | null>(null);
   const [question, setQuestion] = useState("");
   const [trip, setTrip] = useState<NaradReply["trip"]>();
@@ -67,6 +87,12 @@ export default function NaradScreen() {
 
   const [done, setDone] = useState<MessageKey[]>([]);
   const active = useRef(0);
+  useFocusEffect(
+    useCallback(() => {
+      if (params.yatra) scroller.current?.scrollTo({ y: 0, animated: false });
+    }, [params.yatra]),
+  );
+
   const reset = useCallback(() => {
     active.current++;
     void Speech.stop();
@@ -138,6 +164,23 @@ export default function NaradScreen() {
       if (!keepDraft) setQuestion("");
       setBusy(true);
       try {
+        const kind =
+          saved || journeyQuestions.some((k) => q === t(`yatra.ask.${k}`)) ? journeyIntent(q, t) : undefined;
+        if (kind) {
+          const route = validRoute(await store.getJson<YatraRoute>("mds.route.v1"));
+          if (active.current !== id) return;
+          setSaved(route);
+          const reply = journeyAnswer(kind, route, Date.now(), {
+            t,
+            locale,
+            date: (d) => formatDate(d, locale),
+            time: formatTime,
+            stamp: (d) => formatDateTime(d, locale),
+          });
+          setTurns((prev) => prev.map((x) => (x.id === id ? { ...x, reply } : x)));
+          if (autoSpeak) read({ id, question: q, reply });
+          return;
+        }
         const { data } = await api.POST("/v1/assistant/ask", {
           body: {
             question: q,
@@ -165,7 +208,7 @@ export default function NaradScreen() {
         if (active.current === id) setBusy(false);
       }
     },
-    [busy, locale, temple, trip, allowAi, autoSpeak, read],
+    [busy, locale, temple, trip, allowAi, autoSpeak, read, saved, t],
   );
 
   async function browse(url: string) {
@@ -203,6 +246,7 @@ export default function NaradScreen() {
       if (slot) return router.push({ pathname: "/book", params: { slot } });
     }
     if (path === "/festivals") return router.push("/festivals");
+    if (path === "/my-yatra") return router.push("/my-yatra");
     if (path === "/bookings") return router.push("/bookings");
   };
 
@@ -239,6 +283,31 @@ export default function NaradScreen() {
             scroller.current?.scrollTo({ y: Math.max(0, lastY.current - space.lg), animated: false });
         }}
       >
+        {saved && (!turns.length || params.yatra) && ((!temple && !trip) || params.yatra) && (
+          <Card>
+            <Heading level={2}>{t("yatra.title")}</Heading>
+            <Small>{t("yatra.local")}</Small>
+            {journeyQuestions.map((k) => (
+              <Pressable
+                accessibilityRole="button"
+                key={k}
+                disabled={busy}
+                style={{
+                  minHeight: 48,
+                  justifyContent: "center",
+                  paddingVertical: space.sm,
+                  borderTopWidth: 1,
+                  borderColor: c.border,
+                }}
+                onPress={() => void ask(t(`yatra.ask.${k}`), true)}
+              >
+                <Text style={{ fontWeight: "600", color: c.primary, fontSize: 16 }}>
+                  {t(`yatra.ask.${k}`)} ↗
+                </Text>
+              </Pressable>
+            ))}
+          </Card>
+        )}
         {!turns.length ? (
           <NaradStart
             temple={temple}
@@ -326,35 +395,37 @@ export default function NaradScreen() {
                           {turn.reply.trip.end} IST
                         </Text>
                         <Small>{t("narad.memory")}</Small>
-                        {turn === turns.at(-1) && turn.reply.actions.some((a) => a.kind === "trip") && (
-                          <View>
-                            <Text style={text(15, { fontWeight: "600" })}>{t("narad.pack")}</Text>
-                            {(
-                              [
-                                "narad.calendar",
-                                "narad.clothing",
-                                "narad.save",
-                                ...(turn.reply.trip.family || turn.reply.trip.pace === "relaxed"
-                                  ? ["narad.rest"]
-                                  : []),
-                              ] as MessageKey[]
-                            ).map((k) => (
-                              <Pressable
-                                key={k}
-                                accessibilityRole="checkbox"
-                                aria-checked={done.includes(k)}
-                                accessibilityState={{ checked: done.includes(k) }}
-                                onPress={() => toggleItem(k)}
-                                style={{ minHeight: 48, justifyContent: "center" }}
-                              >
-                                <Text style={text(14)}>
-                                  {done.includes(k) ? "☑ " : "☐ "}
-                                  {t(k)}
-                                </Text>
-                              </Pressable>
-                            ))}
-                          </View>
-                        )}
+                        {turn === turns.at(-1) &&
+                          !turn.reply.actions.some((a) => a.href === "/my-yatra") &&
+                          turn.reply.actions.some((a) => a.kind === "trip") && (
+                            <View>
+                              <Text style={text(15, { fontWeight: "600" })}>{t("narad.pack")}</Text>
+                              {(
+                                [
+                                  "narad.calendar",
+                                  "narad.clothing",
+                                  "narad.save",
+                                  ...(turn.reply.trip.family || turn.reply.trip.pace === "relaxed"
+                                    ? ["narad.rest"]
+                                    : []),
+                                ] as MessageKey[]
+                              ).map((k) => (
+                                <Pressable
+                                  key={k}
+                                  accessibilityRole="checkbox"
+                                  aria-checked={done.includes(k)}
+                                  accessibilityState={{ checked: done.includes(k) }}
+                                  onPress={() => toggleItem(k)}
+                                  style={{ minHeight: 48, justifyContent: "center" }}
+                                >
+                                  <Text style={text(14)}>
+                                    {done.includes(k) ? "☑ " : "☐ "}
+                                    {t(k)}
+                                  </Text>
+                                </Pressable>
+                              ))}
+                            </View>
+                          )}
                       </View>
                     )}
                     {turn.reply.sections
@@ -392,6 +463,7 @@ export default function NaradScreen() {
                       {turn.reply.actions
                         .filter(
                           (a) =>
+                            a.href === "/my-yatra" ||
                             !!sourceLink(a.href) ||
                             /^\/(temples\/|festivals|bookings|trip-planner|book\?)/.test(a.href),
                         )

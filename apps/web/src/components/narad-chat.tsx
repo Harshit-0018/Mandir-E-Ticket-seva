@@ -2,11 +2,12 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { NaradReply } from "@mds/contracts";
+import { useRoute } from "./yatra";
+import { journeyIntent, journeyQuestions, journeyAnswer, type NaradReply } from "@mds/contracts";
 import { type MessageKey, SPEECH_LANG } from "@mds/i18n";
 import { Alert, Button, Spinner, cx } from "@mds/ui-web";
 import { api } from "@/lib/client";
-import { formatDate } from "@/lib/format";
+import { formatDate, formatDateTime, formatTime } from "@/lib/format";
 import { useLocale, useLocalePath, useT } from "@/lib/i18n-client";
 import { NaradIcon } from "./narad-icon";
 
@@ -50,6 +51,7 @@ export function NaradChat({
 }) {
   const t = useT();
   const locale = useLocale();
+  const { route } = useRoute();
   const lp = useLocalePath();
   const [temple, setTemple] = useState(initialTemple);
   const [question, setQuestion] = useState("");
@@ -134,6 +136,22 @@ export function NaradChat({
       setQuestion("");
       setBusy(true);
       try {
+        const kind =
+          !automatic && (route || journeyQuestions.some((k) => q === t(`yatra.ask.${k}`)))
+            ? journeyIntent(q, t)
+            : undefined;
+        if (kind) {
+          const reply = journeyAnswer(kind, route, Date.now(), {
+            t,
+            locale,
+            date: (d) => formatDate(d, locale),
+            time: formatTime,
+            stamp: (d) => formatDateTime(d, locale),
+          });
+          setTurns((prev) => prev.map((x) => (x.id === id ? { ...x, reply } : x)));
+          if (autoSpeak) readAloud({ id, question: q, reply });
+          return;
+        }
         const { data, error } = await api.POST("/v1/assistant/ask", {
           body: {
             question: q,
@@ -164,7 +182,7 @@ export function NaradChat({
         setBusy(false);
       }
     },
-    [busy, locale, temple, trip, allowAi, autoSpeak, readAloud],
+    [busy, locale, temple, trip, allowAi, autoSpeak, readAloud, route, t],
   );
 
   // Ask the question from the link (?q=) once.
@@ -281,6 +299,28 @@ export function NaradChat({
               </button>
             </div>
           </details>
+        )}
+        {route && !turns.length && !temple && !trip && (
+          <section className="mt-5 rounded-xl border border-border bg-surface p-5 shadow-sm sm:p-6">
+            <div className="flex flex-wrap items-center justify-between gap-x-4">
+              <h2 className="font-serif text-2xl">{t("yatra.title")}</h2>
+              <p className="text-sm text-text-muted">{t("yatra.local")}</p>
+            </div>
+            <div className="mt-3 grid gap-x-5 sm:grid-cols-2">
+              {journeyQuestions.map((k) => (
+                <button
+                  type="button"
+                  key={k}
+                  disabled={busy || listening}
+                  onClick={() => void ask(t(`yatra.ask.${k}`))}
+                  className="flex min-h-12 items-center justify-between gap-2 border-t border-border py-3 text-left font-semibold text-primary hover:underline"
+                >
+                  {t(`yatra.ask.${k}`)}
+                  <span aria-hidden="true">↗</span>
+                </button>
+              ))}
+            </div>
+          </section>
         )}
         {turns.length === 0 ? (
           <section
@@ -558,35 +598,40 @@ function Answer({
                 </span>
               ))}
             </div>
-            {showFollowUps && reply.actions.some((a) => a.kind === "trip") && (
-              <details className="mt-3 border-t border-border">
-                <summary className="cursor-pointer py-3 text-base font-semibold text-primary min-h-12">
-                  {t("narad.pack")} · {tasks.filter((k) => done.includes(k)).length}/{tasks.length}
-                </summary>
-                <div className="flex gap-1" aria-hidden="true">
-                  {tasks.map((k, i) => (
-                    <span
-                      key={k}
-                      className={cx(
-                        "h-1 flex-1 rounded-full",
-                        i < tasks.filter((k) => done.includes(k)).length ? "bg-primary" : "bg-border",
-                      )}
-                    />
+            {showFollowUps &&
+              !reply.actions.some((a) => a.href === "/my-yatra") &&
+              reply.actions.some((a) => a.kind === "trip") && (
+                <details className="mt-3 border-t border-border">
+                  <summary className="cursor-pointer py-3 text-base font-semibold text-primary min-h-12">
+                    {t("narad.pack")} · {tasks.filter((k) => done.includes(k)).length}/{tasks.length}
+                  </summary>
+                  <div className="flex gap-1" aria-hidden="true">
+                    {tasks.map((k, i) => (
+                      <span
+                        key={k}
+                        className={cx(
+                          "h-1 flex-1 rounded-full",
+                          i < tasks.filter((k) => done.includes(k)).length ? "bg-primary" : "bg-border",
+                        )}
+                      />
+                    ))}
+                  </div>
+                  {tasks.map((key) => (
+                    <label
+                      key={key}
+                      className="flex min-h-12 items-center gap-3 py-2 text-base cursor-pointer"
+                    >
+                      <input
+                        type="checkbox"
+                        checked={done.includes(key)}
+                        onChange={() => toggleItem(key)}
+                        className="size-5 shrink-0 accent-primary"
+                      />
+                      {t(key)}
+                    </label>
                   ))}
-                </div>
-                {tasks.map((key) => (
-                  <label key={key} className="flex min-h-12 items-center gap-3 py-2 text-base cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={done.includes(key)}
-                      onChange={() => toggleItem(key)}
-                      className="size-5 shrink-0 accent-primary"
-                    />
-                    {t(key)}
-                  </label>
-                ))}
-              </details>
-            )}
+                </details>
+              )}
           </section>
         )}
         {sections.map((s, i) => (

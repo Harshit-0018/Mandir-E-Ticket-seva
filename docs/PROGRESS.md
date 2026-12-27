@@ -1,8 +1,9 @@
 # Progress Log
 
-**Last updated:** 2026-12-26
+**Last updated:** 2026-12-27
 
 ## Current state
+- Phase 11D (ADR-085). Open Narad Ji with a saved route for next stop, day, preparation and access prompts. Local replies work independently of AI quota. 120 unit tests, two My Yatra browser tests, accessibility, lint, types and web build passed. Checked four languages in both themes at three web widths. Physical Android testing pending. Next, review on-device feedback before Phase 11E (pilgrimage passport).
 - Phase 11C (ADR-084). On web and mobile, save a route and choose Family and/or Senior comfort in My Yatra. New saves include group size and available access notes. 116 unit tests, types, lint, web build, Playwright persistence and accessibility passed. Checked 24 web layouts with sample data. Physical Android review pending. Next, evaluate 11D journey-aware Narad Ji after feedback.
 - Phase 11B (ADR-083). Save a plan in the planner and open My Yatra for the next planned stop, travel and timing guidance, and a route-specific preparation checklist on web and mobile. Progress stays with the local copy. 113 unit tests, type checks, lint, web build and browser accessibility, persistence and removal checks passed. Checked four languages, both themes and three web widths with sample data. Physical Android review pending. Next, gather feedback before family and senior assistance (11C).
 - Phase 11A My Yatra (ADR-082). Open /my-yatra from the account menu or planner, or My Yatra from mobile Home. Saved routes are device-local and distinct from bookings. Shared rules retain legacy mobile plans. 109 unit tests, web build and dashboard accessibility/removal test passed. Web UI checked in four languages, both themes and three sizes with a simulated booking. Physical Android review pending. Next, evaluate 11B preparation checklists after feedback.

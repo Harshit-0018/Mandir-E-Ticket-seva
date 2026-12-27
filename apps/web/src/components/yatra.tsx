@@ -33,7 +33,7 @@ function subscribe(fn: () => void) {
   window.addEventListener("storage", fn);
   return () => window.removeEventListener("storage", fn);
 }
-function useRoute() {
+export function useRoute() {
   const raw = useSyncExternalStore(subscribe, read, () => undefined);
   const [failed, setFailed] = useState(false);
   let route: YatraRoute | null = null;
@@ -271,7 +271,7 @@ export function Yatra() {
                 {t("account.myBookings")}
               </Link>
               <Link className={link} href={lp("/narad")}>
-                {t("narad.title")} →
+                {t(route ? "yatra.askNarad" : "narad.title")} →
               </Link>
             </nav>
           </section>
