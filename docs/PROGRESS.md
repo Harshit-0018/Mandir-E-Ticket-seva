@@ -4,6 +4,9 @@
 
 ## Current state
 
+- Phase 12A (ADR-087) adds independent web, console, API readiness and TLS checks, optional founder outage and recovery email and failing keep-awake status. Four local monitor tests and all eight read-only probes passed. Next, confirm direct email delivery after founder configuration, then rehearse offline gate handover (12B). See DEPLOY_FREE.md.
+
+
 - Phase 11E (ADR-086) adds the personal pilgrimage passport from My Yatra and temple details on web and mobile in four languages. Repeat visits on different dates count separately. Local only, no proof of entry. 124 unit tests, web build and passport Playwright journey with axe passed using a local sample directory. Captured 24 responsive web layouts. Next, check persistence and removal on physical Android with the test APK.
 
 - Phase 11D (ADR-085). Open Narad Ji with a saved route for next stop, day, preparation and access prompts. Local replies work independently of AI quota. 120 unit tests, two My Yatra browser tests, accessibility, lint, types and web build passed. Checked four languages in both themes at three web widths. Physical Android testing pending. Next, review on-device feedback before Phase 11E (pilgrimage passport).
