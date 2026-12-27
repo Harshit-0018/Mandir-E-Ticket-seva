@@ -65,3 +65,52 @@ test("My Yatra keeps a plan separate from personal passes", async ({ browser }) 
   await expect(main.getByText(/Save a route from/)).toBeVisible();
   await page.close();
 });
+
+test("Narad ji answers saved-journey prompts locally and keeps the checklist private", async ({
+  browser,
+}) => {
+  const page = await freshPage(browser);
+  const asks: string[] = [];
+  page.on("request", (request) => {
+    if (request.url().includes("/assistant/ask")) asks.push(request.method());
+  });
+  await page.goto(WEB + "/my-yatra");
+  await page.evaluate(() =>
+    localStorage.setItem(
+      "mds.route.v1",
+      JSON.stringify({
+        at: Date.now(),
+        family: true,
+        comfort: true,
+        party: 4,
+        checked: ["phone"],
+        days: [
+          {
+            date: new Date(Date.now() + 86400000).toISOString().slice(0, 10),
+            places: [
+              {
+                name: "Sample temple",
+                city: "Kochi",
+                demo: true,
+                arrival: "06:30",
+                slug: "demo-krishna-temple-kochi",
+              },
+            ],
+          },
+        ],
+      }),
+    ),
+  );
+  await page.reload();
+  const main = page.getByRole("main");
+  await main.getByRole("link", { name: /Ask Narad ji about my trip/ }).click();
+  await main.getByRole("button", { name: /What’s my next stop/ }).click();
+  await expect(main.getByText(/Your next planned stop is Sample temple/)).toBeVisible();
+  await expect(main.getByText(/Access details unavailable/)).toBeVisible();
+  await main.getByRole("button", { name: /What’s left to prepare/ }).click();
+  await expect(main.getByText(/Agree on a meeting point/)).toBeVisible();
+  await expect(main.getByText("Charge your phone and save directions")).toHaveCount(0);
+  await expectAccessible(page);
+  expect(asks).toEqual([]);
+  await page.close();
+});

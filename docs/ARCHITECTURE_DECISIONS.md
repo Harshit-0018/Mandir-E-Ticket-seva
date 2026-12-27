@@ -789,3 +789,7 @@ Extend the local route snapshot from ADR-082 with optional planner times, flags 
 ## ADR-084 - Family and senior assistance (accepted)
 
 Extend ADR-083 with optional local family and comfort preferences, planner group size and published access text. Neither mode records ages, health data or identities. Fall back to advice to ask the temple when guidance is missing. Replanning prefills stops, known group size and relaxed pace only. Dates require review. Booking and gate rules stay unchanged. Changing dates or party resets preparation, and replacing the temple sequence drops assistance preferences.
+
+## ADR-085 - Journey-aware Narad Ji (accepted)
+
+Use a shared read-only interpreter for the four saved-route prompts and selected equivalent phrases. Render replies in the existing chat with a device snapshot label and timestamp. Never append the saved route, access notes or checklist to the assistant request or activate a booking. Other questions retain the existing assistant flow. Use IST, identify demo stops and report missing accessibility data. Chat replies describe the snapshot at question time.
