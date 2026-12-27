@@ -3,6 +3,9 @@
 **Last updated:** 2026-12-27
 
 ## Current state
+
+- Phase 11E (ADR-086) adds the personal pilgrimage passport from My Yatra and temple details on web and mobile in four languages. Repeat visits on different dates count separately. Local only, no proof of entry. 124 unit tests, web build and passport Playwright journey with axe passed using a local sample directory. Captured 24 responsive web layouts. Next, check persistence and removal on physical Android with the test APK.
+
 - Phase 11D (ADR-085). Open Narad Ji with a saved route for next stop, day, preparation and access prompts. Local replies work independently of AI quota. 120 unit tests, two My Yatra browser tests, accessibility, lint, types and web build passed. Checked four languages in both themes at three web widths. Physical Android testing pending. Next, review on-device feedback before Phase 11E (pilgrimage passport).
 - Phase 11C (ADR-084). On web and mobile, save a route and choose Family and/or Senior comfort in My Yatra. New saves include group size and available access notes. 116 unit tests, types, lint, web build, Playwright persistence and accessibility passed. Checked 24 web layouts with sample data. Physical Android review pending. Next, evaluate 11D journey-aware Narad Ji after feedback.
 - Phase 11B (ADR-083). Save a plan in the planner and open My Yatra for the next planned stop, travel and timing guidance, and a route-specific preparation checklist on web and mobile. Progress stays with the local copy. 113 unit tests, type checks, lint, web build and browser accessibility, persistence and removal checks passed. Checked four languages, both themes and three web widths with sample data. Physical Android review pending. Next, gather feedback before family and senior assistance (11C).

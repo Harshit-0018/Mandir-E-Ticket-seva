@@ -24,6 +24,7 @@ export default function MyYatra() {
         )}
       </View>
       <Button label={t("trip.smart.name")} onPress={() => router.push("/trip")} />
+      <Button kind="secondary" label={t("passport.title")} onPress={() => router.push("/passport")} />
       <SavedRoute plan={null} dashboard key={revision} />
       <Button kind="secondary" label={t("account.myBookings")} onPress={() => router.navigate("/bookings")} />
       <Button

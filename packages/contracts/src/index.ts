@@ -27,3 +27,4 @@ export * from "./circle.js";
 
 export * from "./yatra.js";
 export * from "./journey-answer.js";
+export * from "./passport.js";
