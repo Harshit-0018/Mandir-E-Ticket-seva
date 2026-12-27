@@ -151,3 +151,15 @@ Free while you only reply to people who message you (Meta's service messages). W
 
 ## Mobile app against this server
 Use the Render address directly: `EXPO_PUBLIC_API_URL=<API>` and `EXPO_PUBLIC_WEB_URL=<website>` (`MOBILE.md`).
+
+## Production monitoring and founder alerts (ADR-087)
+
+Open Actions → Production monitoring → Run workflow on main. The public checks run at minutes 17 and 47 UTC every hour without secrets. GitHub can delay or drop schedules. Check the latest run before each shift. The separate optional private domain check uses the original review secrets. Keep-awake failures are also visible in Actions.
+
+The summary covers English and Hindi landing pages, console shell, API identity, readiness (database, PostGIS and cache), and TLS expiry under 14 days. HTTP probes retry twice with a five-second pause. These are public availability checks, not login, booking, delivery or gate tests. Update scripts/monitor.mjs when URLs or titles change. Run node --test scripts/monitor.test.mjs for offline simulations and node scripts/monitor.mjs for read-only probes.
+
+For direct founder email use only an existing free Brevo allowance with paid top-ups disabled. In repository Settings → Secrets and variables → Actions → New repository secret set all three individually. MONITOR_FROM is a verified Brevo sender address, MONITOR_TO is the founder inbox and MONITOR_BREVO_KEY is a separate Brevo transactional API key. Add the key last. Never paste values in chat or commits. Without all three configured, email is off. Partial configuration fails the notification step. GitHub Actions notification preferences are separate.
+
+Direct email covers aggregate Production checks transitions only. One message on failure, another after all public checks recover. No healthy heartbeat emails. A failed send fails the step and is retried on the next sample if still relevant. The baseline uses up to ten previous completed main runs, so extended history gaps can cause repeated or missed messages. Provider acceptance does not guarantee inbox delivery. If the monitoring workflow itself stops, no direct email is possible. Check GitHub notifications as a second channel.
+
+On failure, open the run summary, confirm the affected service, check the hosting dashboard and console System status, inform the shift lead and pause dependent operations until confirmed healthy. Re-run after remediation. Confirm the affected journey with staff before resuming. Never deliberately disrupt production to test an alert.

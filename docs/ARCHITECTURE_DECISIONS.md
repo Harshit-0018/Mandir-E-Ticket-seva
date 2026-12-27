@@ -797,3 +797,7 @@ Use a shared read-only interpreter for the four saved-route prompts and selected
 ## ADR-086 - Personal pilgrimage passport (accepted)
 
 A group admission cannot establish which individual visited. My Yatra therefore uses self-recorded stamps, one per public non-demo temple per IST date. They convey no verification, admission or priority. Only the slug and date persist in local browser or app storage, shared by users of that installation and lost on clearing data. Resolve names from the public directory at display time. No account sync, location, new API, migration or paid service.
+
+## ADR-087 - Independent service monitoring and founder alerts (accepted)
+
+Supplement ADR-034 and ADR-056. Monitor the deployed Vercel sites and Render API from scheduled GitHub Actions, independent of the application and its database. Keep the optional private domain check separate. A missing private domain never disables the public checks. Fail the keep-awake job on non-200. Use read-only Actions history for aggregate incident state and the existing Brevo free account only when explicitly configured. No new service, database or app credentials required. Schedules may be delayed and cannot detect their own suspension. See DEPLOY_FREE.md.

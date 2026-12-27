@@ -1,8 +1,4 @@
-name: Review site uptime
-
-# Free uptime monitoring for the private review site (M8, ADR-034). Every 30 minutes it checks the
-# website (with the review password), the console and the API's readiness. A failed run is shown in
-# the Actions tab and GitHub emails the repository owner. Skips quietly until SITE_DOMAIN is set.
+name: Production monitoring
 on:
   schedule:
     - cron: "17,47 * * * *"
@@ -10,8 +6,40 @@ on:
 
 permissions:
   contents: read
+  actions: read
+
+concurrency:
+  group: production-monitoring
+  cancel-in-progress: false
 
 jobs:
+  monitor:
+    name: Production checks
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - name: Check service health
+        id: health
+        run: node scripts/monitor.mjs
+      - name: Founder notification
+        if: "!cancelled() && (steps.health.outcome == 'success' || steps.health.outcome == 'failure')"
+        env:
+          STATE: ${{ steps.health.outcome }}
+          FAILED: ${{ steps.health.outputs.failed }}
+          GH_TOKEN: ${{ github.token }}
+          MONITOR_BREVO_KEY: ${{ secrets.MONITOR_BREVO_KEY }}
+          MONITOR_FROM: ${{ secrets.MONITOR_FROM }}
+          MONITOR_TO: ${{ secrets.MONITOR_TO }}
+        run: node scripts/founder-alert.mjs
+
+  # Preserve checks for the optional password-protected review domain.
   check:
     name: Check review site
     runs-on: ubuntu-latest
@@ -24,7 +52,7 @@ jobs:
       - name: Check
         run: |
           if [ -z "$SITE_DOMAIN" ]; then
-            echo "::notice::SITE_DOMAIN not set yet; nothing to check."
+            echo "::notice::Optional private review domain is not configured."
             exit 0
           fi
           fail=0
