@@ -49,7 +49,12 @@ Each devotee has a QR pass (by email and in the app). It contains no names.
 3. Read the result. **Valid** shows how many people the pass is for. Choose **People entering now** and press **Admit**. Nobody is admitted until you press Admit.
 4. Other results mean do not admit: *already used*, *cancelled*, *too early*, *too late*, *another temple*, *not valid*.
 
-**No network?** In the app, press **Download today's list** (under *For when the network drops*) while you have signal. Passes are then checked on the phone and admissions are sent automatically when the network returns. If two phones admit the same pass while offline, the server keeps the correct count and lists the extra admission as refused.
+**No network?** Stop all lanes and tell the shift lead. Use the following procedure only if the lead confirms the current count, permissions, absence of a closure and the safety of continuing.
+
+1. Designate one scanner at one gate. Pause all other entry, including online lanes. Keep one tab open on the designated device. Confirm the handover on screen. Two disconnected devices can still accept the same pass.
+2. Use a saved list less than 30 minutes old. Check the pass and admit only after the scanner records the entry. Keep an independent headcount. Stop after ten pending people, a storage error, uncertain response or a disputed entry. Never clear storage or switch devices with pending entries.
+3. Reconnect on the same device and send outstanding entries. Reauthenticate if needed. Check every refusal with the lead against the physical count and server record before acknowledging it. Acknowledging does not change the server count. For older entries without a temple label, verify the origin with the lead first.
+4. End handover. Verify zero pending entries, a fresh list, agreement with the physical count and supervisor approval before resuming other lanes. If any disagreement remains keep entry paused.
 
 ## 4. Gate and operations staff: report the crowd
 

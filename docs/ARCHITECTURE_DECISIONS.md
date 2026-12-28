@@ -801,3 +801,9 @@ A group admission cannot establish which individual visited. My Yatra therefore 
 ## ADR-087 - Independent service monitoring and founder alerts (accepted)
 
 Supplement ADR-034 and ADR-056. Monitor the deployed Vercel sites and Render API from scheduled GitHub Actions, independent of the application and its database. Keep the optional private domain check separate. A missing private domain never disables the public checks. Fail the keep-awake job on non-200. Use read-only Actions history for aggregate incident state and the existing Brevo free account only when explicitly configured. No new service, database or app credentials required. Schedules may be delayed and cannot detect their own suspension. See DEPLOY_FREE.md.
+
+## ADR-088 - Offline gate handover and refusal review (accepted)
+
+Extend ADR-037 and ADR-055 on the mobile and console scanners. The shift lead must pause parallel entry and designate one operator. Confirmation is session-local. It is not a distributed lock. Never rely on two disconnected devices agreeing about entry, cancellations or an emergency. When uncertain, stop entry. The server remains authoritative.
+
+Start conservatively with a list younger than 30 minutes and at most ten people pending per temple per device. These pilot defaults apply in addition to the pass window. Recheck at save, preserve the original retry identity and keep unresolved responses in storage. Record a definitive refusal before removing the queue entry. Discard a reconciled snapshot and download a new one. Acknowledgement clears a local review item only and has no power to change the server's admission record. Older unscoped issues need manual review on the original device. No geolocation, new service or database change.

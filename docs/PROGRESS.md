@@ -4,6 +4,8 @@
 
 ## Current state
 
+- Phase 12B (ADR-088). Mobile and console require explicit single-scanner handover, limit offline entry by list age and pending people, preserve retry identity and review refusals individually. Local pass checks, mobile, console and translation suites passed (120 tests). Next, rehearse two physical devices, loss of connectivity, restart, refusal review and controlled reopening with demo passes before a real pilot. Phase 12C remains isolated capacity testing.
+
 - Phase 12A (ADR-087) adds independent web, console, API readiness and TLS checks, optional founder outage and recovery email and failing keep-awake status. Four local monitor tests and all eight read-only probes passed. Next, confirm direct email delivery after founder configuration, then rehearse offline gate handover (12B). See DEPLOY_FREE.md.
 
 

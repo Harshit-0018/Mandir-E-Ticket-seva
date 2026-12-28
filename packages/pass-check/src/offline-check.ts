@@ -11,6 +11,9 @@ export interface QueuedAdmission {
 }
 
 export interface SyncProblem {
+  key?: string;
+  templeId?: string;
+  at?: string;
   ref: string;
   admit: number;
   result: ScanResult | "ERROR";
@@ -65,4 +68,33 @@ export function checkOffline(
               ? "ALREADY_USED"
               : "VALID";
   return { result, ref, remaining, booking };
+}
+
+// Physical handover is coordinated by the shift lead. Disconnected devices cannot see one another.
+export function offlineBlock(
+  pack: OfflinePack | null,
+  queue: QueuedAdmission[],
+  issues: SyncProblem[],
+  templeId: string,
+  code: string,
+  count: number,
+  now = Date.now(),
+) {
+  if (issues.some((p) => !p.templeId || p.templeId === templeId)) return "scanner.reviewFirst";
+  if (!pack || pack.templeId !== templeId) return "scanner.refresh";
+  const age = now - Date.parse(pack.generatedAt);
+  if (!Number.isFinite(age) || age < -60000 || age >= 30 * 60000) return "scanner.refresh";
+  const pending = queue.filter((q) => q.templeId === templeId).reduce((n, q) => n + q.admit, 0);
+  if (pending + count > 10) return "scanner.limit";
+  const check = checkOffline(code, pack, queue, now);
+  if (check.result !== "VALID" || !Number.isInteger(count) || count < 1 || count > check.remaining)
+    return "scanner.refresh";
+  return null;
+}
+export function retryAdmission(status: number) {
+  return status >= 500 || [401, 403, 408, 425, 429].includes(status);
+}
+export function mergeProblems(current: SyncProblem[], found: SyncProblem[]) {
+  const keys = new Set(current.map((p) => p.key));
+  return [...current, ...found.filter((p) => !p.key || !keys.has(p.key))];
 }

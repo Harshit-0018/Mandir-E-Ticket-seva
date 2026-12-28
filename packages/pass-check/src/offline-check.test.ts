@@ -1,6 +1,12 @@
 import type { OfflinePack } from "@mds/contracts";
 import { describe, expect, it } from "vitest";
-import { checkOffline, type QueuedAdmission } from "./offline-check.js";
+import {
+  offlineBlock,
+  mergeProblems,
+  retryAdmission,
+  checkOffline,
+  type QueuedAdmission,
+} from "./offline-check.js";
 
 const booking = (over: Partial<OfflinePack["bookings"][number]> = {}) => ({
   ref: "ABCDEFGH12",
@@ -55,5 +61,33 @@ describe("offline gate check", () => {
     );
     expect(checkOffline("v4.public.forged.e30", pack(), [], AT).result).toBe("INVALID");
     expect(checkOffline("hello", pack(), [], AT).result).toBe("INVALID");
+  });
+});
+
+describe("temporary offline handover", () => {
+  const fresh = { ...pack(), generatedAt: new Date(AT).toISOString() };
+  const id = fresh.templeId;
+  const ref = "ABCDEFGH12";
+  it("requires fresh matching list and checks again before writing", () => {
+    expect(offlineBlock(fresh, [], [], id, ref, 2, AT)).toBeNull();
+    for (const time of [AT + 1800000, AT - 61000])
+      expect(offlineBlock(fresh, [], [], id, ref, 1, time)).toBe("scanner.refresh");
+    expect(offlineBlock(fresh, [], [], "other", ref, 1, AT)).toBe("scanner.refresh");
+    expect(offlineBlock(fresh, [q(1)], [], id, ref, 2, AT)).toBe("scanner.refresh");
+  });
+  it("caps pending people per temple, not just scans", () => {
+    const other = { ...q(9), ref: "OTHER" };
+    expect(offlineBlock(fresh, [other], [], id, ref, 2, AT)).toBe("scanner.limit");
+    expect(offlineBlock(fresh, [other], [], id, ref, 1, AT)).toBeNull();
+    expect(offlineBlock(fresh, [{ ...other, templeId: "other" }], [], id, ref, 2, AT)).toBeNull();
+  });
+  it("blocks unresolved refusals and deduplicates a replay", () => {
+    const issue = { ...q(1), result: "ALREADY_USED" as const, message: "" };
+    expect(offlineBlock(fresh, [], [issue], id, ref, 1, AT)).toBe("scanner.reviewFirst");
+    expect(mergeProblems([issue], [issue])).toEqual([issue]);
+  });
+  it("preserves requests on transient failures", () => {
+    for (const n of [401, 403, 408, 425, 429, 503]) expect(retryAdmission(n)).toBe(true);
+    expect(retryAdmission(409)).toBe(false);
   });
 });

@@ -974,6 +974,16 @@ export const en = {
   "scanner.intro":
     "Scan the QR code or type the booking reference. With a network the temple's server decides; without one, the list saved on this phone is used.",
   "scanner.temple": "Temple",
+  "scanner.handover":
+    "Pause all other lanes. Only the scanner designated by the shift lead may admit offline. Use a list under 30 minutes old. Sync after 10 people.",
+  "scanner.designate": "I am the designated scanner. Other lanes are paused.",
+  "scanner.end": "End offline handover",
+  "scanner.refresh": "Stop entry. Reconnect, refresh the list and check the pass again.",
+  "scanner.limit": "10 people pending is the limit. Sync before admitting more.",
+  "scanner.reviewFirst":
+    "Stop offline entry. Check the gate count with the shift lead and review each refusal.",
+  "scanner.ack": "Count checked · acknowledge",
+  "scanner.uncertain": "Response lost. Do not admit yet. Reconnect and verify the count with the shift lead.",
   "scanner.offlineTitle": "For when the network drops",
   "scanner.listSaved": "Saved list for {date}: {count} bookings (downloaded at {time}). It has no names.",
   "scanner.listMissing": "No list saved yet. Download today's list while you have a network.",
