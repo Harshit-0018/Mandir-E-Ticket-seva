@@ -302,6 +302,10 @@ describe("catalog: content workflow and public catalogue", () => {
     const { templeId, admin } = await createTempleWithAdmin(h, platform);
     const name = `Sankatmochan Hanuman Mandir ${tag}`;
     const d = doc(name, {
+      texts: {
+        en: { name, shortDescription: name + " short description.", about: "About " + name + "." },
+        hi: { name: "संकटमोचन मंदिर", shortDescription: "हनुमान जी का मंदिर", about: "लखनऊ में हनुमान जी का मंदिर।" },
+      },
       location: {
         lat: 26.85,
         lng: 80.95,
@@ -323,6 +327,15 @@ describe("catalog: content workflow and public catalogue", () => {
 
     const filtered = TempleSearchResult.parse((await publicSearch(`state=UP&deity=hanuman&q=${tag}`)).body);
     expect(filtered.items.map((i) => i.name)).toEqual([name]);
+    const localized = TempleSearchResult.parse((await publicSearch(`state=UP&locale=hi&q=${tag}`)).body);
+    expect(localized.items[0]).toMatchObject({
+      name: "संकटमोचन मंदिर",
+      textsLocale: "hi",
+      city: "Lucknow",
+      image: null,
+    });
+    const fallback = TempleSearchResult.parse((await publicSearch(`state=UP&locale=te&q=${tag}`)).body);
+    expect(fallback.items).toEqual(filtered.items);
 
     const near = TempleSearchResult.parse((await publicSearch("near=26.86,80.94&radiusKm=10")).body);
     const hit = near.items.find((i) => i.name === name);
@@ -332,6 +345,11 @@ describe("catalog: content workflow and public catalogue", () => {
     const far = TempleSearchResult.parse((await publicSearch("near=8.5,77.0&radiusKm=5")).body);
     expect(far.items.map((i) => i.name)).not.toContain(name);
 
+    // Pagination must work in isolation, even on a fresh database with no other tests run.
+    const second = await createTempleWithAdmin(h, platform);
+    await save(second.admin, second.templeId, doc("Pagination " + randomUUID())).expect(200);
+    const draft = ContentState.parse((await submit(second.admin, second.templeId).expect(200)).body);
+    await decide(reviewer, draft.working!.id, { decision: "approve" }).expect(200);
     const page = TempleSearchResult.parse((await publicSearch("pageSize=1&page=1")).body);
     expect(page.items).toHaveLength(1);
     expect(page.total).toBeGreaterThan(1);

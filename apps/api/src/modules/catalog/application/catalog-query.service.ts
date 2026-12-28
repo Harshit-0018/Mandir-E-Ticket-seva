@@ -20,7 +20,9 @@ interface SummaryRow extends Record<string, unknown> {
   id: string;
   slug: string;
   booking_mode: string;
-  document: TempleContentDocument;
+  card_text: TempleContentDocument["texts"]["en"];
+  localized: boolean;
+  media: TempleContentDocument["media"];
   city: string;
   district: string;
   state_code: string;
@@ -31,10 +33,17 @@ interface SummaryRow extends Record<string, unknown> {
 
 const PUBLIC = sql`t.status = 'ACTIVE' AND t.directory_visible`;
 
+// Only transfer one translation and the media list for cards. Leave full profiles unchanged.
+function cardFields(locale: SupportedLocale) {
+  const requested = sql`p.document->'texts'->${locale}::text`;
+  return sql`coalesce(${requested},p.document->'texts'->'en') as card_text,
+             ${requested} is not null as localized, p.document->'media' as media`;
+}
+
 function summarise(r: SummaryRow, locale: SupportedLocale): TempleSummary {
-  const textsLocale = r.document.texts[locale] ? locale : "en";
-  const texts = r.document.texts[textsLocale] ?? r.document.texts.en;
-  const img = r.document.media.find((m) => m.primary) ?? r.document.media[0];
+  const textsLocale = r.localized ? locale : "en";
+  const texts = r.card_text;
+  const img = r.media.find((m) => m.primary) ?? r.media[0];
   return {
     id: r.id,
     slug: r.slug,
@@ -89,7 +98,7 @@ export class CatalogQueryService {
         : sql`(t.booking_mode = 'DEMO') asc, t.name asc`;
     const offset = (q.page - 1) * q.pageSize;
     const rows = await this.db.execute<SummaryRow>(sql`
-      select t.id, t.slug, t.booking_mode, p.document, p.city, p.district, p.state_code, p.deities,
+      select t.id, t.slug, t.booking_mode, ${cardFields(q.locale)}, p.city, p.district, p.state_code, p.deities,
              ${distance} as distance_m, ${rank} as rank, count(*) over()::int as total
         from temple_profiles p
         join temples t on t.id = p.temple_id
@@ -136,7 +145,7 @@ export class CatalogQueryService {
       with origin as (
         select p.location, t.id, t.booking_mode from temple_profiles p join temples t on t.id = p.temple_id
          where t.slug = ${slug} and ${PUBLIC})
-      select t.id, t.slug, t.booking_mode, p.document, p.city, p.district, p.state_code, p.deities,
+      select t.id, t.slug, t.booking_mode, ${cardFields(locale)}, p.city, p.district, p.state_code, p.deities,
              ST_Distance(p.location, o.location) as distance_m, 0 as total
         from temple_profiles p
         join temples t on t.id = p.temple_id
