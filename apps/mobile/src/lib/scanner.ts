@@ -2,6 +2,7 @@ import { offlineBlock, mergeProblems, retryAdmission } from "@mds/pass-check";
 import type { OfflinePack } from "@mds/contracts";
 import type { QueuedAdmission as Admission, SyncProblem } from "@mds/pass-check";
 import { api } from "./session";
+import { inPassSession, passSession } from "./pass-session";
 import { store } from "./storage";
 
 /**
@@ -41,7 +42,7 @@ export const acknowledge = (issue: SyncProblem) =>
     ),
   );
 export async function updateList(templeId: string, ref: string, admitted: number) {
-  return mutate(async () => {
+  return inPassSession(passSession(), undefined, async () => {
     const pack = await loadPack(templeId);
     if (pack)
       await store.setJson(packKey(templeId), {
@@ -54,11 +55,15 @@ export async function updateList(templeId: string, ref: string, admitted: number
 }
 
 export async function downloadPack(templeId: string): Promise<OfflinePack | null> {
+  const id = passSession();
+  if (!id) return null;
   const { data } = await api.GET("/v1/temples/{templeId}/check-ins/offline-pack", {
     params: { path: { templeId } },
   });
-  if (data) await store.setJson(packKey(templeId), data);
-  return data ?? null;
+  return inPassSession<OfflinePack | null>(id, null, async () => {
+    if (data) await store.setJson(packKey(templeId), data);
+    return data ?? null;
+  });
 }
 
 export function queueAdmission(a: QueuedAdmission, validate = false) {
@@ -140,4 +145,4 @@ async function sendBatch(scope?: string) {
   });
 }
 
-export { checkOffline, GATE_ROLES, type OfflineCheck, type SyncProblem } from "@mds/pass-check";
+export { checkOffline, type OfflineCheck, type SyncProblem } from "@mds/pass-check";

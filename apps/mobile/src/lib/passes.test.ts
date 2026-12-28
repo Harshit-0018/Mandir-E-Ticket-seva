@@ -1,9 +1,14 @@
 import { beforeEach, describe, it, vi, expect } from "vitest";
+import { openPassSession, closePassSession } from "./pass-session";
 import { cachePass, savedPass } from "./passes";
 const { get, cache } = vi.hoisted(() => ({ get: vi.fn(), cache: new Map<string, unknown>() }));
 vi.mock("./session", () => ({ api: { GET: get } }));
 vi.mock("./storage", () => ({
   store: {
+    removeGateLists: async () => {},
+    remove: async (k: string) => {
+      cache.delete(k);
+    },
     getJson: async (k: string) => cache.get(k),
     setJson: async (k: string, v: unknown) => cache.set(k, v),
   },
@@ -14,10 +19,31 @@ const pass = { demo: true, validUntil: booking.slot.endsAt };
 const ok = (data: unknown) => ({ data, response: { status: 200 } });
 describe("Visit pass cache", () => {
   beforeEach(async () => {
+    openPassSession();
     get.mockReset();
     cache.clear();
     get.mockResolvedValueOnce(ok(booking)).mockResolvedValueOnce(ok(pass));
     await cachePass(ref);
+  });
+  it("does not restore a pass when a refresh finishes after sign-out or account switch", async () => {
+    let release!: () => void;
+    const pending = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    get
+      .mockImplementationOnce(async () => {
+        await pending;
+        return ok(booking);
+      })
+      .mockResolvedValueOnce(ok(pass));
+    const old = cachePass(ref);
+    await closePassSession();
+    expect(await savedPass(ref)).toBeNull();
+    openPassSession();
+    release();
+    expect(await old).toBeNull();
+    expect(await savedPass(ref)).toBeNull();
+    expect(cache.has("mds.passes")).toBe(false);
   });
   it("keeps the saved pass during a temporary server outage", async () => {
     get.mockResolvedValueOnce(ok(booking)).mockResolvedValueOnce({ response: { status: 503 } });

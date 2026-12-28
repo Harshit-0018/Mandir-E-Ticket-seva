@@ -1,5 +1,5 @@
 import { offlineBlock } from "@mds/pass-check";
-import type { OfflinePack, ScanOutcome, ScanResult } from "@mds/contracts";
+import { templeRoleAllows, type OfflinePack, type ScanOutcome, type ScanResult } from "@mds/contracts";
 import type { MessageKey } from "@mds/i18n";
 import { CameraView, useCameraPermissions } from "expo-camera";
 import { useFocusEffect } from "expo-router";
@@ -13,7 +13,6 @@ import {
   acknowledge,
   updateList,
   downloadPack,
-  GATE_ROLES,
   loadPack,
   problems as loadProblems,
   queueAdmission,
@@ -41,10 +40,19 @@ interface Shown {
 
 export default function ScannerScreen() {
   const { t, locale } = useI18n();
-  const { session } = useSession();
+  const { session, refresh } = useSession();
+  useFocusEffect(
+    useCallback(() => {
+      void refresh();
+      return () => setDesignated(false);
+    }, [refresh]),
+  );
   const temples =
-    session.status === "signed-in" ? session.memberships.filter((m) => GATE_ROLES.includes(m.role)) : [];
-  const [templeId, setTempleId] = useState<string | null>(temples[0]?.templeId ?? null);
+    session.status === "signed-in"
+      ? session.memberships.filter((m) => templeRoleAllows(m.role, "checkin.perform"))
+      : [];
+  const [selection, setTempleId] = useState<string | null>(temples[0]?.templeId ?? null);
+  const templeId = temples.find((m) => m.templeId === selection)?.templeId ?? null;
   const [pack, setPack] = useState<OfflinePack | null>(null);
   const [code, setCode] = useState("");
   const [shown, setShown] = useState<Shown | null>(null);
@@ -60,11 +68,20 @@ export default function ScannerScreen() {
   const lastScan = useRef("");
 
   useEffect(() => {
-    if (!templeId && temples[0]) setTempleId(temples[0].templeId);
-  }, [templeId, temples]);
+    if (!templeId) {
+      setDesignated(false);
+      setShown(null);
+      setPack(null);
+      setIssues([]);
+      setPending(0);
+      setCamera(false);
+      if (temples[0]) setTempleId(temples[0].templeId);
+    }
+  }, [templeId, temples[0]?.templeId]);
 
   const storageError = useCallback(() => setError(t("scanner.storageError")), [t]);
   const refreshQueue = useCallback(async () => {
+    if (!templeId) return;
     setPending((await queued()).filter((q) => q.templeId === templeId).length);
     setIssues((await loadProblems()).filter((q) => !q.templeId || q.templeId === templeId));
   }, [templeId]);
@@ -91,7 +108,14 @@ export default function ScannerScreen() {
   }, [refreshQueue, storageError, t, templeId]);
 
   useEffect(() => {
-    if (templeId) void loadPack(templeId).then(setPack);
+    let current = true;
+    if (templeId)
+      void loadPack(templeId).then((value) => {
+        if (current) setPack(value);
+      });
+    return () => {
+      current = false;
+    };
   }, [templeId]);
 
   useFocusEffect(
@@ -249,7 +273,7 @@ export default function ScannerScreen() {
     }
   }
 
-  if (temples.length === 0)
+  if (!templeId)
     return (
       <Screen>
         <Notice>{t("scanner.noAccess")}</Notice>

@@ -20,14 +20,24 @@ describe("identity: email OTP sign-in and /me", () => {
   afterAll(() => h.close());
 
   it("rejects /me without a session using problem+json", async () => {
-    const res = await request(h.app.getHttpServer()).get("/v1/me").expect(401);
+    const res = await request(h.app.getHttpServer())
+      .get("/v1/me")
+      .expect("Cache-Control", /no-store/)
+      .expect(401);
     expect(ProblemDetails.parse(res.body).code).toBe("UNAUTHENTICATED");
   });
 
   it("signs in with an emailed OTP, normalises the email, and returns /me", async () => {
     const email = uniqueEmail("devotee");
     const agent = await signIn(h, email.toUpperCase());
-    const me = MeResponse.parse((await agent.get("/v1/me").expect(200)).body);
+    const me = MeResponse.parse(
+      (
+        await agent
+          .get("/v1/me")
+          .expect("Cache-Control", /no-store/)
+          .expect(200)
+      ).body,
+    );
     expect(me).toMatchObject({ email, platformRoles: [], memberships: [], preferredLocale: "en" });
   });
 

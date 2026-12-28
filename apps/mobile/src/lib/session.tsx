@@ -3,12 +3,13 @@ import { createApiClient } from "@mds/api-client";
 import type { MembershipSummary } from "@mds/contracts";
 import { createContext, type ReactNode, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { API_URL } from "./config";
-import { secrets, store } from "./storage";
+import { secrets } from "./storage";
+import { AppState } from "react-native";
+import { closePassSession, openPassSession } from "./pass-session";
 import { googleInBrowser } from "./google";
 import { disablePush } from "./push";
 
 const TOKEN_KEY = "mds.session";
-const PASSES_KEY = "mds.passes";
 
 export type Session =
   | { status: "loading" }
@@ -77,9 +78,8 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       } else if (response.status === 401) {
         reminderSession(false);
         token = null;
-        await secrets.remove(TOKEN_KEY);
-        await store.remove(PASSES_KEY).catch(() => undefined);
         setSession({ status: "signed-out" });
+        await Promise.allSettled([secrets.remove(TOKEN_KEY), closePassSession()]);
       }
     } catch {
       if (current !== token) return;
@@ -94,9 +94,25 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     void secrets.get(TOKEN_KEY).then((saved) => {
       token = saved;
+      if (saved) openPassSession();
       void refresh();
     });
   }, [refresh]);
+
+  useEffect(() => {
+    const listener = AppState.addEventListener("change", (state) => {
+      if (state === "active" && token) void refresh();
+    });
+    return () => listener.remove();
+  }, [refresh]);
+
+  async function install(issued: string) {
+    await closePassSession();
+    await secrets.set(TOKEN_KEY, issued);
+    token = issued;
+    openPassSession();
+    await refresh();
+  }
 
   const value = useMemo<SessionApi>(
     () => ({
@@ -108,9 +124,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         const res = await authPost("/sign-in/email-otp", { email, otp });
         const issued = res.headers.get("set-auth-token");
         if (res.ok && issued) {
-          token = issued;
-          await secrets.set(TOKEN_KEY, issued);
-          await refresh();
+          await install(issued);
         }
         return res.status;
       },
@@ -121,21 +135,18 @@ export function SessionProvider({ children }: { children: ReactNode }) {
           body: { code: r.code, verifier: r.verifier },
         });
         if (!data) return "failed";
-        token = data.token;
-        await secrets.set(TOKEN_KEY, data.token);
-        await refresh();
+        await install(data.token);
         return "ok";
       },
       signOut: async () => {
         reminderSession(false);
         // Stop notifications to this phone before the session goes away.
         await disablePush().catch(() => undefined);
-        await authPost("/sign-out", {}).catch(() => undefined);
+        const revoke = authPost("/sign-out", {}).catch(() => undefined);
         reminderSession(false);
         token = null;
-        await secrets.remove(TOKEN_KEY);
-        await store.remove(PASSES_KEY); // passes are personal: remove them from this phone
         setSession({ status: "signed-out" });
+        await Promise.allSettled([secrets.remove(TOKEN_KEY), closePassSession(), revoke]);
       },
     }),
     [session, refresh],

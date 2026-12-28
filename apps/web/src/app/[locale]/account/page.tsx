@@ -1,4 +1,5 @@
 "use client";
+import { maskAccountEmail } from "@mds/contracts";
 
 import { Alert, Button, Card, TextField } from "@mds/ui-web";
 import { useRouter } from "next/navigation";
@@ -116,7 +117,7 @@ export default function AccountPage() {
               </h2>
               <p>
                 <span className="text-sm text-text-muted">{t("account.email")}: </span>
-                <span className="break-all">{me.email}</span>
+                <span className="break-all">{maskAccountEmail(me.email)}</span>
               </p>
               <form onSubmit={save} className="flex flex-col gap-4">
                 <TextField

@@ -811,3 +811,11 @@ Start conservatively with a list younger than 30 minutes and at most ten people 
 ## ADR-089 - Bound simultaneous public directory work (accepted)
 
 At high concurrency the original public card queries transferred entire published documents. Project only the requested translation with English fallback, localisation flag and media alongside the existing summary columns. Preserve current visibility predicates, ranking, distance, pagination and image choice. Identical public directory requests can share a pending promise within one API process, after request validation and rate limiting. No sharing for coordinate searches or authenticated operations. Cap the map at 128 entries and remove results on settlement including errors. No durable cache, new dependencies or schema changes. See LOAD_TESTING.md for the isolated measurements and limitations.
+
+## ADR-090 - Shared device privacy and session boundaries (accepted)
+
+Default API responses, including errors, to private, no-store. Existing deliberately public response headers still apply. Mask address display on account and header surfaces without mutating account data or exports. The scanner uses the shared checkin.perform permission map. Recheck the mobile session on foreground and scanner focus, discard a removed selection and require a new handover after leaving the scanner. A disconnected client cannot learn about a remote revocation until it reconnects.
+
+Serialise local pass writes and mark each mobile session with an in-memory identity. Discard downloads crossing a session change. On sign-out clear downloaded lists and mobile personal passes while retaining pending admissions and unresolved refusals for reconciliation. The server still enforces permissions. This is best-effort local cleanup subject to device storage and connectivity. Staff must reconcile before sharing a scanner. Console tabs should be closed after sign-out.
+
+The route and passport remain device-local across sign-out for guest use. Provide a separate explicit confirmation in My Yatra to remove those two records only. They cannot be recovered from the account. No new collection or provider.

@@ -133,3 +133,11 @@ export type GoogleMobileExchange = z.infer<typeof GoogleMobileExchange>;
 
 export const GoogleMobileToken = z.object({ token: z.string() });
 export type GoogleMobileToken = z.infer<typeof GoogleMobileToken>;
+
+/** Presentation only. Keep the original address for authentication and account exports. */
+export function maskAccountEmail(email: string) {
+  if (!email) return "";
+  const [name, domain, ...rest] = email.split("@");
+  if (!name || !domain || rest.length) return "•••";
+  return name[0] + "•••@" + domain[0] + "•••";
+}
