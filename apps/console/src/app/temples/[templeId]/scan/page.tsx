@@ -11,7 +11,8 @@ import { api } from "@/lib/api";
 import { problemMessage } from "@/lib/errors";
 import { t } from "@/lib/i18n";
 import {
-  clearProblems,
+  acknowledge,
+  updateList,
   downloadPack,
   isOffline,
   loadPack,
@@ -21,7 +22,7 @@ import {
   sync,
 } from "@/lib/offline-gate";
 import { deviceId, startQrLoop } from "@/lib/qr-scanner";
-import { checkOffline, type SyncProblem } from "@mds/pass-check";
+import { offlineBlock, checkOffline, type SyncProblem } from "@mds/pass-check";
 
 const timeFmt = new Intl.DateTimeFormat("en-IN", {
   hour: "numeric",
@@ -118,6 +119,7 @@ function Scanner() {
   const [typing, setTyping] = useState(false);
   // Offline-tolerant scanning (ADR-055): the day's list on this device, and admissions waiting to be sent.
   const [pack, setPack] = useState<OfflinePack | null>(null);
+  const [designated, setDesignated] = useState(false);
   const [offlineResult, setOfflineResult] = useState(false);
   const [pending, setPending] = useState(0);
   const [refused, setRefused] = useState<SyncProblem[]>([]);
@@ -151,19 +153,37 @@ function Scanner() {
     setPack(fresh ?? loadPack(templeId));
   }, [templeId]);
   const flush = useCallback(async () => {
-    if (!queued().length) return setPending(0);
-    const r = await sync(deviceId());
-    setPending(r.left);
-    if (r.sent) setSynced(r.sent);
-    setRefused(savedProblems());
-  }, []);
+    try {
+      const r = await sync(deviceId(), templeId);
+      setPending(r.left);
+      const issues = savedProblems().filter((p) => !p.templeId || p.templeId === templeId);
+      setRefused(issues);
+      if (issues.length) setSynced(null);
+      if (r.sent) {
+        setDesignated(false);
+        setPack(null);
+        setSynced(issues.length ? null : r.sent);
+        if (!r.left) await refreshPack();
+      }
+    } catch {
+      setError(t("scanner.storageError"));
+    }
+  }, [templeId, refreshPack, t]);
   useEffect(() => {
+    setDesignated(false);
     setPack(loadPack(templeId));
-    setPending(queued().length);
-    setRefused(savedProblems());
+    try {
+      setPending(queued().filter((q) => q.templeId === templeId).length);
+      setRefused(savedProblems().filter((p) => !p.templeId || p.templeId === templeId));
+    } catch {
+      setError(t("scanner.storageError"));
+    }
     void refreshPack();
     void flush();
-    const online = () => void refreshPack().then(flush);
+    const online = () => {
+      setDesignated(false);
+      void flush().then(refreshPack);
+    };
     window.addEventListener("online", online);
     const timer = window.setInterval(() => void flush(), 30_000);
     return () => {
@@ -176,7 +196,21 @@ function Scanner() {
   function checkLocally(code: string): boolean {
     const saved = loadPack(templeId);
     if (!saved) return false;
-    const r = checkOffline(code, saved, queued());
+    let r;
+    try {
+      const rows = queued();
+      r = checkOffline(code, saved, rows);
+      if (r.result === "VALID") {
+        const reason = offlineBlock(saved, rows, savedProblems(), templeId, code, 1);
+        if (reason) {
+          setError(t(reason));
+          return true;
+        }
+      }
+    } catch {
+      setError(t("scanner.storageError"));
+      return true;
+    }
     const b = r.booking;
     setScanned(code);
     setOfflineResult(true);
@@ -291,6 +325,17 @@ function Scanner() {
     admitKey.current ??= crypto.randomUUID();
     if (offlineResult) return admitOffline(count);
     try {
+      if (queued().some((q) => q.templeId === templeId && q.ref === outcome.booking!.ref)) {
+        setBusy(null);
+        setError(t("scanner.uncertain"));
+        return;
+      }
+    } catch {
+      setBusy(null);
+      setError(t("scanner.storageError"));
+      return;
+    }
+    try {
       const { data, error: err } = await api.POST("/v1/temples/{templeId}/check-ins", {
         params: { path: { templeId }, header: { "Idempotency-Key": admitKey.current } },
         body: { code: scanned, admit: count, deviceId: deviceId(), ...(gateId ? { gateId } : {}) },
@@ -299,7 +344,14 @@ function Scanner() {
         setOutcome(data);
         admitKey.current = null;
         // Keep the saved list current, so a later offline check knows who has already entered.
-        if (data.admittedNow) void refreshPack();
+        if (data.admittedNow && data.booking) {
+          try {
+            updateList(templeId, data.booking.ref, data.booking.admitted);
+          } catch {
+            setError(t("scanner.storageError"));
+          }
+          void refreshPack();
+        }
         if (data.admittedNow)
           setHistory((h) =>
             [
@@ -317,7 +369,10 @@ function Scanner() {
       }
     } catch (e) {
       // The network dropped between the check and the admission: admit from the saved list instead.
-      if (isOffline(e) && loadPack(templeId)) return admitOffline(count);
+      if (isOffline(e)) {
+        if (designated && loadPack(templeId)) return admitOffline(count);
+        return setError(t("scanner.uncertain"));
+      }
       setError(t("common.networkError")); // the same key is reused on retry, so a retry cannot admit twice
     } finally {
       setBusy(null);
@@ -329,9 +384,27 @@ function Scanner() {
     const b = outcome?.booking;
     if (!scanned || !b) return setBusy(null);
     const key = admitKey.current ?? crypto.randomUUID();
-    queueAdmission({ key, templeId, code: scanned, ref: b.ref, admit: count, at: new Date().toISOString() });
+    setBusy(null);
+    if (!designated) return setError(t("scanner.handover"));
+    try {
+      const reason = queueAdmission({
+        key,
+        templeId,
+        code: scanned,
+        ref: b.ref,
+        admit: count,
+        at: new Date().toISOString(),
+        deviceId: deviceId(),
+        ...(gateId ? { gateId } : {}),
+      });
+      if (reason) return setError(t(reason));
+      setPending(queued().filter((q) => q.templeId === templeId).length);
+      setSynced(null);
+    } catch {
+      return setError(t("scanner.storageError"));
+    }
     admitKey.current = null;
-    setPending(queued().length);
+
     setOfflineResult(true);
     setOutcome({
       ...outcome!,
@@ -427,6 +500,18 @@ function Scanner() {
             </p>
           </div>
           <div className="flex flex-wrap justify-end gap-2">
+            {pack && (
+              <Button
+                variant="secondary"
+                aria-pressed={designated}
+                onClick={() => {
+                  setDesignated(!designated);
+                  setError(null);
+                }}
+              >
+                {t(designated ? "scanner.end" : "scanner.designate")}
+              </Button>
+            )}
             <AlertOfficeButton templeId={templeId} gateId={gateId} size="sm" />
             <Button size="sm" variant="secondary" onClick={() => setSound((v) => !v)} aria-pressed={sound}>
               {sound ? t("gate.soundOn") : t("gate.soundOff")}
@@ -620,6 +705,19 @@ function Scanner() {
           {t("scanner.offlineTitle")}
         </h2>
         <p className="text-sm text-text-muted">{listLine}</p>
+        <p className="text-sm">{t("scanner.handover")}</p>
+        {pack && (
+          <Button
+            variant="secondary"
+            aria-pressed={designated}
+            onClick={() => {
+              setDesignated(!designated);
+              setError(null);
+            }}
+          >
+            {t(designated ? "scanner.end" : "scanner.designate")}
+          </Button>
+        )}
         <div className="flex flex-wrap items-center gap-2">
           <Button size="sm" variant="secondary" onClick={() => void refreshPack()}>
             {t("scanner.download")}
@@ -637,24 +735,28 @@ function Scanner() {
         {refused.length > 0 && (
           <Alert tone="error">
             <p className="font-semibold">{t("scanner.problemsTitle")}</p>
+            <p>{t("scanner.reviewFirst")}</p>
             <ul className="mt-1 list-disc pl-5">
               {refused.map((r, i) => (
                 <li key={`${r.ref}-${i}`}>
-                  <span className="font-mono">{r.ref}</span> ({r.admit}): {r.message || r.result}
+                  <span className="font-mono">{r.ref}</span> ({r.admit}): {r.message || r.result}{" "}
+                  {r.at && timeFmt.format(new Date(r.at))}
+                  <Button
+                    variant="secondary"
+                    onClick={() => {
+                      try {
+                        acknowledge(r);
+                        setRefused(savedProblems().filter((p) => !p.templeId || p.templeId === templeId));
+                      } catch {
+                        setError(t("scanner.storageError"));
+                      }
+                    }}
+                  >
+                    {t("scanner.ack")}
+                  </Button>
                 </li>
               ))}
             </ul>
-            <Button
-              size="sm"
-              variant="secondary"
-              className="mt-2"
-              onClick={() => {
-                clearProblems();
-                setRefused([]);
-              }}
-            >
-              {t("scanner.dismiss")}
-            </Button>
           </Alert>
         )}
       </section>

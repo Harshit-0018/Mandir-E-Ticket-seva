@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { problems, queueAdmission, queued, sync, type QueuedAdmission } from "./scanner";
+import { acknowledge, problems, queueAdmission, queued, sync, type QueuedAdmission } from "./scanner";
 
 const { post, rows, save } = vi.hoisted(() => {
   const rows = new Map<string, string>();
@@ -105,7 +105,15 @@ describe("mobile offline admission sync (ADR-037)", () => {
     expect(await sync()).toEqual({ sent: 1, left: 2 });
     expect(await queued()).toEqual([scan("A"), scan("B")]);
     expect(await problems()).toEqual([
-      { ref: "C", admit: 1, result: "ALREADY_USED", message: "Already used" },
+      {
+        key: "C",
+        templeId: "t1",
+        at: scan("C").at,
+        ref: "C",
+        admit: 1,
+        result: "ALREADY_USED",
+        message: "Already used",
+      },
     ]);
   });
 
@@ -121,4 +129,21 @@ describe("mobile offline admission sync (ADR-037)", () => {
     expect(await sync()).toEqual({ sent: 1, left: 0 });
     expect(await problems()).toHaveLength(1);
   });
+});
+
+it("keeps other temples separate, retries rate limits and acknowledges one refusal", async () => {
+  rows.clear();
+  post.mockReset();
+  await queueAdmission({ ...scan("B"), templeId: "t2" });
+  await queueAdmission(scan("A"));
+  post.mockResolvedValueOnce({ response: { status: 429 } });
+  expect(await sync("t1")).toEqual({ sent: 0, left: 1 });
+  expect(await queued()).toHaveLength(2);
+  post.mockResolvedValueOnce({ data: { result: "ALREADY_USED", message: "used" } });
+  await sync("t1");
+  expect(await queued()).toEqual([{ ...scan("B"), templeId: "t2" }]);
+  const [issue] = await problems();
+  expect(issue?.templeId).toBe("t1");
+  await acknowledge(issue!);
+  expect(await problems()).toHaveLength(0);
 });

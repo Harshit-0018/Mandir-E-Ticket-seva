@@ -303,7 +303,11 @@ test("R2 mobile app: gate staff admit online, keep admitting offline, and sync w
   await staff.getByLabel("Booking reference or pass code").fill(pass.token);
   await staff.getByRole("button", { name: "Check", exact: true }).click();
   await expect(staff.getByText("Checked offline")).toBeVisible();
-  // The saved list predates the online admission; the server reconciles that when syncing.
+  // Confirm the physical handover before permitting local entry.
+  await staff.getByRole("button", { name: "Admit", exact: true }).click();
+  await expect(staff.getByText("Pause all other lanes.", { exact: false })).toHaveCount(2);
+  await expect(staff.getByText(/offline admissions waiting to be sent/)).toHaveCount(0);
+  await staff.getByRole("button", { name: /I am the designated scanner/ }).click();
   await staff.getByRole("radio", { name: "2", exact: true }).click();
   await staff.getByRole("button", { name: "Admit" }).click();
   await expect(staff.getByText("Admitted 2 offline.", { exact: false })).toBeVisible();

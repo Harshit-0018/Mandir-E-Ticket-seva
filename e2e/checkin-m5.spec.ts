@@ -188,6 +188,7 @@ test("M5 journey: devotee's QR pass is scanned by camera at the gate → partial
   // staff type the reference, it is checked against the list saved in the browser and admitted offline.
   const offlineList = gate.getByTestId("offline-list");
   await expect(offlineList).toContainText(/Saved list for .+: \d+ bookings/);
+  await offlineList.getByRole("button", { name: /I am the designated scanner/ }).click();
   await gateContext.setOffline(true);
   await gate.getByLabel("Booking reference or pass code").fill(ref.toLowerCase());
   await gate.getByRole("button", { name: "Check" }).click();

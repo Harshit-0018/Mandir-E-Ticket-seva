@@ -1,3 +1,4 @@
+import { offlineBlock } from "@mds/pass-check";
 import type { OfflinePack, ScanOutcome, ScanResult } from "@mds/contracts";
 import type { MessageKey } from "@mds/i18n";
 import { CameraView, useCameraPermissions } from "expo-camera";
@@ -9,7 +10,8 @@ import { formatClock, formatTime } from "@/lib/format";
 import { useI18n } from "@/lib/i18n";
 import {
   checkOffline,
-  clearProblems,
+  acknowledge,
+  updateList,
   downloadPack,
   GATE_ROLES,
   loadPack,
@@ -52,6 +54,7 @@ export default function ScannerScreen() {
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(0);
   const [issues, setIssues] = useState<SyncProblem[]>([]);
+  const [designated, setDesignated] = useState(false);
   const [camera, setCamera] = useState(false);
   const [permission, requestPermission] = useCameraPermissions();
   const lastScan = useRef("");
@@ -62,20 +65,30 @@ export default function ScannerScreen() {
 
   const storageError = useCallback(() => setError(t("scanner.storageError")), [t]);
   const refreshQueue = useCallback(async () => {
-    setPending((await queued()).length);
-    setIssues(await loadProblems());
-  }, []);
+    setPending((await queued()).filter((q) => q.templeId === templeId).length);
+    setIssues((await loadProblems()).filter((q) => !q.templeId || q.templeId === templeId));
+  }, [templeId]);
 
   const trySync = useCallback(async () => {
     try {
-      if ((await queued()).length === 0) return;
-      const r = await sync();
-      if (r.sent > 0) setNote(t("scanner.synced", { count: r.sent }));
+      if (!templeId || !(await queued()).some((q) => q.templeId === templeId)) return;
+      const r = await sync(templeId);
+      if (r.sent) {
+        setDesignated(false);
+        setPack(null);
+        setShown(null);
+        const refused = (await loadProblems()).some((p) => !p.templeId || p.templeId === templeId);
+        setNote(refused ? null : t("scanner.synced", { count: r.sent }));
+        if (!r.left)
+          void downloadPack(templeId)
+            .then(setPack)
+            .catch(() => setPack(null));
+      }
       await refreshQueue();
     } catch {
       storageError();
     }
-  }, [refreshQueue, storageError, t]);
+  }, [refreshQueue, storageError, t, templeId]);
 
   useEffect(() => {
     if (templeId) void loadPack(templeId).then(setPack);
@@ -95,8 +108,11 @@ export default function ScannerScreen() {
     setError(null);
     try {
       const p = await downloadPack(templeId);
-      if (p) setPack(p);
-      else setError(t("scanner.downloadFailed"));
+      if (p) {
+        setPack(p);
+        setDesignated(false);
+        setShown(null);
+      } else setError(t("scanner.downloadFailed"));
     } catch {
       setError(t("scanner.downloadFailed"));
     } finally {
@@ -109,9 +125,14 @@ export default function ScannerScreen() {
       setError(t("scanner.offlineNoList"));
       return;
     }
-    void queued()
-      .then((q) => {
-        const r = checkOffline(c, pack, q);
+    void Promise.all([queued(), loadPack(templeId), loadProblems()])
+      .then(([q, saved, conflicts]) => {
+        if (!saved || saved.templeId !== templeId) return setError(t("scanner.refresh"));
+        const r = checkOffline(c, saved, q);
+        if (r.result === "VALID") {
+          const reason = offlineBlock(saved, q, conflicts, templeId, c, 1);
+          if (reason) return setError(t(reason));
+        }
         setShown({
           code: c,
           result: r.result,
@@ -147,6 +168,7 @@ export default function ScannerScreen() {
   async function check(raw: string) {
     const c = raw.trim();
     if (!c || !templeId) return;
+    setShown(null);
     setBusy(true);
     setError(null);
     setNote(null);
@@ -170,34 +192,58 @@ export default function ScannerScreen() {
     setError(null);
     const key = newKey();
     const queueIt = async () => {
-      await queueAdmission({
-        key,
-        templeId,
-        code: shown.code,
-        ref: shown.ref!,
-        admit: count,
-        at: new Date().toISOString(),
-        deviceId: shown.offline ? "mobile-offline" : "mobile",
-      });
+      const blocked = await queueAdmission(
+        {
+          key,
+          templeId,
+          code: shown.code,
+          ref: shown.ref!,
+          admit: count,
+          at: new Date().toISOString(),
+          deviceId: shown.offline ? "mobile-offline" : "mobile",
+        },
+        true,
+      );
+      if (blocked) {
+        setError(t(blocked));
+        setShown(null);
+        return;
+      }
       setNote(t("scanner.admittedOffline", { count }));
       setShown(null);
       setCode("");
       await refreshQueue();
     };
     try {
-      if (shown.offline) return await queueIt().catch(storageError);
+      if (shown.offline) {
+        if (!designated) return setError(t("scanner.handover"));
+        return await queueIt().catch(storageError);
+      }
+      const waiting = await queued().catch(() => null);
+      if (!waiting) return storageError();
+      if (waiting.some((q) => q.templeId === templeId && q.ref === shown.ref))
+        return setError(t("scanner.uncertain"));
       const { data, error: err } = await api.POST("/v1/temples/{templeId}/check-ins", {
         params: { path: { templeId }, header: { "Idempotency-Key": key } },
         body: { code: shown.code, admit: count, deviceId: "mobile" },
       });
       if (data?.result === "VALID") {
+        await updateList(
+          templeId,
+          shown.ref,
+          data.booking?.admitted ?? shown.pax - shown.remaining + count,
+        ).catch(storageError);
         setNote(t("scan.admitted", { count: data.admittedNow ?? count }));
         setShown(null);
         setCode("");
       } else if (data) showOnline(shown.code, data);
       else setError(problemText(err, t("web.apiUnavailable")));
     } catch {
-      await queueIt().catch(storageError); // the network dropped between the check and the admission
+      if (designated) await queueIt().catch(storageError);
+      else {
+        setShown(null);
+        setError(t("scanner.uncertain"));
+      }
     } finally {
       setBusy(false);
     }
@@ -221,6 +267,11 @@ export default function ScannerScreen() {
           value={templeId}
           onChange={(id) => {
             setTempleId(id);
+            setDesignated(false);
+            setPack(null);
+            setIssues([]);
+            setNote(null);
+            setError(null);
             setShown(null);
           }}
           render={(id) => temples.find((m) => m.templeId === id)?.templeName ?? id}
@@ -238,6 +289,17 @@ export default function ScannerScreen() {
               })
             : t("scanner.listMissing")}
         </Small>
+        <Small>{t("scanner.handover")}</Small>
+        {pack?.templeId === templeId && (
+          <Button
+            kind="secondary"
+            label={t(designated ? "scanner.end" : "scanner.designate")}
+            onPress={() => {
+              setDesignated(!designated);
+              setError(null);
+            }}
+          />
+        )}
         <Button kind="secondary" label={t("scanner.download")} busy={busy} onPress={() => void download()} />
         {pending > 0 && (
           <>
@@ -250,17 +312,21 @@ export default function ScannerScreen() {
       {issues.length > 0 && (
         <Card>
           <Heading level={2}>{t("scanner.problemsTitle")}</Heading>
+          <Notice tone="error">{t("scanner.reviewFirst")}</Notice>
           {issues.map((p, i) => (
-            <Body key={i}>
-              {p.ref} · {p.admit} ·{" "}
-              {p.result === "ERROR" ? p.message : t(`scan.result.${p.result}` as MessageKey)}
-            </Body>
+            <View key={p.key ?? i}>
+              <Body>
+                {p.ref} · {p.admit} ·{" "}
+                {p.result === "ERROR" ? p.message : t(`scan.result.${p.result}` as MessageKey)}
+              </Body>
+              {p.at && <Small>{formatClock(p.at, locale)}</Small>}
+              <Button
+                kind="secondary"
+                label={t("scanner.ack")}
+                onPress={() => void acknowledge(p).then(refreshQueue).catch(storageError)}
+              />
+            </View>
           ))}
-          <Button
-            kind="secondary"
-            label={t("scanner.dismiss")}
-            onPress={() => void clearProblems().then(refreshQueue).catch(storageError)}
-          />
         </Card>
       )}
 

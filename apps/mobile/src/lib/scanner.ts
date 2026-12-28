@@ -1,3 +1,4 @@
+import { offlineBlock, mergeProblems, retryAdmission } from "@mds/pass-check";
 import type { OfflinePack } from "@mds/contracts";
 import type { QueuedAdmission as Admission, SyncProblem } from "@mds/pass-check";
 import { api } from "./session";
@@ -30,7 +31,27 @@ function mutate<T>(work: () => Promise<T>): Promise<T> {
   );
   return result;
 }
-export const clearProblems = () => mutate(() => store.remove(PROBLEMS));
+export const acknowledge = (issue: SyncProblem) =>
+  mutate(async () =>
+    store.setJson(
+      PROBLEMS,
+      (await problems()).filter((p) =>
+        issue.key ? p.key !== issue.key : JSON.stringify(p) !== JSON.stringify(issue),
+      ),
+    ),
+  );
+export async function updateList(templeId: string, ref: string, admitted: number) {
+  return mutate(async () => {
+    const pack = await loadPack(templeId);
+    if (pack)
+      await store.setJson(packKey(templeId), {
+        ...pack,
+        bookings: pack.bookings.map((b) =>
+          b.ref === ref ? { ...b, admitted: Math.max(admitted, b.admitted) } : b,
+        ),
+      });
+  });
+}
 
 export async function downloadPack(templeId: string): Promise<OfflinePack | null> {
   const { data } = await api.GET("/v1/temples/{templeId}/check-ins/offline-pack", {
@@ -40,25 +61,39 @@ export async function downloadPack(templeId: string): Promise<OfflinePack | null
   return data ?? null;
 }
 
-export function queueAdmission(a: QueuedAdmission): Promise<void> {
+export function queueAdmission(a: QueuedAdmission, validate = false) {
   return mutate(async () => {
-    await store.setJson(QUEUE, [...(await queued()), a]);
+    const rows = await queued();
+    if (validate) {
+      const reason = offlineBlock(
+        await loadPack(a.templeId),
+        rows,
+        await problems(),
+        a.templeId,
+        a.code,
+        a.admit,
+      );
+      if (reason) return reason;
+    }
+    await store.setJson(QUEUE, [...rows, a]);
+    return null;
   });
 }
 
 let syncing: Promise<{ sent: number; left: number }> | null = null;
-export function sync() {
-  syncing ??= sendBatch().finally(() => {
+export function sync(scope?: string) {
+  syncing ??= sendBatch(scope).finally(() => {
     syncing = null;
   });
   return syncing;
 }
 
-async function sendBatch() {
+async function sendBatch(scope?: string) {
   const queue = await mutate(queued);
   const completed = new Set<string>();
   const found: SyncProblem[] = [];
   for (const q of queue) {
+    if (scope && q.templeId !== scope) continue;
     try {
       const { data, error, response } = await api.POST("/v1/temples/{templeId}/check-ins", {
         params: { path: { templeId: q.templeId }, header: { "Idempotency-Key": q.key } },
@@ -66,10 +101,21 @@ async function sendBatch() {
       });
       if (data) {
         if (data.result !== "VALID")
-          found.push({ ref: q.ref, admit: q.admit, result: data.result, message: data.message });
+          found.push({
+            key: q.key,
+            templeId: q.templeId,
+            at: q.at,
+            ref: q.ref,
+            admit: q.admit,
+            result: data.result,
+            message: data.message,
+          });
       } else {
-        if (response.status >= 500) continue;
+        if (retryAdmission(response.status)) continue;
         found.push({
+          key: q.key,
+          templeId: q.templeId,
+          at: q.at,
           ref: q.ref,
           admit: q.admit,
           result: "ERROR",
@@ -83,9 +129,14 @@ async function sendBatch() {
   }
   return mutate(async () => {
     const left = (await queued()).filter((q) => !completed.has(q.key));
-    if (found.length) await store.setJson(PROBLEMS, [...(await problems()), ...found]);
-    if (completed.size) await store.setJson(QUEUE, left);
-    return { sent: completed.size, left: left.length };
+    if (found.length) await store.setJson(PROBLEMS, mergeProblems(await problems(), found));
+    if (completed.size) {
+      for (const id of new Set(queue.filter((q) => completed.has(q.key)).map((q) => q.templeId))) {
+        if (await loadPack(id)) await store.remove(packKey(id));
+      }
+      await store.setJson(QUEUE, left);
+    }
+    return { sent: completed.size, left: left.filter((q) => !scope || q.templeId === scope).length };
   });
 }
 
