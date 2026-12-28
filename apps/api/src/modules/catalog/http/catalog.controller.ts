@@ -25,6 +25,8 @@ const CACHE = "private, no-store";
 @Public()
 @Controller("catalog")
 export class CatalogController {
+  // Collapse simultaneous public reads only. Never reuse a completed result after a publication change.
+  private readonly pending = new Map<string, Promise<TempleSearchResult>>();
   constructor(@Inject(CatalogQueryService) private readonly catalog: CatalogQueryService) {}
 
   @Get("temples")
@@ -32,7 +34,14 @@ export class CatalogController {
   @ApiOperation({ summary: "Search temples by text (typo-tolerant), state, deity, booking mode or distance" })
   @ApiResponse({ status: 200, standardSchema: TempleSearchResult })
   search(@Query({ schema: TempleSearchQuery }) q: TempleSearchQuery): Promise<TempleSearchResult> {
-    return this.catalog.search(q);
+    if (q.near) return this.catalog.search(q);
+    const key = JSON.stringify(q);
+    const active = this.pending.get(key);
+    if (active) return active;
+    if (this.pending.size >= 128) return this.catalog.search(q);
+    const result = this.catalog.search(q).finally(() => this.pending.delete(key));
+    this.pending.set(key, result);
+    return result;
   }
 
   @Get("temples/:slug")
