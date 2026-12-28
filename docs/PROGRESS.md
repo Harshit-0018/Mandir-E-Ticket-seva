@@ -4,6 +4,8 @@
 
 ## Current state
 
+- Phase 12E (ADR-091) adds encrypted manifest matching, transactional restore, tenant role recovery, freshness checks and the [incident checklist](BACKUP_RESTORE.md). Disposable PostgreSQL 17/PostGIS rehearsal passed with 28 migrations, 54 public tables, 32 forced tenant policies, two synthetic gates, current and legacy restores, refusal and freshness tests. No production backup accessed. Next, confirm independent key custody and the next scheduled drill before onboarding. Physical scanner handover testing remains open.
+
 - Phase 12D (ADR-090) adds private API caching defaults, masked account emails, mobile session and permission refresh, protection against late pass downloads, signed-out gate list cleanup and confirmed local My Yatra cleanup. 173 targeted unit tests, 16 real database authentication and permission tests, three web browser tests, web production build, lint and affected client types passed. Checked 24 web layouts. Next, verify handover and logout on a physical phone, then rehearse recovery (12E). Offline revocations still require reconnection.
 
 

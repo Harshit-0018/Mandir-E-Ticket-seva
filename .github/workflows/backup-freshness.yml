@@ -1,0 +1,29 @@
+name: Backup freshness
+on:
+  schedule:
+    - cron: "17 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  freshness:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Check last successful drill and artifact metadata
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          path="repos/$GITHUB_REPOSITORY/actions"
+          gh api "$path/workflows/backup.yml/runs?branch=main&status=success&per_page=1" > runs.json
+          id=$(jq -er '.workflow_runs[0].id' runs.json)
+          gh api "$path/runs/$id/jobs" > jobs.json
+          gh api "$path/runs/$id/artifacts" > artifacts.json
+          python3 scripts/backup/freshness.py
