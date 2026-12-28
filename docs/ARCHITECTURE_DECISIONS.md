@@ -819,3 +819,7 @@ Default API responses, including errors, to private, no-store. Existing delibera
 Serialise local pass writes and mark each mobile session with an in-memory identity. Discard downloads crossing a session change. On sign-out clear downloaded lists and mobile personal passes while retaining pending admissions and unresolved refusals for reconciliation. The server still enforces permissions. This is best-effort local cleanup subject to device storage and connectivity. Staff must reconcile before sharing a scanner. Console tabs should be closed after sign-out.
 
 The route and passport remain device-local across sign-out for guest use. Provide a separate explicit confirmation in My Yatra to remove those two records only. They cannot be recovered from the account. No new collection or provider.
+
+## ADR-091 — Verify recovery access and backup freshness (accepted 2026-12-28)
+
+Extend ADR-043. Encrypt the manifest and bind it to the encrypted dump. Keep explicit legacy recovery. Restore transactionally into a named empty database on a dedicated cluster. Restore tenant grants separately because the logical archive omits roles and privileges. Require forced tenant policies and test scoped access. Missing configuration fails the job. Check successful drill and artifact metadata every six hours with a 36-hour threshold. Actions outages require independent human review. No automatic failover or live data in developer drills.
