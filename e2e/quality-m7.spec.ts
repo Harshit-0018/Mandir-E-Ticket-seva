@@ -160,7 +160,8 @@ test("M7 journey: Hindi booking → my data download → account deletion → te
   await openAccountMenu(devotee);
   await devotee.getByRole("banner").getByRole("link", { name: "Account", exact: true }).click();
   await expect(devotee.getByRole("heading", { name: "My account", level: 1 })).toBeVisible();
-  await expect(devotee.getByText(devoteeEmail)).toBeVisible();
+  await expect(devotee.getByRole("main")).toContainText("•••@");
+  await expect(devotee.getByRole("main")).not.toContainText(devoteeEmail);
   await expectAccessible(devotee);
   const [dl] = await Promise.all([
     devotee.waitForEvent("download"),

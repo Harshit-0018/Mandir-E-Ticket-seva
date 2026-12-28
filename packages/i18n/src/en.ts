@@ -171,6 +171,15 @@ export const en = {
   "yatra.upcoming": "Coming up",
   "yatra.saved": "Saved to My Yatra",
   "yatra.replace": "Replace saved route",
+  "yatra.shared": "Sharing this device?",
+  "yatra.retained":
+    "Your saved route and passport stamps stay here after sign-out. Anyone using this device can see them.",
+  "yatra.clear": "Clear route and stamps",
+  "yatra.confirmClear":
+    "Permanently remove the saved route and all passport stamps from this device? Your bookings will stay unchanged.",
+  "yatra.clearBoth": "Yes, clear both",
+  "yatra.cleared": "Route and stamps cleared.",
+  "yatra.failedClear": "Couldn’t clear all saved data. Try again.",
   "yatra.note": "A plan is not a booking. This copy stays on this device and is visible to anyone using it.",
   "yatra.none": "No upcoming confirmed visits.",
   "journey.morning": "Good morning",

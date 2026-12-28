@@ -3,7 +3,9 @@ import { useState } from "react";
 import { View } from "react-native";
 import { NextVisit } from "@/components/home-header";
 import { SavedRoute } from "@/components/offline";
-import { Screen, Button, Heading, Small } from "@/components/ui";
+import { passportKey } from "@mds/contracts";
+import { store } from "@/lib/storage";
+import { Card, Screen, Button, Heading, Small } from "@/components/ui";
 import { useI18n } from "@/lib/i18n";
 import { useSession } from "@/lib/session";
 import { space, useColors } from "@/lib/theme";
@@ -11,6 +13,15 @@ export default function MyYatra() {
   const { t } = useI18n(),
     { session } = useSession(),
     c = useColors();
+  const [privacy, setPrivacy] = useState<"idle" | "confirm" | "cleared" | "failedClear">("idle");
+  const [clearing, setClearing] = useState(false);
+  async function clearLocal() {
+    setClearing(true);
+    const result = await Promise.allSettled([store.remove("mds.route.v1"), store.remove(passportKey)]);
+    setPrivacy(result.every((r) => r.status === "fulfilled") ? "cleared" : "failedClear");
+    refresh((n) => n + 1);
+    setClearing(false);
+  }
   const [revision, refresh] = useState(0);
   return (
     <Screen testID="my-yatra" refreshing={false} onRefresh={() => refresh((n) => n + 1)}>
@@ -32,6 +43,29 @@ export default function MyYatra() {
         label={t("yatra.askNarad")}
         onPress={() => router.navigate({ pathname: "/narad", params: { yatra: "1" } })}
       />
+      <Card>
+        <Heading level={2}>{t("yatra.shared")}</Heading>
+        <Small>
+          {privacy === "confirm"
+            ? t("yatra.confirmClear")
+            : privacy === "idle"
+              ? t("yatra.retained")
+              : t(privacy === "cleared" ? "yatra.cleared" : "yatra.failedClear")}
+        </Small>
+        {privacy === "confirm" ? (
+          <>
+            <Button
+              kind="secondary"
+              disabled={clearing}
+              label={t("common.cancel")}
+              onPress={() => setPrivacy("idle")}
+            />
+            <Button busy={clearing} label={t("yatra.clearBoth")} onPress={() => void clearLocal()} />
+          </>
+        ) : (
+          <Button kind="secondary" label={t("yatra.clear")} onPress={() => setPrivacy("confirm")} />
+        )}
+      </Card>
     </Screen>
   );
 }

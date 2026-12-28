@@ -20,7 +20,7 @@ import {
 } from "@/components/ui";
 import { WEB_URL } from "@/lib/config";
 import { useI18n } from "@/lib/i18n";
-import { GATE_ROLES } from "@mds/pass-check";
+import { templeRoleAllows, maskAccountEmail } from "@mds/contracts";
 import { firstName } from "@/lib/format";
 import { refreshPushLanguage } from "@/lib/push";
 import { space, useColors, withFont } from "@/lib/theme";
@@ -56,7 +56,7 @@ function ProfileHeader({ name, email }: { name: string; email: string }) {
         <Heading level={2} numberOfLines={2} style={{ fontSize: 26, lineHeight: 32 }}>
           {first ? t("account.greeting", { name: first }) : t("account.greetingPlain")}
         </Heading>
-        <Small numberOfLines={1}>{email}</Small>
+        <Small numberOfLines={1}>{maskAccountEmail(email)}</Small>
       </View>
     </View>
   );
@@ -110,13 +110,14 @@ export default function AccountScreen() {
       {session.status === "signed-in" && <FamilyCard />}
       {session.status === "signed-in" && <RemindersCard />}
       {session.status === "signed-in" && <NotificationsCard />}
-      {session.status === "signed-in" && session.memberships.some((m) => GATE_ROLES.includes(m.role)) && (
-        <Card>
-          <Heading level={2}>{t("scanner.staffTitle")}</Heading>
-          <Small>{t("scanner.staffHelp")}</Small>
-          <Button label={t("scanner.open")} onPress={() => router.push("/scanner")} />
-        </Card>
-      )}
+      {session.status === "signed-in" &&
+        session.memberships.some((m) => templeRoleAllows(m.role, "checkin.perform")) && (
+          <Card>
+            <Heading level={2}>{t("scanner.staffTitle")}</Heading>
+            <Small>{t("scanner.staffHelp")}</Small>
+            <Button label={t("scanner.open")} onPress={() => router.push("/scanner")} />
+          </Card>
+        )}
 
       <Card>
         <Choices

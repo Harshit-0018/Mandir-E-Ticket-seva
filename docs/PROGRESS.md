@@ -4,6 +4,9 @@
 
 ## Current state
 
+- Phase 12D (ADR-090) adds private API caching defaults, masked account emails, mobile session and permission refresh, protection against late pass downloads, signed-out gate list cleanup and confirmed local My Yatra cleanup. 173 targeted unit tests, 16 real database authentication and permission tests, three web browser tests, web production build, lint and affected client types passed. Checked 24 web layouts. Next, verify handover and logout on a physical phone, then rehearse recovery (12E). Offline revocations still require reconnection.
+
+
 - Phase 12C (ADR-089) added isolated API load testing and reduced directory work. On local Docker, 800 browsers sustained 400 reads/s for one minute at 108 ms p95. Short ramp passed 1,200 and missed target at 1,600. No production capacity claim. See LOAD_TESTING.md for scope and reproduction. API tests (220), benchmark metric check, focused catalogue and booking concurrency integration tests passed. Next, review security and privacy (12D) and rehearse representative booking and gate demand in isolation before agreeing pilot limits.
 
 - Phase 12B (ADR-088). Mobile and console require explicit single-scanner handover, limit offline entry by list age and pending people, preserve retry identity and review refusals individually. Local pass checks, mobile, console and translation suites passed (120 tests). Next, rehearse two physical devices, loss of connectivity, restart, refusal review and controlled reopening with demo passes before a real pilot. Phase 12C remains isolated capacity testing.

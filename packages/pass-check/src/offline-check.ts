@@ -27,9 +27,6 @@ export interface OfflineCheck {
   booking: OfflinePack["bookings"][number] | null;
 }
 
-/** Roles allowed to check passes at the gate (permission `checkin.perform`). */
-export const GATE_ROLES: readonly string[] = ["temple_admin", "temple_manager", "ops_officer", "gate_staff"];
-
 const REF = /^[0-9A-HJKMNP-TV-Z]{10}$/;
 
 /** Decides a scan from the downloaded pack and this phone's own queued admissions. */

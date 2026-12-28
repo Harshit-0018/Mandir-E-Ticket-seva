@@ -1,4 +1,5 @@
 "use client";
+import { maskAccountEmail } from "@mds/contracts";
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -37,7 +38,7 @@ export function AccountNav() {
       {account.status === "signed-in" ? (
         <>
           <p className="px-3 pb-2 pt-1.5 text-sm text-text-muted">
-            {t("account.signedInAs", { email: account.email })}
+            {t("account.signedInAs", { email: maskAccountEmail(account.email) })}
           </p>
           <Link href={lp("/account")} className={menuItemCls}>
             {t("account.link")}

@@ -61,6 +61,8 @@ export function rateLimit(redis: Redis, opts: RateLimitOptions, now: () => numbe
 /** Headers for every API response: JSON is never framed, sniffed or used as a document. */
 export function securityHeaders(docsPrefix: string) {
   return (req: Request, res: Response, next: NextFunction) => {
+    // Private by default, including errors. Public endpoints can explicitly opt into caching.
+    res.setHeader("Cache-Control", "private, no-store");
     res.setHeader("X-Content-Type-Options", "nosniff");
     res.setHeader("X-Frame-Options", "DENY");
     res.setHeader("Referrer-Policy", "no-referrer");

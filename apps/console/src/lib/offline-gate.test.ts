@@ -1,3 +1,4 @@
+import { discardGateLists } from "./offline-gate";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { queueAdmission, sync, queued, problems, acknowledge, loadPack } from "./offline-gate";
 const post = vi.hoisted(() => vi.fn());
@@ -84,4 +85,25 @@ it("retains the admission until the refusal is durable", async () => {
   expect(problems()).toHaveLength(1);
   acknowledge(problems()[0]!);
   expect(problems()).toEqual([]);
+});
+
+it("removes all downloaded lists but keeps admissions and unresolved conflicts on sign-out", () => {
+  const keys = new Set([
+    "mds.gate.pack.a",
+    "mds.gate.queue",
+    "mds.gate.pack.b",
+    "mds.gate.problems",
+    "mds.scanner.device",
+  ]);
+  vi.stubGlobal("window", {
+    localStorage: {
+      get length() {
+        return keys.size;
+      },
+      key: (i: number) => Array.from(keys)[i],
+      removeItem: (key: string) => keys.delete(key),
+    },
+  });
+  discardGateLists();
+  expect(Array.from(keys)).toEqual(["mds.gate.queue", "mds.gate.problems", "mds.scanner.device"]);
 });

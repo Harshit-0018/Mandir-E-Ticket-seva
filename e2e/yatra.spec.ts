@@ -114,3 +114,30 @@ test("Narad ji answers saved-journey prompts locally and keeps the checklist pri
   expect(asks).toEqual([]);
   await page.close();
 });
+
+test("shared-device cleanup requires confirmation and preserves other storage", async ({ browser }) => {
+  const page = await freshPage(browser);
+  try {
+    await page.goto(WEB + "/my-yatra");
+    await page.evaluate(() => {
+      localStorage.setItem("mds.route.v1", "{}");
+      localStorage.setItem("mds.passport.v1", "[]");
+      localStorage.setItem("mds.gate.queue", "keep");
+    });
+    const main = page.getByRole("main");
+    const clear = main.getByRole("button", { name: "Clear route and stamps" });
+    await clear.click();
+    await main.getByRole("button", { name: "Cancel", exact: true }).click();
+    expect(await page.evaluate(() => localStorage.getItem("mds.passport.v1"))).toBe("[]");
+    await clear.click();
+    await main.getByRole("button", { name: "Yes, clear both" }).click();
+    await expect(main.getByText("Route and stamps cleared.")).toBeVisible();
+    expect(
+      await page.evaluate(() =>
+        ["mds.route.v1", "mds.passport.v1", "mds.gate.queue"].map((k) => localStorage.getItem(k)),
+      ),
+    ).toEqual([null, null, "keep"]);
+  } finally {
+    await page.context().close();
+  }
+});

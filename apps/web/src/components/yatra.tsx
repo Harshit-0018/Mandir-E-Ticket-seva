@@ -2,6 +2,7 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import {
+  passportKey,
   assistanceOptions,
   toggleAssistance,
   comfortPlan,
@@ -226,6 +227,18 @@ function Preparation({ route, update }: { route: YatraRoute; update: (route: Yat
   );
 }
 export function Yatra() {
+  const [privacy, setPrivacy] = useState<"idle" | "confirm" | "cleared" | "failedClear">("idle");
+  function clearLocal() {
+    try {
+      localStorage.removeItem(key);
+      localStorage.removeItem(passportKey);
+      setPrivacy("cleared");
+    } catch {
+      setPrivacy("failedClear");
+    } finally {
+      window.dispatchEvent(new Event("storage"));
+    }
+  }
   const t = useT(),
     lp = useLocalePath(),
     locale = useLocale(),
@@ -369,6 +382,32 @@ export function Yatra() {
           <p className="mt-3 border-t border-border pt-4 text-sm text-text-muted">{t("yatra.note")}</p>
         </section>
       </div>
+      <section className="mt-8 flex flex-col gap-2 rounded-xl border border-border bg-surface p-5">
+        <h2 className="font-serif text-2xl">{t("yatra.shared")}</h2>
+        <p className="text-sm text-text-muted" aria-live="polite">
+          {privacy === "confirm"
+            ? t("yatra.confirmClear")
+            : privacy === "idle"
+              ? t("yatra.retained")
+              : t(privacy === "cleared" ? "yatra.cleared" : "yatra.failedClear")}
+        </p>
+        <div className="flex flex-wrap gap-x-6">
+          {privacy === "confirm" ? (
+            <>
+              <button className={link} onClick={() => setPrivacy("idle")}>
+                {t("common.cancel")}
+              </button>
+              <button className="min-h-12 font-semibold text-danger" onClick={clearLocal}>
+                {t("yatra.clearBoth")}
+              </button>
+            </>
+          ) : (
+            <button className={link} onClick={() => setPrivacy("confirm")}>
+              {t("yatra.clear")}
+            </button>
+          )}
+        </div>
+      </section>
     </div>
   );
 }

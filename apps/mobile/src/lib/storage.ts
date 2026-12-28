@@ -22,6 +22,12 @@ export const secrets = {
 };
 
 export const store = {
+  async removeGateLists() {
+    const keys = await AsyncStorage.getAllKeys();
+    await Promise.all(
+      keys.filter((key) => key.startsWith("mds.scan.pack.")).map((key) => AsyncStorage.removeItem(key)),
+    );
+  },
   async getJson<T>(key: string, options?: { strict: boolean }): Promise<T | null> {
     try {
       const raw = await AsyncStorage.getItem(key);

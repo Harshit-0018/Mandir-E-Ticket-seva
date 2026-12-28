@@ -1,4 +1,5 @@
 "use client";
+import { maskAccountEmail } from "@mds/contracts";
 
 import { platformRolesAllow, templeRoleAllows } from "@mds/contracts";
 import { Alert, cx, Spinner } from "@mds/ui-web";
@@ -7,6 +8,7 @@ import { useParams, usePathname, useRouter } from "next/navigation";
 import { type KeyboardEvent, type PointerEvent, useEffect, useRef, useState, type ReactNode } from "react";
 import { AccessDenied } from "@/components/access-denied";
 import { InstallApp } from "@/components/install-app";
+import { discardGateLists } from "@/lib/offline-gate";
 import { signOut } from "@/lib/auth";
 import { type ConsoleTheme } from "@/lib/console-theme";
 import { applyCollapsed, applySidebarWidth, applyTheme, currentTheme, SIDEBAR } from "@/lib/shell-prefs";
@@ -263,6 +265,11 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   const doSignOut = async () => {
     await signOut();
+    try {
+      discardGateLists();
+    } catch {
+      /* Local storage may be blocked. Still leave the staff workspace. */
+    }
     await refresh();
     router.replace("/sign-in");
   };
@@ -437,15 +444,15 @@ export function AppShell({ children }: { children: ReactNode }) {
             <div className="flex min-w-0 items-center gap-2.5 lg:collapsed:flex-col">
               <span
                 aria-hidden="true"
-                title={me.name || me.email}
+                title={me.name || maskAccountEmail(me.email)}
                 className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-semibold text-on-primary"
               >
                 {initial}
               </span>
               <span className="flex min-w-0 flex-1 flex-col lg:collapsed:hidden">
                 {me.name && <span className="truncate font-semibold">{me.name}</span>}
-                <span className="truncate text-xs text-text-muted" title={me.email}>
-                  {me.email}
+                <span className="truncate text-xs text-text-muted" title={maskAccountEmail(me.email)}>
+                  {maskAccountEmail(me.email)}
                 </span>
               </span>
               <button

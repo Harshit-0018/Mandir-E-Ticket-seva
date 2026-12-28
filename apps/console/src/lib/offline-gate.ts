@@ -11,6 +11,16 @@ import { api } from "@/lib/api";
  * The day's list (no names) and queued admissions live in this browser's localStorage; the server stays
  * authoritative and admissions are sent with their idempotency keys when the network returns.
  */
+let listGeneration = 0;
+export function discardGateLists() {
+  listGeneration++;
+  // Do not remove unsent admissions or refusal records on shared scanners.
+  const storage = window.localStorage;
+  for (let i = storage.length - 1; i >= 0; i--) {
+    const k = storage.key(i);
+    if (k?.startsWith("mds.gate.pack.")) storage.removeItem(k);
+  }
+}
 const packKey = (templeId: string) => `mds.gate.pack.${templeId}`;
 const QUEUE = "mds.gate.queue";
 const PROBLEMS = "mds.gate.problems";
@@ -50,6 +60,7 @@ export function updateList(templeId: string, ref: string, admitted: number) {
 /** Saves today's list for this temple (with early tomorrow late at night). Returns null without network. */
 export async function downloadPack(templeId: string): Promise<OfflinePack | null> {
   try {
+    const generation = listGeneration;
     const get = (date?: string) =>
       api.GET("/v1/temples/{templeId}/check-ins/offline-pack", {
         params: { path: { templeId }, ...(date ? { query: { date } } : {}) },
@@ -66,6 +77,7 @@ export async function downloadPack(templeId: string): Promise<OfflinePack | null
         pack = { ...data, bookings: [...data.bookings, ...more.bookings.filter((b) => !refs.has(b.ref))] };
       }
     }
+    if (generation !== listGeneration) return null;
     write(packKey(templeId), pack);
     return pack;
   } catch {
