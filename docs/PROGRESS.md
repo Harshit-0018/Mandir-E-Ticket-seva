@@ -4,6 +4,8 @@
 
 ## Current state
 
+- Phase 13G (ADR-096). Separate hold and confirmation limits, bounded FIFO waiting, account concurrency protection and shared retries. Local API unit tests (232), booking and system integration tests (10), changed-file lint and API type check passed. See [surge checks](LOAD_TESTING.md). No live load testing. Next proposed step is graceful shutdown during deployments.
+
 - Phase 13F (ADR-095). Web homepage streams crowd information separately. In a local production build with 18 synthetic delayed outlooks, hero HTML arrived at 968 ms before any finished, full stream at 2507 ms and peak concurrency four. Chrome checked 24 language/theme/viewport combinations with external images blocked. Mobile font registration now selects 7/7/3/0 faces for en/hi/ta/te from 17 bundled files. Mobile and web tests (62 and 11), lint, both type checks and website build passed. Check Android startup and offline language changes on a real phone. Next, 13G traffic spike protection.
 
 - Phase 13D/E (ADR-094). Recoverable outbox claims, independent delivery progress, bounded concurrency, prioritised dispatch, adaptive polling and separate provider cooldowns. See [delivery recovery](DELIVERY_RECOVERY.md). A local wake signal reduces delivery latency after idle periods. API unit suite passed (228), as did focused local integration runs (25, 31 and 17 tests with overlapping coverage), lint and types. No live messages or payments tested. Confirm real delivery and observe queue latency during a controlled rehearsal. Next, 13F web and mobile performance.

@@ -10,6 +10,7 @@ import { AppException } from "./common/app-exception.js";
 import { originCheck } from "./common/origin-check.js";
 import { rateLimit, securityHeaders } from "./common/rate-limit.js";
 import { ProblemDetailsFilter } from "./common/problem-details.filter.js";
+import { bookingIngress } from "./modules/booking/http/booking-ingress.js";
 import { ENV } from "./config/config.module.js";
 import { CACHE_CLIENT } from "./infra/cache/cache.module.js";
 import { Monitoring } from "./infra/monitoring/monitoring.module.js";
@@ -40,7 +41,7 @@ export async function createApp(options: CreateAppOptions = {}): Promise<INestAp
   app.enableCors({
     origin: env.CORS_ORIGINS,
     credentials: true,
-    exposedHeaders: ["Idempotent-Replayed", "set-auth-token"],
+    exposedHeaders: ["Idempotent-Replayed", "Retry-After", "set-auth-token"],
   });
   const server = app.getHttpAdapter().getInstance() as express.Express;
   server.disable("x-powered-by");
@@ -48,6 +49,9 @@ export async function createApp(options: CreateAppOptions = {}): Promise<INestAp
 
   server.use(securityHeaders(`/${API_PREFIX}/docs`));
   server.use(originCheck(env.CORS_ORIGINS, [`/${API_PREFIX}/payments/app-callback`]));
+  for (const path of ["holds", "bookings"]) {
+    server.post(`/${API_PREFIX}/${path}`, bookingIngress(Math.max(64, env.DB_POOL_MAX * 12)));
+  }
   if (env.API_RATE_LIMIT) {
     server.use(
       rateLimit(app.get<Redis>(CACHE_CLIENT), {

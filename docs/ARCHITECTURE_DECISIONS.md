@@ -853,3 +853,11 @@ Delivery is at least once for retriable events. A crash between provider accepta
 Stream the homepage crowd panel in its own Suspense boundary. Preserve observed-first ranking, provenance and freshness checks. Bound the optional work to four simultaneous requests with a shared five-second timeout. Directory cards do not prefetch whole temple pages.
 
 Register mobile fonts for the selected language only. All faces stay bundled for offline changes. Telugu uses device fonts as before. A failed load falls back to system fonts and can retry. Keep navigation mounted while a language change is prepared. Share only unfinished public forecast reads by slug, skip background forecast timers and retain the existing timestamped offline copy. Use sets for saved-city and deity matching. No changes to ticket, gate or emergency flows.
+
+## ADR-096 - Bound booking work during traffic spikes (accepted 2026-12-29)
+
+Limit open POST requests separately for holds and confirmations before Redis and authentication. Keep the existing origin checks and IP limits. Each operation admits up to max(64, 12 times DB_POOL_MAX) open requests per process. After authentication and validation, allow up to floor((DB_POOL_MAX - 1) / 2) active transactions per operation, minimum one. Queue up to max(48, 12 times that concurrency) in arrival order for at most five seconds. With a five-connection pool this allows two holds and two confirmations concurrently. Other traffic and authentication still share the pool.
+
+Allow two distinct pending actions per account per operation. Share concurrent identical requests by account, operation, key and validated request hash. Skip queued work if every caller has disconnected. Once started, retain the permit through transaction completion. PostgreSQL remains authoritative for inventory and durable idempotency. No distributed queue, guaranteed order across processes, reserved database connections or priority access. No change to cancellations, gate scans or payment webhooks.
+
+Return 429 for excess account concurrency and 503 for saturated booking capacity with Retry-After in seconds. Clients should wait at least that long and reuse the same key and payload for the same action. Existing IP rate limits retain their own retry window.
