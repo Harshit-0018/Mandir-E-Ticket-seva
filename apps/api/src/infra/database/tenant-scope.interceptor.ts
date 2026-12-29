@@ -9,6 +9,8 @@ import {
 import { sql } from "drizzle-orm";
 import { from, lastValueFrom, type Observable } from "rxjs";
 import type { AppRequest } from "../../common/auth/principal.js";
+import { ENV } from "../../config/config.module.js";
+import type { Env } from "../../config/env.js";
 import type { Database } from "./database.module.js";
 import { DRIZZLE_ROOT, type TenantContext, tenantContext } from "./tenant-context.js";
 
@@ -22,7 +24,10 @@ export class TenantScopeInterceptor implements NestInterceptor {
   private readonly log = new Logger(TenantScopeInterceptor.name);
   private roleReady: Promise<boolean> | null = null;
 
-  constructor(@Inject(DRIZZLE_ROOT) private readonly root: Database) {}
+  constructor(
+    @Inject(DRIZZLE_ROOT) private readonly root: Database,
+    @Inject(ENV) private readonly env: Env,
+  ) {}
 
   /** Whether the plain `mds_tenant` role exists and we may switch to it (migration 0014). */
   active(): Promise<boolean> {
@@ -53,11 +58,21 @@ export class TenantScopeInterceptor implements NestInterceptor {
   /** Runs `fn` confined to one temple. Exposed for workers and tests that act for a temple. */
   async run<T>(templeId: string, fn: () => Promise<T>): Promise<T> {
     const done: TenantContext["afterCommit"] = [];
-    const result = await this.root.transaction(async (tx) => {
-      await tx.execute(sql`select set_config('app.temple_id', ${templeId}, true)`);
-      if (await this.active()) await tx.execute(sql`set local role mds_tenant`);
-      return tenantContext.run({ templeId, tx, afterCommit: done }, fn);
-    });
+    // Never acquire a second pool connection inside a transaction or run without RLS.
+    const started = performance.now();
+    const result = await this.root
+      .transaction(async (tx) => {
+        await tx.execute(sql`set local role mds_tenant`);
+        await tx.execute(sql`select set_config('app.temple_id', ${templeId}, true),
+        set_config('statement_timeout', ${String(this.env.DB_TENANT_STATEMENT_MS)}, true),
+        set_config('lock_timeout', ${String(this.env.DB_TENANT_LOCK_MS)}, true)`);
+        return tenantContext.run({ templeId, tx, afterCommit: done }, fn);
+      })
+      .finally(() => {
+        const elapsed = Math.round(performance.now() - started);
+        if (elapsed >= this.env.DB_SLOW_SCOPE_MS)
+          this.log.warn(`Slow temple transaction including pool wait (${elapsed} ms)`);
+      });
     for (const f of done) {
       try {
         f();

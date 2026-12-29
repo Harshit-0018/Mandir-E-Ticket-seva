@@ -5,6 +5,7 @@
 import "reflect-metadata";
 import { NestFactory } from "@nestjs/core";
 import { eq } from "drizzle-orm";
+import { assertDemoSetupAllowed } from "../config/env.js";
 import { AppModule } from "../app.module.js";
 import { DRIZZLE, type Database } from "../infra/database/database.module.js";
 import { users } from "../modules/identity/infra/schema.js";
@@ -12,6 +13,7 @@ import { bootstrapPlatformAdmin } from "./bootstrap-admin.js";
 import { seedDemoCrowd, seedDemoSchedules, seedDemoTemples } from "./seed-demo.js";
 
 const SEED_EMAIL = "demo-seed@mandirdarshanseva.local";
+assertDemoSetupAllowed(process.env);
 const url = process.env.DATABASE_URL;
 if (!url) {
   console.error("DATABASE_URL is required");

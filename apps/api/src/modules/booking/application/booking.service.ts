@@ -793,7 +793,19 @@ export class BookingService {
     q: { date: string; darshanTypeId?: string; ref?: string },
   ): Promise<TempleBookingList> {
     const rows = await this.db
-      .select({ b: bookings, slot: slots, typeName: darshanTypes.nameEn })
+      .select({
+        b: {
+          id: bookings.id,
+          ref: bookings.ref,
+          status: bookings.status,
+          pax: bookings.pax,
+          admitted: bookings.admitted,
+          amountPaise: bookings.amountPaise,
+          createdAt: bookings.createdAt,
+        },
+        slot: { id: slots.id, localDate: slots.localDate, startsAt: slots.startsAt, endsAt: slots.endsAt },
+        typeName: darshanTypes.nameEn,
+      })
       .from(bookings)
       .innerJoin(slots, eq(slots.id, bookings.slotId))
       .innerJoin(darshanTypes, eq(darshanTypes.id, bookings.darshanTypeId))
@@ -983,7 +995,11 @@ export class BookingService {
     const map = new Map<string, Attendee[]>();
     if (ids.length === 0) return map;
     const rows = await db
-      .select()
+      .select({
+        bookingId: bookingAttendees.bookingId,
+        displayName: bookingAttendees.displayName,
+        ageBand: bookingAttendees.ageBand,
+      })
       .from(bookingAttendees)
       .where(inArray(bookingAttendees.bookingId, ids))
       .orderBy(asc(bookingAttendees.position));

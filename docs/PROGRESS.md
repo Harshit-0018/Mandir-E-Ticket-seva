@@ -4,6 +4,8 @@
 
 ## Current state
 
+- Phase 13A/B (ADR-092). Render boot now checks the migrated database without seeding, granting access or applying migrations. Explicit staging required for hosted demo commands. Tenant queries use the same transaction connection with local timeouts and slow scope warnings. Staff list projections cut synthetic composite row volume by 46% with similar SQL time. Local API build, 222 unit tests, 27 integration tests, migrated boot and empty database refusal passed. See [release checklist](DEPLOY_FREE.md). Next, confirm separate infrastructure before onboarding, verify demo schedules and rehearse booking/admission peaks before tuning pool size. Phase 13C covers caching.
+
 - Phase 12E (ADR-091) adds encrypted manifest matching, transactional restore, tenant role recovery, freshness checks and the [incident checklist](BACKUP_RESTORE.md). Disposable PostgreSQL 17/PostGIS rehearsal passed with 28 migrations, 54 public tables, 32 forced tenant policies, two synthetic gates, current and legacy restores, refusal and freshness tests. No production backup accessed. Next, confirm independent key custody and the next scheduled drill before onboarding. Physical scanner handover testing remains open.
 
 - Phase 12D (ADR-090) adds private API caching defaults, masked account emails, mobile session and permission refresh, protection against late pass downloads, signed-out gate list cleanup and confirmed local My Yatra cleanup. 173 targeted unit tests, 16 real database authentication and permission tests, three web browser tests, web production build, lint and affected client types passed. Checked 24 web layouts. Next, verify handover and logout on a physical phone, then rehearse recovery (12E). Offline revocations still require reconnection.

@@ -11,6 +11,9 @@ import {
   startHarness,
   uniqueEmail,
 } from "../../test-support/harness.js";
+import { verifyHostedDatabase } from "../../db/hosted.js";
+import { ENV } from "../../config/config.module.js";
+import type { Env } from "../../config/env.js";
 import { DRIZZLE, type Database } from "./database.module.js";
 import { TenantScopeInterceptor } from "./tenant-scope.interceptor.js";
 
@@ -21,13 +24,49 @@ describe("row-level security (ADR-043) and saved family members", () => {
   let platform: Awaited<ReturnType<typeof signInPlatformAdmin>>;
 
   beforeAll(async () => {
-    h = await startHarness();
+    h = await startHarness({ DB_POOL_MAX: "2", DB_TENANT_LOCK_MS: "500", DB_TENANT_STATEMENT_MS: "5000" });
     db = h.app.get(DRIZZLE);
     scope = h.app.get(TenantScopeInterceptor);
     platform = await signInPlatformAdmin(h);
   });
   afterAll(() => h.close());
 
+  it("verifies a migrated cluster and serves concurrent cold requests with two connections", async () => {
+    await verifyHostedDatabase(h.app.get<Env>(ENV));
+    const ids = Array.from({ length: 6 }, () => crypto.randomUUID());
+    const results = await Promise.all(
+      ids.map((id) =>
+        scope.run(id, async () => {
+          const [row] =
+            await db.execute(sql`select current_user as actor,current_setting('app.temple_id') as scope,
+        current_setting('lock_timeout') as lock, current_setting('statement_timeout') as budget`);
+          return row;
+        }),
+      ),
+    );
+    expect(results).toEqual(
+      ids.map((id) => ({ actor: "mds_tenant", scope: id, lock: "500ms", budget: "5s" })),
+    );
+    const [outside] = await db.execute(
+      sql`select current_user as actor,current_setting('lock_timeout') as lock`,
+    );
+    expect(outside?.actor).not.toBe("mds_tenant");
+    expect(outside?.lock).not.toBe("500ms");
+  });
+
+  it("bounds lock waits and releases the transaction after a conflict", async () => {
+    const key = crypto.randomUUID();
+    const lock = sql`select pg_advisory_xact_lock(hashtext(${key}))`;
+    const attempt = () =>
+      scope.run(crypto.randomUUID(), async () => {
+        await db.execute(lock);
+      });
+    await db.transaction(async (tx) => {
+      await tx.execute(lock);
+      await expect(attempt()).rejects.toMatchObject({ cause: { code: "55P03" } });
+    });
+    await expect(attempt()).resolves.toBeUndefined();
+  });
   it("confines a temple-scoped transaction to its temple, even when the query forgets the filter", async () => {
     const a = await createTempleWithAdmin(h, platform);
     const b = await createTempleWithAdmin(h, platform);
