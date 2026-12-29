@@ -2,6 +2,7 @@
 
 import type { CurrentCrowd, TempleStatusNow } from "@mds/contracts";
 import { createContext, type ReactNode, useContext, useEffect, useState } from "react";
+import { publicRefresh } from "@/lib/public-refresh";
 import { API_URL } from "@/lib/api";
 
 export type Load<T> = { status: "loading" } | { status: "error" } | { status: "ready"; data: T };
@@ -46,28 +47,28 @@ export function TempleLiveProvider({ slug, children }: { slug: string; children:
   }, []);
 
   useEffect(() => {
-    const ctl = new AbortController();
-    let poll: ReturnType<typeof setInterval> | null = null;
+    let stop: (() => void) | undefined;
     let es: EventSource | null = null;
-
-    const fetchBoth = () => {
-      getJson<CurrentCrowd>(`${slug}/crowd`, ctl.signal)
-        .then((d) => setCrowd({ status: "ready", data: d }))
-        .catch(
-          () => !ctl.signal.aborted && setCrowd((c) => (c.status === "ready" ? c : { status: "error" })),
-        );
-      getJson<TempleStatusNow>(`${slug}/status`, ctl.signal)
-        .then((d) => setStatus({ status: "ready", data: d }))
-        .catch(
-          () => !ctl.signal.aborted && setStatus((s) => (s.status === "ready" ? s : { status: "error" })),
-        );
-    };
     const startPolling = () => {
+      if (stop) return;
       setMode("polling");
-      fetchBoth();
-      poll = setInterval(fetchBoth, POLL_MS);
+      const crowd = publicRefresh(
+        POLL_MS,
+        (signal) => getJson<CurrentCrowd>(`${slug}/crowd`, signal),
+        (data) => setCrowd({ status: "ready", data }),
+        () => setCrowd((c) => (c.status === "ready" ? c : { status: "error" })),
+      );
+      const status = publicRefresh(
+        POLL_MS,
+        (signal) => getJson<TempleStatusNow>(`${slug}/status`, signal),
+        (data) => setStatus({ status: "ready", data }),
+        () => setStatus((s) => (s.status === "ready" ? s : { status: "error" })),
+      );
+      stop = () => {
+        crowd();
+        status();
+      };
     };
-
     if (typeof EventSource === "undefined") {
       startPolling();
     } else {
@@ -92,9 +93,8 @@ export function TempleLiveProvider({ slug, children }: { slug: string; children:
       };
     }
     return () => {
-      ctl.abort();
+      stop?.();
       es?.close();
-      if (poll) clearInterval(poll);
     };
   }, [slug]);
 

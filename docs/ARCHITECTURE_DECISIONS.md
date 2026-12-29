@@ -829,3 +829,11 @@ Extend ADR-043. Encrypt the manifest and bind it to the encrypted dump. Keep exp
 Supersedes the automatic migration and content setup in the Render start path of ADR-038. Normal hosted boot validates production settings and reads migration timestamps, tenant role permissions and the forced policy count before listening. Deploy schema changes explicitly before dependent code. Never grant access or run seeds on a restart. Existing demo data remains available. Hosted demo commands require explicit staging. Environments require distinct credentials and databases.
 
 For scoped work, set the role directly on the transaction connection. A separate membership probe in the transaction could exhaust the pool during concurrent first requests. Never continue with the owner role on failure. Keep lock and statement budgets transaction-local so background jobs and pooled connections do not inherit them. Report elapsed slow scope time without SQL or identities. Use narrower projections for booking lists. Keep the existing temple/date index based on local plan evidence.
+
+## ADR-093 — Reuse public catalogue work while checking visibility (accepted 2026-12-28)
+
+Extend ADR-089 to profile, nearby, facets and sitemap requests. Keys distinguish route, slug and language where applicable. Share only outstanding reads in the existing 128-key budget, remove failures on settlement and bypass coordinate searches. No response cache for authenticated, booking, admission or live operations.
+
+Keep at most 64 parsed public documents per API process in least-recently-used order. Each profile query checks visibility and booking mode against PostgreSQL. Compare publication revision and row xmin in that same statement, omitting the JSON document only on a match. Never serve cached content on database failure. Clone before use. No dependency on delayed invalidation jobs, Redis or a new service. Existing website revalidation tags and time limits remain in place. State and deity filters share one database snapshot.
+
+Pause only optional forecast refreshes in hidden tabs. Fallback status and crowd polling remain active. Avoid overlaps per feed, bound fetch duration, refresh on reconnection or tab return and cancel on cleanup. Leave the primary live stream unchanged.

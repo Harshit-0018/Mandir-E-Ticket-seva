@@ -41,3 +41,33 @@ describe("public directory requests", () => {
     await expect(controller.search(query)).resolves.toEqual(empty);
   });
 });
+
+it("shares 100 simultaneous reads per public route, then releases them", async () => {
+  const profile = vi.fn().mockResolvedValue({}),
+    nearby = vi.fn().mockResolvedValue([]),
+    facets = vi.fn().mockResolvedValue({}),
+    sitemap = vi.fn().mockResolvedValue({});
+  const c = new CatalogController({ profile, nearby, facets, sitemap } as unknown as CatalogQueryService);
+  await Promise.all(
+    Array.from({ length: 100 }, () => [
+      c.profile("one", { locale: "en" }),
+      c.nearby("one", { locale: "en" }),
+      c.facets(),
+      c.sitemap(),
+    ]).flat(),
+  );
+  for (const load of [profile, nearby, facets, sitemap]) expect(load).toHaveBeenCalledTimes(1);
+  await Promise.all([
+    c.profile("one", { locale: "en" }),
+    c.profile("one", { locale: "ta" }),
+    c.profile("two", { locale: "en" }),
+  ]);
+  expect(profile).toHaveBeenCalledTimes(4);
+});
+
+it("bypasses sharing beyond the pending capacity", async () => {
+  const { controller, search } = setup();
+  const pending = Array.from({ length: 128 }, (_, i) => controller.search({ ...query, q: String(i) }));
+  await Promise.all([...pending, controller.search(query), controller.search(query)]);
+  expect(search).toHaveBeenCalledTimes(130);
+});

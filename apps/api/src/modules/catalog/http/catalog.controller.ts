@@ -26,7 +26,16 @@ const CACHE = "private, no-store";
 @Controller("catalog")
 export class CatalogController {
   // Collapse simultaneous public reads only. Never reuse a completed result after a publication change.
-  private readonly pending = new Map<string, Promise<TempleSearchResult>>();
+  private readonly pending = new Map<string, Promise<unknown>>();
+  private share<T>(key: string, load: () => Promise<T>): Promise<T> {
+    // Keys include the route and every validated input, so a key has just one response type.
+    const active = this.pending.get(key);
+    if (active) return active as Promise<T>;
+    if (this.pending.size >= 128) return load();
+    const result = load().finally(() => this.pending.delete(key));
+    this.pending.set(key, result);
+    return result;
+  }
   constructor(@Inject(CatalogQueryService) private readonly catalog: CatalogQueryService) {}
 
   @Get("temples")
@@ -35,13 +44,7 @@ export class CatalogController {
   @ApiResponse({ status: 200, standardSchema: TempleSearchResult })
   search(@Query({ schema: TempleSearchQuery }) q: TempleSearchQuery): Promise<TempleSearchResult> {
     if (q.near) return this.catalog.search(q);
-    const key = JSON.stringify(q);
-    const active = this.pending.get(key);
-    if (active) return active;
-    if (this.pending.size >= 128) return this.catalog.search(q);
-    const result = this.catalog.search(q).finally(() => this.pending.delete(key));
-    this.pending.set(key, result);
-    return result;
+    return this.share("search:" + JSON.stringify(q), () => this.catalog.search(q));
   }
 
   @Get("temples/:slug")
@@ -52,7 +55,7 @@ export class CatalogController {
     @Param("slug", { schema: Slug }) slug: string,
     @Query({ schema: LocaleQuery }) q: { locale: SupportedLocale },
   ): Promise<PublicTempleProfile> {
-    return this.catalog.profile(slug, q.locale);
+    return this.share(`profile:${slug}:${q.locale}`, () => this.catalog.profile(slug, q.locale));
   }
 
   @Get("temples/:slug/nearby")
@@ -63,7 +66,9 @@ export class CatalogController {
     @Param("slug", { schema: Slug }) slug: string,
     @Query({ schema: LocaleQuery }) q: { locale: SupportedLocale },
   ) {
-    return { items: await this.catalog.nearby(slug, q.locale) };
+    return {
+      items: await this.share(`nearby:${slug}:${q.locale}`, () => this.catalog.nearby(slug, q.locale)),
+    };
   }
 
   @Get("facets")
@@ -71,7 +76,7 @@ export class CatalogController {
   @ApiOperation({ summary: "States and deities with published temples, for filters" })
   @ApiResponse({ status: 200, standardSchema: CatalogFacets })
   facets(): Promise<CatalogFacets> {
-    return this.catalog.facets();
+    return this.share("facets", () => this.catalog.facets());
   }
 
   @Get("sitemap")
@@ -81,6 +86,6 @@ export class CatalogController {
   })
   @ApiResponse({ status: 200, standardSchema: SitemapEntries })
   sitemap() {
-    return this.catalog.sitemap();
+    return this.share("sitemap", () => this.catalog.sitemap());
   }
 }

@@ -64,6 +64,8 @@ function summarise(r: SummaryRow, locale: SupportedLocale): TempleSummary {
 
 @Injectable()
 export class CatalogQueryService {
+  // Public documents only. SQL still enforces visibility and checks the row version on every read.
+  private readonly documents = new Map<string, { version: string; content: TempleContentDocument }>();
   constructor(@Inject(DRIZZLE) private readonly db: Database) {}
 
   async search(q: TempleSearchQuery): Promise<TempleSearchResult> {
@@ -115,18 +117,29 @@ export class CatalogQueryService {
   }
 
   async profile(slug: string, locale: SupportedLocale): Promise<PublicTempleProfile> {
+    const cached = this.documents.get(slug);
+    const version = sql`p.revision_id::text || ':' || p.xmin::text`;
     const [row] = await this.db.execute<{
       id: string;
       slug: string;
       booking_mode: string;
+      version: string;
       document: unknown;
       published_at: Date;
     }>(sql`
-      select t.id, t.slug, t.booking_mode, p.document, p.published_at
+      select t.id, t.slug, t.booking_mode, ${version} as version,
+        case when ${version} = ${cached?.version ?? null} then null else p.document end as document, p.published_at
         from temple_profiles p join temples t on t.id = p.temple_id
        where t.slug = ${slug} and ${PUBLIC}`);
+    this.documents.delete(slug);
     if (!row) throw new AppException("NOT_FOUND", 404, "Temple not found");
-    const content = TempleContentDocument.parse(row.document);
+    const entry =
+      cached && cached.version === row.version
+        ? cached
+        : { version: row.version, content: TempleContentDocument.parse(row.document) };
+    this.documents.set(slug, entry);
+    if (this.documents.size > 64) this.documents.delete(this.documents.keys().next().value!);
+    const content = structuredClone(entry.content);
     const textsLocale = content.texts[locale] ? locale : "en";
     return {
       id: row.id,
@@ -159,20 +172,25 @@ export class CatalogQueryService {
   }
 
   async facets(): Promise<CatalogFacets> {
-    const states = await this.db.execute<{ code: string; count: number }>(sql`
-      select p.state_code as code, count(*)::int as count
-        from temple_profiles p join temples t on t.id = p.temple_id
-       where ${PUBLIC} group by p.state_code order by count desc, code asc`);
-    const deities = await this.db.execute<{ name: string; count: number }>(sql`
-      select d as name, count(*)::int as count
-        from temple_profiles p join temples t on t.id = p.temple_id, unnest(p.deities) d
-       where ${PUBLIC} group by d order by count desc, d asc limit 30`);
+    // Compute both filter lists in one snapshot and one database round trip.
+    const rows = await this.db.execute<{ kind: string; label: string; count: number }>(sql`
+      with visible as materialized (
+        select p.state_code,p.deities from temple_profiles p join temples t on t.id=p.temple_id
+        where ${PUBLIC}
+      )
+      select 'state' as kind,state_code as label,count(*)::int as count from visible group by state_code
+      union all
+      (select 'deity', d, count(*)::int from visible,unnest(deities) d
+        group by d order by 3 desc,2 asc limit 30)
+      order by 3 desc,2 asc`);
+    const states = rows.filter((r) => r.kind === "state");
+    const deities = rows.filter((r) => r.kind === "deity");
     return {
       states: states.map((s) => {
-        const code = StateCode.parse(s.code);
+        const code = StateCode.parse(s.label);
         return { code, name: INDIAN_STATES[code], count: s.count };
       }),
-      deities: deities.map((d) => ({ name: d.name, count: d.count })),
+      deities: deities.map((d) => ({ name: d.label, count: d.count })),
       total: states.reduce((n, s) => n + s.count, 0),
     };
   }
