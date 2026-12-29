@@ -1,3 +1,4 @@
+import { ProviderGuard } from "../../../infra/provider-guard.js";
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { Inject, Injectable, Logger } from "@nestjs/common";
 import { ENV } from "../../../config/config.module.js";
@@ -20,6 +21,7 @@ export function metaSignatureValid(raw: Buffer, header: string | undefined, appS
 @Injectable()
 export class WhatsappGraphClient {
   private readonly log = new Logger(WhatsappGraphClient.name);
+  private readonly guard = new ProviderGuard();
   constructor(@Inject(ENV) private readonly env: Env) {}
 
   private get base() {
@@ -27,15 +29,17 @@ export class WhatsappGraphClient {
   }
 
   private async post(path: string, body: unknown): Promise<unknown> {
-    const res = await fetch(`${this.base}${path}`, {
-      method: "POST",
-      headers: {
-        authorization: `Bearer ${this.env.WHATSAPP_ACCESS_TOKEN}`,
-        "content-type": "application/json",
-      },
-      body: JSON.stringify(body),
-      signal: AbortSignal.timeout(15_000),
-    });
+    const res = await this.guard.request(() =>
+      fetch(`${this.base}${path}`, {
+        method: "POST",
+        headers: {
+          authorization: `Bearer ${this.env.WHATSAPP_ACCESS_TOKEN}`,
+          "content-type": "application/json",
+        },
+        body: JSON.stringify(body),
+        signal: AbortSignal.timeout(15_000),
+      }),
+    );
     const json: unknown = await res.json().catch(() => ({}));
     if (!res.ok) {
       this.log.warn(`WhatsApp send failed: HTTP ${res.status}`);
@@ -103,12 +107,14 @@ export class WhatsappGraphClient {
     form.append("messaging_product", "whatsapp");
     form.append("type", "image/png");
     form.append("file", new Blob([new Uint8Array(png)], { type: "image/png" }), "pass.png");
-    const res = await fetch(`${this.base}/media`, {
-      method: "POST",
-      headers: { authorization: `Bearer ${this.env.WHATSAPP_ACCESS_TOKEN}` },
-      body: form,
-      signal: AbortSignal.timeout(20_000),
-    });
+    const res = await this.guard.request(() =>
+      fetch(`${this.base}/media`, {
+        method: "POST",
+        headers: { authorization: `Bearer ${this.env.WHATSAPP_ACCESS_TOKEN}` },
+        body: form,
+        signal: AbortSignal.timeout(20_000),
+      }),
+    );
     const json = (await res.json().catch(() => ({}))) as { id?: string };
     if (!res.ok || !json.id) throw new Error(`WhatsApp media upload ${res.status}`);
     return this.post("/messages", {

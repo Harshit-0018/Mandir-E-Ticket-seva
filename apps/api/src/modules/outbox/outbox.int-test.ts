@@ -3,7 +3,7 @@ import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { DRIZZLE, type Database } from "../../infra/database/database.module.js";
 import { type Harness, startHarness } from "../../test-support/harness.js";
-import { MAX_ATTEMPTS } from "./application/outbox.js";
+import { MAX_ATTEMPTS, OutboxDispatcher } from "./application/outbox.js";
 import { OutboxWriter } from "./index.js";
 import { outbox } from "./infra/schema.js";
 
@@ -57,7 +57,7 @@ describe("transactional outbox", () => {
     let [row] = await db.select().from(outbox).where(eq(outbox.id, id));
     expect(row).toMatchObject({
       attempts: 1,
-      lastError: "provider down",
+      lastError: "Delivery failed",
       dispatchedAt: null,
       failedAt: null,
     });
@@ -94,5 +94,92 @@ describe("transactional outbox", () => {
     expect(delivered).toEqual({ secret: "s3cr3t", keep: 1 });
     const [row] = await db.select().from(outbox).where(eq(outbox.id, id));
     expect(row!.payload).toEqual({ keep: 1 });
+  });
+
+  it("releases database locks during delivery and retries only unfinished channels", async () => {
+    const type = "test.split." + randomUUID();
+    let email = 0,
+      push = 0;
+    const id = await enqueue(type, { keep: true });
+    h.dispatcher.register(type, async (e) => {
+      expect(e.payload).toEqual({ keep: true });
+      email++;
+      if (email === 1) throw new Error("private payload");
+    });
+    h.dispatcher.register(
+      type,
+      async () => {
+        await db.transaction(async (tx) => {
+          await tx.select().from(outbox).where(eq(outbox.id, id)).for("update", { noWait: true });
+        });
+        push++;
+      },
+      "push",
+    );
+    await h.dispatcher.runOnce();
+    const [failed] = await db.select().from(outbox).where(eq(outbox.id, id));
+    expect(failed?.lastError).toBe("Delivery failed");
+    expect(push).toBe(1);
+    await db
+      .update(outbox)
+      .set({ availableAt: new Date(0) })
+      .where(eq(outbox.id, id));
+    await h.dispatcher.runOnce();
+    const [sent] = await db.select().from(outbox).where(eq(outbox.id, id));
+    expect(sent?.dispatchedAt).not.toBeNull();
+    expect(sent?.payload).toEqual({ keep: true });
+    expect([email, push]).toEqual([2, 1]);
+  });
+
+  it("recovers an expired claim and fences the previous worker", async () => {
+    const type = "test.restart." + randomUUID();
+    const id = await enqueue(type);
+    let calls = 0;
+    h.dispatcher.register(type, async () => {
+      if (++calls === 1) {
+        await db
+          .update(outbox)
+          .set({ availableAt: new Date(0) })
+          .where(eq(outbox.id, id));
+        await h.dispatcher.runOnce();
+        throw new Error("late failure");
+      }
+    });
+    await h.dispatcher.runOnce();
+    const [sent] = await db.select().from(outbox).where(eq(outbox.id, id));
+    expect(calls).toBe(2);
+    expect(sent?.dispatchedAt).not.toBeNull();
+    expect(sent?.lastError).toBeNull();
+    expect(sent?.attempts).toBe(1);
+  });
+
+  it("prioritises emergency and booking work over routine events", async () => {
+    const worker = new OutboxDispatcher(db);
+    const routine = "test.routine." + randomUUID();
+    const types = [routine, "booking.confirmed", "operations.emergency_started"];
+    const seen: string[] = [];
+    for (const type of types) {
+      worker.register(type, async (event) => {
+        seen.push(event.eventType);
+      });
+      await enqueue(type);
+    }
+    for (let i = 0; i < 3; i++) await worker.runOnce(1);
+    expect(seen).toEqual([...types].reverse());
+  });
+
+  it("processes independent events in parallel with bounded concurrency", async () => {
+    let running = 0,
+      peak = 0;
+    const type = "test.parallel." + randomUUID();
+    h.dispatcher.register(type, async () => {
+      peak = Math.max(peak, ++running);
+      await new Promise((r) => setTimeout(r, 120));
+      running--;
+    });
+    for (let i = 0; i < 6; i++) await enqueue(type);
+    await h.dispatcher.runOnce();
+    expect(peak).toBeGreaterThan(1);
+    expect(peak).toBeLessThanOrEqual(3);
   });
 });

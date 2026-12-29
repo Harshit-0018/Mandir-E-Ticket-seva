@@ -29,8 +29,8 @@ const deadlineFmt = new Intl.DateTimeFormat("en-IN", {
 });
 
 /**
- * Push notifications for booking events (R2, ADR-041), next to the emails. Best effort: PushService never
- * throws, so a push problem can never make the outbox resend an email.
+ * Push notifications for booking events (R2, ADR-041), next to the emails. Explicit deferrals retry separately.
+ * Ambiguous push failures and broadcasts remain best effort.
  */
 @Injectable()
 export class BookingPushHandler implements OnModuleInit {
@@ -49,19 +49,23 @@ export class BookingPushHandler implements OnModuleInit {
         if (!p.success || !p.data.userId) return;
         await this.push.notify(p.data.userId, kind, p.data, `/bookings/${p.data.ref}`);
       };
-    this.dispatcher.register(BOOKING_CONFIRMED, booking("BOOKING_CONFIRMED"));
-    this.dispatcher.register(BOOKING_CANCELLED, booking("BOOKING_CANCELLED"));
+    this.dispatcher.register(BOOKING_CONFIRMED, booking("BOOKING_CONFIRMED"), "push");
+    this.dispatcher.register(BOOKING_CANCELLED, booking("BOOKING_CANCELLED"), "push");
     this.dispatcher.register(BOOKING_REMINDER, booking("BOOKING_REMINDER"));
-    this.dispatcher.register(WAITLIST_OFFERED, async (event) => {
-      const p = OfferPayload.safeParse(event.payload);
-      if (!p.success) return;
-      await this.push.notify(
-        p.data.userId,
-        "WAITLIST_OFFER",
-        { ...p.data, deadline: `${deadlineFmt.format(new Date(p.data.expiresAt))} IST` },
-        `/book?slot=${p.data.slotId}&hold=${p.data.holdId}`,
-      );
-    });
+    this.dispatcher.register(
+      WAITLIST_OFFERED,
+      async (event) => {
+        const p = OfferPayload.safeParse(event.payload);
+        if (!p.success) return;
+        await this.push.notify(
+          p.data.userId,
+          "WAITLIST_OFFER",
+          { ...p.data, deadline: `${deadlineFmt.format(new Date(p.data.expiresAt))} IST` },
+          `/book?slot=${p.data.slotId}&hold=${p.data.holdId}`,
+        );
+      },
+      "push",
+    );
     // Crowd alerts (R3): everyone with a confirmed booking at the temple on the alert's day.
     this.dispatcher.register(CROWD_ALERT_RAISED_EVENT, async (event) => {
       const p = CrowdAlertRaisedPayload.safeParse(event.payload);

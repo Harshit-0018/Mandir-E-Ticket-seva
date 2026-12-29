@@ -1,8 +1,10 @@
 # Progress Log
 
-**Last updated:** 2026-12-28
+**Last updated:** 2026-12-29
 
 ## Current state
+
+- Phase 13D/E (ADR-094). Recoverable outbox claims, independent delivery progress, bounded concurrency, prioritised dispatch, adaptive polling and separate provider cooldowns. See [delivery recovery](DELIVERY_RECOVERY.md). A local wake signal reduces delivery latency after idle periods. API unit suite passed (228), as did focused local integration runs (25, 31 and 17 tests with overlapping coverage), lint and types. No live messages or payments tested. Confirm real delivery and observe queue latency during a controlled rehearsal. Next, 13F web and mobile performance.
 
 - Phase 13C (ADR-093). Public profile documents reuse verified versions, filter queries share one round trip and simultaneous public requests share pending work. Website polling skips duplicate loads and pauses hidden forecasts. Passed 224 API and 10 web unit tests plus seven isolated catalogue integration tests. The controller test reduced 400 overlapping requests to four service calls across four routes. Re-publication and hiding a warm profile passed. Next, address long outbox transactions and external delivery retries (13D). Pilot traffic capacity remains unverified.
 

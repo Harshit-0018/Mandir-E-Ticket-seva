@@ -1,3 +1,4 @@
+import { DeliveryDeferred } from "../../infra/delivery-deferred.js";
 import { randomUUID } from "node:crypto";
 import postgres from "postgres";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
@@ -219,6 +220,28 @@ describe("push notifications (R2)", () => {
     expect((row as { dispatched_at: Date | null }).dispatched_at).not.toBeNull();
   });
 
+  it("retries a rate-limited push without resending the confirmation email", async () => {
+    const me = await signIn(h, uniqueEmail("rate-limit"));
+    await me
+      .post("/v1/me/push-devices")
+      .set("origin", ORIGIN)
+      .send({ token: token(), platform: "android" })
+      .expect(204);
+    const send = vi.spyOn(push, "send").mockRejectedValueOnce(new DeliveryDeferred(60000));
+    const ref = await book(me, await demoSlot());
+    await h.dispatcher.runOnce();
+    const [blocked] =
+      await sql`select dispatched_at, available_at > now()+interval '40 seconds' as delayed from outbox where event_type='booking.confirmed' and payload->>'ref'=${ref}`;
+    expect(blocked).toMatchObject({ dispatched_at: null, delayed: true });
+    const before = h.mailbox.sent.length;
+    await sql`update outbox set available_at=now() where event_type='booking.confirmed' and payload->>'ref'=${ref}`;
+    await h.dispatcher.runOnce();
+    expect(send).toHaveBeenCalledTimes(2);
+    expect(h.mailbox.sent.length).toBe(before);
+    expect(
+      await sql`select id from outbox where event_type='booking.confirmed' and payload->>'ref'=${ref} and dispatched_at is not null`,
+    ).toHaveLength(1);
+  });
   it("lists phones in the data export and forgets them when the account is deleted", async () => {
     const me = await signIn(h, uniqueEmail("push-del"));
     const t = token();

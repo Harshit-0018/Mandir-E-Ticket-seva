@@ -30,8 +30,8 @@ export class WhatsappEmergencyHandler implements OnModuleInit {
   ) {}
 
   onModuleInit(): void {
-    this.dispatcher.register(TEMPLE_EMERGENCY_STARTED, (e) => this.notify(e.payload, "start"));
-    this.dispatcher.register(TEMPLE_EMERGENCY_ENDED, (e) => this.notify(e.payload, "end"));
+    this.dispatcher.register(TEMPLE_EMERGENCY_STARTED, (e) => this.notify(e.payload, "start"), "whatsapp");
+    this.dispatcher.register(TEMPLE_EMERGENCY_ENDED, (e) => this.notify(e.payload, "end"), "whatsapp");
   }
 
   private async notify(raw: unknown, phase: "start" | "end"): Promise<void> {

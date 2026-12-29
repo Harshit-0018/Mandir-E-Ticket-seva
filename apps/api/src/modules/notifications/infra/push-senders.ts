@@ -1,3 +1,4 @@
+import { ProviderGuard } from "../../../infra/provider-guard.js";
 import { Logger } from "@nestjs/common";
 import type { PushMessage, PushResult, PushSender } from "../application/push-sender.js";
 
@@ -10,6 +11,7 @@ const BATCH = 100;
  * token turns on Expo's "enhanced security", so only our server can send to our app's tokens.
  */
 export class ExpoPushSender implements PushSender {
+  private readonly guard = new ProviderGuard();
   constructor(
     private readonly accessToken?: string,
     private readonly fetchImpl: typeof fetch = fetch,
@@ -19,26 +21,28 @@ export class ExpoPushSender implements PushSender {
     const results: PushResult[] = [];
     for (let i = 0; i < messages.length; i += BATCH) {
       const batch = messages.slice(i, i + BATCH);
-      const res = await this.fetchImpl(EXPO_PUSH_URL, {
-        method: "POST",
-        headers: {
-          accept: "application/json",
-          "content-type": "application/json",
-          ...(this.accessToken ? { authorization: `Bearer ${this.accessToken}` } : {}),
-        },
-        body: JSON.stringify(
-          batch.map((m) => ({
-            to: m.to,
-            title: m.title,
-            body: m.body,
-            data: m.data,
-            sound: "default",
-            priority: "high",
-            channelId: "default",
-          })),
-        ),
-        signal: AbortSignal.timeout(10_000),
-      });
+      const res = await this.guard.request(() =>
+        this.fetchImpl(EXPO_PUSH_URL, {
+          method: "POST",
+          headers: {
+            accept: "application/json",
+            "content-type": "application/json",
+            ...(this.accessToken ? { authorization: `Bearer ${this.accessToken}` } : {}),
+          },
+          body: JSON.stringify(
+            batch.map((m) => ({
+              to: m.to,
+              title: m.title,
+              body: m.body,
+              data: m.data,
+              sound: "default",
+              priority: "high",
+              channelId: "default",
+            })),
+          ),
+          signal: AbortSignal.timeout(10_000),
+        }),
+      );
       if (!res.ok) throw new Error(`Expo push responded ${res.status}`);
       const json = (await res.json()) as {
         data?: { status: "ok" | "error"; message?: string; details?: { error?: string } }[];

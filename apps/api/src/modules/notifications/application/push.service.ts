@@ -1,3 +1,4 @@
+import { DeliveryDeferred } from "../../../infra/delivery-deferred.js";
 import { Inject, Injectable, Logger } from "@nestjs/common";
 import type { PushData, RegisterPushDevice, SupportedLocale } from "@mds/contracts";
 import { and, eq, inArray, sql } from "drizzle-orm";
@@ -76,14 +77,14 @@ export class PushService {
     return r?.n ?? 0;
   }
 
-  /** Sends one kind of notification to all of a user's phones. Never throws. Returns phones reached. */
+  /** Sends one kind of notification to all of a user's phones. Retry explicit deferrals via the outbox. */
   async notify(
     userId: string,
     kind: Exclude<PushData["kind"], "CROWD_ALERT" | "EMERGENCY" | "CROWD_LOW">,
     facts: PushFacts,
     path: string,
   ): Promise<number> {
-    return this.deliver([userId], kind, (locale) => pushCopy(kind, locale, facts), path);
+    return this.deliver([userId], kind, (locale) => pushCopy(kind, locale, facts), path, true);
   }
 
   /**
@@ -104,6 +105,7 @@ export class PushService {
     kind: PushData["kind"],
     text: (locale: SupportedLocale) => { title: string; body: string },
     path: string,
+    retryDeferred = false,
   ): Promise<number> {
     if (!userIds.length) return 0;
     try {
@@ -121,10 +123,11 @@ export class PushService {
       const gone = devices.filter((_, i) => results[i]?.deviceGone).map((d) => d.token);
       if (gone.length) await this.db.delete(pushDevices).where(inArray(pushDevices.token, gone));
       const failed = results.filter((r) => !r.ok && !r.deviceGone);
-      if (failed.length) this.log.warn(`Push ${kind}: ${failed.length} not delivered (${failed[0]?.error})`);
+      if (failed.length) this.log.warn(`Push ${kind}: ${failed.length} not delivered`);
       return results.filter((r) => r.ok).length;
-    } catch (err) {
-      this.log.warn(`Push ${kind} not sent: ${err instanceof Error ? err.message : String(err)}`);
+    } catch (error) {
+      if (retryDeferred && error instanceof DeliveryDeferred) throw error;
+      this.log.warn(`Push ${kind} not sent`);
       return 0;
     }
   }
