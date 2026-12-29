@@ -2,6 +2,7 @@
 
 import type { CrowdOutlook, OutlookDay, OutlookHour, OutlookLevel } from "@mds/contracts";
 import type { Locale, MessageKey, Translator } from "@mds/i18n";
+import { publicRefresh } from "@/lib/public-refresh";
 import { waitText } from "@/lib/outlook";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
@@ -90,23 +91,23 @@ export function useOutlook(slug: string): { outlook: CrowdOutlook | null; error:
   // Refresh whenever the live stream brings a new crowd reading, and every five minutes otherwise.
   const stamp = live?.crowd.status === "ready" ? live.crowd.data.generatedAt : "";
   useEffect(() => {
-    const ctl = new AbortController();
-    const load = () =>
-      fetch(`${API_URL}/v1/catalog/temples/${slug}/crowd/outlook`, { signal: ctl.signal, cache: "no-cache" })
-        .then((r) =>
-          r.ok ? (r.json() as Promise<CrowdOutlook>) : Promise.reject(new Error(String(r.status))),
-        )
-        .then((d) => {
-          setOutlook(d);
-          setError(false);
-        })
-        .catch(() => !ctl.signal.aborted && setError(true));
-    void load();
-    const id = setInterval(load, 5 * 60_000);
-    return () => {
-      ctl.abort();
-      clearInterval(id);
-    };
+    return publicRefresh(
+      5 * 60_000,
+      async (signal) => {
+        const r = await fetch(`${API_URL}/v1/catalog/temples/${slug}/crowd/outlook`, {
+          signal,
+          cache: "no-cache",
+        });
+        if (!r.ok) throw new Error(String(r.status));
+        return r.json() as Promise<CrowdOutlook>;
+      },
+      (d) => {
+        setOutlook(d);
+        setError(false);
+      },
+      () => setError(true),
+      true,
+    );
   }, [slug, stamp]);
   return { outlook, error };
 }

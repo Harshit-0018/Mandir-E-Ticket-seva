@@ -164,6 +164,33 @@ describe("catalog: content workflow and public catalogue", () => {
     ]);
   });
 
+  it("rechecks visibility and revision on warm multilingual profile reads", async () => {
+    const { templeId, admin } = await createTempleWithAdmin(h, platform);
+    const name = "Cache Mandir " + randomUUID().slice(0, 6);
+    const publish = async (title: string) => {
+      await save(admin, templeId, doc(title)).expect(200);
+      const state = ContentState.parse((await submit(admin, templeId).expect(200)).body);
+      await decide(reviewer, state.working!.id, { decision: "approve" }).expect(200);
+    };
+    await publish(name);
+    const slug = TempleSearchResult.parse((await publicSearch("q=" + encodeURIComponent(name))).body)
+      .items[0]!.slug;
+    const get = () => request(h.app.getHttpServer()).get("/v1/catalog/temples/" + slug + "?locale=hi");
+    const readName = async () =>
+      PublicTempleProfile.parse((await get().expect(200)).body).content.texts.en.name;
+    expect(await readName()).toBe(name);
+    expect(await readName()).toBe(name);
+    await publish(name + " Updated");
+    expect(await readName()).toBe(name + " Updated");
+    const client = postgres(DATABASE_URL, { max: 1 });
+    try {
+      await client`update temples set directory_visible=false where id=${templeId}`;
+      await get().expect(404);
+    } finally {
+      await client.end();
+    }
+  });
+
   it("keeps gate ids stable across publications and deactivates removed gates", async () => {
     const { templeId, admin } = await createTempleWithAdmin(h, platform);
     const name = `Gates Mandir ${randomUUID().slice(0, 6)}`;
