@@ -38,6 +38,10 @@ export function backoffMs(attempts: number): number {
 
 @Injectable()
 export class OutboxWriter {
+  private wake: (() => void) | undefined;
+  onEnqueue(wake: (() => void) | undefined): void {
+    this.wake = wake;
+  }
   /** Must be called inside the use case's transaction. */
   async enqueue(tx: Tx, e: OutboxEvent): Promise<string> {
     if ("_delivery" in e.payload) throw new Error("Reserved outbox metadata");
@@ -55,6 +59,8 @@ export class OutboxWriter {
         requestId: e.requestId ?? null,
       })
       .returning({ id: outbox.id });
+    // A local hint only. A separate connection cannot see this row until commit.
+    this.wake?.();
     return row!.id;
   }
 }
