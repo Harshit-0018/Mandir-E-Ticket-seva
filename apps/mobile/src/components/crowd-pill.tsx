@@ -5,7 +5,7 @@ import { View } from "react-native";
 import { LEVEL_SHAPE, useLevelColour } from "@/components/crowd-forecast";
 import { Small, Text } from "@/components/ui";
 import { useI18n } from "@/lib/i18n";
-import { api } from "@/lib/session";
+import { requestOutlook } from "@/lib/outlook-request";
 import { space } from "@/lib/theme";
 
 /**
@@ -18,9 +18,10 @@ export function CrowdPill({ slug }: { slug: string }) {
   const [o, setO] = useState<CrowdOutlook | null>(null);
   useEffect(() => {
     let live = true;
-    api
-      .GET("/v1/catalog/temples/{slug}/crowd/outlook", { params: { path: { slug } } })
-      .then(({ data }) => live && data && setO(data as CrowdOutlook))
+    void requestOutlook(slug)
+      .then((data) => {
+        if (live) setO(data);
+      })
       .catch(() => undefined);
     return () => {
       live = false;

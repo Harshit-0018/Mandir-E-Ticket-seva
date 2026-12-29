@@ -87,10 +87,11 @@ export const getSitemap = async () => (await get<SitemapEntries>("sitemap", [CAT
 
 /** Current crowd for a temple card; cached for a minute, and null (nothing shown) if it cannot be loaded. */
 /** Simple crowd outlook (ADR-051), cached for a minute. */
-export async function getCrowdOutlook(slug: string): Promise<CrowdOutlook | null> {
+export async function getCrowdOutlook(slug: string, signal?: AbortSignal): Promise<CrowdOutlook | null> {
   try {
     const res = await fetch(`${SERVER_API_URL}/v1/catalog/temples/${slug}/crowd/outlook`, {
       next: { revalidate: 60 },
+      signal: signal ?? AbortSignal.timeout(5000),
       headers: { accept: "application/json" },
     });
     return res.ok ? ((await res.json()) as CrowdOutlook) : null;

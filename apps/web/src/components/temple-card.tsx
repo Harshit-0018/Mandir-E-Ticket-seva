@@ -63,6 +63,7 @@ export async function TempleCard({
         </p>
         <Heading className="font-serif text-xl leading-snug">
           <Link
+            prefetch={false}
             href={lp(`/temples/${temple.slug}`)}
             lang={contentLang}
             className="after:absolute after:inset-0 group-hover:text-primary focus:outline-none"

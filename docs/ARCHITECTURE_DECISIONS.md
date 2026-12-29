@@ -847,3 +847,9 @@ Run up to three independent events per cycle concurrently. Prefer emergency noti
 Independent Brevo, Expo, WhatsApp and site refresh guards stop requests after repeated network or server failures, or a rate limit. Cooldowns use Retry-After when available, bounded between 30 seconds and one hour. One probe per process checks recovery. Keep existing AI fallback, OTP limits, payment safeguards and timeouts. Retry deferred individual pushes independently of successful email. Ambiguous push errors, partial device failures and emergency broadcasts remain best effort. No unverified success claims.
 
 Delivery is at least once for retriable events. A crash between provider acceptance and checkpoint, a long network partition or running an older worker may still duplicate a send. Do not rely on notification receipt as admission authority. Avoid mixed worker versions during rollback. Check provider records and reconcile before manually replaying events.
+
+## ADR-095 ? Keep optional crowd work off the first render (accepted 2026-12-29)
+
+Stream the homepage crowd panel in its own Suspense boundary. Preserve observed-first ranking, provenance and freshness checks. Bound the optional work to four simultaneous requests with a shared five-second timeout. Directory cards do not prefetch whole temple pages.
+
+Register mobile fonts for the selected language only. All faces stay bundled for offline changes. Telugu uses device fonts as before. A failed load falls back to system fonts and can retry. Keep navigation mounted while a language change is prepared. Share only unfinished public forecast reads by slug, skip background forecast timers and retain the existing timestamped offline copy. Use sets for saved-city and deity matching. No changes to ticket, gate or emergency flows.

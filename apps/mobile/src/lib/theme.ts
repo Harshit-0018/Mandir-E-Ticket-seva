@@ -41,12 +41,9 @@ export const FONT_FILES = {
 
 let fontsReady = false;
 let fontLocale: "en" | "hi" | "ta" | "te" = "en";
-/** Called once the font files have loaded; until then text uses the system font. */
-export function markFontsReady() {
-  fontsReady = true;
-}
 /** The app's language decides which script's font files are used (set by the i18n provider). */
-export function setFontLocale(locale: "en" | "hi" | "ta" | "te") {
+export function setFontLocale(locale: "en" | "hi" | "ta" | "te", loaded: boolean) {
+  fontsReady = loaded;
   fontLocale = locale;
 }
 
