@@ -1,12 +1,14 @@
 import { createTranslator, INTL_LOCALE, isLocale, type Locale, type Translator } from "@mds/i18n";
 import { getLocales } from "expo-localization";
-import { createContext, type ReactNode, useContext, useEffect, useMemo, useState } from "react";
+import { createContext, type ReactNode, useContext, useEffect, useMemo, useState, useRef } from "react";
+import { loadLanguageFonts } from "./language-fonts";
 import { store } from "./storage";
 import { setFontLocale } from "./theme";
 
 const KEY = "mds.locale";
 
 interface I18n {
+  ready: boolean;
   locale: Locale;
   intl: string;
   t: Translator;
@@ -22,23 +24,43 @@ function deviceLocale(): Locale {
 }
 
 export function I18nProvider({ children }: { children: ReactNode }) {
-  const [locale, setLocaleState] = useState<Locale>(deviceLocale);
+  const [{ locale, ready, loaded }, setState] = useState(() => ({
+    locale: deviceLocale(),
+    ready: false,
+    loaded: false,
+  }));
+  const version = useRef(0);
   useEffect(() => {
-    void store.getJson<string>(KEY).then((saved) => isLocale(saved) && setLocaleState(saved));
+    const id = ++version.current;
+    void store
+      .getJson<string>(KEY)
+      .catch(() => null)
+      .then(async (saved) => {
+        const next = isLocale(saved) ? saved : deviceLocale();
+        const ok = await loadLanguageFonts(next);
+        if (version.current === id) setState({ locale: next, ready: true, loaded: ok });
+      });
+    return () => {
+      version.current++;
+    };
   }, []);
-  // Set before children render so every text style picks this language's font files.
-  setFontLocale(locale);
+  setFontLocale(locale, loaded);
   const value = useMemo<I18n>(
     () => ({
       locale,
+      ready,
       intl: INTL_LOCALE[locale],
       t: createTranslator(locale),
-      setLocale: (l) => {
-        setLocaleState(l);
-        void store.setJson(KEY, l);
+      setLocale: (next) => {
+        const id = ++version.current;
+        void loadLanguageFonts(next).then((ok) => {
+          if (id !== version.current) return;
+          setState({ locale: next, ready: true, loaded: ok });
+          void store.setJson(KEY, next);
+        });
       },
     }),
-    [locale],
+    [locale, ready],
   );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

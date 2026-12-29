@@ -5,7 +5,7 @@ import { AppState, View } from "react-native";
 import { Body, Card, Heading, Small, Text } from "@/components/ui";
 import { formatDate, formatDateTime, formatTime } from "@/lib/format";
 import { useI18n } from "@/lib/i18n";
-import { api } from "@/lib/session";
+import { requestOutlook } from "@/lib/outlook-request";
 import { store } from "@/lib/storage";
 import { radius, space, useColors } from "@/lib/theme";
 
@@ -71,10 +71,7 @@ export function useOutlook(slug: string): { data: Loaded | null; error: boolean 
     const key = `outlook:${slug}`;
     const load = async () => {
       try {
-        const { data: o } = await api.GET("/v1/catalog/temples/{slug}/crowd/outlook", {
-          params: { path: { slug } },
-        });
-        if (!o) throw new Error("no outlook");
+        const o = await requestOutlook(slug);
         if (!live) return;
         setData({ outlook: o as CrowdOutlook, savedAt: null });
         setError(false);
@@ -88,7 +85,9 @@ export function useOutlook(slug: string): { data: Loaded | null; error: boolean 
     };
     void load();
     // Staff updates reach the app within a minute, and at once when the app comes back to the front.
-    const timer = setInterval(load, 60_000);
+    const timer = setInterval(() => {
+      if (AppState.currentState === "active") void load();
+    }, 60_000);
     const sub = AppState.addEventListener("change", (state) => {
       if (state === "active") void load();
     });

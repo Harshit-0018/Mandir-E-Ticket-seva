@@ -1,24 +1,6 @@
 import { AlertRefresh } from "@/components/alert-refresh";
 import { DiscoveryProvider } from "@/components/discovery";
-// Only the weights the app uses (the packages' index would bundle every weight).
-import DMSans_400Regular from "@expo-google-fonts/dm-sans/400Regular/DMSans_400Regular.ttf";
-import DMSans_500Medium from "@expo-google-fonts/dm-sans/500Medium/DMSans_500Medium.ttf";
-import DMSans_600SemiBold from "@expo-google-fonts/dm-sans/600SemiBold/DMSans_600SemiBold.ttf";
-import DMSans_700Bold from "@expo-google-fonts/dm-sans/700Bold/DMSans_700Bold.ttf";
-import Hind_400Regular from "@expo-google-fonts/hind/400Regular/Hind_400Regular.ttf";
-import Hind_500Medium from "@expo-google-fonts/hind/500Medium/Hind_500Medium.ttf";
-import Hind_600SemiBold from "@expo-google-fonts/hind/600SemiBold/Hind_600SemiBold.ttf";
-import Hind_700Bold from "@expo-google-fonts/hind/700Bold/Hind_700Bold.ttf";
-import Newsreader_500Medium from "@expo-google-fonts/newsreader/500Medium/Newsreader_500Medium.ttf";
-import Newsreader_600SemiBold from "@expo-google-fonts/newsreader/600SemiBold/Newsreader_600SemiBold.ttf";
-import Newsreader_700Bold from "@expo-google-fonts/newsreader/700Bold/Newsreader_700Bold.ttf";
-import NotoSerifDevanagari_500Medium from "@expo-google-fonts/noto-serif-devanagari/500Medium/NotoSerifDevanagari_500Medium.ttf";
-import NotoSerifDevanagari_600SemiBold from "@expo-google-fonts/noto-serif-devanagari/600SemiBold/NotoSerifDevanagari_600SemiBold.ttf";
-import NotoSerifDevanagari_700Bold from "@expo-google-fonts/noto-serif-devanagari/700Bold/NotoSerifDevanagari_700Bold.ttf";
-import NotoSerifTamil_500Medium from "@expo-google-fonts/noto-serif-tamil/500Medium/NotoSerifTamil_500Medium.ttf";
-import NotoSerifTamil_600SemiBold from "@expo-google-fonts/noto-serif-tamil/600SemiBold/NotoSerifTamil_600SemiBold.ttf";
-import NotoSerifTamil_700Bold from "@expo-google-fonts/noto-serif-tamil/700Bold/NotoSerifTamil_700Bold.ttf";
-import { useFonts } from "expo-font";
+
 import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { SafeAreaProvider } from "react-native-safe-area-context";
@@ -26,7 +8,7 @@ import { PushHandler } from "@/components/push-handler";
 import { Welcome } from "@/components/welcome";
 import { I18nProvider, useI18n } from "@/lib/i18n";
 import { SessionProvider } from "@/lib/session";
-import { markFontsReady, useColors, withFont } from "@/lib/theme";
+import { useColors, withFont } from "@/lib/theme";
 
 import { useReducedMotion } from "@/lib/motion";
 function Navigator() {
@@ -64,35 +46,17 @@ function Navigator() {
   );
 }
 
-export default function RootLayout() {
-  const [loaded, error] = useFonts({
-    DMSans_400Regular,
-    DMSans_500Medium,
-    DMSans_600SemiBold,
-    DMSans_700Bold,
-    Newsreader_500Medium,
-    Newsreader_600SemiBold,
-    Newsreader_700Bold,
-    NotoSerifDevanagari_500Medium,
-    NotoSerifDevanagari_600SemiBold,
-    NotoSerifDevanagari_700Bold,
-    NotoSerifTamil_500Medium,
-    NotoSerifTamil_600SemiBold,
-    NotoSerifTamil_700Bold,
-    Hind_400Regular,
-    Hind_500Medium,
-    Hind_600SemiBold,
-    Hind_700Bold,
-  });
-  if (loaded) markFontsReady();
-  // A moment on first start; if the fonts cannot load, the app carries on with the system font.
+function Startup({ children }: { children: React.ReactNode }) {
+  return useI18n().ready ? children : null;
+}
 
+export default function RootLayout() {
   return (
     <SafeAreaProvider>
       <I18nProvider>
         <SessionProvider>
           <DiscoveryProvider>
-            {(loaded || error) && (
+            <Startup>
               <>
                 <StatusBar style="auto" />
                 <Navigator />
@@ -100,7 +64,7 @@ export default function RootLayout() {
                 <AlertRefresh />
                 <Welcome />
               </>
-            )}
+            </Startup>
           </DiscoveryProvider>
         </SessionProvider>
       </I18nProvider>

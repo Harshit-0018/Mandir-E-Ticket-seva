@@ -11,6 +11,8 @@ export function discover<T extends Place>(places: T[], saved: string[], events: 
   const pins = new Set(saved);
   const favourites = places.filter((p) => pins.has(p.slug));
   const real = favourites.filter((p) => p.bookingMode !== "DEMO");
+  const cities = new Set(real.map((p) => JSON.stringify([p.stateCode, p.city])));
+  const deities = new Set(real.flatMap((p) => p.deities ?? []));
   const dates = new Map<string, Festival>();
   for (const event of events)
     for (const link of event.temples) {
@@ -20,8 +22,8 @@ export function discover<T extends Place>(places: T[], saved: string[], events: 
   const ideas = places
     .flatMap((place) => {
       if (pins.has(place.slug) || place.bookingMode === "DEMO") return [];
-      const city = real.some((p) => p.stateCode === place.stateCode && p.city === place.city);
-      const deity = place.deities?.find((d) => real.some((p) => p.deities?.includes(d)));
+      const city = cities.has(JSON.stringify([place.stateCode, place.city]));
+      const deity = place.deities?.find((d) => deities.has(d));
       const festival = dates.get(place.slug);
       const score = Number(city) + Number(!!deity) + Number(!!festival);
       return score ? [{ place, city, deity, festival, score }] : [];

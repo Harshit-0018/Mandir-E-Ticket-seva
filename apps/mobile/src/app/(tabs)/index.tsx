@@ -5,7 +5,7 @@ import { discover } from "@/lib/discovery";
 import { TRIP_MAX_TEMPLES, type TempleSummary } from "@mds/contracts";
 import { deityName } from "@mds/i18n";
 import { Link, router } from "expo-router";
-import { type ReactNode, useCallback, useEffect, useState, useRef } from "react";
+import { type ReactNode, useCallback, useEffect, useMemo, useState, useRef } from "react";
 import { AppState, Image, Pressable, TextInput, View } from "react-native";
 import { HomeHeader, NextVisit } from "@/components/home-header";
 import { HOME_BATCH } from "@/lib/home";
@@ -156,7 +156,10 @@ export default function TemplesScreen() {
       .catch(() => undefined);
   }, []);
 
-  const { favourites, ideas, dates } = discover(catalogue ?? [], saved, events);
+  const { favourites, ideas, dates } = useMemo(
+    () => discover(catalogue ?? [], saved, events),
+    [catalogue, saved, events],
+  );
   const items = !catalogue
     ? null
     : mode === "saved"

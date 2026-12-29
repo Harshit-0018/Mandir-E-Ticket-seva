@@ -4,6 +4,8 @@
 
 ## Current state
 
+- Phase 13F (ADR-095). Web homepage streams crowd information separately. In a local production build with 18 synthetic delayed outlooks, hero HTML arrived at 968 ms before any finished, full stream at 2507 ms and peak concurrency four. Chrome checked 24 language/theme/viewport combinations with external images blocked. Mobile font registration now selects 7/7/3/0 faces for en/hi/ta/te from 17 bundled files. Mobile and web tests (62 and 11), lint, both type checks and website build passed. Check Android startup and offline language changes on a real phone. Next, 13G traffic spike protection.
+
 - Phase 13D/E (ADR-094). Recoverable outbox claims, independent delivery progress, bounded concurrency, prioritised dispatch, adaptive polling and separate provider cooldowns. See [delivery recovery](DELIVERY_RECOVERY.md). A local wake signal reduces delivery latency after idle periods. API unit suite passed (228), as did focused local integration runs (25, 31 and 17 tests with overlapping coverage), lint and types. No live messages or payments tested. Confirm real delivery and observe queue latency during a controlled rehearsal. Next, 13F web and mobile performance.
 
 - Phase 13C (ADR-093). Public profile documents reuse verified versions, filter queries share one round trip and simultaneous public requests share pending work. Website polling skips duplicate loads and pauses hidden forecasts. Passed 224 API and 10 web unit tests plus seven isolated catalogue integration tests. The controller test reduced 400 overlapping requests to four service calls across four routes. Re-publication and hiding a warm profile passed. Next, address long outbox transactions and external delivery retries (13D). Pilot traffic capacity remains unverified.

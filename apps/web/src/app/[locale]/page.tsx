@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import type { ReactNode } from "react";
+import { Suspense, type ReactNode } from "react";
 import type { TempleSummary } from "@mds/contracts";
 import { deityName, INTL_LOCALE, type Locale } from "@mds/i18n";
 import { Alert } from "@mds/ui-web";
@@ -11,6 +11,7 @@ import { SearchForm } from "@/components/search-form";
 import { CatalogUnavailableError, getCrowdOutlook, getFacets, searchTemples } from "@/lib/catalog";
 import { getUpcomingFestivals, istToday } from "@/lib/festivals";
 import { HERO_PHOTO } from "@/lib/hero-photo";
+import { mapLimited } from "@/lib/map-limited";
 import { getI18n } from "@/lib/i18n";
 import { stateName } from "@/lib/locale";
 
@@ -34,15 +35,15 @@ async function loadHome(locale: Locale) {
 
 /** Temples with a fresh whole-temple reading; observed readings first, then everything else. */
 async function freshCrowds(temples: TempleSummary[]): Promise<FreshCrowd[]> {
-  const found = await Promise.all(
-    temples.map(async (temple) => {
-      const outlook = await getCrowdOutlook(temple.slug);
-      // Only a fresh report counts as "crowd now" on the home page; expectations stay on temple pages.
-      return outlook && outlook.now.freshness === "FRESH" && outlook.now.level !== "UNKNOWN"
-        ? { temple, outlook }
-        : null;
-    }),
-  );
+  const budget = AbortSignal.timeout(5000);
+  const found = await mapLimited(temples, 4, async (temple) => {
+    if (budget.aborted) return null;
+    const outlook = await getCrowdOutlook(temple.slug, budget);
+    // Only a fresh report counts as "crowd now" on the home page; expectations stay on temple pages.
+    return outlook && outlook.now.freshness === "FRESH" && outlook.now.level !== "UNKNOWN"
+      ? { temple, outlook }
+      : null;
+  });
   const rank = (f: FreshCrowd) => (f.outlook.now.source === "SIMULATED" ? 1 : 0);
   return found.filter((x) => x !== null).sort((a, b) => rank(a) - rank(b));
 }
@@ -124,6 +125,11 @@ function SectionHead({
 const textLink =
   "inline-flex min-h-11 shrink-0 items-center gap-1.5 font-semibold text-primary underline-offset-4 hover:underline";
 
+async function DeferredCrowd({ temples, demo }: { temples: TempleSummary[]; demo: TempleSummary[] }) {
+  const crowds = await freshCrowds([...temples, ...demo.filter((d) => !temples.some((x) => x.id === d.id))]);
+  return <HomeCrowd fresh={crowds[0] ?? null} others={crowds.slice(1, 4).map((c) => c.temple)} />;
+}
+
 export default async function HomePage() {
   const { t, lp, locale } = await getI18n();
   const [{ facets, temples, demo, unavailable }, festivals] = await Promise.all([
@@ -131,7 +137,7 @@ export default async function HomePage() {
     getUpcomingFestivals(locale, 4),
   ]);
   const today = istToday();
-  const crowds = await freshCrowds([...temples, ...demo.filter((d) => !temples.some((x) => x.id === d.id))]);
+
   const featured = pickFeatured(temples, 4);
 
   const quick = [
@@ -321,7 +327,16 @@ export default async function HomePage() {
             </section>
           )}
           <div className={`self-start ${featured.length > 0 ? "lg:col-span-4" : "lg:col-span-6"}`}>
-            <HomeCrowd fresh={crowds[0] ?? null} others={crowds.slice(1, 4).map((c) => c.temple)} />
+            <Suspense
+              fallback={
+                <div
+                  aria-hidden="true"
+                  className="min-h-64 rounded-lg bg-surface-muted motion-safe:animate-pulse"
+                />
+              }
+            >
+              <DeferredCrowd temples={temples} demo={demo} />
+            </Suspense>
           </div>
         </div>
       </div>
