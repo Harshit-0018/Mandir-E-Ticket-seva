@@ -45,3 +45,9 @@ Baseline at 800 missed or failed 2,805 of 8,000 scheduled reads. The 100-request
 A second ramp passed 400 (59 ms), 800 (122 ms), 1,000 (202 ms) and 1,200 (448 ms aggregate p95, 529 ms profile p95). At 1,600 p95 reached 4,438 ms and 1,758 of 16,000 scheduled starts were missed by the driver. Those were not HTTP errors. The combined client and server on this machine could not keep pace. These short stages bracket degradation, not an exact maximum.
 
 Before committing to any numeric service level, agree the actual temple traffic mix and validate on isolated matching infrastructure with representative data, background jobs, client network delay and a longer soak. Keep sign-in, OTP, admission and booking budgets separate.
+
+## Phase 13G | Booking surge regression checks
+
+Run the API Vitest tests matching booking-lane and booking-ingress. The first simulates 5,000 simultaneous attempts with two blocked workers and 48 waiting places. It expects 4,950 immediate overload responses, orderly completion of 50 admitted actions and independent confirmation progress. The second uses local HTTP to check rejection, Retry-After and recovery.
+
+Run booking.int-test and system.int-test with the API integration configuration on disposable PostGIS and Redis only. The inventory race uses 40 accounts competing for ten places. Concurrent identical retries must produce just one hold. These tests establish invariants, not throughput or a live hosting limit.

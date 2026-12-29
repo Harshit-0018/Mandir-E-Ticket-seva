@@ -32,6 +32,9 @@ import { CurrentTempleScope, RequireTemplePermission } from "../../../common/aut
 import { CurrentPrincipal } from "../../../common/auth/decorators.js";
 import type { Principal } from "../../../common/auth/principal.js";
 import type { TempleScope } from "../../../common/auth/temple-scope.js";
+import { ENV } from "../../../config/config.module.js";
+import type { Env } from "../../../config/env.js";
+import { BookingLane } from "../application/booking-lane.js";
 import { BookingService } from "../application/booking.service.js";
 import { IdempotencyService } from "../application/idempotency.service.js";
 
@@ -64,10 +67,18 @@ function requireKey(raw: string | undefined): string {
 @ApiTags("booking")
 @Controller()
 export class BookingController {
+  private readonly holds: BookingLane<Hold>;
+  private readonly confirmations: BookingLane<Booking>;
   constructor(
     @Inject(BookingService) private readonly booking: BookingService,
     @Inject(IdempotencyService) private readonly idempotency: IdempotencyService,
-  ) {}
+    @Inject(ENV) env: Env,
+  ) {
+    const limit = Math.max(1, Math.floor((env.DB_POOL_MAX - 1) / 2));
+    const backlog = Math.max(48, limit * 12);
+    this.holds = new BookingLane(limit, backlog);
+    this.confirmations = new BookingLane(limit, backlog);
+  }
 
   @Post("holds")
   @ApiHeader(IDEMPOTENCY_HEADER)
@@ -79,8 +90,17 @@ export class BookingController {
     @Body({ schema: CreateHoldBody }) body: CreateHoldBody,
     @Res({ passthrough: true }) res: Response,
   ): Promise<Hold> {
-    const r = await this.idempotency.run(p.userId, "POST /holds", requireKey(key), body, 201, (tx) =>
-      this.booking.createHold(tx, p, body),
+    const validated = requireKey(key);
+    const r = await this.holds.run(
+      p.userId,
+      validated,
+      body,
+      () =>
+        this.idempotency.run(p.userId, "POST /holds", validated, body, 201, (tx) =>
+          this.booking.createHold(tx, p, body),
+        ),
+      res,
+      () => res.setHeader("Retry-After", "2"),
     );
     if (r.replayed) res.setHeader("Idempotent-Replayed", "true");
     return r.body;
@@ -116,8 +136,17 @@ export class BookingController {
     @Body({ schema: ConfirmBookingBody }) body: ConfirmBookingBody,
     @Res({ passthrough: true }) res: Response,
   ): Promise<Booking> {
-    const r = await this.idempotency.run(p.userId, "POST /bookings", requireKey(key), body, 201, (tx) =>
-      this.booking.confirm(tx, p, body),
+    const validated = requireKey(key);
+    const r = await this.confirmations.run(
+      p.userId,
+      validated,
+      body,
+      () =>
+        this.idempotency.run(p.userId, "POST /bookings", validated, body, 201, (tx) =>
+          this.booking.confirm(tx, p, body),
+        ),
+      res,
+      () => res.setHeader("Retry-After", "2"),
     );
     if (r.replayed) res.setHeader("Idempotent-Replayed", "true");
     return r.body;
