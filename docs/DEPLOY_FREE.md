@@ -1,5 +1,17 @@
 # Going live for free — no credit card (ADR-038)
 
+## Hosted deployment checklist (ADR-092)
+
+1. Local development uses NODE_ENV=development and a local database/cache. Keep the private review service on NODE_ENV=production with DEPLOYMENT_STAGE=staging. A real deployment uses NODE_ENV=production and DEPLOYMENT_STAGE=production. An omitted hosted stage disallows demo commands. The Render blueprint describes review. Check existing dashboard overrides independently.
+2. Provision separate databases, cache instances, secrets, signing keys, allowed origins and application URLs before creating another environment. Stage labels cannot identify a misconfigured database. Keep review credentials out of production. Do not copy personal data into test environments.
+3. **Before merging a release containing migrations**, rehearse against a disposable copy with synthetic data. Check recovery, approve the target and use the reviewed release build from apps/api with a direct migration connection to run `node dist/db/migrate.main.js` once through an authorised operator. Keep changes backward compatible. Existing deployments at migration 0027 require no migration for Phase 13. The startup check reads journal timestamps and requires the tenant role, gate access and at least 32 forced policies. It does not verify every schema definition.
+4. Hosted startup no longer runs seeds, administrator provisioning or migrations. On a new installation, run the reviewed administrator and catalogue CLIs explicitly with authorised credentials. Only use demo seed and demo access commands in local development or isolated staging. Never place them in the production start command. Existing demo schedules and capacity should be checked before demonstrations.
+5. Validate the deployed commit on /v1/health/live and dependency status on /v1/health/ready. If preflight fails, retain the previous healthy instance and investigate. Do not bypass tenant checks. Older builds may re-run startup seeds, so review their start command before rollback.
+
+Tenant transaction defaults in milliseconds are DB_TENANT_LOCK_MS=3000, DB_TENANT_STATEMENT_MS=15000 and DB_SLOW_SCOPE_MS=1500. Lock timeout must be shorter than statement timeout. Slow warnings include pool wait and application time. They do not measure individual SQL latency. Retain DB_POOL_MAX=5 on review pending workload measurements.
+
+To reproduce the local profile, run `psql -X -h 127.0.0.1 -p 55313 -U mds -d mds_test -f scripts/profile-bookings.sql` against a disposable migrated local cluster. The profile uses temporary tables and rolls back. At 60,000 synthetic bookings, 1,000 result rows used 223,864 versus 120,000 bytes of composite row data and sort memory fell from 358 to 208 kB. Both plans used the temple/date index and took about 3 ms. This does not measure network throughput or production capacity.
+
 ## Optional Narad ji interpretation (ADR-061)
 
 1. Verify a dedicated [Workers Free account](https://developers.cloudflare.com/workers-ai/platform/pricing/).

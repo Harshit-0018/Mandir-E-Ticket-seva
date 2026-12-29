@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  assertDemoSetupAllowed,
   authBaseUrl,
   googleSignInEnabled,
   paymentsEnabled,
@@ -18,6 +19,23 @@ const valid = {
 };
 
 describe("parseEnv", () => {
+  it("rejects mixed deployment modes and unsafe query budgets", () => {
+    expect(() => parseEnv({ ...valid, DEPLOYMENT_STAGE: "production" })).toThrow(/DEPLOYMENT_STAGE/);
+    expect(() => parseEnv({ ...valid, DEPLOYMENT_STAGE: "staging" })).toThrow(/DEPLOYMENT_STAGE/);
+    expect(() => parseEnv({ ...valid, DB_TENANT_LOCK_MS: "15000" })).toThrow(/DB_TENANT_LOCK_MS/);
+    expect(() => parseEnv({ ...valid, DB_TENANT_STATEMENT_MS: "0" })).toThrow(/DB_TENANT_STATEMENT_MS/);
+    expect(parseEnv({ ...valid, DEPLOYMENT_STAGE: "development" }).DB_TENANT_LOCK_MS).toBe(3000);
+  });
+  it("requires explicit staging for hosted demo provisioning", () => {
+    for (const stage of [undefined, "production", "development", "typo"]) {
+      expect(() => assertDemoSetupAllowed({ NODE_ENV: "production", DEPLOYMENT_STAGE: stage })).toThrow();
+    }
+    expect(() => assertDemoSetupAllowed({ DEPLOYMENT_STAGE: "production" })).toThrow();
+    expect(() =>
+      assertDemoSetupAllowed({ NODE_ENV: "production", DEPLOYMENT_STAGE: "staging" }),
+    ).not.toThrow();
+    expect(() => assertDemoSetupAllowed({ NODE_ENV: "test" })).not.toThrow();
+  });
   it("applies defaults", () => {
     const env = parseEnv(valid);
     expect(env.PORT).toBe(4000);

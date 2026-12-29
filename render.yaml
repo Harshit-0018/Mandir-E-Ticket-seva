@@ -21,6 +21,8 @@ services:
         value: "24"
       - key: NODE_ENV
         value: production
+      - key: DEPLOYMENT_STAGE
+        value: staging
       - key: DATABASE_URL
         sync: false
       - key: REDIS_URL

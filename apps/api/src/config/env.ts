@@ -26,6 +26,10 @@ const bool = (def: "true" | "false") =>
 export const EnvSchema = z
   .object({
     NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
+    DEPLOYMENT_STAGE: z.enum(["development", "staging", "production"]).optional(),
+    DB_TENANT_STATEMENT_MS: z.coerce.number().int().min(1000).max(120000).default(15000),
+    DB_TENANT_LOCK_MS: z.coerce.number().int().min(100).max(30000).default(3000),
+    DB_SLOW_SCOPE_MS: z.coerce.number().int().min(100).max(60000).default(1500),
     PORT: z.coerce.number().int().min(1).max(65535).default(4000),
     DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/ }),
     REDIS_URL: z.preprocess(
@@ -193,6 +197,24 @@ export const EnvSchema = z
       .default("Harshit-0018/Mandir-E-Ticket-seva"),
   })
   .superRefine((env, ctx) => {
+    if (
+      env.DEPLOYMENT_STAGE &&
+      (env.DEPLOYMENT_STAGE === "development") === (env.NODE_ENV === "production")
+    ) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["DEPLOYMENT_STAGE"],
+        message:
+          "Hosted stages require NODE_ENV=production and local development must not use production mode",
+      });
+    }
+    if (env.DB_TENANT_LOCK_MS >= env.DB_TENANT_STATEMENT_MS) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["DB_TENANT_LOCK_MS"],
+        message: "Lock timeout must be below statement timeout",
+      });
+    }
     if (env.EMAIL_TRANSPORT === "smtp" && !env.SMTP_URL) {
       ctx.addIssue({
         code: "custom",
@@ -325,4 +347,18 @@ export function parseEnv(raw: Record<string, string | undefined>): Env {
     throw new Error(`Invalid environment configuration:\n${issues}`);
   }
   return result.data;
+}
+
+/** Explicit staging or local development only. Hosted processes default to production. */
+export function assertDemoSetupAllowed(raw: Record<string, string | undefined>): void {
+  const stage = raw.DEPLOYMENT_STAGE;
+  if (
+    raw.NODE_ENV === "production"
+      ? stage === "staging"
+      : (!stage || stage === "development") &&
+        ["test", "development", undefined].includes(raw.NODE_ENV) &&
+        !raw.RENDER
+  )
+    return;
+  throw new Error("Demo setup requires local development/test or explicit staging");
 }

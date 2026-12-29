@@ -9,8 +9,8 @@ if (!url || !email) {
 }
 try {
   const r = await bootstrapPlatformAdmin(url, email);
-  console.warn(`platform_admin granted to ${email} (user ${r.userId}${r.created ? ", created" : ""}).`);
-} catch (err) {
-  console.error(err);
+  console.warn(r.created ? "Platform administrator created" : "Platform administrator configured");
+} catch {
+  console.error("Administrator setup failed");
   process.exit(1);
 }

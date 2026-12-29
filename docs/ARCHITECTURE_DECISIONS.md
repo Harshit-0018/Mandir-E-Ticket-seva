@@ -823,3 +823,9 @@ The route and passport remain device-local across sign-out for guest use. Provid
 ## ADR-091 — Verify recovery access and backup freshness (accepted 2026-12-28)
 
 Extend ADR-043. Encrypt the manifest and bind it to the encrypted dump. Keep explicit legacy recovery. Restore transactionally into a named empty database on a dedicated cluster. Restore tenant grants separately because the logical archive omits roles and privileges. Require forced tenant policies and test scoped access. Missing configuration fails the job. Check successful drill and artifact metadata every six hours with a 36-hour threshold. Actions outages require independent human review. No automatic failover or live data in developer drills.
+
+## ADR-092 — Separate hosted boot from provisioning and bound temple transactions (accepted 2026-12-28)
+
+Supersedes the automatic migration and content setup in the Render start path of ADR-038. Normal hosted boot validates production settings and reads migration timestamps, tenant role permissions and the forced policy count before listening. Deploy schema changes explicitly before dependent code. Never grant access or run seeds on a restart. Existing demo data remains available. Hosted demo commands require explicit staging. Environments require distinct credentials and databases.
+
+For scoped work, set the role directly on the transaction connection. A separate membership probe in the transaction could exhaust the pool during concurrent first requests. Never continue with the owner role on failure. Keep lock and statement budgets transaction-local so background jobs and pooled connections do not inherit them. Report elapsed slow scope time without SQL or identities. Use narrower projections for booking lists. Keep the existing temple/date index based on local plan evidence.
