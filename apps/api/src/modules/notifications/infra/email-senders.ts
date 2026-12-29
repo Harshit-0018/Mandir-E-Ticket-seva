@@ -1,3 +1,4 @@
+import { ProviderGuard } from "../../../infra/provider-guard.js";
 import { Logger } from "@nestjs/common";
 import nodemailer, { type Transporter } from "nodemailer";
 import type { EmailMessage, EmailSender } from "../application/email-sender.js";
@@ -9,7 +10,15 @@ export class SmtpEmailSender implements EmailSender {
     smtpUrl: string,
     private readonly from: string,
   ) {
-    this.transport = nodemailer.createTransport(smtpUrl);
+    const url = new URL(smtpUrl);
+    for (const [name, value] of Object.entries({
+      connectionTimeout: 10000,
+      greetingTimeout: 10000,
+      socketTimeout: 20000,
+    })) {
+      if (!url.searchParams.has(name)) url.searchParams.set(name, String(value));
+    }
+    this.transport = nodemailer.createTransport(url.toString());
   }
 
   async send(m: EmailMessage): Promise<void> {
@@ -60,6 +69,7 @@ export class CaptureEmailSender implements EmailSender {
  * the API does not support `cid:` references.
  */
 export class BrevoEmailSender implements EmailSender {
+  private readonly guard = new ProviderGuard();
   private readonly sender: { name?: string; email: string };
 
   constructor(
@@ -82,29 +92,30 @@ export class BrevoEmailSender implements EmailSender {
         `<strong>Your QR pass is attached to this email (${a.filename}).</strong>`,
       );
     }
-    const res = await this.fetchImpl("https://api.brevo.com/v3/smtp/email", {
-      method: "POST",
-      headers: { "api-key": this.apiKey, "content-type": "application/json", accept: "application/json" },
-      body: JSON.stringify({
-        sender: this.sender,
-        to: [{ email: m.to }],
-        subject: m.subject,
-        textContent: m.text,
-        ...(html ? { htmlContent: html } : {}),
-        ...(m.attachments?.length
-          ? {
-              attachment: m.attachments.map((a) => ({
-                name: a.filename,
-                content: a.content.toString("base64"),
-              })),
-            }
-          : {}),
+    const res = await this.guard.request(() =>
+      this.fetchImpl("https://api.brevo.com/v3/smtp/email", {
+        method: "POST",
+        headers: { "api-key": this.apiKey, "content-type": "application/json", accept: "application/json" },
+        body: JSON.stringify({
+          sender: this.sender,
+          to: [{ email: m.to }],
+          subject: m.subject,
+          textContent: m.text,
+          ...(html ? { htmlContent: html } : {}),
+          ...(m.attachments?.length
+            ? {
+                attachment: m.attachments.map((a) => ({
+                  name: a.filename,
+                  content: a.content.toString("base64"),
+                })),
+              }
+            : {}),
+        }),
+        signal: AbortSignal.timeout(15_000),
       }),
-      signal: AbortSignal.timeout(15_000),
-    });
+    );
     if (!res.ok) {
-      // The body explains the refusal (never contains the API key); the outbox retries with backoff.
-      throw new Error(`Brevo refused the email: ${res.status} ${(await res.text()).slice(0, 300)}`);
+      throw new Error(`Brevo refused the email: ${res.status}`);
     }
   }
 }

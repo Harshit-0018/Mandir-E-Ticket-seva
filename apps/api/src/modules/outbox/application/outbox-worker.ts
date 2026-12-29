@@ -5,10 +5,13 @@ import type { Env } from "../../../config/env.js";
 import { Monitoring } from "../../../infra/monitoring/monitoring.module.js";
 import { OutboxDispatcher } from "./outbox.js";
 
-/** Polling loop used by the worker process (src/worker.ts). Not started inside the API process. */
+export function idleDelay(base: number, empty: number): number {
+  return Math.min(Math.max(10000, base), base * 2 ** Math.min(6, Math.max(0, empty - 1)));
+}
 @Injectable()
 export class OutboxWorker {
   private readonly logger = new Logger(OutboxWorker.name);
+  private wake?: () => void;
   private running = false;
   private stopped: Promise<void> = Promise.resolve();
 
@@ -27,20 +30,33 @@ export class OutboxWorker {
 
   async stop(): Promise<void> {
     this.running = false;
+    this.wake?.();
     await this.stopped;
   }
 
   private async loop(): Promise<void> {
+    let empty = 0;
     while (this.running) {
       let processed = 0;
       try {
-        processed = await this.dispatcher.runOnce();
+        const started = performance.now();
+        processed = await this.dispatcher.runOnce(12);
+        const elapsed = Math.round(performance.now() - started);
+        if (elapsed >= 15000) this.logger.warn(`Slow dispatch cycle: ${processed} events in ${elapsed} ms`);
         await this.monitoring.beat("outbox");
-      } catch (err) {
-        this.logger.error({ err }, "Outbox dispatch cycle failed");
-        reportError(err, { job: "outbox" });
+      } catch {
+        this.logger.error("Outbox dispatch cycle failed");
+        reportError(new Error("Outbox dispatch cycle failed"), { job: "outbox" });
       }
-      if (processed === 0) await new Promise((r) => setTimeout(r, this.env.OUTBOX_POLL_MS));
+      if (processed > 0) empty = 0;
+      else if (this.running)
+        await new Promise<void>((resolve) => {
+          const timer = setTimeout(resolve, idleDelay(this.env.OUTBOX_POLL_MS, ++empty));
+          this.wake = () => {
+            clearTimeout(timer);
+            resolve();
+          };
+        });
     }
   }
 }

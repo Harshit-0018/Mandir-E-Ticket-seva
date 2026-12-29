@@ -1,3 +1,4 @@
+import { idleDelay } from "./outbox-worker.js";
 import { describe, expect, it } from "vitest";
 import { backoffMs, MAX_ATTEMPTS } from "./outbox.js";
 
@@ -12,4 +13,8 @@ describe("outbox backoff", () => {
   it("gives up after a bounded number of attempts", () => {
     expect(MAX_ATTEMPTS).toBeGreaterThanOrEqual(5);
   });
+});
+
+it("backs off idle polling without going past ten seconds for the hosted interval", () => {
+  expect([1, 2, 3, 4].map((n) => idleDelay(5000, n))).toEqual([5000, 10000, 10000, 10000]);
 });
