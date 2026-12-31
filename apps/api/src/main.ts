@@ -8,7 +8,7 @@ import { ScheduleSweeper } from "./modules/scheduling/index.js";
 import { HoldSweeper } from "./modules/booking/index.js";
 import { CrowdSweeper } from "./modules/crowd/index.js";
 import { RetentionSweeper } from "./modules/identity/index.js";
-import { OpsTimers } from "./modules/system/index.js";
+import { OpsTimers, ReviewIdle } from "./modules/system/index.js";
 
 async function bootstrap(): Promise<void> {
   initErrorReporting("api");
@@ -18,17 +18,18 @@ async function bootstrap(): Promise<void> {
   // Keep-awake ping and forecast trigger on free hosting (ADR-058); does nothing unless configured.
   const ops = app.get(OpsTimers);
   app.get(Shutdown).register(ops);
-  ops.start();
+  const idle = app.get(ReviewIdle).window;
+  ops.start(idle?.paused);
   if (env.RUN_OUTBOX_WORKER) {
     // Background jobs in-process (single-server deployments, local dev, E2E).
     const worker = app.get(OutboxWorker);
     const sweeper = app.get(ScheduleSweeper);
     const holds = app.get(HoldSweeper);
-    worker.start();
-    sweeper.start(env.SCHEDULE_SWEEP_MS);
-    holds.start(env.HOLD_SWEEP_MS);
+    worker.start(idle);
+    sweeper.start(env.SCHEDULE_SWEEP_MS, idle?.paused);
+    holds.start(env.HOLD_SWEEP_MS, idle?.paused);
     const crowd = app.get(CrowdSweeper);
-    crowd.start(env.CROWD_SWEEP_MS);
+    crowd.start(env.CROWD_SWEEP_MS, idle?.paused);
     const retention = app.get(RetentionSweeper);
     retention.start();
     app.get(Shutdown).register(worker, sweeper, holds, crowd, retention);

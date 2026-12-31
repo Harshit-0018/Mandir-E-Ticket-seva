@@ -3,6 +3,7 @@ import { type INestApplication, StandardSchemaValidationPipe } from "@nestjs/com
 import { NestFactory } from "@nestjs/core";
 import { toNodeHandler } from "better-auth/node";
 import { Shutdown } from "./common/shutdown.js";
+import { ReviewIdle } from "./modules/system/index.js";
 import express from "express";
 import { DocumentBuilder, type OpenAPIObject, SwaggerModule } from "@nestjs/swagger";
 import { Logger } from "nestjs-pino";
@@ -72,6 +73,7 @@ export async function createApp(options: CreateAppOptions = {}): Promise<INestAp
     next();
   });
   // Better Auth handles /v1/auth/* itself (OTP send/verify, session, sign-out) — ADR-011.
+  server.use(app.get(ReviewIdle).traffic);
   server.all(`${AUTH_BASE_PATH}/*splat`, toNodeHandler(app.get<Auth>(AUTH)));
   // Razorpay webhooks are verified over the exact bytes received (ADR-047), so that route keeps the raw body.
   server.use(`/${API_PREFIX}/payments/webhook`, express.raw({ type: "*/*", limit: "100kb" }));

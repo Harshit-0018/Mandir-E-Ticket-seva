@@ -1,3 +1,5 @@
+import { ReviewIdle } from "./application/review-idle.js";
+export { ReviewIdle };
 import { AssistantModule } from "../assistant/index.js";
 import { Module } from "@nestjs/common";
 import { OpsTimers } from "./application/ops-timers.js";
@@ -11,7 +13,7 @@ export { OpsTimers } from "./application/ops-timers.js";
 @Module({
   imports: [AssistantModule],
   controllers: [SystemController],
-  providers: [SystemStatusService, OutboxRetryService, OpsTimers],
-  exports: [OpsTimers],
+  providers: [ReviewIdle, SystemStatusService, OutboxRetryService, OpsTimers],
+  exports: [ReviewIdle, OpsTimers],
 })
 export class SystemModule {}

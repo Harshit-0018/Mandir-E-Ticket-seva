@@ -51,6 +51,19 @@ it("wakes an idle worker, coalesces hints and retries after a late commit", asyn
     expect(runOnce).toHaveBeenCalledTimes(3);
     await vi.advanceTimersByTimeAsync(150);
     expect(runOnce).toHaveBeenCalledTimes(4);
+    await worker.stop();
+    let asleep = true;
+    worker.start({
+      poll: async () => !asleep,
+      wake: () => {
+        asleep = false;
+      },
+    });
+    await vi.advanceTimersByTimeAsync(60000);
+    expect(runOnce).toHaveBeenCalledTimes(4);
+    await writer.enqueue(tx, { eventType: "test", aggregateType: "test", aggregateId: "wake", payload: {} });
+    await vi.advanceTimersByTimeAsync(50);
+    expect(runOnce).toHaveBeenCalledTimes(5);
   } finally {
     await worker.stop();
     vi.useRealTimers();

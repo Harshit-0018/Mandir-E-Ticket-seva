@@ -76,6 +76,8 @@ services:
         value: "true"
       - key: API_RATE_LIMIT
         value: "true"
+      - key: REVIEW_IDLE
+        value: "true"
       - key: OUTBOX_POLL_MS
         value: "5000"
       - key: HEARTBEAT_MIN_MS

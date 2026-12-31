@@ -1,5 +1,11 @@
 # Going live for free — no credit card (ADR-038)
 
+## Review database usage (ADR-098)
+
+Confirm NODE_ENV=production, DEPLOYMENT_STAGE=staging and RUN_OUTBOX_WORKER=true on the **private single-instance review service only**. REVIEW_IDLE defaults to true. Set it to false to return to continuous polling. Never relabel a production environment to enable this feature. Keep database health checks and authorisation checks enabled.
+
+Use /v1/health/live for routine keep-awake requests. The readiness endpoint checks the database and can wake compute. Review the Neon usage graph after a quiet hour. Include external forecasts, readiness probes and real traffic when evaluating idle time. A ReviewIdle warning in Render logs means check usage and connectivity. It cannot tell you the exact balance. A monthly compute suspension requires waiting for renewal or an approved plan change. After renewal verify /v1/health/ready, deploy the latest main if the previous deployment failed, then check /v1/health/live against the merge SHA and review pending jobs.
+
 ## Hosted deployment checklist (ADR-092)
 
 1. Local development uses NODE_ENV=development and a local database/cache. Keep the private review service on NODE_ENV=production with DEPLOYMENT_STAGE=staging. A real deployment uses NODE_ENV=production and DEPLOYMENT_STAGE=production. An omitted hosted stage disallows demo commands. The Render blueprint describes review. Check existing dashboard overrides independently.
