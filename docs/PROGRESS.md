@@ -1,8 +1,10 @@
 # Progress Log
 
-**Last updated:** 2026-12-29
+**Last updated:** 2026-12-31
 
 ## Current state
+
+- Phases 13H/I (ADR-097). Coordinated API and standalone worker shutdown, live stream cleanup and a [two-instance recovery drill](LOAD_TESTING.md). Local checks passed for 233 API unit tests, 40 integration tests across booking, payments, system, crowd and outbox, changed-file lint and API type checking. Tested application closure on disposable services only. Next proposed step is a demo temple onboarding rehearsal with no real devotee data.
 
 - Phase 13G (ADR-096). Separate hold and confirmation limits, bounded FIFO waiting, account concurrency protection and shared retries. Local API unit tests (232), booking and system integration tests (10), changed-file lint and API type check passed. See [surge checks](LOAD_TESTING.md). No live load testing. Next proposed step is graceful shutdown during deployments.
 

@@ -1,3 +1,4 @@
+import { Shutdown } from "./common/shutdown.js";
 import { initErrorReporting } from "./infra/monitoring/error-reporting.js";
 import { createApp } from "./app.factory.js";
 import { ENV } from "./config/config.module.js";
@@ -15,7 +16,9 @@ async function bootstrap(): Promise<void> {
   const env = app.get<Env>(ENV);
   await app.listen(env.PORT);
   // Keep-awake ping and forecast trigger on free hosting (ADR-058); does nothing unless configured.
-  app.get(OpsTimers).start();
+  const ops = app.get(OpsTimers);
+  app.get(Shutdown).register(ops);
+  ops.start();
   if (env.RUN_OUTBOX_WORKER) {
     // Background jobs in-process (single-server deployments, local dev, E2E).
     const worker = app.get(OutboxWorker);
@@ -28,10 +31,7 @@ async function bootstrap(): Promise<void> {
     crowd.start(env.CROWD_SWEEP_MS);
     const retention = app.get(RetentionSweeper);
     retention.start();
-    const stop = () =>
-      void Promise.all([worker.stop(), sweeper.stop(), holds.stop(), crowd.stop(), retention.stop()]);
-    process.once("SIGTERM", stop);
-    process.once("SIGINT", stop);
+    app.get(Shutdown).register(worker, sweeper, holds, crowd, retention);
   }
 }
 

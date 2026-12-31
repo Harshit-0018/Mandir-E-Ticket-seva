@@ -1,3 +1,4 @@
+import { Shutdown } from "../../../common/shutdown.js";
 import { Controller, Get, Header, Inject, Logger, Param, Query, Req, Res } from "@nestjs/common";
 import { ApiOperation, ApiProduces, ApiResponse, ApiTags } from "@nestjs/swagger";
 import {
@@ -47,6 +48,7 @@ export class PublicCrowdController {
   private readonly log = new Logger(PublicCrowdController.name);
 
   constructor(
+    @Inject(Shutdown) private readonly shutdown: Shutdown,
     @Inject(PublicTempleResolver) private readonly temples: PublicTempleResolver,
     @Inject(ObservationService) private readonly observations: ObservationService,
     @Inject(InsightsService) private readonly insights: InsightsService,
@@ -139,6 +141,7 @@ export class PublicCrowdController {
     @Res() res: Response,
   ): Promise<void> {
     const templeId = await this.temples.idOf(slug); // 404 as problem+json before the stream starts
+    if (res.destroyed) return;
     res.status(200);
     res.setHeader("Content-Type", "text/event-stream; charset=utf-8");
     res.setHeader("Cache-Control", "no-cache, no-transform");
@@ -180,9 +183,18 @@ export class PublicCrowdController {
       clearInterval(heartbeat);
       for (const t of timers.values()) clearTimeout(t);
     };
+    const remove = this.shutdown.stream(() => {
+      close();
+      res.end();
+    });
+    res.once("close", () => {
+      remove();
+      close();
+    });
+    if (closed) return;
     req.on("close", close);
     res.on("error", close);
     await send("crowd");
-    await send("status");
+    if (!closed) await send("status");
   }
 }
