@@ -2,6 +2,7 @@ import "reflect-metadata";
 import { type INestApplication, StandardSchemaValidationPipe } from "@nestjs/common";
 import { NestFactory } from "@nestjs/core";
 import { toNodeHandler } from "better-auth/node";
+import { Shutdown } from "./common/shutdown.js";
 import express from "express";
 import { DocumentBuilder, type OpenAPIObject, SwaggerModule } from "@nestjs/swagger";
 import { Logger } from "nestjs-pino";
@@ -49,6 +50,9 @@ export async function createApp(options: CreateAppOptions = {}): Promise<INestAp
 
   server.use(securityHeaders(`/${API_PREFIX}/docs`));
   server.use(originCheck(env.CORS_ORIGINS, [`/${API_PREFIX}/payments/app-callback`]));
+  const shutdown = app.get(Shutdown);
+  server.use(shutdown.gate);
+  app.useGlobalInterceptors(shutdown);
   for (const path of ["holds", "bookings"]) {
     server.post(`/${API_PREFIX}/${path}`, bookingIngress(Math.max(64, env.DB_POOL_MAX * 12)));
   }

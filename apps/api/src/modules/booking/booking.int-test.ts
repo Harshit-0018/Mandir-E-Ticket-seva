@@ -101,6 +101,59 @@ describe("booking", () => {
       .set("idempotency-key", k)
       .send({ holdId, attendees: people(pax) });
 
+  it("drains a blocked confirmation, ends live streams and replays safely on another API instance", async () => {
+    setNow(NOW);
+    const { templeId, slots } = await setupTemple();
+    const slot = slots[0]!;
+    const email = uniqueEmail("restart");
+    const old = await startHarness();
+    let closing: Promise<void> | undefined;
+    const ac = new AbortController();
+    try {
+      vi.spyOn(old.app.get(Clock), "now").mockReturnValue(NOW);
+      await old.app.listen(0, "127.0.0.1");
+      const base = await old.app.getUrl();
+      const agent = await signIn(old, email);
+      const id = Hold.parse((await hold(agent, slot.id, 2).expect(201)).body).id;
+      const k = key();
+      const [temple] = await sql<{ slug: string }[]>`select slug from temples where id=${templeId}`;
+      const live = await fetch(base + "/v1/catalog/temples/" + temple!.slug + "/live", { signal: ac.signal });
+      expect(live.status).toBe(200);
+      const stream = live.text();
+      let confirmation!: Promise<Booking>;
+      await sql.begin(async (tx) => {
+        const [lock] = await tx`select pg_backend_pid() as pid from booking_holds where id=${id} for update`;
+        confirmation = confirm(agent, id, 2, k).then((res) => Booking.parse(res.body));
+        await vi.waitFor(
+          async () => {
+            const [row] =
+              await tx`select exists(select 1 from pg_stat_activity where ${lock!.pid}::int=any(pg_blocking_pids(pid))) as blocked`;
+            expect(row!.blocked).toBe(true);
+          },
+          { timeout: 5000 },
+        );
+        closing = old.close();
+        await vi.waitFor(async () => {
+          const ready = await fetch(base + "/v1/health/ready");
+          expect(ready.status).toBe(503);
+          expect(ready.headers.get("retry-after")).toBe("3");
+        });
+        await hold(agent, slot.id, 1).expect(503);
+        expect(await stream).toContain("retry:");
+      });
+      const committed = await confirmation;
+      await closing;
+      const replacement = await signIn(h, email);
+      const replay = await confirm(replacement, id, 2, k).expect(201);
+      expect(replay.headers["idempotent-replayed"]).toBe("true");
+      expect(replay.body.ref).toBe(committed.ref);
+      expect(await inventory(slot.id)).toMatchObject({ held: 0, booked: 2 });
+    } finally {
+      ac.abort();
+      await (closing ?? old.close());
+    }
+  });
+
   it("holds, confirms, emails and cancels a booking, idempotently", async () => {
     setNow(NOW);
     const { templeId, admin, slots } = await setupTemple();

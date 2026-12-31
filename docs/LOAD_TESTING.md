@@ -51,3 +51,14 @@ Before committing to any numeric service level, agree the actual temple traffic 
 Run the API Vitest tests matching booking-lane and booking-ingress. The first simulates 5,000 simultaneous attempts with two blocked workers and 48 waiting places. It expects 4,950 immediate overload responses, orderly completion of 50 admitted actions and independent confirmation progress. The second uses local HTTP to check rejection, Retry-After and recovery.
 
 Run booking.int-test and system.int-test with the API integration configuration on disposable PostGIS and Redis only. The inventory race uses 40 accounts competing for ten places. Concurrent identical retries must produce just one hold. These tests establish invariants, not throughput or a live hosting limit.
+
+## Phase 13H and 13I | Deployment interruption rehearsal
+
+Use a disposable test database and cache only. From apps/api with the integration test environment configured, run `pnpm exec vitest run -c vitest.integration.config.ts booking.int-test -t drains`. Use the booking, payments, crowd, system and outbox integration suites for broader recovery checks.
+
+1. Two local API instances share PostGIS and Valkey. A signed-in test account holds two places at a demo temple and opens a crowd stream.
+2. A database row lock deliberately blocks confirmation. The test verifies a real waiting transaction before asking Nest to close the first instance.
+3. Readiness and a new hold must return 503, the client gets retry guidance and the stream ends before the lock is released.
+4. After the original confirmation commits, repeat it on the other instance with the same key. Expect the original reference, zero held places and exactly two booked places.
+
+This exercises the application lifecycle through app.close(). It does not kill a hosted process. For a forced interruption, check booking state before submitting anything new. Check pending delivery claims after their lease expires. Review failed deliveries before retrying because the external provider may have accepted a previous attempt.

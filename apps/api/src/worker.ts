@@ -4,6 +4,7 @@
  * Run alongside the API: `node dist/worker.js`. Safe to run several instances (SKIP LOCKED).
  */
 import "reflect-metadata";
+import { Shutdown } from "./common/shutdown.js";
 import { initErrorReporting } from "./infra/monitoring/error-reporting.js";
 import { NestFactory } from "@nestjs/core";
 import { Logger } from "nestjs-pino";
@@ -31,10 +32,4 @@ crowd.start(app.get<Env>(ENV).CROWD_SWEEP_MS);
 const retention = app.get(RetentionSweeper);
 retention.start();
 
-const shutdown = async () => {
-  await Promise.all([worker.stop(), sweeper.stop(), holds.stop(), crowd.stop(), retention.stop()]);
-  await app.close();
-  process.exit(0);
-};
-process.on("SIGTERM", () => void shutdown());
-process.on("SIGINT", () => void shutdown());
+app.get(Shutdown).register(worker, sweeper, holds, crowd, retention);

@@ -25,6 +25,8 @@ export function forecastDue(lastRun: Date | null, lastAsked: Date | null, now: D
 @Injectable()
 export class OpsTimers {
   private readonly log = new Logger(OpsTimers.name);
+  private initial?: NodeJS.Timeout;
+  private running: Promise<void> | null = null;
   private timer: NodeJS.Timeout | null = null;
   private lastAsked: Date | null = null;
 
@@ -41,8 +43,12 @@ export class OpsTimers {
 
   start(): void {
     if (this.timer || (!this.keepAwakeUrl && !this.env.FORECAST_DISPATCH_TOKEN)) return;
-    const tick = () => void this.runOnce();
-    setTimeout(tick, 30_000).unref();
+    const tick = () => {
+      this.running ??= this.runOnce().finally(() => {
+        this.running = null;
+      });
+    };
+    this.initial = setTimeout(tick, 30_000).unref();
     this.timer = setInterval(tick, TEN_MINUTES);
     this.timer.unref();
   }
@@ -92,8 +98,10 @@ export class OpsTimers {
     }
   }
 
-  stop(): void {
+  async stop(): Promise<void> {
+    clearTimeout(this.initial);
     if (this.timer) clearInterval(this.timer);
     this.timer = null;
+    await this.running;
   }
 }

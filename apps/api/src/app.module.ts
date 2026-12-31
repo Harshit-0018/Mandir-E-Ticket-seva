@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { ShutdownModule } from "./common/shutdown.js";
 import { Module } from "@nestjs/common";
 import { LoggerModule } from "nestjs-pino";
 import { AppConfigModule, ENV } from "./config/config.module.js";
@@ -32,6 +33,7 @@ import { TenancyModule } from "./modules/tenancy/index.js";
 
 @Module({
   imports: [
+    ShutdownModule,
     ClockModule,
     AppConfigModule,
     LoggerModule.forRootAsync({

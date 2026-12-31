@@ -861,3 +861,9 @@ Limit open POST requests separately for holds and confirmations before Redis and
 Allow two distinct pending actions per account per operation. Share concurrent identical requests by account, operation, key and validated request hash. Skip queued work if every caller has disconnected. Once started, retain the permit through transaction completion. PostgreSQL remains authoritative for inventory and durable idempotency. No distributed queue, guaranteed order across processes, reserved database connections or priority access. No change to cancellations, gate scans or payment webhooks.
 
 Return 429 for excess account concurrency and 503 for saturated booking capacity with Retry-After in seconds. Clients should wait at least that long and reuse the same key and payload for the same action. Existing IP rate limits retain their own retry window.
+
+## ADR-097 - Coordinate API and worker shutdown (accepted 2026-12-31)
+
+Use the existing Nest signal hooks as the single owner of shutdown. Before listener and resource cleanup, reject new API requests including readiness probes with 503 and Retry-After, end crowd streams so clients can reconnect, and stop all registered background loops. Wait for active jobs, accepted HTTP responses and controller work, including transactions still running after a client disconnect. Cancel the initial housekeeping timeout as well as its recurring timer.
+
+On a process signal, allow up to 25 seconds before a final non-zero exit if shutdown stalls. A host can terminate sooner. An interrupted transaction may already have committed. Reuse the same account, idempotency key and payload for a retry. Durable booking state and outbox claim recovery remain authoritative (ADR-094). This does not guarantee uninterrupted availability on one instance or exactly-once delivery by an external provider.
