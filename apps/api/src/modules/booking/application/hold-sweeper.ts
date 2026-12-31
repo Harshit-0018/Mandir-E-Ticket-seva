@@ -27,10 +27,10 @@ export class HoldSweeper {
     @Inject(WaitlistService) private readonly waitlist: WaitlistService,
   ) {}
 
-  start(intervalMs = 15_000): void {
+  start(intervalMs = 15_000, paused: () => boolean = () => false): void {
     if (this.timer) return;
     const tick = () => {
-      if (this.running) return;
+      if (this.running || paused()) return;
       this.running = this.runOnce()
         .catch((err: unknown) => {
           this.log.error({ err }, "Hold sweep failed");

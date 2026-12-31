@@ -38,10 +38,10 @@ export class CrowdSweeper {
     @Inject(CrowdWatchService) private readonly watches: CrowdWatchService,
   ) {}
 
-  start(intervalMs = 60_000): void {
+  start(intervalMs = 60_000, paused: () => boolean = () => false): void {
     if (this.timer) return;
     const tick = () => {
-      if (this.running) return;
+      if (this.running || paused()) return;
       this.running = this.runOnce()
         .catch((err: unknown) => {
           this.log.error({ err }, "Crowd sweep failed");

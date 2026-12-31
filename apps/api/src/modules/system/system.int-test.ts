@@ -5,6 +5,9 @@ import request from "supertest";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { grantDemoAccess } from "../../cli/demo-access.js";
 import { seedDemoTemples } from "../../cli/seed-demo.js";
+import { DRIZZLE, type Database } from "../../infra/database/database.module.js";
+import { safeToPause } from "./application/review-idle.js";
+import { sql as query } from "drizzle-orm";
 import { Monitoring } from "../../infra/monitoring/monitoring.module.js";
 import {
   createTempleWithAdmin,
@@ -23,6 +26,45 @@ describe("M8 operations: status page, retention, security headers, demo access",
   beforeAll(async () => {
     h = await startHarness();
     sql = postgres(DATABASE_URL, { max: 2 });
+  });
+  it("checks the deployed schema and refuses idle with pending delivery or a temple emergency", async () => {
+    const db = h.app.get<Database>(DRIZZLE);
+    await db.transaction(async (tx) => {
+      expect(typeof (await safeToPause(tx))).toBe("boolean");
+      // Empty session-local copies keep this test independent of other suites' fixtures.
+      for (const table of [
+        "temple_authorisations",
+        "temples",
+        "temple_emergencies",
+        "booking_holds",
+        "waitlist_entries",
+        "bookings",
+        "slots",
+        "demo_queue",
+        "crowd_watches",
+        "outbox",
+      ]) {
+        await tx.execute(
+          query.raw(
+            `create temporary table ${table} on commit drop as select * from public.${table} with no data`,
+          ),
+        );
+      }
+      expect(await safeToPause(tx)).toBe(true);
+      await tx.execute(query`insert into outbox(dispatched_at,failed_at) values(null,null)`);
+      expect(await safeToPause(tx)).toBe(false);
+      await tx.execute(query`update outbox set dispatched_at=now()`);
+      expect(await safeToPause(tx)).toBe(true);
+      await tx.execute(query`insert into temple_emergencies(ended_at) values(null)`);
+      expect(await safeToPause(tx)).toBe(false);
+      await tx.execute(query`update temple_emergencies set ended_at=now()`);
+      await tx.execute(query`insert into booking_holds(status) values('ACTIVE')`);
+      expect(await safeToPause(tx)).toBe(false);
+      await tx.execute(query`update booking_holds set status='RELEASED'`);
+      expect(await safeToPause(tx)).toBe(true);
+      await tx.execute(query`insert into temple_authorisations(revoked_at) values(null)`);
+      expect(await safeToPause(tx)).toBe(false);
+    });
   });
   afterAll(async () => {
     await sql.end();

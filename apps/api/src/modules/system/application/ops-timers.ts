@@ -41,10 +41,10 @@ export class OpsTimers {
     return this.env.KEEP_AWAKE_URL ?? this.env.RENDER_EXTERNAL_URL ?? null;
   }
 
-  start(): void {
+  start(paused: () => boolean = () => false): void {
     if (this.timer || (!this.keepAwakeUrl && !this.env.FORECAST_DISPATCH_TOKEN)) return;
     const tick = () => {
-      this.running ??= this.runOnce().finally(() => {
+      this.running ??= (paused() ? this.ping() : this.runOnce()).finally(() => {
         this.running = null;
       });
     };

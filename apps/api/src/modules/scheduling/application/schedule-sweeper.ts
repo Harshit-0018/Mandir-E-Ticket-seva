@@ -15,10 +15,10 @@ export class ScheduleSweeper {
     @Inject(Monitoring) private readonly monitoring: Monitoring,
   ) {}
 
-  start(intervalMs = 5 * 60_000): void {
+  start(intervalMs = 5 * 60_000, paused: () => boolean = () => false): void {
     if (this.timer) return;
     const tick = () => {
-      if (this.running) return;
+      if (this.running || paused()) return;
       this.running = this.schedule
         .sweep()
         .then(() => this.monitoring.beat("schedule"))

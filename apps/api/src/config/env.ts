@@ -174,6 +174,7 @@ export const EnvSchema = z
      * Free hosting (ADR-058): the API pings its own public address every 10 minutes so the host does not
      * put it to sleep. On Render the address comes from RENDER_EXTERNAL_URL; production only.
      */
+    REVIEW_IDLE: bool("true"),
     KEEP_AWAKE: bool("true"),
     NARAD_AI_FREE_ONLY: bool("false"),
     CLOUDFLARE_ACCOUNT_ID: z

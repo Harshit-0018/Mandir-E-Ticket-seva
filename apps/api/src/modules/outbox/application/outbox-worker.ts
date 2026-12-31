@@ -24,10 +24,11 @@ export class OutboxWorker {
     @Inject(Monitoring) private readonly monitoring: Monitoring,
   ) {}
 
-  start(): void {
+  start(idle?: { poll(): Promise<boolean>; wake(): void }): void {
     if (this.running) return;
     this.running = true;
     this.writer.onEnqueue(() => {
+      idle?.wake();
       if (this.hint) return;
       this.hint = setTimeout(() => {
         this.hint = undefined;
@@ -35,7 +36,7 @@ export class OutboxWorker {
         this.wake?.();
       }, 50);
     });
-    this.stopped = this.loop();
+    this.stopped = this.loop(idle);
     this.logger.log(`Outbox worker started (poll ${this.env.OUTBOX_POLL_MS} ms)`);
   }
 
@@ -48,18 +49,21 @@ export class OutboxWorker {
     await this.stopped;
   }
 
-  private async loop(): Promise<void> {
+  private async loop(idle?: { poll(): Promise<boolean> }): Promise<void> {
     let empty = 0;
     while (this.running) {
       const hinted = this.hinted;
       this.hinted = false;
       let processed = 0;
       try {
-        const started = performance.now();
-        processed = await this.dispatcher.runOnce(12);
-        const elapsed = Math.round(performance.now() - started);
-        if (elapsed >= 15000) this.logger.warn(`Slow dispatch cycle: ${processed} events in ${elapsed} ms`);
-        await this.monitoring.beat("outbox");
+        if (!idle || (await idle.poll())) {
+          if (!this.running) break;
+          const started = performance.now();
+          processed = await this.dispatcher.runOnce(12);
+          const elapsed = Math.round(performance.now() - started);
+          if (elapsed >= 15000) this.logger.warn(`Slow dispatch cycle: ${processed} events in ${elapsed} ms`);
+          await this.monitoring.beat("outbox");
+        }
       } catch {
         this.logger.error("Outbox dispatch cycle failed");
         reportError(new Error("Outbox dispatch cycle failed"), { job: "outbox" });
