@@ -6,6 +6,8 @@ Confirm NODE_ENV=production, DEPLOYMENT_STAGE=staging and RUN_OUTBOX_WORKER=true
 
 Use /v1/health/live for routine keep-awake requests. The readiness endpoint checks the database and can wake compute. Review the Neon usage graph after a quiet hour. Include external forecasts, readiness probes and real traffic when evaluating idle time. A ReviewIdle warning in Render logs means check usage and connectivity. It cannot tell you the exact balance. A monthly compute suspension requires waiting for renewal or an approved plan change. After renewal verify /v1/health/ready, deploy the latest main if the previous deployment failed, then check /v1/health/live against the merge SHA and review pending jobs.
 
+Check Render logs for "Review idle policy enabled" at API startup. After a quiet period look for "Review polling paused" and then "Review polling resumed" on activity. These describe the application workers only. Verify actual compute suspension separately in Neon. A 53000 startup message indicates resource pressure. Check compute and transfer limits before investigating other causes. No retry bypasses the database preflight.
+
 ## Hosted deployment checklist (ADR-092)
 
 1. Local development uses NODE_ENV=development and a local database/cache. Keep the private review service on NODE_ENV=production with DEPLOYMENT_STAGE=staging. A real deployment uses NODE_ENV=production and DEPLOYMENT_STAGE=production. An omitted hosted stage disallows demo commands. The Render blueprint describes review. Check existing dashboard overrides independently.

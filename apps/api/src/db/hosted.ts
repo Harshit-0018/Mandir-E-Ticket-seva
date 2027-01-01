@@ -2,7 +2,15 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import postgres from "postgres";
 import type { Env } from "../config/env.js";
+import { pgErrorCode } from "../infra/database/transaction.js";
 import { MIGRATIONS_DIR } from "./migrate.js";
+
+// Do not print driver messages or connection strings to hosted logs.
+export function preflightFailure(error: unknown): string {
+  if (pgErrorCode(error) === "53000")
+    return "Database preflight failed (53000). Check provider resource limits and Neon compute or transfer allowance before retrying.";
+  return "Database preflight failed. Check connectivity, migrations and tenant role before retrying.";
+}
 
 export async function verifyHostedDatabase(env: Env): Promise<void> {
   const journal = JSON.parse(readFileSync(join(MIGRATIONS_DIR, "meta/_journal.json"), "utf8")) as {

@@ -46,10 +46,12 @@ export class IdleWindow {
   constructor(
     private readonly safe: () => Promise<boolean>,
     private readonly warn: () => void,
+    private readonly transition?: (paused: boolean) => void,
   ) {}
   readonly paused = () => this.sleeping;
   readonly wake = () => {
     this.activity++;
+    if (this.sleeping) this.transition?.(false);
     this.sleeping = false;
     this.checkAt = Math.max(this.checkAt, Date.now() + 3 * MINUTE);
   };
@@ -72,6 +74,7 @@ export class IdleWindow {
     try {
       if ((await this.safe()) && before === this.activity) {
         this.sleeping = true;
+        this.transition?.(true);
         this.warnAt = now + 8 * HOUR;
       }
     } catch {
@@ -86,11 +89,14 @@ export class ReviewIdle {
   readonly window?: IdleWindow;
   private open = 0;
   constructor(@Inject(ENV) env: Env, @Inject(DRIZZLE) db: Database) {
-    if (reviewEnabled(env))
+    const enabled = reviewEnabled(env);
+    Logger.log(enabled ? "Review idle policy enabled" : "Review idle policy disabled", "ReviewIdle");
+    if (enabled)
       this.window = new IdleWindow(
         async () => this.open === 0 && (await safeToPause(db)),
         () =>
           Logger.warn("Review workers remain active. Check database usage and connectivity.", "ReviewIdle"),
+        (paused) => Logger.log(paused ? "Review polling paused" : "Review polling resumed", "ReviewIdle"),
       );
   }
   readonly traffic: RequestHandler = (req, res, next) => {

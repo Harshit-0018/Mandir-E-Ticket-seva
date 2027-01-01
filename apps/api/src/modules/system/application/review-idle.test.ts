@@ -23,7 +23,8 @@ it("only enables the in-process staging worker", () => {
 });
 it("leaves a long uninterrupted gap and reopens for maintenance and visitors", async () => {
   const probe = vi.fn(async () => true);
-  const window = new IdleWindow(probe, vi.fn());
+  const transition = vi.fn();
+  const window = new IdleWindow(probe, vi.fn(), transition);
   let polls = 0;
   for (let tick = 0; tick < 360; tick++) {
     if (await window.poll()) polls++;
@@ -36,6 +37,8 @@ it("leaves a long uninterrupted gap and reopens for maintenance and visitors", a
   vi.advanceTimersByTime(6 * minute);
   expect(await window.poll()).toBe(false);
   window.wake();
+  window.wake();
+  expect(transition.mock.calls).toEqual([[true], [false], [true], [false]]);
   expect(window.paused()).toBe(false);
   expect(await window.poll()).toBe(true);
 });
