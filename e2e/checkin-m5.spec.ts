@@ -19,9 +19,10 @@ import {
   WEB,
 } from "./helpers";
 
-test("M5 journey: devotee's QR pass is scanned by camera at the gate → partial admission → offline manual reference → synced → already used", async ({
+test("Phase 14A pilot rehearsal and M5 journey: devotee's QR pass is scanned by camera at the gate → partial admission → offline manual reference → synced → already used", async ({
   browser,
 }) => {
+  test.setTimeout(150_000);
   const suffix = randomUUID().slice(0, 6);
   const templeName = `E2E Gate Mandir ${suffix}`;
   const platformEmail = uniq("platform");
@@ -33,8 +34,37 @@ test("M5 journey: devotee's QR pass is scanned by camera at the gate → partial
 
   // Setup: published DEMO temple whose slots run all day, so the next slot's gate window is open now.
   const platform = await freshPage(browser);
-  await platform.goto(`${CONSOLE}/admin/temples`);
-  await signInViaUi(platform, platformEmail);
+  const gateEmail = uniq("pilotgate");
+  const trustee = await freshPage(browser);
+  await test.step("Request a meeting and record the founder's decision to run a demo", async () => {
+    await trustee.goto(WEB + "/for-temples");
+    await trustee.getByLabel("Temple name").fill(templeName);
+    await trustee.getByLabel("Town or city").fill("Pune");
+    await trustee.getByLabel("State").fill("Maharashtra");
+    const next = trustee.getByRole("button", { name: "Continue", exact: true });
+    await next.click();
+    await trustee.getByLabel("Online darshan booking").check();
+    await trustee.getByLabel("Crowd dashboard and alerts").check();
+    await next.click();
+    await trustee.getByLabel("Your name").fill("Demo Trustee");
+    await trustee.getByLabel("Your role at the temple").fill("Trustee");
+    await trustee.getByLabel("Email address").fill(adminEmail);
+    await trustee.getByRole("button", { name: "Review request" }).click();
+    await trustee.getByLabel(/I agree to be contacted/).check();
+    await trustee.getByRole("button", { name: "Send request" }).click();
+    await expect(trustee.getByText("Thank you, we have received your request")).toBeVisible();
+    await platform.goto(CONSOLE + "/admin/temple-requests");
+    await signInViaUi(platform, platformEmail);
+    await platform.getByLabel("Search temple, city or state").fill(templeName);
+    const card = platform.getByRole("listitem").filter({ hasText: templeName });
+    await card.getByRole("button", { name: /Manage/ }).click();
+    await card.getByLabel("Status").selectOption("CONTACTED");
+    await card.getByLabel("Staff note").fill("Demo rehearsal agreed. No authority for real bookings.");
+    await card.getByRole("button", { name: "Save" }).click();
+    await expect(card.getByText("Saved.")).toBeVisible();
+  });
+  await platform.goto(CONSOLE + "/admin/temples");
+  await expect(platform.getByLabel("Booking mode").locator('option[value="NATIVE"]')).toHaveCount(0);
   await platform.getByLabel("Temple name").fill(templeName);
   const slug = await platform.getByLabel("URL slug").inputValue();
   await platform.getByLabel("Booking mode").selectOption("DEMO");
@@ -51,6 +81,11 @@ test("M5 journey: devotee's QR pass is scanned by camera at the gate → partial
   await setup.goto(inviteLink);
   await signInViaUi(setup, adminEmail);
   await setup.getByRole("button", { name: "Go to workspace" }).click();
+  await setup.getByLabel("Email", { exact: true }).fill(gateEmail);
+  await setup.getByLabel("Role", { exact: true }).selectOption("gate_staff");
+  await setup.getByRole("button", { name: "Send invitation" }).click();
+  const staffInvite = await latestEmail(setup, gateEmail, /#token=/);
+  const staffLink = /(http:\/\/localhost:3001\/invitations\/accept#token=[\w-]+)/.exec(staffInvite)![1]!;
   const h = { origin: CONSOLE };
   const base = `${API}/v1/temples/${templeId}/darshan-types`;
   const type = await (
@@ -145,6 +180,40 @@ test("M5 journey: devotee's QR pass is scanned by camera at the gate → partial
   ]);
   const pass = await (await devotee.request.get(`${API}/v1/bookings/${ref}/pass`)).json();
 
+  const reportUrl =
+    API +
+    "/v1/temples/" +
+    templeId +
+    "/reports/daily?from=" +
+    booking.slot.localDate +
+    "&to=" +
+    booking.slot.localDate;
+  await test.step("Publish a staff wait observation and call an eligible family", async () => {
+    const recorded = await setup.request.post(API + "/v1/temples/" + templeId + "/crowd/observations", {
+      headers: h,
+      data: { metric: "WAIT_MINUTES", value: 12 },
+    });
+    expect(recorded.status()).toBe(201);
+    const current = await (await trustee.request.get(API + "/v1/catalog/temples/" + slug + "/crowd")).json();
+    expect(current.zones[0].wait).toMatchObject({
+      value: { min: 12, max: 12 },
+      dataClass: "OBSERVED",
+      stale: false,
+    });
+    // After the final slot of the day, tomorrow's pass cannot join today's queue.
+    if (booking.slot.localDate === new Date(Date.now() + 330 * 60000).toISOString().slice(0, 10)) {
+      const queue = devotee.locator("#demo-queue");
+      await queue.getByRole("button", { name: "Join demo queue" }).click();
+      await expect(queue.getByText("D-1", { exact: true })).toBeVisible();
+      await setup.goto(CONSOLE + "/temples/" + templeId + "/queue");
+      await setup.getByRole("button", { name: /Call next group/ }).click();
+      await expect(queue.getByRole("img", { name: "Scan demo token" })).toBeVisible({ timeout: 25000 });
+      expect((await (await setup.request.get(reportUrl)).json()).totals.admitted).toBe(0);
+    } else {
+      await expect(devotee.getByRole("button", { name: "Join demo queue" })).toHaveCount(0);
+    }
+  });
+
   // 3. Gate staff open the scanner on a phone whose camera sees the devotee's QR code.
   const video = join(tmpdir(), `mds-pass-${suffix}.y4m`);
   writeQrVideo(video, pass.token);
@@ -162,8 +231,11 @@ test("M5 journey: devotee's QR pass is scanned by camera at the gate → partial
   });
   const gate = await gateContext.newPage();
   gate.on("pageerror", (err) => pageErrors.push(`${gate.url()}: ${err.message}`));
-  await gate.goto(`${CONSOLE}/temples/${templeId}/scan`);
-  await signInViaUi(gate, adminEmail);
+  await gate.goto(staffLink);
+  await signInViaUi(gate, gateEmail);
+  await expect(gate.getByRole("button", { name: "Go to workspace" })).toBeVisible();
+  expect((await gate.request.get(reportUrl)).status()).toBe(403);
+  expect((await gate.request.get(API + "/v1/admin/system")).status()).toBe(403);
   // A second navigation can abort the sign-in request on a slower device.
   await expect(gate.getByRole("heading", { name: "Sign in to the console" })).toBeHidden();
   await gate.goto(`${CONSOLE}/temples/${templeId}/scan`);
@@ -245,5 +317,29 @@ test("M5 journey: devotee's QR pass is scanned by camera at the gate → partial
   expect(csv).toContain(ref);
   expect(csv).not.toContain("Meera");
 
+  await test.step("Reconcile the shift and finish the enquiry without granting booking authority", async () => {
+    const report = await (await setup.request.get(reportUrl)).json();
+    expect(report.templeId).toBe(templeId);
+    expect(report.totals).toMatchObject({ bookings: 1, bookedPax: 2, admitted: 2, cancelled: 0 });
+    if (booking.slot.localDate === today) expect(report.totals.crowdReports).toBeGreaterThan(0);
+    await platform.goto(CONSOLE + "/admin/system");
+    await expect(platform.getByRole("listitem").filter({ hasText: "Database (PostgreSQL)" })).toContainText(
+      "Working",
+    );
+    await platform.goto(CONSOLE + "/admin/temple-requests");
+    await platform.getByLabel("Search temple, city or state").fill(templeName);
+    const card = platform.getByRole("listitem").filter({ hasText: templeName });
+    await card.getByRole("button", { name: /Manage/ }).click();
+    await expect(card.getByLabel("Status")).toHaveValue("CONTACTED");
+    await expect(card.getByLabel("Staff note")).toHaveValue(
+      "Demo rehearsal agreed. No authority for real bookings.",
+    );
+    await card.getByLabel("Status").selectOption("ONBOARDED");
+    await card.getByRole("button", { name: "Save" }).click();
+    await expect(card.getByText("Saved.")).toBeVisible();
+    expect((await (await trustee.request.get(API + "/v1/catalog/temples/" + slug)).json()).bookingMode).toBe(
+      "DEMO",
+    );
+  });
   expect(pageErrors).toEqual([]);
 });
