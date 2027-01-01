@@ -1,8 +1,10 @@
 # Progress Log
 
-**Last updated:** 2026-12-31
+**Last updated:** 2027-01-01
 
 ## Current state
+
+- January recovery (ADR-098). Readiness returned 200 with database, PostGIS and cache up on the previous API. Both public catalog pages matched all 33 sitemap entries plus three demos. No private records were inspected. Hosted startup now distinguishes resource errors without printing driver messages. The staging worker logs policy selection and pause/resume transitions. Local API build, changed-file lint and 238 API tests passed. Next, verify rollout, observe a quiet period in Render and compare the Neon usage graph before estimating savings.
 
 - Phase 13J (ADR-098). Staging-only worker pauses, demand wake-up and sustained-activity warnings. In an isolated first-hour clock simulation, 18 of 360 ten-second poll opportunities dispatched work checks plus one safety snapshot. No measured CU savings yet. Local API tests (237), integration tests (32 across system, booking, crowd and outbox), changed-file lint and API types passed. Next, after the database compute allowance renews, verify the latest main deployment, readiness, outstanding deliveries and the Neon usage graph. See [review settings](DEPLOY_FREE.md).
 
